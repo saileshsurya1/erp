@@ -1,0 +1,108 @@
+--------------------------------------------------------
+[2026-08-06 17:55:08] STATUS: [SUCCESS]
+Org ID     : 1 (WATTPLUS)
+Batch ID   : BATCH120260806175507604
+Status Code: R000
+Description: Batch Received
+Details : {"BenCode":"BEN107776186","BenName":"Sarvari Sukla","BankRefNo":"DJ3506082600182395","Response":{"BatchRefNo":"DJ3506082600182395","BeneCount":"1","StatusCode":"R000","StatusDesc":"Batch Received"}}
+--------------------------------------------------------
+
+--------------------------------------------------------
+[2026-08-06 17:55:08] STATUS: [SUCCESS]
+Org ID     : 2 (Solartive)
+Batch ID   : BATCH220260806175508585
+Status Code: R000
+Description: Batch Received
+Details : {"BenCode":"BEN208272320","BenName":"Sarvari Sukla","BankRefNo":"DJ3506082600182396","Response":{"BatchRefNo":"DJ3506082600182396","BeneCount":"1","StatusCode":"R000","StatusDesc":"Batch Received"}}
+--------------------------------------------------------
+
+--------------------------------------------------------
+[2026-08-06 17:55:08] STATUS: [SUCCESS]
+Org ID     : 3 (Infra)
+Batch ID   : BATCH320260806175508457
+Status Code: R000
+Description: Batch Received
+Details : {"BenCode":"BEN308635537","BenName":"Sarvari Sukla","BankRefNo":"DJ3506082600182397","Response":{"BatchRefNo":"DJ3506082600182397","BeneCount":"1","StatusCode":"R000","StatusDesc":"Batch Received"}}
+--------------------------------------------------------
+
+--------------------------------------------------------
+[2026-08-06 17:55:09] STATUS: [SUCCESS]
+Org ID     : 4 (Ignisun)
+Batch ID   : BATCH420260806175508168
+Status Code: R000
+Description: Batch Received
+Details : {"BenCode":"BEN408985160","BenName":"Sarvari Sukla","BankRefNo":"DJ3506082600182398","Response":{"BatchRefNo":"DJ3506082600182398","BeneCount":"1","StatusCode":"R000","StatusDesc":"Batch Received"}}
+--------------------------------------------------------
+
+--------------------------------------------------------
+[2026-08-25 14:36:48] STATUS: [SUCCESS]
+Org ID     : 1 (WATTPLUS)
+Batch ID   : BATCH120260825143648181
+Status Code: R000
+Description: Batch Received
+Details : {"BenCode":"BEN108475266","BenName":"Khandagiri udyan","BankRefNo":"DJ3525082600182835","Response":{"BatchRefNo":"DJ3525082600182835","BeneCount":"1","StatusCode":"R000","StatusDesc":"Batch Received"}}
+--------------------------------------------------------
+
+--------------------------------------------------------
+[2026-08-25 14:36:49] STATUS: [SUCCESS]
+Org ID     : 2 (Solartive)
+Batch ID   : BATCH220260825143648675
+Status Code: R000
+Description: Batch Received
+Details : {"BenCode":"BEN208952116","BenName":"Khandagiri udyan","BankRefNo":"DJ3525082600182836","Response":{"BatchRefNo":"DJ3525082600182836","BeneCount":"1","StatusCode":"R000","StatusDesc":"Batch Received"}}
+--------------------------------------------------------
+
+--------------------------------------------------------
+[2026-08-25 14:36:49] STATUS: [SUCCESS]
+Org ID     : 3 (Infra)
+Batch ID   : BATCH320260825143649308
+Status Code: R000
+Description: Batch Received
+Details : {"BenCode":"BEN309263881","BenName":"Khandagiri udyan","BankRefNo":"DJ3525082600182837","Response":{"BatchRefNo":"DJ3525082600182837","BeneCount":"1","StatusCode":"R000","StatusDesc":"Batch Received"}}
+--------------------------------------------------------
+
+--------------------------------------------------------
+[2026-08-25 14:36:49] STATUS: [SUCCESS]
+Org ID     : 4 (Ignisun)
+Batch ID   : BATCH420260825143649436
+Status Code: R000
+Description: Batch Received
+Details : {"BenCode":"BEN409557890","BenName":"Khandagiri udyan","BankRefNo":"DJ3525082600182838","Response":{"BatchRefNo":"DJ3525082600182838","BeneCount":"1","StatusCode":"R000","StatusDesc":"Batch Received"}}
+--------------------------------------------------------
+
+--------------------------------------------------------
+[2026-08-31 12:49:51] STATUS: [SUCCESS]
+Org ID     : 1 (WATTPLUS)
+Batch ID   : BATCH120260831124947460
+Status Code: R000
+Description: Batch Received
+Details : {"BenCode":"BEN187861541","BenName":"Krushna prvt ","BankRefNo":"DJ3531082600182961","Response":{"BatchRefNo":"DJ3531082600182961","BeneCount":"1","StatusCode":"R000","StatusDesc":"Batch Received"}}
+--------------------------------------------------------
+
+--------------------------------------------------------
+[2026-08-31 12:49:52] STATUS: [SUCCESS]
+Org ID     : 2 (Solartive)
+Batch ID   : BATCH220260831124951297
+Status Code: R000
+Description: Batch Received
+Details : {"BenCode":"BEN291972567","BenName":"Krushna prvt ","BankRefNo":"DJ3531082600182962","Response":{"BatchRefNo":"DJ3531082600182962","BeneCount":"1","StatusCode":"R000","StatusDesc":"Batch Received"}}
+--------------------------------------------------------
+
+--------------------------------------------------------
+[2026-08-31 12:49:52] STATUS: [SUCCESS]
+Org ID     : 3 (Infra)
+Batch ID   : BATCH320260831124952936
+Status Code: R000
+Description: Batch Received
+Details : {"BenCode":"BEN392574164","BenName":"Krushna prvt ","BankRefNo":"DJ3531082600182963","Response":{"BatchRefNo":"DJ3531082600182963","BeneCount":"1","StatusCode":"R000","StatusDesc":"Batch Received"}}
+--------------------------------------------------------
+
+--------------------------------------------------------
+[2026-08-31 12:49:53] STATUS: [SUCCESS]
+Org ID     : 4 (Ignisun)
+Batch ID   : BATCH420260831124952887
+Status Code: R000
+Description: Batch Received
+Details : {"BenCode":"BEN492913912","BenName":"Krushna prvt ","BankRefNo":"DJ3531082600182964","Response":{"BatchRefNo":"DJ3531082600182964","BeneCount":"1","StatusCode":"R000","StatusDesc":"Batch Received"}}
+--------------------------------------------------------
+

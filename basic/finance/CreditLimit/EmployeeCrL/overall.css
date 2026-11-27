@@ -1,0 +1,37 @@
+/* @keyframes blink {
+  0% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+
+  100% {
+    opacity: 1;
+  }
+} */
+
+#check_box1 {
+  margin: 0px 50px 0px 50px;
+}
+
+#check_box2 {
+  margin: 0px 0px 0px 30px;
+}
+
+.flat {
+  margin-left: 122px;
+}
+
+.percentage {
+  margin-left: 60px;
+}
+
+.span {
+  color: red;
+}
+/* 
+.bg{
+   background-color: #e8f5e9;
+} */

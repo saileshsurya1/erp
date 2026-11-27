@@ -1,0 +1,91 @@
+Listing
+------------
+https://dev-test-erp.co.in/basic/api_tracker/hr/arrear/mngarrear_api.php
+{"emp_id":"809"}
+
+View
+------------
+https://dev-test-erp.co.in/basic/api_tracker/hr/arrear/vwarrear_api.php
+{"arrear_id":"1"}
+
+
+Add
+------------
+https://dev-test-erp.co.in/basic/api_tracker/hr/arrear/addarrear_api.php
+{"emp_id":"74"}
+
+https://dev-test-erp.co.in/basic/api_tracker/hr/arrear/arrear_days_api.php
+{"emp_id":"74","newyr":"2024","newmnth":"04"}
+
+https://dev-test-erp.co.in/basic/api_tracker/hr/arrear/arrear_submit_api.php
+{
+    "arrearsbmt":"submit",
+    "emp_id":"74",
+    "year":"2024",
+    "month":"04",
+    "remarks":"Testing propose...",
+    "l_adjast":"1",
+    "ab":"0",
+    "total_no_days":"1",
+    "wol":"1",
+    "total_leave_count":"1",
+    "dep":"1",
+    "org":"4",
+    "arrear_days" : [
+        {
+            "check_name":"2024-04-08",
+            "status":"A",
+            "message":"You are absent for this Day",
+            "messagechild":"OK",
+            "lvad":"NO",
+            "status_location":"OFFICE"
+        },
+        {
+            "check_name":"2024-04-09",
+            "status":"A",
+            "message":"You are absent for this Day",
+            "messagechild":"OK",
+            "lvad":"NO",
+            "status_location":"OFFICE"
+        }
+    ]
+}
+
+
+Update
+------------
+https://dev-test-erp.co.in/basic/api_tracker/hr/arrear/editarrear_api.php
+{"arrear_id":"16"}
+
+
+https://dev-test-erp.co.in/basic/api_tracker/hr/arrear/arrear_update_api.php
+{
+    "arrearsbmt":"arrearupdate",
+    "arrear_id":"16",
+    "remarks":"Testing propose...",
+    "l_adjast":"2",
+    "ab":"0",
+    "total_no_days":"2",
+    "wol":"2",
+    "total_leave_count":"2",
+    "arrear_days" : [
+        {
+            "check_name":"2024-04-26",
+            "status":"A",
+            "message":"You are absent for this Day",
+            "messagechild":"OK",
+            "lvad":"NO",
+            "status_location":"OFFICE"
+        },
+        {
+            "check_name":"2024-04-27",
+            "status":"A",
+            "message":"You are absent for this Day...",
+            "messagechild":"OK",
+            "lvad":"NO",
+            "status_location":"OFFICE"
+        }
+    ]
+}
+
+

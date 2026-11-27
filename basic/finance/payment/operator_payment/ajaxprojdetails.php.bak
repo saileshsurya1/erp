@@ -1,0 +1,482 @@
+<?php 
+require_once('../../../config.php'); 
+require_once('../../../workflownotif.php');
+include('../../../approvalmatrixfunction.php'); 
+?>
+<?php
+include "clsOperatorPayment.php";
+$objOptrPayment = new clsOperatorPayment($con);
+?>
+<?php
+session_start();
+date_default_timezone_set('Asia/Kolkata');
+$sesid = $_SESSION['ERP_SESS_ID'];
+$datetime = date('Y-m-d H:i:s');
+#Code for fetching sub-project name
+
+if(isset($_GET['proj_id']) && $_GET['proj_id']!=''){
+
+    $projid = $_GET['proj_id'];
+  
+    $sql2 = "SELECT id, spname FROM `prj_subproject` WHERE pid='$projid' AND status='1'";
+  
+    $result2 = mysqli_query($con, $sql2);
+  
+    $numrows = mysqli_num_rows($result2);
+  
+    if($numrows > 0){
+      echo "<option value=''>--Select Subproject--</option>";
+  
+      while($subprojdata = mysqli_fetch_object($result2)){
+        echo "<option value='$subprojdata->id'> $subprojdata->spname </option>";
+      }
+    }else{
+      echo "<option value=''> Not Available </option>";
+    }
+}
+
+#Code for fetching state name
+
+if(isset($_GET['sp_id']) && $_GET['sp_id']!=''){
+    // 11-10-2026 start by sailesh
+    $sql3 = "SELECT DISTINCT b.id AS stateid, b.sname, b.id FROM prj_state b
+             WHERE b.id IN (
+                 SELECT stateid FROM prj_optr_rate WHERE projectid='".$_GET['p_id']."' AND status='1'
+                 UNION
+                 SELECT stateid FROM fin_individual_operator_rate WHERE projectid='".$_GET['p_id']."' AND aprvstatus='1' AND is_renew='1'
+             )";
+    // 11-10-2026 end by sailesh
+    $result3 = mysqli_query($con, $sql3);
+    $numrows = mysqli_num_rows($result3);
+    if($numrows > 0){
+      echo "<option value=''>--Select State--</option>";
+      while($statedata = mysqli_fetch_object($result3)){
+        echo "<option value='$statedata->id'> $statedata->sname </option>";
+      }
+    }else{
+      echo "<option value=''> Not Available </option>";
+    }
+}
+
+#Code for fetching district name according to state name
+
+if(isset($_GET['stid']) && $_GET['stid']!=''){
+  $stateid = $_GET['stid'];
+  $sql4 = "SELECT id, distname FROM `prj_district` WHERE sid='$stateid' AND status='1' ORDER BY distname";
+  $result4 = mysqli_query($con, $sql4);
+  $numrows = mysqli_num_rows($result4);
+  if($numrows > 0){
+    echo "<option value=''>--Select District--</option>";
+    while($distdata = mysqli_fetch_object($result4)){
+      echo "<option value='$distdata->id'> $distdata->distname </option>";
+    }
+  }else{
+    echo "<option value=''> Not Available </option>";
+  }
+}
+
+#Code for fetching block name according to state and distict name
+
+if(isset($_GET['sttid']) && $_GET['sttid']!='' && isset($_GET['distid']) && $_GET['distid']!=''){
+  $stateid = $_GET['sttid'];
+  $distid = $_GET['distid'];
+  $sql5 = "SELECT id, blockname FROM `prj_block` WHERE sid='$stateid' AND did='$distid' AND status='1' ORDER BY blockname";
+  $result5 = mysqli_query($con, $sql5);
+  $numrows = mysqli_num_rows($result5);
+  if($numrows > 0){
+    echo "<option value=''>--Select Block--</option>";
+    while($blockdata = mysqli_fetch_object($result5)){
+      echo "<option value='$blockdata->id'> $blockdata->blockname </option>";
+    }
+  }else{
+    echo "<option value=''> Not Available </option>";
+  }
+}
+
+#Code for fetching GP name according to state, distict and block name
+
+if(isset($_GET['stt_id']) && $_GET['stt_id']!='' && isset($_GET['dist_id']) && $_GET['dist_id']!='' && isset($_GET['blkid'])){
+  $stateid = $_GET['stt_id'];
+  $distid = $_GET['dist_id'];
+  $blkid = $_GET['blkid'];
+
+  $sql6 = "SELECT id, gpname FROM `prj_gpanchayat` WHERE sid='$stateid' AND did='$distid' AND bid='$blkid' AND status='1' ORDER BY gpname";
+  $result6 = mysqli_query($con, $sql6);
+  $numrows = mysqli_num_rows($result6);
+  if($numrows > 0){
+    echo "<option value=''>--Select Grampanchayat--</option>";
+    while($gpdata = mysqli_fetch_object($result6)){
+      echo "<option value='$gpdata->id'> $gpdata->gpname </option>";
+    }
+  }
+  else{
+    echo "<option value=''> Not Available </option>";
+  }
+}
+
+# Fetch all the Operators Data shown in Table
+
+if(isset($_GET['project_id']) && isset($_GET['subp_id']) && isset($_GET['state_id']) && isset($_GET['district_id']) && isset($_GET['block_id']) && isset($_GET['gramp_id']))
+{
+  $project_id = $_GET['project_id'];
+  $sub_project_id = $_GET['subp_id'];
+  $state_id = $_GET['state_id'];
+  $dist_id = $_GET['district_id'];
+  $block_id = $_GET['block_id'];
+  $grmp_id = $_GET['gramp_id'];
+  // 11-10-2026 start by sailesh
+  $req_from_date = isset($_GET['from_date']) ? trim($_GET['from_date']) : null;
+  $req_to_date   = isset($_GET['to_date']) ? trim($_GET['to_date']) : null;
+  // 11-10-2026 end by sailesh
+  /*$sql = "SELECT 
+  a.operatorid, b.operatorname, b.operatorcontact,
+  d.beneficiaryname AS ACCHOLDERNAME, d.relationship, d.bankname, d.bankaccntno, d.bankifsc,
+  a.stateid, a.distid, a.blockid, a.gpid, a.villageid,
+  c.fromdate, c.todate 
+  FROM prj_optr_rate a
+  JOIN prj_optr_master b ON a.operatorid=b.operatorid
+  JOIN prj_optr_bankdetails d ON a.operatorid=d.optrid
+  JOIN prj_optr_prjdetails c ON a.operatorid=c.optrid
+  WHERE a.aprvstatus='2' AND a.status='1' AND a.projectid='$project_id' AND a.subprojectid='$sub_project_id' AND a.stateid='$state_id' AND a.distid='$dist_id' AND a.blockid='$block_id' AND a.gpid='$grmp_id' "; */
+  // 11-10-2026 start by sailesh
+  // 16-11-2026 start by sailesh
+  $sql = "SELECT b.id AS optr_master_id, b.operatorid, b.operatorname, b.operatorcontact,
+  d.beneficiaryname AS ACCHOLDERNAME, d.relationship, d.bankname, d.bankaccntno, d.bankifsc,
+  c.stateid, c.distid, c.blockid, c.gpid, c.villageid,
+  c.fromdate, c.todate
+  FROM prj_optr_master b 
+  JOIN prj_optr_bankdetails d ON b.operatorid = d.optrid
+  JOIN prj_optr_prjdetails c ON b.operatorid = c.optrid
+  WHERE b.approvalstatus='1' AND b.status='1' AND c.prjid='$project_id' AND c.subprjid = '$sub_project_id' AND c.stateid='$state_id' AND c.distid ='$dist_id' AND c.blockid ='$block_id' AND c.gpid='$grmp_id' ";
+  // 16-11-2026 end by sailesh
+  // 11-10-2026 end by sailesh
+
+  if($project_id!='' && $sub_project_id!=''){
+    $query = $sql;
+  }
+
+  //echo $query;
+
+  $fetchdata = mysqli_query($con, $query);
+
+  $numrows = mysqli_num_rows($fetchdata);
+
+  if($numrows > 0)
+  {
+    $i = 1;
+
+    while($resultData = mysqli_fetch_object($fetchdata))
+    {
+
+      $optr_ID = $resultData->operatorid;
+      $rqst_amount = $resultData->rqst_amount;
+      $bankaccntno = base64_decode($resultData->bankaccntno);
+
+      $distname = $objOptrPayment->getDistrictName($resultData->distid, $resultData->stateid);
+
+      $blockname = $objOptrPayment->getBlockName($resultData->blockid, $resultData->stateid, $resultData->distid);
+
+      $gpname = $objOptrPayment->getPanchayatName($resultData->gpid, $resultData->stateid, $resultData->distid, $resultData->blockid);
+
+      $villagename = $objOptrPayment->getVillageName($resultData->villageid, $resultData->stateid, $resultData->distid, $resultData->blockid, $resultData->gpid);
+
+      // 11-10-2026 start by sailesh
+      $optrcost = $objOptrPayment->fetchOperatorCost($optr_ID, $project_id, $sub_project_id, $state_id, $dist_id, $block_id, $grmp_id, $req_from_date, $req_to_date, $resultData->optr_master_id);
+
+      if($optrcost !== "" && $optrcost !== null && $optrcost > 0){
+        $optrcost = $optrcost;
+      }
+      else{
+        $optrcost = 0;
+      }
+      // 11-10-2026 end by sailesh
+
+      $fromdate = $resultData->fromdate;
+
+      $todate = $resultData->todate;
+
+      $ts1 = strtotime($fromdate);
+
+      $ts2 = strtotime($todate);
+
+      $year1 = date('Y', $ts1);
+
+      $year2 = date('Y', $ts2);
+
+      $month1 = date('m', $ts1);
+
+      $month2 = date('m', $ts2);
+
+      $noofmonths = (($year2 - $year1) * 12) + ($month2 - $month1) + 1;
+
+      $totpaidmonth = $objOptrPayment->optrTotalPaidMonth($optr_ID,$optrcost);
+
+      $totpendmonth = $objOptrPayment->optrTotalPendingMonth($optr_ID,$noofmonths,$optrcost);
+
+      $paidAmnt = $objOptrPayment->optrTotalPaidAmnt($optr_ID);
+
+      $amountPaid = round($paidAmnt, 2);
+
+      ?>
+
+      <tr>
+        <td> <?php echo $i; ?> </td>
+        <td>
+          <?php
+          if($noofmonths!=$totpaidmonth){
+            echo "<input type='checkbox' name='optrcode[]' id='optrID$i' data-id='$i' value='$optr_ID' onclick='addOptrAmount(this.id)' />";
+          }
+          ?>
+        </td>
+
+        <?php
+        echo "<td> $resultData->operatorname </td>
+
+        <td> $resultData->operatorcontact </td>
+
+        <td> $resultData->ACCHOLDERNAME </td>
+
+
+        <td> $resultData->relationship </td>
+
+        <td> $resultData->bankname </td>
+
+        <td> <input type='text' name='optracntno[]' id='optracntno$i' value='$bankaccntno' readonly style='border:0px; pointer-events:none;background-color:#eee' /> </td>
+
+        <td> $resultData->bankifsc </td>
+
+        <td style='display:none;'> $distname </td>
+ 
+        <td style='display:none;'> $blockname </td>
+ 
+        <td style='display:none;'> $gpname </td>
+
+        <td style='display:none;'> $villagename </td>
+
+        <td> <input type='text' name='totmonth' class='totmonth' id='totmonth$i' value='$noofmonths' readonly style='width:35px' /> </td>
+
+        <td> <input type='text' name='totpaidmnth' id='totpaidmnth$i' value='$totpaidmonth' readonly style='width:35px' /> </td>
+
+        <td> <input type='text' name='totpendmnth' id='totpendmnth$i' value='$totpendmonth' readonly style='width:35px' /> </td>
+
+        <td> $amountPaid </td>
+
+        <td> <input type='text' name='totrqstmonth[]' id='rqstmonth$i'  class='rqstmonth' readonly style='width:35px' /> <b class='text-danger err_msg' id='err_msg$i'></b> </td>
+
+        <td> <input type='text' name='ratepermonth[]' id='permonthrate$i' class='permonthrate' value='$optrcost' readonly style='width:60px' /> </td>
+
+        <!-- 16-11-2026 start by sailesh -->
+        <td>
+          <select name='payment_type[]' id='payment_type$i' data-id='$i' class='form-control payment_type' style='width:95px; padding:2px; height:26px;' onchange='onPaymentTypeChange($i)'>
+            <option value='Full'>Full</option>
+            <option value='Partial'>Partial</option>
+          </select>
+        </td>
+
+        <td> <input type='text' name='totrqstamount[]' id='rqstamount$i' data-id='$i' class='rqstamount' readonly style='width:75px' oninput='onPartialAmountInput($i)' /> <br/><b class='text-danger' id='err_part_msg$i' style='font-size:10px;'></b> </td>
+        <!-- 16-11-2026 end by sailesh -->
+
+      </tr>";
+
+		$i++;
+      
+    }
+
+    // 16-11-2026 start by sailesh
+    echo "<tr> <td colspan='15'></td> <td>Net Amount</td> <td><input type='text' name='nettotamount' id='nettotamount' value='0' readonly style='width:70px' /></td> </tr>";
+    // 16-11-2026 end by sailesh
+
+  }
+
+  else{
+
+    // 16-11-2026 start by sailesh
+    echo "<tr><td colspan='21' class='text-center text-danger'> No records found. </td></tr>";
+    // 16-11-2026 end by sailesh
+
+  }
+
+}
+
+# Fetch all the Operators Data shown in Table while update
+if(isset($_POST['projects_id']) && isset($_POST['subps_id']) && isset($_POST['states_id']) && isset($_POST['districts_id']) && isset($_POST['blocks_id']) && isset($_POST['gramps_id']))
+{
+  $project_id = $_POST['projects_id'];
+  $sub_project_id = $_POST['subps_id'];
+  $state_id = $_POST['states_id'];
+  $dist_id = $_POST['districts_id'];
+  $block_id = $_POST['blocks_id'];
+  $grmp_id = $_POST['gramps_id'];
+  $edit_id = $_POST['edtid'];
+  // 11-10-2026 start by sailesh
+  $req_from_date = isset($_POST['from_date']) ? trim($_POST['from_date']) : null;
+  $req_to_date   = isset($_POST['to_date']) ? trim($_POST['to_date']) : null;
+
+  // 16-11-2026 start by sailesh
+  $sql = "SELECT 
+  b.id AS optr_master_id, b.operatorid, b.operatorname, b.operatorcontact,
+  d.beneficiaryname AS ACCHOLDERNAME, d.relationship, d.bankname, d.bankaccntno, d.bankifsc,
+  c.stateid, c.distid, c.blockid, c.gpid, c.villageid,
+  c.fromdate, c.todate, p.rqst_amount, p.totalamnt, p.noofmonth, p.payment_type
+  FROM prj_optr_master b
+  JOIN prj_optr_bankdetails d ON b.operatorid=d.optrid
+  JOIN prj_optr_prjdetails c ON b.operatorid=c.optrid
+  JOIN prj_optr_payrqst p ON b.operatorid = p.operatorid
+  WHERE b.approvalstatus='1' AND b.status='1' AND c.prjid='$project_id' AND c.subprjid='$sub_project_id' AND c.stateid='$state_id' AND c.distid='$dist_id' AND c.blockid='$block_id' AND c.gpid='$grmp_id' AND p.pay_request_id = '$edit_id' ";
+  // 16-11-2026 end by sailesh
+  // 11-10-2026 end by sailesh
+
+  if($project_id!='' && $sub_project_id!=''){
+    $query = $sql;
+  }
+
+  //echo $query;
+
+  $fetchdata = mysqli_query($con, $query);
+
+  $numrows = mysqli_num_rows($fetchdata);
+
+  if($numrows > 0)
+  {
+    $i = 1;
+
+    while($resultData = mysqli_fetch_object($fetchdata))
+    {
+
+      $optr_ID = $resultData->operatorid;
+      $rqst_amount = $resultData->rqst_amount;
+      $bankaccntno = base64_decode($resultData->bankaccntno);
+
+      $distname = $objOptrPayment->getDistrictName($resultData->distid, $resultData->stateid);
+
+      $blockname = $objOptrPayment->getBlockName($resultData->blockid, $resultData->stateid, $resultData->distid);
+
+      $gpname = $objOptrPayment->getPanchayatName($resultData->gpid, $resultData->stateid, $resultData->distid, $resultData->blockid);
+
+      $villagename = $objOptrPayment->getVillageName($resultData->villageid, $resultData->stateid, $resultData->distid, $resultData->blockid, $resultData->gpid);
+
+      // 11-10-2026 start by sailesh
+      $optrcost = $objOptrPayment->fetchOperatorCost($optr_ID, $project_id, $sub_project_id, $state_id, $dist_id, $block_id, $grmp_id, $req_from_date, $req_to_date, $resultData->optr_master_id);
+
+      if($optrcost !== "" && $optrcost !== null && $optrcost > 0){
+        $optrcost = $optrcost;
+      }
+      else{
+        $optrcost = 0;
+      }
+      // 11-10-2026 end by sailesh
+
+      $fromdate = $resultData->fromdate;
+
+      $todate = $resultData->todate;
+
+      $ts1 = strtotime($fromdate);
+
+      $ts2 = strtotime($todate);
+
+      $year1 = date('Y', $ts1);
+
+      $year2 = date('Y', $ts2);
+
+      $month1 = date('m', $ts1);
+
+      $month2 = date('m', $ts2);
+
+      $noofmonths = (($year2 - $year1) * 12) + ($month2 - $month1) + 1;
+
+      $totpaidmonth = $objOptrPayment->optrTotalPaidMonth($optr_ID,$optrcost);
+
+      $totpendmonth = $objOptrPayment->optrTotalPendingMonth($optr_ID,$noofmonths,$optrcost);
+
+      $paidAmnt = $objOptrPayment->optrTotalPaidAmnt($optr_ID);
+
+      $amountPaid = round($paidAmnt, 2);
+
+      // 16-11-2026 start by sailesh
+      $sel_full = (!isset($resultData->payment_type) || $resultData->payment_type == 'Full' || empty($resultData->payment_type)) ? "selected" : "";
+      $sel_part = (isset($resultData->payment_type) && $resultData->payment_type == 'Partial') ? "selected" : "";
+      $is_readonly = ($sel_part == "selected") ? "" : "readonly";
+      // 16-11-2026 end by sailesh
+
+      ?>
+
+      <tr>
+        <td> <?php echo $i; ?> </td>
+        <td>
+          <?php
+          if($noofmonths!=$totpaidmonth){
+            echo "<input type='checkbox' name='optrcode[]' id='optrID$i' data-id='$i' value='$optr_ID' onclick='addOptrAmount(this.id)' checked/>";
+          }
+          ?>
+        </td>
+
+        <?php
+        echo "<td> $resultData->operatorname </td>
+
+        <td> $resultData->operatorcontact </td>
+
+        <td> $resultData->ACCHOLDERNAME </td>
+
+
+        <td> $resultData->relationship </td>
+
+        <td> $resultData->bankname </td>
+
+        <td> <input type='text' name='optracntno[]' id='optracntno$i' value='$bankaccntno' readonly style='border:0px; pointer-events:none;background-color:#eee' /> </td>
+
+        <td> $resultData->bankifsc </td>
+
+        <td style='display:none;'> $distname </td>
+
+        <td style='display:none;'> $blockname </td>
+
+        <td style='display:none;'> $gpname </td>
+
+        <td style='display:none;' > $villagename </td>
+
+        <td> <input type='text' name='totmonth' class='totmonth' id='totmonth$i' value='$noofmonths' readonly style='width:35px' /> </td>
+
+        <td> <input type='text' name='totpaidmnth' id='totpaidmnth$i' value='$totpaidmonth' readonly style='width:35px' /> </td>
+
+        <td> <input type='text' name='totpendmnth' id='totpendmnth$i' value='$totpendmonth' readonly style='width:35px' /> </td>
+
+        <td> $amountPaid </td>
+
+        <td> <input type='text' name='totrqstmonth[]' id='rqstmonth$i' value='$resultData->noofmonth' class='rqstmonth' readonly style='width:35px' /> <b class='text-danger err_msg' id='err_msg$i'></b> </td>
+
+        <td> <input type='text' name='ratepermonth[]' id='permonthrate$i' class='permonthrate' value='$optrcost' readonly style='width:60px' /> </td>
+
+        <!-- 16-11-2026 start by sailesh -->
+        <td>
+          <select name='payment_type[]' id='payment_type$i' data-id='$i' class='form-control payment_type' style='width:95px; padding:2px; height:26px;' onchange='onPaymentTypeChange($i)'>
+            <option value='Full' $sel_full>Full</option>
+            <option value='Partial' $sel_part>Partial</option>
+          </select>
+        </td>
+
+        <td> <input type='text' name='totrqstamount[]' id='rqstamount$i' value='$resultData->totalamnt' data-id='$i' class='rqstamount' $is_readonly style='width:75px' oninput='onPartialAmountInput($i)' /> <br/><b class='text-danger' id='err_part_msg$i' style='font-size:10px;'></b> </td>
+        <!-- 16-11-2026 end by sailesh -->
+
+      </tr>";
+
+		$i++;
+      
+    }
+
+    // 16-11-2026 start by sailesh
+    echo "<tr> <td colspan='15'></td> <td>Net Amount</td> <td><input type='text' name='nettotamount' id='nettotamount' value='$rqst_amount' readonly style='width:70px' /></td> </tr>";
+    // 16-11-2026 end by sailesh
+
+  }
+
+  else{
+
+    // 16-11-2026 start by sailesh
+    echo "<tr><td colspan='21' class='text-center text-danger'> No records found. </td></tr>";
+    // 16-11-2026 end by sailesh
+
+  }
+
+}
+
+?>

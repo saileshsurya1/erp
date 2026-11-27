@@ -1,0 +1,62 @@
+
+/*table Header sticky*/
+#tab-report-1 .table-responsive{
+    overflow-x: unset;
+}
+#table-id thead{
+    position: sticky;
+    top: 50px;
+    z-index: 999;
+    background: #f9f9f9;
+}
+#tab-info-1 .table-responsive{
+    overflow-x: unset;
+}
+#data_Tbl thead{
+    position: sticky;
+    top: 50px;
+    z-index: 999;
+    background: #f9f9f9;
+}
+
+
+/*listing page*/
+#listing_reqtab .table-responsive{
+    overflow-x: unset;
+}
+#listing_tableID thead{
+    position: sticky;
+    top: 50px;
+    z-index: 999;
+    background: #f9f9f9;
+}
+
+
+/*Designing of Table pagination page.*/
+.pagination {
+  margin: 0;
+}
+.header_wrap {
+  padding: 0px 10px;
+}
+/*.num_rows {
+  float:left;
+}*/
+.tb_search{
+  float:right;
+}
+
+/*deenabandhu*/
+table thead .sorting{
+    cursor: pointer;
+    position: relative;
+}
+
+table thead .sorting:after{
+    content: "\f0dc";
+    float: right;
+     font-family: "Font Awesome 6 Pro";
+    color: rgba(50,50,50,.5);
+}
+
+

@@ -1,0 +1,9 @@
+<!--------Resignation------------------------------------->
+            <?php 
+      $hrresigIDs  = array("460","24","2","74","312","427");
+      if (in_array($_SESSION['ERP_SESS_ID'], $hrresigIDs)){ // This Menu is set for o ADMIN User ?>                   
+                                    
+									                   <li>
+                                        <a href="<?php echo SITE_URL; ?>/basic/hr/mng_resignation.php" style="color: #8B0000;"><i class="fa fa-ban fa-fw"></i> Resignation</a>
+                                     </li>
+            <?php } ?>

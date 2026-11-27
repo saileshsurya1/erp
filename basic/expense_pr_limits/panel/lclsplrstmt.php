@@ -1,0 +1,265 @@
+<?php require_once('../../auth.php'); ?>
+<?php require_once('../../authadmin.php'); // Set This Page For Only Admin Accessible ?>
+<?php require_once('../../config.php'); ?>
+
+<?php   
+$enteredid=$_SESSION['ERP_SESS_ID'];
+?>
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Expense Head Ledger : Suryam Group</title>
+        <!-- Bootstrap Core CSS -->
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+        <!-- MetisMenu CSS -->
+        <link href="../../css/metisMenu.min.css" rel="stylesheet">
+        <!-- Timeline CSS -->
+        <link href="../../css/timeline.css" rel="stylesheet">
+        <!-- Custom CSS -->
+        <link href="../../css/startmin.css" rel="stylesheet">
+        <!-- Morris Charts CSS -->
+        <link href="../../css/morris.css" rel="stylesheet">
+        <!-- Custom Fonts -->
+        <link href="../../css/font-awesome.min.css" rel="stylesheet" type="text/css">
+        <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+        <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+        <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.../../js/1.4.2/respond.min.js"></script>
+        <![endif]-->
+        <!-- jQuery -->
+        <script src="../../js/jquery.min.js"></script>
+        <!-- Bootstrap Core JavaScript -->
+        <script src="../../js/bootstrap.min.js"></script>
+
+        <link rel="shortcut icon" href="../../images/favicon.png" />
+        <!--Clock-->
+        <script src="../../js/clock.js" type="text/javascript"></script>
+        <!--//Clock-->
+        <!-- DATETIMEPICKER CDNs -->
+        <script src="https://cdn.jsdelivr.net/momentjs/2.14.1/moment.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/js/bootstrap-datetimepicker.min.js"></script>
+
+        <link rel="stylesheet" href=
+        "https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/css/bootstrap-datetimepicker.min.css">
+        <!-- DATETIMEPICKER CDNs -->
+        <script>
+        $(document).ready(function() { 
+          startclock();
+        })
+        </script>
+        <!--///// Date picker JS-->
+        <script>
+          $(function(){
+            $('#datepicker1, #datepicker2').datetimepicker({
+              format:'YYYY-MM-DD',
+            });
+          });
+
+          function gethdlist(vall)
+          {
+            var org = $("#org").val();
+            // $( "#suppdtls" ).load(window.location.href + " #suppdtls" );
+            if(vall != '')
+            {
+              $('#suppdtls').load('lclsplrstmtroot.php?orgns='+org).fadeIn('fast');
+              $('#cnmdiv').load('orgnm.php?idd='+vall).fadeIn('fast');
+            }
+            else
+            {
+              document.location="lclsplrstmt.php";
+            }
+          }
+
+          function refresh()
+          {
+            var org = $("#org").val();
+            // $( "#suppdtls" ).load(window.location.href + " #suppdtls" );
+            if(org != '')
+            {
+              $('#suppdtls').load('lclsplrstmtroot.php?orgns='+org).fadeIn('fast');
+              $('#cnmdiv').load('orgnm.php?idd='+vall).fadeIn('fast');
+            }
+            else
+            {
+              document.location="lclsplrstmt.php";
+            }
+          }
+
+          function datsrch()
+          {
+            var org = $("#org").val();
+            var fdt = $("#fdt").val();
+            var tdt = $("#tdt").val();
+            // $( "#suppdtls" ).load(window.location.href + " #suppdtls" );
+            if(org!='' && fdt!='' && tdt!='')
+            {
+              //alert(org+fdt+tdt);
+              $('#suppdtls').load('lclsplrstmtroot.php?orgns='+org+'&fdt='+fdt+'&tdt='+tdt).fadeIn('fast');
+              $('#cnmdiv').load('orgnm.php?idd='+vall).fadeIn('fast');
+            }
+          }
+
+          function hdsrch()
+          {
+            var headname = $("#headname").val();
+            var org = $("#org").val();
+            // $( "#suppdtls" ).load(window.location.href + " #suppdtls" );
+            if(org!='' && headname!='')
+            {
+              $('#suppdtls').load('lclsplrstmtroot.php?orgns='+org+'&headname='+headname).fadeIn('fast');
+            }else if(org=='' && headname==''){
+              alert('enter required text for search');
+              $('#headname').focus();
+            }
+            else if(org==''){
+              alert('select organisation');
+              $('#org').focus();
+            }else if(headname==''){
+              alert('enter required text for search');
+              $('#headname').focus();
+            }
+          }
+        </script>
+    </head>
+
+    <body>
+      <div id="wrapper">
+        <nav class="navbar navbar-inverse navbar-fixed-top" role="navigation" style="background-color: #2e5f77;">
+               <?php require_once('../../header.php'); // include Header Portion ?>
+               <?php require_once('../../menu.php'); // include Menu Portion ?>
+            </nav>
+        <div id="page-wrapper">
+            <div class="row">
+              <div class="col-lg-12">
+                  <h4 class="page-header"> Supplier Bill Entry Statement </h4>
+              </div>
+              <!-- /.col-lg-12 -->
+            </div>
+            <div class ="row">
+           <div class="col-lg-12">
+          <div class="panel panel-default">
+          <div class="panel-heading">
+            <div class="row">
+              <div class="col-lg-3">
+              <select name="org" id="org" class="form-control" onchange="gethdlist(this.value)">
+                  <option value="">--- SELECT ORGANISATION ---</option>
+                  <?php
+                    $sqll = mysqli_query($con,"select * from `prj_organisation` where status='1'") or die(mysqli_error($con));
+                    while($rr = mysqli_fetch_object($sqll))
+                    { 
+                      $ids = $rr->id;
+                      $organisation = $rr->organisation;
+                    ?>
+                      <option value="<?php echo $ids; ?>"><?php echo $organisation; ?></option>
+                    <?php } ?>
+              </select>
+              </div>
+
+              <div class="col-lg-3">&nbsp;</div>
+
+
+              <div class="col-lg-6">
+                <table>
+                  <tr>
+                  <td style="text-align:left;" width="10%">
+                    <h5>From Date</h5>
+                  </td>
+
+                  <td style="text-align:center;" width="18%">
+                      <?php // $org=$_GET['org']; ?>
+                      <input type="hidden" name="org" id="org" value="<?php //echo $org; ?>" class="form-control">
+                      <div class="input-group"  id='datepicker1'>
+                          <input type="text" name="fdt" id="fdt" class="form-control" placeholder="From Date" autocomplete="off" required>
+                          <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                      </div>
+                  </td>                
+                  <td style="text-align:center;" width="7%">
+                      <h5>To Date</h5>
+                  </td>
+                  <td style="text-align:center;" width="18%">
+                      <?php //   $empid=$_GET['empid'];    
+                            //   $org=$_GET['org'];       ?>
+                      <div class="input-group"  id='datepicker2'>
+                          <input type="text" name="tdt" id="tdt" class="form-control" placeholder="To Date" autocomplete="off" required>
+                          <span class="input-group-addon"><i class="fa fa-calendar"></i></span>
+                      </div>
+                  </td>
+                  <td style="text-align:center;" width="5%"></td>
+                  <td style="text-align:left;" width="5%">
+                    <input type="submit" name="srcbtn" id="srcbtn" value="Search" class="btn btn-success" onclick="datsrch();">
+                  </td>
+                  </tr>
+              </table>
+              </div>
+
+
+            </div>
+          </div>
+
+
+          <!-- SIMPLE SEARCH -->
+          <div class="panel-body">
+            <table width="100%" style="margin-top:5px;margin-bottom:5px;">
+              <tr>
+                <td style="text-align:right;padding-right:15px;" colspan="10">
+                  <input type="text" name="headname" id="headname"  placeholder=" Search Here " autocomplete="off" style="height:25px;width:150px;" required>
+                  <input type="submit" name="srcbtn" id="srch" value="search" class="btn btn-success" onclick="hdsrch();">    <!-- SEARCH -->
+                  <input type="submit" name="refresh" id="refresh" value="Refresh" class="btn btn-info" onclick="refresh();"> <!-- REFRESH -->
+                </td>
+              </tr>
+            </table>
+
+
+
+            <!-- sELECT ORGANISATION NAME -->
+            <table width="100%">
+              <tr style="border: 1px solid black; ">
+                <td style="text-align:center;" colspan="10">
+                  <h4>
+                    <div id="cnmdiv">
+                      <strong style="color: #b91341;">Select Organisation Name</strong>
+                    </div>
+                  </h4>
+                </td>
+              </tr>
+            </table>
+
+
+
+
+            <!-- LOAD TABLE FROM OTHER PAGE -->
+            <table width="100%" border="" style="margin-top: 35px;">
+              <tr>
+                <td>
+                  <div id="suppdtls">
+                  </div>
+                </td>
+              </tr>
+            </table>
+
+
+
+          </div>
+             <!-- /.panel-body -->
+          </div>
+          <!-- /.panel -->
+        </div>
+            </div>
+<!-- /row ends here -->
+        </div>
+        <!-- /#page-wrapper -->
+        <?php require_once('../../footer.php'); ?>
+      </div>
+<!-- /#wrapper -->
+ <!-- Metis Menu Plugin JavaScript -->
+        <script src="../../js/metisMenu.min.js"></script>
+        <!-- Custom Theme JavaScript -->
+        <script src="../../js/startmin.js"></script>
+</body>
+</html>

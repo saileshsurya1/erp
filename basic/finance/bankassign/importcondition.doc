@@ -1,0 +1,34 @@
+1. During the upload process, the system should verify the request number from the Excel file if it is present. This request number should only be reflected if the bank's approval section has approved it. The applicable sections include supplier, transport, vendor, GST, withdrawal, collection, expense, and rent categories.
+
+2. The request amount in the Excel file should exactly match the corresponding request amount in the ERP system for that specific request number.
+    Request number must match from upload table, import table and Assignment table.
+    Error Message  : Request Amount 'xxxxxxxxx' is not matched with respective Request Number.
+
+3.If request number is present in excel then it should be present in erp(for respective payment) and that should be approved. In case of expense and finance payment request one more condition is checked that is banking approval.
+Error Message : Request number 'XXXXXX' does not exist or is not yet approved or banking Approval pending"
+
+4.Only xls is allowed.
+Error Message : Invalid file type. Only .xls files are allowed.
+
+5.If request number present in excel not belong to any erp prefix.
+Error Message : Request number 'XXXXXX' contains invalid numeric part.
+
+6. First check duplicate in excel sheet. 
+Error message : Duplicate request numbers found in the Excel file: XXXXXXX
+
+7.Reference number mustn't be duplicate in the same excel sheet
+Error Message : 1. Row $i: Reference number 'xxxxxxxx' is already imported And approved.
+2.Row $i: Reference number 'xxxxxxxxx' is already Uploaded but not approved.
+
+8. If request number is present in erp then 
+    Error Message : 1."Row $i: Request number 'xxxxxxx' is already imported And approved";
+    2."Row $i: Request number 'xxxxxx' is already Uploaded but not approved.";
+    3."Row $i: Reference number 'xxxxxxxxx' is already imported And approved.";
+    4."Row $i: Reference number 'xxxxxxxxx' is already Uploaded but not approved.";
+    5."Row $i: Request number 'xxxxxxxxx' is Pending For final Assign.";
+
+9. The request number must belong to the same organization. This means the organization listed in the bank details of the Excel file must match the organization in the ERP system associated with the request.
+    Error message : "Row $i: Organisation is not matched with respective Request Number."
+
+10. Every request must have either "Debit" or "Credit". 
+Error Message : Transaction Type should be either DEBIT or CREDIT

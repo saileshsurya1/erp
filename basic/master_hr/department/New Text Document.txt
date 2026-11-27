@@ -1,0 +1,54 @@
+<li class="lcprocforms" data-id=""><a href="#editrole_resp" class="btn-vertical" data-toggle="pill" onclick="getAprvlPage('editrole_resp')"><span>editrole_resp <span class="badge"><?php if(editrole_resp($con,$sessionid)>0){ echo editrole_resp($con,$sessionid);} ?></span></span></a></li>
+
+ <li class="lcprocforms" data-id=""><a href="#mng_dep" class="btn-vertical" data-toggle="pill" onclick="getAprvlPage('mng_dep')"><span>Department <span class="badge"><?php if(mng_dep($con,$sessionid)>0){ echo mng_dep($con,$sessionid);} ?></span></span></a></li>
+
+
+else if(aprvtyp == 'mng_dep'){
+    $.ajax({
+        url:"<?php echo SITE_URL; ?>/basic/approvals/master/department/department_approval.php",
+        success:function(result) {
+          var res = $.trim(result);
+          $("#aprvSection").html(res);
+           }
+          });
+        }
+
+
+
+
+-----function-----
+
+ $mng_dep=mng_dep($con,$sessionid);
+    $count = $mngplace+$holiday+$addholiday+$role_resp+$editrole_resp+$mng_dep; 
+
+
+
+//manage department start
+function mng_dep($con,$sessionid){
+     $sessionid = $_SESSION['ERP_SESS_ID'];
+     $maintable = "hr_department";
+     $histrytable = "hr_department_msg_dtls";
+     $status = "app_status";
+     $stage = "stage";
+     $created_by = "created_by";
+     $url = "master_hr/department/approval_mngdept.php?dept_type=pending";
+     $menuid = getMenuById($con, $url);
+     $pending_count = gettotal_pendingcount($con, $maintable, $status, $stage, $menuid, '', $created_by, $histrytable);
+
+     if ($pending_count[0] > 0) {
+        $pcount = $pending_count[0];
+     } else {
+        $pcount = 0;
+     }
+
+  $result_Hold = mysqli_query($con, "SELECT x.*, z.`fullname`, y.`action_by` FROM `hr_department` x JOIN `mstr_emp` z ON x.`created_by` = z.`id` JOIN (SELECT `dept_id`, MAX(`created_on`) AS max_created_on FROM `hr_department_msg_dtls` GROUP BY `dept_id`) latest_y ON x.`id` = latest_y.`dept_id` JOIN `hr_department_msg_dtls` y ON x.`id` = y.`dept_id` AND latest_y.`max_created_on` = y.`created_on` WHERE x.`app_status` = '4' AND y.`action_by` = '$sessionid'");
+    $total_Hold = mysqli_num_rows($result_Hold);
+
+
+   $total=$pcount+$total_Hold;
+
+   return $total;
+ 
+}
+//manage department end
+// holiday master

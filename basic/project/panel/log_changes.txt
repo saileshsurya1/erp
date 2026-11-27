@@ -1,0 +1,6 @@
+
+-> mytask31012019.php and giventask31012019.php : Removed popup window for chatbox and show a section below of that division.
+-> mytask05022019.php, giventask05022019.php, compttask05022019.php, mytask05022019.php : Search implemented w.r.t task ID.
+-> mngproject26022019.php : On Newer, i disabled the add project further & remove the edit, delete option.
+-> mnginnovation06032019.php : On Newer, i integrated "comment box" concept.  
+-> addemp08032019.php, chkusername08032019.php : On Newer, i disabled the "check username" pop up and make it to page type special for Android App. 

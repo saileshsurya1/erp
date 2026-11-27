@@ -1,0 +1,85 @@
+<!----------------Master HR module----------------> (types)
+ <?php } else if($aprvtyp == "master_hr") { ?>
+
+ <li class="lcprocforms" data-id=""><a href="#mngplace" class="btn-vertical" data-toggle="pill" onclick="getAprvlPage('mngplace')"><span>Manage Place <span class="badge"><?php if(mngplace($con,$sessionid)>0){ echo mngplace($con,$sessionid);} ?></span></span></a></li>
+
+ <li class="lcprocforms" data-id=""><a href="#holiday" class="btn-vertical" data-toggle="pill" onclick="getAprvlPage('holiday')"><span>Common Holiday <span class="badge"><?php if(holiday($con,$sessionid)>0){ echo holiday($con,$sessionid);} ?></span></span></a></li>
+ <li class="lcprocforms" data-id=""><a href="#addholiday" class="btn-vertical" data-toggle="pill" onclick="getAprvlPage('addholiday')"><span>Additional Holiday <span class="badge"><?php if(addholiday($con,$sessionid)>0){ echo addholiday($con,$sessionid);} ?></span></span></a></li>
+
+
+
+
+
+(function)
+
+
+
+
+//master hr  start..
+function master_hr_TotalCount($con,$sessionid){
+    $mngplace = mngplace($con,$sessionid);
+    $holiday = holiday($con,$sessionid);
+    $addholiday=addholiday($con,$sessionid);
+    $count = $mngplace+$holiday+$addholiday; 
+    return $count;
+}
+
+
+
+
+// holiday master
+function holiday($con,$sessionid){
+    $sessionid = $_SESSION['ERP_SESS_ID'];
+    $maintable = "hr_holidays";
+    $histrytable = "hr_common_holidays_history";
+    $status = "comm_app_status";
+    $stage = "comm_stage";
+    $created_by = "comm_created_by";
+    $url = "master_hr/holidays/pending_common_holiday.php?lo_type=pending";
+    $menuid = getMenuById($con, $url);
+    $pending_count = gettotal_pendingcount($con, $maintable, $status, $stage, $menuid, '', $created_by, $histrytable);
+
+    if ($pending_count[0] > 0) {
+        $pcount = $pending_count[0];
+    } else {
+        $pcount = 0;
+        
+    }  
+  $result_Hold = mysqli_query($con, "SELECT x.*,x.id as x_id, z.`fullname`, y.`id`, y.`lname` FROM `hr_holidays` x,`mstr_emp` z ,`hr_location` y WHERE x.`comm_created_by` = z.`id` AND x.`office`= y.`id`AND x.`comm_app_status`='4' AND x.`holiday_status`= 1 AND x.`comm_action_by` = '$sessionid'");
+    $total_Hold = mysqli_num_rows($result_Hold);
+
+
+   $total=$pcount+$total_Hold;
+
+   return $total;
+ 
+}
+
+function addholiday($con,$sessionid){
+    $sessionid = $_SESSION['ERP_SESS_ID'];
+    $maintable = "hr_holidays";
+    $histrytable2 = "hr_additional_holidays_history";
+    $status2 = "add_app_status";
+    $stage2 = "add_stage";
+    $created_by2 = "add_created_by";
+    $url2 = "master_hr/holidays/holiday_master_all.php";
+    $menuid2 = getMenuById($con, $url2);
+    $pending_count2 = gettotal_pendingcount($con, $maintable, $status2, $stage2, $menuid2, '', $created_by2, $histrytable2);
+
+    if ($pending_count2[0] > 0) {
+        $pcount = $pending_count2[0];
+    } else {
+        $pcount = 0;
+        
+    } 
+  $result_Hold = mysqli_query($con, "SELECT x.*,x.id as x_id, z.`fullname`, y.`id`, y.`lname` FROM `hr_holidays` x,`mstr_emp` z ,`hr_location` y WHERE x.`add_created_by` = z.`id` AND x.`office`= y.`id`AND x.`add_app_status`='4' AND x.`holiday_status`= 2 AND x.`add_action_by` = '$sessionid'");
+    $total_Hold = mysqli_num_rows($result_Hold);
+
+
+   $total=$pcount+$total_Hold;
+
+   return $total;
+ 
+}
+// holiday master end
+// master hr end...

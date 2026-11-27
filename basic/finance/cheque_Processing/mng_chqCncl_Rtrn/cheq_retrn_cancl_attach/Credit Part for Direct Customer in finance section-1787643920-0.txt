@@ -1,0 +1,219 @@
+basic/finance/payment_assign/payassign.php
+
+after else if ($trnscto == "Expense") 
+
+else if ($trnscto == "Direct_Customer") 
+         {
+            $expns_req_num   = $preqnum;
+            $expns_for       = mysqli_real_escape_string($con, $_POST['expns_for']);
+            $exp_for_empcode = mysqli_real_escape_string($con, $_POST['exp_for_empcode']);
+            $prjct           = mysqli_real_escape_string($con, $_POST['prjct']);
+            $sub_prjct       = mysqli_real_escape_string($con, $_POST['sub_prjct']);
+            $bmsnm           = mysqli_real_escape_string($con, $_POST['bmsnm']);
+            $taxprefer       = mysqli_real_escape_string($con, $_POST['taxprefer']);
+            $fn_bnkr_name    = mysqli_real_escape_string($con, $_POST['fn_bnkr_name']);
+            $ref_no          = mysqli_real_escape_string($con, $_POST['ref_no']);
+
+            // Insert main record
+            $expenen = mysqli_query($con, "INSERT INTO `fin_payment_entry_dir_cstmr` 
+               (`payent_id`, `expns_for`, `exp_for_empcode`, `prjct`, `sub_prjct`, `bmsnm`, `taxprefer`, `fn_bnkr_name`, `ref_no`, `crd_amnt`, `status`) 
+               VALUES 
+               ('$pentry_last_id', '$expns_for', '$exp_for_empcode', '$prjct', '$sub_prjct', '$bmsnm', '$taxprefer', '$fn_bnkr_name', '$ref_no', '$paid_amnt', '1')");
+
+            if ($expenen) {
+               $main_inserted_id = mysqli_insert_id($con);
+
+               // Handle multiple document uploads
+               if (!empty($_FILES['sup_doc_file']['name'][0])) {
+    
+                  $upload_dir = dirname(__FILE__) . '/dir_cstmr_assign/uploads/';
+
+                  
+                  if (!is_dir($upload_dir)) {
+                     mkdir($upload_dir, 0777, true);
+                  }
+
+                  $total_files = count($_FILES['sup_doc_file']['name']);
+
+                  for ($i = 0; $i < $total_files; $i++) {
+                     $doc_name  = mysqli_real_escape_string($con, $_POST['sup_doc_name'][$i]);
+                     $file_name = $_FILES['sup_doc_file']['name'][$i];
+                     $file_tmp  = $_FILES['sup_doc_file']['tmp_name'][$i];
+                     $file_err  = $_FILES['sup_doc_file']['error'][$i];
+
+                     if ($file_err == 0 && $file_name != '') {
+                           $new_file_name = time() . '_' . $i . '_' . basename($file_name);
+                           $upload_path   = $upload_dir . $new_file_name;
+
+                           if (move_uploaded_file($file_tmp, $upload_path)) {
+                              mysqli_query($con, "INSERT INTO `fin_dir_cstmr_attachments` 
+                                 (`par_id`, `attachment_name`, `attachment_file`) 
+                                 VALUES 
+                                 ('$main_inserted_id', '$doc_name', '$new_file_name')");
+                           }
+                     }
+                  }
+               }
+
+               echo "<script>alert('Direct Customer payment assign details successfully inserted')</script>";
+            }
+         }
+
+ -----------------------------------------------------------------------------------------
+
+
+After 
+else if(strtoupper($fthimps->transac_type) == 'CREDIT'){ ?>
+.........
+<option value="Expense">Expense</option>
+
+<option value="Direct_Customer">Direct Customer</option>
+
+-------------------------------------------------------------------------------------
+
+After
+lse if(trnsctn_typ.toUpperCase() == 'CREDIT')
+.................
+"Expense": "<?php echo SITE_URL; ?>/basic/finance/payment_assign/exp_pay_assign/cr_exp_payassign.php",
+
+"Direct_Customer": "<?php echo SITE_URL; ?>/basic/finance/payment_assign/dir_cstmr_assign/dir_cstmr_payassign.php",
+
+----------------------------------------------------------------------------------------
+
+
+After 
+const c_data = {
+"Expense": {bimpid:<?php echo $_GET['bimpid'];?>,org_id:<?php echo $fthorg->id;?>},
+
+"Direct_Customer": {bimpid:<?php echo $_GET['bimpid'];?>,org_id:<?php echo $fthorg->id;?>},
+
+
+
+
+========================================================================================
+========================================================================================
+
+
+basic/finance/bankassign/vwpaydetails.php
+
+After
+<?php } else  if ($fthpes->trnscto == "Expense") {
+.... This section
+
+<?php } else if ($fthpes->trnscto == "Direct_Customer") {
+                                        $pechkqrsa = mysqli_query($con, "SELECT * FROM `fin_payment_entry_dir_cstmr` WHERE `payent_id`='$fthpes->id'");
+                                        $fthpessa = mysqli_fetch_object($pechkqrsa);
+                                        $count  = mysqli_num_rows($pechkqrsa); ?>
+
+                                        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-6">
+                                            <div class="form-group">
+                                                <label>Customer Name:</label>
+                                                <?php echo $db->shownamefromidAlt("pri_cnt_name", 'tbl_dc_customer', "id='$fthpessa->expns_for'"); ?>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-6">
+                                            <div class="form-group">
+                                                <label>Customer Code:</label>
+                                                <?php echo $fthpessa->exp_for_empcode; ?>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
+                                            <label for="pname"> Project Name : </label>
+                                            <?php if (empty($fthpessa->prjct) || $fthpessa->prjct == '0') {
+                                                echo '<span style="color:red;">Not Available</span>';
+                                            } else {
+                                                echo htmlspecialchars($db->shownamefromidAlt('pname', "prj_project", "id='$fthpessa->prjct'"));
+                                            } ?>
+                                        </div>
+                                        <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
+                                            <label for="spname"> Sub-Project Name : </label>
+                                            <?php if (empty($fthpessa->sub_prjct) || $fthpessa->sub_prjct == '0') {
+                                                echo '<span style="color:red;">Not Available</span>';
+                                            } else {
+                                                echo htmlspecialchars($db->shownamefromidAlt('spname', "prj_subproject", "id='$fthpessa->sub_prjct'"));
+                                            } ?>
+                                        </div>
+
+                                        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-6">
+                                            <div class="form-group">
+                                                <label>Billing Milestone:</label>
+                                                <?php if (empty($fthpessa->bmsnm) || $fthpessa->bmsnm == '0') {
+                                                    echo '<span style="color:red;">Not Available</span>';
+                                                } else {
+                                                    echo htmlspecialchars($db->shownamefromidAlt('sub_bms', "prj_sub_bms", "id='$fthpessa->bmsnm'"));
+                                                } ?>
+                                            </div>
+                                        </div>
+                                        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-6">
+                                            <div class="form-group">
+                                                <label>Payment Preference:</label>
+                                                <?php echo $fthpessa->taxprefer; ?>
+                                            </div>
+                                        </div>
+
+                                        <?php if ($fthpessa->taxprefer == 'Bank Fatching') { ?>
+                                            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-6">
+                                                <div class="form-group">
+                                                    <label>Financer Bank Name:</label>
+                                                    <?php echo !empty($fthpessa->fn_bnkr_name) ? $fthpessa->fn_bnkr_name : '<span style="color:red;">Not Available</span>'; ?>
+                                                </div>
+                                            </div>
+                                            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-6">
+                                                <div class="form-group">
+                                                    <label>Reference No:</label>
+                                                    <?php echo !empty($fthpessa->ref_no) ? $fthpessa->ref_no : '<span style="color:red;">Not Available</span>'; ?>
+                                                </div>
+                                            </div>
+                                        <?php } ?>
+
+                                        <div class="col-lg-3 col-md-3 col-sm-6 col-xs-6">
+                                            <div class="form-group">
+                                                <label>Credited Amount:</label>
+                                                <?php //echo $db->formatIndianCurrencySP($fthpessa->crd_amnt, '1'); ?>
+                                            </div>
+                                        </div>
+
+                                        <?php
+                                        $docqrsa = mysqli_query($con, "SELECT * FROM `fin_dir_cstmr_attachments` WHERE `par_id`='$fthpessa->id'");
+                                        if (mysqli_num_rows($docqrsa) > 0) { ?>
+                                            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                                                <div class="form-group">
+                                                    <label>Supporting Documents:</label>
+                                                    <ul style="padding-left: 18px; margin-bottom: 0;">
+                                                        <?php while ($fthdoc = mysqli_fetch_object($docqrsa)) { ?>
+                                                            <li>
+                                                                <?php echo htmlspecialchars($fthdoc->attachment_name); ?> -
+                                                                <a href="<?php echo SITE_URL; ?>/basic/finance/payment_assign/dir_cstmr_assign/uploads/<?php echo $fthdoc->attachment_file; ?>" target="_blank">View</a>
+                                                            </li>
+                                                        <?php } ?>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        <?php } ?>
+
+
+
+-----------------------------------------------------------------------------------------
+
+The pages uses are :-
+
+payment_assign/payassign.php
+bankassign/vwpaydetails.php
+
+Tables are :-
+
+fin_payment_entry_dir_cstmr
+fin_dir_cstmr_attachments
+
+
+
+
+
+
+
+
+
+
+
+
+

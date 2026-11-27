@@ -1,0 +1,1568 @@
+<?php 
+require_once('../auth.php'); 
+require_once('../config.php'); 
+include('../workflownotif.php');
+include('../approvalmatrixfunction.php');
+
+$empid = $_SESSION['ERP_SESS_ID'];
+$sessionid = $_SESSION['ERP_SESS_ID'];
+$mrnid = $_GET['mrnid'];
+
+//$result = mysqli_query($con,"SELECT x.*, x.`unique_id` as `uiq`, y.`inventory_name`, z.`supplier_name`,z.`sup_tin_no`,a.`invc_dte`,a.`dispatch_date`,a.`unique_id`, b.org_id, b.bill_addrss_id as `blst` FROM `prj_mrn` x,`prj_inventory` y,`prj_supplier` z,`prj_dispatch` a, `prj_po_order` b WHERE x.`suplr_name_id` = z.`id` AND x.`godwn_id` = y.`id` AND x.`inv_no` = a.`inv_no` AND x.`godwn_id` = a.`godwn_id` AND x.`suplr_name_id` = a.`suplr_name_id` AND a.`ref_unq_id`= b.`unique_id` AND x.`status`='1' AND x.`id`='$mrnid'") or die(mysqli_error($con));
+$result = mysqli_query($con,"SELECT x.*, x.`unique_id` as `uiq`, y.`inventory_name`, z.`supplier_name`,z.`sup_tin_no`,a.`invc_dte`,a.`dispatch_date`,a.`unique_id`, a.org_name_id as org_id, a.bill_addrss_id as `blst` FROM `prj_mrn` x,`prj_inventory` y,`prj_supplier` z,`prj_dispatch` a WHERE x.`suplr_name_id` = z.`id` AND x.`godwn_id` = y.`id` AND x.`inv_no` = a.`inv_no` AND x.`godwn_id` = a.`godwn_id` AND x.`suplr_name_id` = a.`suplr_name_id` AND x.`status`='1' AND x.`id`='$mrnid'") or die(mysqli_error($con));
+
+while($fet = mysqli_fetch_object($result))
+{
+	
+		$idm = $fet->id;
+		$supplier_name = $fet->supplier_name;
+		$suplr_name_id = $fet->suplr_name_id;
+		$challan_no = $fet->inv_no;
+		
+		$challan_dt = $fet->invc_dte;
+		$dispatch_dt = $fet->dispatch_date;
+		$mrn_dte = $fet->mrn_dte;
+		$unique_id = $fet->unique_id;
+		$uiq = $fet->uiq;
+		$orgnstn = $fet->org_id;
+		$blst = $fet->blst;
+		$sup_tin_no = $fet->sup_tin_no;
+		$mrn_attachment = $fet->mrn_attachment;
+		$challan_dt = date('d-m-Y',strtotime($challan_dt));
+		$mrn_dte =date('d-m-Y',strtotime($mrn_dte));
+}
+
+//echo"<br>challan_no=".$challan_no;
+$chkqry=mysqli_query($con,"SELECT * FROM fin_inv_proc_supplier WHERE challan_no='$challan_no' AND suplr_id=$suplr_name_id");
+//echo"numrows=".mysqli_num_rows($chkqry);
+while($chkres = mysqli_fetch_assoc($chkqry)){
+	$supinvid=$chkres['id'];
+	$supinvstatus=$chkres['status'];
+}
+//echo"<br>supinvstatus=".$supinvstatus;exit();
+if($supinvstatus=='2'){
+	//echo '<script>alert("dkjfd");</script>';
+	header("location: vw_supplier.php?id=$supinvid&stat=2");
+	exit();
+}
+
+
+$pos_no = "";
+
+//=============multiple po===========
+$po_array=array();
+
+//$results1 = mysqli_query($con,"SELECT DISTINCT(po_no) FROM prj_dispatch_initial_po_material WHERE ref_inv_no='$challan_no' AND status='1' AND dispatched_qty>0") or die(mysqli_error($con)) ; 
+$results1 = mysqli_query($con,"SELECT DISTINCT(po_no) FROM prj_dispatch_initial_po_material WHERE ref_inv_no='$challan_no' AND status='1' AND dispatched_qty>0 AND modl_id IN(SELECT mrn_matid FROM prj_mrn_material_received WHERE unique_id IN(SELECT id FROM prj_mrn WHERE suplr_name_id=$suplr_name_id AND inv_no='$challan_no' AND status='1' AND is_cancel='0' AND is_supplier_assign='0'))") or die(mysqli_error($con)) ; 
+while($fet1=mysqli_fetch_object($results1)){
+	$po_array[] = trim($fet1->po_no);
+}
+$po_string=implode(",", $po_array);
+$po_string=trim($po_string);
+$pos_no=$po_array[0];
+
+
+$supl_gst = "";
+$org_gst = "";
+$addrs_1 = "";
+$addrs_2 = "";
+$addrs_3 = "";
+
+$qry0 = mysqli_query($con,"SELECT sup_tin_no,supplier_address FROM prj_supplier WHERE id=$suplr_name_id") or die(mysqli_error($con)) ; 
+while($qry0res=mysqli_fetch_object($qry0)){
+	$supl_gst = $qry0res->sup_tin_no;
+	$suplr_addr = $qry0res->supplier_address;
+}
+
+$gstt = mysqli_query($con,"SELECT x.*,y.gst_no as org_gst, y.addrs_1 as addr_1, y.addrs_2 as addr_2, y.addrs_3 as addr_3 FROM prj_po_order x, pur_address y WHERE x.bill_addrss_id = y.id AND x.po_no = '$pos_no'") or die(mysqli_error($con)) ; 
+while($fe=mysqli_fetch_object($gstt)){
+	$org_gst = $fe->org_gst;
+	$addrs_1 = $fe->addr_1;
+	$addrs_2 = $fe->addr_2;
+	$addrs_3 = $fe->addr_3;
+	$fulladdr = $addrs_1.' , '.$addrs_2.' , '.$addrs_3;
+}
+
+
+$supl_gsts = substr($supl_gst, 0, 2);
+$org_gsts = substr($org_gst, 0, 2);
+$igt = "";
+$csgt = "";
+
+if($org_gsts != $supl_gsts){
+	$igt = 'disabled="disabled";';
+}else{
+	$csgt = 'disabled="disabled";';
+}
+
+$material_name = "";
+$hsn_code = "";
+$trnst_uom = "";
+$trnst_ordr_qty = "";
+$trnst_dip_qty = "";
+
+// istcs subtypes tcsprcnt tcstot  amt tam bld_val bilact_gst bilact_tcs bilact_tot amtms qtyact_gst actl_tcs bilact_tot_act diffr diffr_gst  diffr_tcs diffr_gst_tot
+
+$sqw = mysqli_query($con,"SELECT x.*,y.`material_name`,y.`hsn_code` FROM `prj_mrn_material_received` x,`prj_material` y WHERE x.`mrn_matid`=y.`id` AND x.`unique_id`='$mrnid'") or die(mysqli_error($con));
+
+// echo "SELECT x.*,y.`material_name`,y.`hsn_code` FROM `prj_mrn_material_received` x,`prj_material` y WHERE x.`mrn_matid`=y.`id` AND x.`unique_id`='$mrnid'";
+
+$totcntw = mysqli_num_rows($sqw);
+
+
+if(isset($_POST['save'])) // Add query
+{ 
+	
+	//invno suplr_id ponm invdt trnsrefno dispdt org
+	//echo"<pre>";print_r($_POST);echo"</pre>";exit();
+	
+    $unique_id = $_POST['unique_id'];
+    $uiq = $_POST['uiq'];
+    $mrnid = $_POST['mrnid'];
+    $challan_no = $_POST['invno'];
+    $suplr_id = $_POST['suplr_id'];
+    $po_no = $_POST['ponm'];
+    $challan_dt = $_POST['invdt'];
+    $transit_ref_no = $_POST['trnsrefno'];
+    $dispatch_dt = $_POST['dispdt'];
+    $descp_for_commercial = $_POST['descpu'];
+    $empid = $_SESSION['ERP_SESS_ID'];
+    $org = $_POST['org'];  
+    $istcs = $_POST['istcs'];
+    $subtypes = $_POST['subtypes'];
+    $tcsprcnt = $_POST['tcsprcnt'];
+    $tcstot = $_POST['tcstot'];
+    $tam = $_POST['tam'];
+	
+	
+	$amtms = $_POST['amtms'];
+	$qtyact_gst = $_POST['qtyact_gst'];
+	$actl_tcs = $_POST['actl_tcs'];
+	$bilact_tot_act = $_POST['bilact_tot_act'];
+	$bld_val = $_POST['bld_val'];
+	$bilact_gst = $_POST['bilact_gst'];
+	$bilact_tcs = $_POST['bilact_tcs'];
+	$bilact_tot = $_POST['bilact_tot'];
+	$diffr = $_POST['diffr'];
+	$diffr_gst = $_POST['diffr_gst'];
+	$diffr_tcs = $_POST['diffr_tcs'];
+	$diffr_gst_tot = $_POST['diffr_gst_tot'];
+	$voucher_doc = $_POST['voucher_doc'];
+	
+	
+	
+	if($istcs == '1')
+	{
+		$subtypes = $_POST['subtypes'];
+		$tcsprcnt = $_POST['tcsprcnt'];
+		$tcstot = $_POST['tcstot'];
+	}
+	else
+	{
+		$subtypes = "";
+		$tcsprcnt = 0;
+		$tcstot = 0;
+	}
+
+    $challan_dt = date('Y-m-d',strtotime($challan_dt));
+    $dispatch_dt =date('Y-m-d',strtotime($dispatch_dt));
+    $created_on = date('Y-m-d H:i:s');
+    $created_on1 = date('Y-m-d');
+
+
+    $insqry = mysqli_query($con,"INSERT INTO `fin_inv_proc_supplier` (`org_id`,`mrnid`,`challan_no`, `suplr_id`, `po_no`, `challan_dt`, `transit_ref_no`, `dispatch_dt`, `voucher_doc`,  `descp_commer_dt`,`apv_status`,`curent_aprvl_stage`, `created_by`,  `created_on`,`status`,`is_tcs`,`subtypes`,`tcsprcnt`,`tcstot`) VALUES ('$org','$mrnid','$challan_no', '$suplr_id', '$po_string', '$challan_dt', '$transit_ref_no', '$dispatch_dt', '$voucher_doc', '$created_on1',0,0, '$empid', '$created_on', '2', '$istcs', '$subtypes', '$tcsprcnt', '$tcstot')") or die(mysqli_error($con));
+
+    $lastid = mysqli_insert_id($con);
+
+    $his_dynamic = mysqli_query($con,"INSERT INTO `fin_inv_proc_supplier_history`(`fin_inv_sup_id`, `mrn_id`, `message`,  `created_at`, `created_by`, `remarks`, `stage_no`, `act_status`) VALUES ('$lastid','$mrnid','$descp_for_commercial','$created_on','$empid','Raised','0','0')");
+    
+
+    $delete1 = mysqli_query($con, "DELETE FROM `fin_inv_proc_meterial` WHERE `inv_supplier_id` = '$lastid'");
+
+//     $insqry2 = mysqli_query($con,"INSERT INTO `sup_voucher_history`(`sup_id`, `mrn_id`, `status`, `remark`, `descp`, `created_by`, `created`) VALUES ('$lastid','$mrnid','2','Raised','$descp_for_commercial','$empid','$created_on')") or die(mysqli_error($con));
+	
+	$mcnt = count($_POST['material_name']);	
+	$all_igst =0;	
+	$all_sgst =0;	
+	$all_cgst =0;	
+	$bil_amnt = 0;
+	$bil_gst = 0;
+	$bil_tot = 0;
+	$bil_tcs = 0;
+	$act_amnt = 0;
+	$act_gst = 0;
+	$act_tot = 0;
+	$act_tcs = 0;
+	$dif_amnt = 0;
+	$dif_gst = 0;
+	$dif_tot = 0;
+	$dif_tcs = 0;	
+	$bil_tots = 0;	
+	$act_tots = 0;		
+	$bil_totw = 0;		
+	$act_totw = 0;
+		
+	for ($j=0; $j < $totcntw ; $j++) {					
+		if(isset($_POST['amnt'][$j])){$amnt = $_POST['amnt'][$j];}else{$amnt = 0;}
+		if(isset($_POST['amntss'][$j])){$amntss = $_POST['amntss'][$j];}else{$amntss = 0;}
+		if(isset($_POST['gstamnt'][$j])){$gstamnt = $_POST['gstamnt'][$j];}else{$gstamnt = 0;}
+		if(isset($_POST['gstamnt_actl'][$j])){$gstamnt_actl = $_POST['gstamnt_actl'][$j];}else{$gstamnt_actl = 0;}
+		if(isset($_POST['totalamnt'][$j])){$totalamnt = $_POST['totalamnt'][$j];}else{$totalamnt = 0;}
+		if(isset($_POST['totalamntss'][$j])){$totalamntss = $_POST['totalamntss'][$j];}else{$totalamntss = 0;}
+		$bil_totw = $bil_totw + $totalamnt;
+		$bil_tcs = ($bil_totw * $tcsprcnt)/100;
+		$act_totw = $act_totw + $totalamntss;
+		$act_tcs = ($act_totw * $tcsprcnt)/100;
+		$dif_tcs = ($bil_tcs - $act_tcs);
+	}
+
+	for ($i=0; $i < $mcnt ; $i++) {				
+		if(isset($_POST['material_name'][$i])){$material_name = $_POST['material_name'][$i];}else{$material_name = "";}
+		if(isset($_POST['hsn_code'][$i])){$hsn_code = $_POST['hsn_code'][$i];}else{$hsn_code = 0;}
+		if(isset($_POST['trnst_uom'][$i])){$trnst_uom = $_POST['trnst_uom'][$i];}else{$trnst_uom = 0;}
+		if(isset($_POST['trnst_ordr_qty'][$i])){$trnst_ordr_qty = $_POST['trnst_ordr_qty'][$i];}else{$trnst_ordr_qty = 0;}
+		if(isset($_POST['trnst_dip_qty'][$i])){$trnst_dip_qty = $_POST['trnst_dip_qty'][$i];}else{$trnst_dip_qty = 0;}
+		if(isset($_POST['rt'][$i])){$rt = $_POST['rt'][$i];}else{$rt = 0;}
+		if(isset($_POST['amnt'][$i])){$amnt = $_POST['amnt'][$i];}else{$amnt = 0;}
+		if(isset($_POST['amntss'][$i])){$amntss = $_POST['amntss'][$i];}else{$amntss = 0;}
+		if(isset($_POST['igst'][$i])){$igst = $_POST['igst'][$i];}else{$igst = 0;}
+		if(isset($_POST['igstamnt'][$i])){$igstamnt = $_POST['igstamnt'][$i];}else{$igstamnt = 0;}
+		if(isset($_POST['igstamnt_actl'][$i])){$igstamnt_actl = $_POST['igstamnt_actl'][$i];}else{$igstamnt_actl = 0;}
+		if(isset($_POST['sgst'][$i])){$sgst = $_POST['sgst'][$i];}else{$sgst = 0;}
+		if(isset($_POST['sgstamnt'][$i])){$sgstamnt = $_POST['sgstamnt'][$i];}else{$sgstamnt = 0;}
+		if(isset($_POST['sgstamnt_actl'][$i])){$sgstamnt_actl = $_POST['sgstamnt_actl'][$i];}else{$sgstamnt_actl = 0;}
+		if(isset($_POST['cgst'][$i])){$cgst = $_POST['cgst'][$i];}else{$cgst = 0;}
+		if(isset($_POST['cgstamnt'][$i])){$cgstamnt = $_POST['cgstamnt'][$i];}else{$cgstamnt = 0;}
+		if(isset($_POST['cgstamnt_actl'][$i])){$cgstamnt_actl = $_POST['cgstamnt_actl'][$i];}else{$cgstamnt_actl = 0;}
+		if(isset($_POST['gstamnt'][$i])){$gstamnt = $_POST['gstamnt'][$i];}else{$gstamnt = 0;}
+		if(isset($_POST['gstamnt_actl'][$i])){$gstamnt_actl = $_POST['gstamnt_actl'][$i];}else{$gstamnt_actl = 0;}
+		if(isset($_POST['totalamnt'][$i])){$totalamnt = $_POST['totalamnt'][$i];}else{$totalamnt = 0;}
+		if(isset($_POST['totalamntss'][$i])){$totalamntss = $_POST['totalamntss'][$i];}else{$totalamntss = 0;}
+
+		$bil_amnt = $bil_amnt + $amnt;
+		$bil_gst = $bil_gst + $gstamnt;
+		$bil_tot = $bil_amnt + $bil_gst;
+		$act_amnt = $act_amnt + $amntss;
+		$act_gst = $act_gst + $gstamnt_actl;
+		$act_tot = $act_tot + $totalamntss;
+
+		$query = "INSERT INTO `fin_inv_proc_meterial` (`inv_supplier_id`, `descp`, `hsn`, `uom`, `qty_billed`, `qty_actual`, `rate`, `total`,`igst`,`igstamnt`,`cgst`,`cgstamnt`,`sgst`,`sgstamnt`,`gstamnt`,`totl`, `created_by`, `created_on`, `status`) VALUES ('$lastid','$material_name','$hsn_code','$trnst_uom','$trnst_ordr_qty','$trnst_dip_qty','$rt','$amnt','$igst','$igstamnt','$cgst','$cgstamnt','$sgst','$sgstamnt','$gstamnt','$totalamnt','$empid','$created_on','1')";
+
+		$sql = mysqli_query($con , $query) or die(mysqli_error($con));	
+	}
+	
+	$bil_tots = $bil_amnt + $bil_gst + $bil_tcs;
+    $act_tots = $act_amnt + $act_gst + $act_tcs;
+	
+	
+	$dif_amnt = ($bil_amnt - $act_amnt);
+	$dif_gst = ($bil_gst - $act_gst);
+	$dif_tcsz = ($bil_tcsz - $act_tcsz);
+	$dif_tot = ($bil_tots - $act_tots);
+		
+	$quq = "INSERT INTO `fin_inv_proc_supplier_tcs` (sup_id, billed_val, billed_gst, billed_tcs, billed_tot, actl_val, actl_gst, actl_tcs, actl_tot, diff_val, diff_gst, diff_tcs, diff_tot) VALUES ('$lastid', '$bil_amnt', '$bil_gst', '$bil_tcs', '$bil_tots', '$act_amnt', '$act_gst', '$act_tcs', '$act_tots', '$dif_amnt', '$dif_gst', '$dif_tcs', '$dif_tot')";
+
+	$srq = mysqli_query($con , $quq) or die(mysqli_error($con));
+
+	//$qu = "INSERT INTO `fin_common_for_report` (`cr_dr_typ`, `typ_nm`, `tbl_nm`, `main_tbl_id`, `main_table_inv_dt`, `main_table_inv_no`, `org`, `type_nm_id`, `po_no`, `refno`, `total_amnt`, `empcode`, `cdt`) VALUES ('Credit','Supplier','fin_inv_proc_supplier','$lastid','$challan_dt','$challan_no','$org','$suplr_id','$po_no','$po_no','$tam','$empid','$created_on')";
+
+	//$sr = mysqli_query($con , $qu) or die(mysqli_error($con));
+    if ($insqry) {		
+		$upd = mysqli_query($con,"update prj_mrn set is_supplier_assign='1' where id='$mrnid'") or die(mysqli_error($con)); 
+		
+		//=========Work Flow Notification============
+	   $created_on= date('Y-m-d H:i:s');    
+	   $url = "finance/supplierAll/mngsplrinvproc.php";
+         $menuid = getMenuById($con, $url);
+         $deptid = getdeptid($con, $sessionid);
+	   $requestdetails = mysqli_query($con, "SELECT fullname FROM `mstr_emp` WHERE `id` =$sessionid");
+         $requestrecord = mysqli_fetch_assoc($requestdetails);
+         $creatornm = $requestrecord['fullname'];
+         $employeeid = getapprover($con, $menuid, 0, 0, '', '', $deptid, '', $sessionid);
+         $notificationmsg = " Supplier Invoice Created   by :  " . $creatornm . " and pending for Approval from your side. "; //notification msg to next apprver
+         sendWfnotification($con, $notificationmsg, $lastid, "Supplier Invoice",'', '', $employeeid, "finance/supplierAll/supenvedt_fin.php?id=$lastid", $sessionid);
+		//=========Work Flow Notification============
+
+		?>
+		<script>
+		alert('Assign Successfully ......');
+		document.location = "../finance/supplierAll/supplier_entrylist.php";
+		</script>
+		<?php
+	  
+    }
+}
+?>
+
+
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+	    <meta charset="utf-8">
+	    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+	    <meta name="viewport" content="width=device-width, initial-scale=1">
+	   
+	    <title>Invoice Details : Suryam Group</title>
+
+	    <!-- Bootstrap Core CSS -->
+	    <link href="../css/bootstrap.min.css" rel="stylesheet">
+
+	    <!-- MetisMenu CSS -->
+	    <link href="../css/metisMenu.min.css" rel="stylesheet">
+
+	    <!-- Timeline CSS -->
+	    <link href="../css/timeline.css" rel="stylesheet">
+
+	    <!-- Custom CSS -->
+	    <link href="../css/startmin.css" rel="stylesheet">
+
+	    <!-- Morris Charts CSS -->
+	    <link href="../css/morris.css" rel="stylesheet">
+
+	    <!-- Custom Fonts -->
+	    <link href="../css/font-awesome.min.css" rel="stylesheet" type="text/css">
+
+	    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+	    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+	    <!--[if lt IE 9]>
+	    <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+	    <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+	    <![endif]-->
+
+	    <!-- jQuery -->
+	    <script src="../js/jquery.min.js"></script>
+	    <!-- Bootstrap Core JavaScript -->
+	    <!-- <script src="../js/bootstrap.min.js"></script> -->
+
+	    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+	    <!-- DATETIMEPICKER CDNs -->
+	    <script src="https://cdn.jsdelivr.net/momentjs/2.14.1/moment.min.js"></script>
+	    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+	    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/js/bootstrap-datetimepicker.min.js"></script>
+
+	    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/css/bootstrap-datetimepicker.min.css">
+	    <!-- DATETIMEPICKER CDNs -->
+
+	    <!-- select2 -->
+	<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+	<script type="text/javascript" charset="utf8" src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+	<script type="text/javascript" charset="utf8" src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+	<!-- select2    sreedhar panigrahi added this-->  
+			
+	<link rel="shortcut icon" href="../images/favicon.png" />
+	    <!--Clock-->
+	    <script src="../js/clock.js" type="text/javascript"></script>
+	    <!--//Clock-->
+	  	<script>
+			$(document).ready(function() { 
+			startclock ();
+			});
+
+			if ( window.history.replaceState ) {
+			window.history.replaceState( null, null, window.location.href );
+			}
+
+
+
+			setInterval(function(){ 
+			//getTcs();   
+			}, 2000);
+
+
+	  	</script>
+		<script>
+		    $(function () {
+		        $('#invdt').datetimepicker({format:'DD-MM-YYYY'});
+		    });
+		</script>
+		<script>
+			
+			function validateform(){
+			    var invno=$("#invno").val();
+			    var invdt=$("#invdt").val();
+			    var istcs=$("#istcs").val();
+			    var subtypes=$("#subtypes").val();
+			    var tcsprcnt=$("#tcsprcnt").val();
+			    var descpu=$("#descpu").val();
+			    var suplr_st=$("#suplr_st").val();
+			    var orgs_st=$("#orgs_st").val();
+			    var material_name=$("#material_name").val();
+			    var hsn_code=$("#hsn_code").val();
+			    var trnst_uom=$("#trnst_uom").val();
+			    var trnst_ordr_qty=$("#trnst_ordr_qty").val();
+			    var trnst_dip_qty=$("#trnst_dip_qty").val();
+			    var ismatt='';
+			    var gsttype='';
+			    var isrtempty='';
+			    var isrtinvalid=0;
+			    var isigstempty='';
+			    var iscgstempty='';
+			    var issgstempty='';
+			    if(suplr_st==orgs_st){
+			    	gsttype=2;
+			    }else{
+			    	gsttype=1;
+			    }
+
+			    if(invno==""){
+			        $("#invno").focus();
+			        $("#errorMsg").html("Challan No. Required.");
+			        $("#errorDiv").show().delay(5000).fadeOut();
+			        return false;
+			    }else if(invdt==""){
+			        $("#invdt").focus();
+			        $("#errorMsg").html("Challan Date Required.");
+			        $("#errorDiv").show().delay(5000).fadeOut();
+			        return false;
+			    }
+			    debugger;
+	    		$(".material_name").each(function (item) {
+	    			ismatt=1;
+	    			var material_name=$(this).val();
+	    			var hsn_code=$(this).parent().parent().find('.hsn_code').val();
+	    			var trnst_uom=$(this).parent().parent().find('.trnst_uom').val();
+	    			var trnst_ordr_qty=$(this).parent().parent().find('.trnst_ordr_qty').val();
+	    			var trnst_dip_qty=$(this).parent().parent().find('.trnst_dip_qty').val();
+	    			var rt=$(this).parent().parent().find('.rt').val();
+	    			var igst=$(this).parent().parent().find('.igst').val();
+	    			var cgst=$(this).parent().parent().find('.cgst').val();
+	    			var sgst=$(this).parent().parent().find('.sgst').val();
+	    			if(material_name==""){
+	    				$("#errorMsg").html("! Material Name Required");
+	    				$("#errorDiv").show().delay(6000).fadeOut();
+					$('select[name="material_name[]"]').select2('focus');
+					$('select[name="material_name[]"]').select2('open');
+	    				isrtempty=Number(isrtempty+1);
+	    				return false;
+	    			}
+	    			else if(hsn_code==""){
+	    				$("#errorMsg").html("! HSN Code Required");
+	    				$("#errorDiv").show().delay(6000).fadeOut();
+	    				$(this).parent().parent().find('.hsn_code').focus();
+	    				isrtempty=Number(isrtempty+1);
+	    				return false;
+	    			}
+	    			else if(trnst_uom==""){
+	    				$("#errorMsg").html("! UOM Required");
+	    				$("#errorDiv").show().delay(6000).fadeOut();
+	    				$(this).parent().parent().find('.trnst_uom').focus();
+	    				isrtempty=Number(isrtempty+1);
+	    				return false;
+	    			}
+	    			else if(trnst_ordr_qty==""){
+	    				$("#errorMsg").html("! Quantity Billed Required");
+	    				$("#errorDiv").show().delay(6000).fadeOut();
+	    				$(this).parent().parent().find('.trnst_ordr_qty').focus();
+	    				isrtempty=Number(isrtempty+1);
+	    				return false;
+	    			}
+	    			else if(trnst_dip_qty==""){
+	    				$("#errorMsg").html("! Quantity Actual Required");
+	    				$("#errorDiv").show().delay(6000).fadeOut();
+	    				$(this).parent().parent().find('.trnst_dip_qty').focus();
+	    				isrtempty=Number(isrtempty+1);
+	    				return false;
+	    			}
+	    			else if(rt==""){
+	    				$("#errorMsg").html("! Rate is Required");
+	    				$("#errorDiv").show().delay(6000).fadeOut();
+	    				$(this).parent().parent().find('.rt').focus();
+	    				isrtempty=Number(isrtempty+1);
+	    				return false;
+	    			}
+	    			else if(isNaN(rt)){
+	    				$("#errorMsg").html("! Rate is Invalid");
+	    				$("#errorDiv").show().delay(6000).fadeOut();
+	    				$(this).parent().parent().find('.rt').focus();
+	    				isrtinvalid=Number(isrtinvalid+1);
+	    				return false;
+	    			}
+	    			else if(gsttype==1 && igst==""){
+	    				$("#errorMsg").html("! IGST Required");
+	    				$("#errorDiv").show().delay(6000).fadeOut();
+	    				$(this).parent().parent().find('.igst').focus();
+	    				isigstempty=Number(isigstempty+1);
+	    				return false;
+	    			}
+	    			else if(gsttype==2 && cgst==""){
+	    				$("#errorMsg").html("! CGST Required");
+	    				$("#errorDiv").show().delay(6000).fadeOut();
+	    				$(this).parent().parent().find('.cgst').focus();
+	    				iscgstempty=Number(iscgstempty+1);
+	    				return false;
+	    			}
+	    			else if(gsttype==2 && sgst==""){
+	    				$("#errorMsg").html("! SGST Required");
+	    				$("#errorDiv").show().delay(6000).fadeOut();
+	    				$(this).parent().parent().find('.sgst').focus();
+	    				issgstempty=Number(issgstempty+1);
+	    				return false;
+	    			}
+	            });
+
+	            if(isrtempty>0 || isrtinvalid>0 || isigstempty>0 || iscgstempty>0 || issgstempty>0){
+	            	return false;
+	            }else if(ismatt==""){
+			        $("#errorMsg").html("! Material Details Required");
+			        $("#errorDiv").show().delay(5000).fadeOut();
+			        return false;
+			    }else if(istcs==""){
+			        $("#istcs").focus();
+			        $("#errorMsg").html("TCS Required.");
+			        $("#errorDiv").show().delay(5000).fadeOut();
+			        return false;
+			    }else if(istcs==1 && subtypes==""){
+			        $("#subtypes").focus();
+				  $('select[name="subtypes"]').select2('open');
+			        $("#errorMsg").html("TCS Head Required.");
+			        $("#errorDiv").show().delay(5000).fadeOut();
+			        return false;
+			    }else if(istcs==1 && tcsprcnt==""){
+			        $("#tcsprcnt").focus();
+			        $("#errorMsg").html("TCS % Required.");
+			        $("#errorDiv").show().delay(5000).fadeOut();
+			        return false;
+			    }else if(descpu==""){
+			        $("#descpu").focus();
+			        $("#errorMsg").html("Description Required.");
+			        $("#errorDiv").show().delay(5000).fadeOut();
+			        return false;
+			    }else{
+			        $("#errorMsg").html("");
+			        $("#errorDiv").hide();
+			        return  true;
+			    }
+			}
+
+			function isNumberKey(evt){
+			    var charCode = (evt.which) ? evt.which : event.keyCode;
+			    //if (charCode > 31 && (charCode < 48 || charCode > 57))//for disallowing Decimal
+			    if (charCode > 31 && (charCode != 46 &&(charCode < 48 || charCode > 57)))//for allowing decimal
+				return false;
+				return true;
+			}
+		</script>
+
+		<script>
+			function getTot(id){	
+				var rate = document.getElementById('rate'+id).value;
+				var trnst_ordr_qty = document.getElementById('trnst_ordr_qty'+id).value;
+				//var countsg = document.getElementById('countsg').value;
+				var totss = parseFloat(rate) * parseFloat(trnst_ordr_qty);
+				document.getElementById('tot'+id).value = totss;
+				// var tt  = 0;
+				// var tt = parseFloat(tt)+parseFloat(totss);		
+				// document.getElementById('totm').value += tt;
+			}
+		</script>
+
+	</head>
+    <body>
+		<script>
+			$(document).ready(function() {
+			    var max_fields      = 100; 
+			    var wrapper         = $("#aptbl"); 
+			    var add_button      = $("#addrem"); 
+			    var x = 1; 
+			    var y = 10;
+			    $(add_button).click(function(e){ 
+					e.preventDefault();
+			        if(x < max_fields){ 
+			            x++; 
+					 $(wrapper).append(`<tr><td><select name="material_name[]" class="material_name form-control select2"   ><option value="">---Select---</option> <?php $getbmsqr = mysqli_query($con, "Select id,subtypenm FROM `fin_grouping_subtype`  where `status`='1'"); while ($fthbms = mysqli_fetch_object($getbmsqr)) { ?> <option value="<?php echo $fthbms->subtypenm; ?>"><?php echo $fthbms->subtypenm; ?></option> <?php } ?> </select></td><td><input type="text" name="hsn_code[]"   class="hsn_code form-control" ></td><td><input type="text" name="trnst_uom[]"   class="trnst_uom form-control"></td><td><input type="text" onKeyPress="return isNumberKey(event)" name="trnst_ordr_qty[]"   class="trnst_ordr_qty form-control" onkeyup="getValues()"></td><td><input type="text" onKeyPress="return isNumberKey(event)" name="trnst_dip_qty[]"   class="trnst_dip_qty form-control" onkeyup="getValues()"></td><td><input type="text" name="rt[]" onKeyPress="return isNumberKey(event)"   class="rt form-control" onkeyup="getValues()"></td><td><input type="text" name="amnt[]" id="amnt"   class="form-control" readonly><input type="hidden" name="amntss[]" id="amntss" class="form-control"></td><td><select name="igst[]" class="igst form-control" <?php echo $csgt; ?> onchange="getgValues()" ><option value="">Select</option><?php $sqs = mysqli_query($con,"select * from fin_gst_slab where taxtyp='Integrated' and iotyp='Input' and status='1'") or die(mysqli_error($con)); while($rsm = mysqli_fetch_array($sqs)) { $intstrate = $rsm['intstrate']; $gstslab = $rsm['gstslab']; $intstrate = (int)($intstrate); ?> <option value="<?php echo $intstrate; ?>"><?php echo $gstslab; ?></option> <?php } ?></select> </td> <input type="hidden" name="igstamnt[]" id="igstamnt" <?php //echo $csgt; ?> class="form-control" ><input type="hidden" name="igstamnt_actl[]" id="igstamnt_actl" <?php //echo $csgt; ?> class="form-control" ><td> <select name="cgst[]" class="cgst form-control" <?php echo $igt; ?> onchange="getgValues()" > <option value="">Select</option> <?php $sqs = mysqli_query($con,"select * from fin_gst_slab where taxtyp='Central' and iotyp='Input' and status='1'") or die(mysqli_error($con)); while($rsm = mysqli_fetch_array($sqs)) { $intstrate = $rsm['intstrate']; $gstslab = $rsm['gstslab']; ?> <option value="<?php echo $intstrate; ?>"><?php echo $gstslab; ?></option> <?php } ?> </select> </td> <input type="hidden" name="cgstamnt[]" id="cgstamnt" <?php //echo $igt; ?> class="form-control"><input type="hidden" name="cgstamnt_actl[]" id="cgstamnt_actl" <?php //echo $igt; ?> class="form-control"> <td> <select name="sgst[]" class="sgst form-control" <?php echo $igt; ?> onchange="getgValues()" > <option value="">Select</option> <?php $sqs = mysqli_query($con,"select * from fin_gst_slab where taxtyp='State' and iotyp='Input' and status='1'") or die(mysqli_error($con)); while($rsm = mysqli_fetch_array($sqs)) { $intstrate = $rsm['intstrate']; $gstslab = $rsm['gstslab']; ?> <option value="<?php echo $intstrate; ?>"><?php echo $gstslab; ?></option><?php } ?> </select></td> <input type="hidden" name="sgstamnt[]" id="sgstamnt" <?php //echo $igt; ?> class="form-control" ><input type="hidden" name="sgstamnt_actl[]" id="sgstamnt_actl" <?php //echo $igt; ?> class="form-control" > <td><input type="text" name="gstamnt[]" id="gstamnt" class="form-control" style="pointer-events:none;" readonly></td><input type="hidden" name="gstamnt_actl[]" id="gstamnt_actl" class="form-control" style="pointer-events:none;" readonly><td><input type="text" name="totalamnt[]" id="totalamnt" class="form-control" style="pointer-events:none;" readonly></td><input type="hidden" name="totalamntss[]" id="totalamntss<?php echo $i; ?>" class="form-control" style="pointer-events:none;"> <td class="remove_field"><button class="btn btn-xs btn-danger" style="margin-top: 5px;">X</button></td> </tr><script>$('.select2').select2();<\/script>`); 
+					}
+					else{
+						alert('Maximum '+max_fields+' groups are allowed.');
+					}
+				  $(wrapper).on("click",".remove_field", function(e){ 
+			        e.preventDefault(); 
+					$(this).parent().remove(); 
+					x--;
+			      });
+				  
+				  
+					
+
+					$('#matid'+y).selectize({
+					    sortField: 'text'
+					});
+
+					y++;
+			    });
+				
+				
+			    $('#istcs').change(function() {
+					var itv =  $('#istcs').val();
+					var tcstot =  $('#tcstot').val();
+					var tam =  $('#tam').val();
+					if(itv == 1)
+					{
+						$('#tcstable').show();
+						$('.choice').show();
+						getTcs();
+					}
+					else if(itv == 0)
+					{
+						$('#tcstable').hide();
+						$('.choice').hide();
+						$("#tam").val(tam - tcstot);
+						getTcs();
+
+					}
+					else
+					{
+						$("#tam").val(tam);
+					}
+				});	
+			   
+
+			});
+		</script>
+
+
+      <div id="wrapper">
+        <!-- Navigation -->
+        <nav class="navbar navbar-inverse navbar-fixed-top" role="navigation">
+
+			  <?php require_once('../header.php'); // include Header Portion ?>
+
+			  <?php //require_once('../menu.php'); ?>
+              
+        </nav>
+
+        <!--<div id="page-wrapper">-->
+        <div id="">
+		<div class="row">
+		
+            <div class="col-lg-12" style="margin-bottom:60px;">
+              
+            </div>
+            <!-- /.col-lg-12 -->
+        </div>
+			  <form name="form" method="post" class="forms-sample">   
+          <!-- /.row -->
+          <div class="row" style="margin: auto;">
+		  <div class="col-lg-12">
+          <!-- Body Starts Here -->
+	    <span style="float:right;">
+  		<a href="javascript:history.go(-1);" class="btn btn-warning btn-xs" style="font-weight: bold;">Back</a>
+		</span>
+
+
+
+				  <?php if(isset($msg)) { echo "<i style=color:#33D15B;>".$msg."</i>"; } ?>
+				
+         
+            <legend><h5><b style="color: #0e6b6b;">Supplier:</b></h5></legend>
+       
+               <input type="hidden" name="unique_id" id="unique_id" value="<?php echo $unique_id; ?>">   
+               <input type="hidden" name="uiq" id="uiq" value="<?php echo $uiq; ?>">   
+               <input type="hidden" name="mrnid" id="mrnid" value="<?php echo $mrnid; ?>">   
+                
+            <div class="row" style="margin-top: 20px;">
+              <div class="col-lg-3">
+                <div class="form-group">
+                  <label for="invno">Challan No.</label>
+                  <input type="text" class="form-control" name="invno" id="invno" placeholder="Challan No......." autocomplete="off" value="<?php echo $challan_no; ?>" >
+                </div>
+              </div>
+			  
+			      <div class="col-lg-3">
+                <div class="form-group">
+                  <label for="suplnm">Supplier Name</label>
+				  <input type="hidden" name="suplr_id" id="suplr_id" value="<?php echo $suplr_name_id; ?>">
+                  <input type="text" class="form-control" name="suplnm" id="suplnm" readonly autocomplete="off" value="<?php echo $supplier_name; ?>">
+                </div>
+              </div>  
+			  
+			        <div class="col-lg-3">
+                <div class="form-group">
+                  <label for="suplnm">Supplier Address.</label>
+                  <input type="text" class="form-control" name="suplr_addr" id="suplr_addr" readonly autocomplete="off" value="<?php echo $suplr_addr; ?>">
+                </div>
+              </div>    
+
+	          <div class="col-lg-3">
+                <div class="form-group">
+                  <label for="suplnm">Supplier GST No.</label>
+                  <input type="text" class="form-control" name="suplr_gst" id="suplr_gst" readonly autocomplete="off" value="<?php echo $supl_gst; ?>">
+                  <input type="hidden" id="suplr_st" value="<?=substr($supl_gst,0,2)?>">
+                </div>
+              </div>    			  
+			  
+			      <div class="col-lg-3">
+                <div class="form-group">
+                  <label for="ponm">P.O No.</label>
+                  <input type="text" class="form-control" name="ponm" id="ponm" readonly placeholder="P.O No. ......." autocomplete="off" value="<?php echo $po_string; ?>">
+                </div>
+              </div>
+			  
+			      <div class="col-lg-3">
+                <div class="form-group">
+                  <label for="invdt">Challan Date</label>
+                  <input type="text" class="form-control" name="invdt" id="invdt" placeholder="DD/MM/YYYY" autocomplete="off" value="<?php echo $challan_dt; ?>">
+                </div>
+              </div>
+			  
+			      <div class="col-lg-3">
+                <div class="form-group">
+                  <label for="trnsrefno">Transit Reference No.</label>
+                  <input type="text" class="form-control" name="trnsrefno" id="trnsrefno" readonly placeholder="Transit reference no." autocomplete="off" value="">
+                </div>
+              </div>
+			  
+			      <div class="col-lg-3">
+                <div class="form-group">
+                  <label for="dispdt">MRN Date</label>
+                  <input type="text" class="form-control" name="dispdt" id="dispdt" readonly placeholder="DD/MM/YYYY" autocomplete="off" value="<?php echo $mrn_dte; ?>">
+                </div>
+              </div>
+			  
+			       
+				<div class="col-lg-3">
+				 <div class="form-group">
+				  <label for="dispdt">Organization</label>
+                <select name="org" id="org" class="form-control" style="pointer-events:none;" readonly >
+				<option value="">-- Select Organization --</option>
+				<?php
+				$sqr = mysqli_query($con,"select * from prj_organisation where status='1'") or die(mysqli_error($con));
+				while($rrr = mysqli_fetch_object($sqr))
+				{
+					$oid = $rrr->id;
+					$organisation_nm = $rrr->organisation;
+					?>
+					<option value="<?php echo $oid; ?>"<?php if($oid == $orgnstn){echo 'selected'; }?>><?php echo $organisation_nm; ?></option>
+					<?php
+				}
+				?>
+				</select>
+				</div>
+				</div>
+				
+				        <div class="col-lg-6">
+                <div class="form-group">
+                  <label for="trnsrefno">Organization Address.</label>
+                  <input type="text" class="form-control" name="orgs_addr" id="orgs_addr" readonly autocomplete="off" value="<?php echo $fulladdr; ?>">
+                </div>
+              </div>
+						
+			        <div class="col-lg-3">
+                <div class="form-group">
+                  <label for="trnsrefno">Organization GST No.</label>
+                  <input type="text" class="form-control" name="orgs_gst" id="orgs_gst" readonly autocomplete="off" value="<?php echo $org_gst; ?>">
+                  <input type="hidden" id="orgs_st" value="<?=substr($org_gst,0,2)?>">
+                </div>
+              </div>
+			  
+            </div>
+          </div>
+        </div>
+
+
+			<div class="form-group" style="text-align:right;">
+			<input type="button" id="addrem" name="addrem" class="btn btn-xs btn-primary" value="+ Add">
+			</div>
+		
+		
+		  <div class="row" style="margin: auto;">
+		   <div class="col-lg-12">
+		  		<table id="aptbl" width="100%" class="table table-bordered " border="1">
+							<tr>
+						    <th width="16%">Description</th>
+						    <th width="5%">HSN Code</th>
+						    <th width="5%">UOM</th>
+						    <th width="7%">QTY Billed</th>
+						    <th width="7%">QTY Actual</th>
+						    <th width="7%">Rate</th>
+						    <th width="6%">Amount</th>
+							<th width="8%">IGST</th>
+							<th width="8%">CGST</th>
+							<th width="8%">SGST</th>
+							<th width="7%">GST Amount</th>
+							<th width="7%">Total</th>
+							<th width="3%">Action</th>
+							</tr>
+							
+							<?php
+						    $amntt = 0;
+						    $totalamnts = 0;
+						    $gsttot = 0;
+							
+						//echo"<br>mrnid=".$mrnid;
+							
+					   $sq = mysqli_query($con,"SELECT x.*,y.`material_name`,y.`hsn_code`,y.`uom` FROM `prj_mrn_material_received` x,`prj_material` y WHERE x.`mrn_matid`=y.`id` AND x.`unique_id`='$mrnid' AND x.mrn_qty_disp > '0'") or die(mysqli_error($con));
+					   
+					   $totcnt = mysqli_num_rows($sq);
+
+							for ($i=0; $i< $totcnt; $i++) {
+								$fet = mysqli_fetch_object($sq);
+								
+								$material_name = $fet->material_name;
+								$encodedmaterial_name = htmlspecialchars($material_name, ENT_QUOTES, 'UTF-8');
+								$encodedmaterial_name=ucwords(strtolower($encodedmaterial_name));
+								$hsn_code = $fet->hsn_code;
+								//$trnst_uom = $fet->mrn_uom;
+								$trnst_uom = $fet->uom;
+								$trnst_ordr_qty = $fet->mrn_qty_disp; //billed
+								$trnst_dip_qty = $fet->mrn_qty_recv; //actual
+								
+	                           
+								 
+								?>
+								<tr> 
+								<td>
+								<input type="hidden" id="ismatt" value="1">
+								<input type="text" name="material_name[]" class="material_name form-control" style="pointer-events:none;" value="<?=$encodedmaterial_name?>" readonly autocomplete="off"> 
+								
+							 
+								
+								</td>
+								
+								
+								<td>
+							 		<input type="text" name="hsn_code[]"   class="hsn_code form-control" value="<?php echo $hsn_code; ?>" style="pointer-events:none;" readonly autocomplete="off">
+								</td>
+								
+								<td>
+								<input type="text" name="trnst_uom[]"   class="trnst_uom form-control" value="<?php echo $trnst_uom; ?>" style="pointer-events:none;" readonly autocomplete="off">
+								</td>	
+								
+								<td>
+								<input type="text" name="trnst_ordr_qty[]"   class="trnst_ordr_qty form-control" value="<?php echo $trnst_ordr_qty; ?>" style="pointer-events:none;" readonly autocomplete="off">
+								
+								
+								</td>
+								
+								<td>
+								<input type="text" name="trnst_dip_qty[]"   class="trnst_dip_qty form-control" value="<?php echo $trnst_dip_qty; ?>" style="pointer-events:none;" readonly autocomplete="off">
+								
+							
+								</td>
+					              
+								<td> 
+								  <input type="text" name="rt[]"   class="rt form-control" onKeyPress="return isNumberKey(event)" onkeyup="getValues(),getTcs()" autocomplete="off">
+								</td>
+								
+								<td> 
+								<input type="text" name="amnt[]" id="amnt<?php echo $i; ?>" value="0.00"   class="form-control" readonly autocomplete="off">
+								<input type="hidden" name="amntss[]" id="amntss<?php echo $i; ?>" value="0.00" class="form-control">
+								</td>
+								
+								<td>
+								<select name="igst[]" class="igst form-control" <?php echo $csgt; ?> onchange="getgValues(),getTcs()" >
+								<option value="">Select</option>
+								<?php 
+								$sqs = mysqli_query($con,"select * from fin_gst_slab where taxtyp='Integrated' and iotyp='Input' and status='1'") or die(mysqli_error($con));
+								while($rsm = mysqli_fetch_array($sqs))
+								{
+								$intstrate = $rsm['intstrate'];
+								
+								$gstslab = $rsm['gstslab'];
+								$intstrate = (int)($intstrate);
+								?>
+								<option value="<?php echo $intstrate; ?>"><?php echo $gstslab; ?></option>
+								<?php
+								}
+								?>
+								</select>
+								</td>
+								<input type="hidden" name="igstamnt[]" id="igstamnt" <?php //echo $csgt; ?> class="form-control" >
+								<input type="hidden" name="igstamnt_actl[]" id="igstamnt_actl" <?php //echo $csgt; ?> class="form-control" >  
+								<td>
+								<select name="cgst[]" class="cgst form-control" <?php echo $igt; ?> onchange="getgValues(),getTcs()" >
+								<option value="">Select</option>
+								<?php 
+								$sqs = mysqli_query($con,"select * from fin_gst_slab where taxtyp='Central' and iotyp='Input' and status='1'") or die(mysqli_error($con));
+								while($rsm = mysqli_fetch_array($sqs))
+								{
+								$intstrate = $rsm['intstrate'];
+								$gstslab = $rsm['gstslab'];
+								?>
+								<option value="<?php echo $intstrate; ?>"><?php echo $gstslab; ?></option>
+								<?php
+								}
+								?>
+								</select>
+								</td>
+								<input type="hidden" name="cgstamnt[]" id="cgstamnt" <?php //echo $igt; ?> class="form-control">
+								<input type="hidden" name="cgstamnt_actl[]" id="cgstamnt_actl" <?php //echo $igt; ?> class="form-control">
+								<td>
+								<select name="sgst[]" class="sgst form-control" <?php echo $igt; ?> onchange="getgValues(),getTcs()" >
+								<option value="">Select</option>
+								<?php 
+								$sqs = mysqli_query($con,"select * from fin_gst_slab where taxtyp='State' and iotyp='Input' and status='1'") or die(mysqli_error($con));
+								while($rsm = mysqli_fetch_array($sqs))
+								{
+								$intstrate = $rsm['intstrate'];
+								$gstslab = $rsm['gstslab'];
+								?>
+								<option value="<?php echo $intstrate; ?>"><?php echo $gstslab; ?></option>
+								<?php
+								}
+								?>
+								</select>
+								</td>
+								<input type="hidden" name="sgstamnt[]" id="sgstamnt" <?php //echo $igt; ?> class="form-control" >
+								<input type="hidden" name="sgstamnt_actl[]" id="sgstamnt_actl" <?php //echo $igt; ?> class="form-control" >
+								<td><input type="text" name="gstamnt[]" id="gstamnt" class="form-control" style="pointer-events:none;" readonly></td>
+								<input type="hidden" name="gstamnt_actl[]" id="gstamnt_actl" class="form-control" style="pointer-events:none;" readonly>
+								<td><input type="text" name="totalamnt[]" id="totalamnt<?php echo $i; ?>" class="form-control" style="pointer-events:none;" readonly></td>
+								
+								<input type="hidden" name="totalamntss[]" id="totalamntss<?php echo $i; ?>" class="form-control" style="pointer-events:none;">
+								<td>
+								</td>
+								</tr>
+	
+
+
+				  				<?php 
+				  
+			
+							}
+	
+				   ?>
+            <input type="hidden" name="totcnt" id="totcnt" value="<?php echo $totcnt; ?>">
+			</table>	  
+			 
+			<table width="100%" class="table table-bordered" border="1">	  	   
+			<tr> 
+		    <td>
+			<div class="row">
+
+			<div class="form-group">
+				<label for="istcs" class="col-sm-2 control-label" style="text-align:left;">Is TCS applicable:</label>
+				<div class="col-sm-4" style="padding-right:200px;">
+					<div class="input-group">
+						<select class="form-control" name="istcs" id="istcs"  >
+							<option value="">---Select---</option> 
+							<option value="1">Yes</option>
+							<option value="0">No</option>
+						</select>
+						<div class="input-group-addon"><i class="ti-user"></i></div>
+					</div>
+				</div>
+				<div class="col-sm-6">
+					<?php 
+					$filpath="../purchase/panel/mrn_acceptance_attachment/";
+					if($mrn_attachment!='' && file_exists($filpath.$mrn_attachment)){
+						?>
+						<input type="hidden" name="voucher_doc" value="<?=$mrn_attachment?>">
+						<label>Attachment : </label> <a href="<?=$filpath.$mrn_attachment?>" target="_blank" style="font-weight: 600;text-decoration: none;color: brown;"> Voucher</a>
+						<?php
+					} ?>
+					
+				</div>			
+			</div>  
+			
+			</div>
+		
+			
+			</td>
+			</tr>	   
+			</table>	
+			
+			<table width="100%" id="tcstable" class="table table-bordered" border="1" style="display:none;">	   
+			<tr> 
+			<td width="30%">
+			<select name="subtypes" id="subtypes" class="form-control select2">
+			<option value="">---Select---</option> 
+			<?php $getbmsqr = mysqli_query($con, "Select id,subtypenm FROM `fin_grouping_subtype`  where `status`='1'"); 
+			while ($fthbms = mysqli_fetch_object($getbmsqr)) 
+			{ 
+			?> 
+			<option value="<?php echo $fthbms->id; ?>"><?php echo $fthbms->subtypenm; ?></option>
+			<?php 
+			} 
+			?> 
+			</select>
+			</td>  
+			
+			
+		
+			
+
+			<td width="30%"> 
+			<input type="text" name="tcsprcnt" id="tcsprcnt" value="1"   class="form-control" onKeyPress="return isNumberKey(event)" onkeyup="getTcs(),getgValues(),getValues()">
+			</td>
+			
+			
+			
+			<td width="30%"> 
+			<input type="text" name="tcstot" id="tcstot"   class="form-control" readonly>
+			</td>
+			</tr>
+			
+			</table>
+			
+			
+			
+                       <table width="100%" class="table table-bordered" border="1">
+							<tr>
+							<td width="30" style="text-align:right;">Total Amount :</td>
+							<td width="20"><div><input type="text" readonly style="text-align: right;" class="form-control" name="amt" id="amt" value="<?php echo $amntt; ?>"><input type="hidden" name="amtm" id="amtm" value="<?php echo $amntt; ?>"></div></td>
+							<td width="30" style="text-align:right;">Grand Total :</td>
+							<td width="20"><div><input type="text" readonly style="text-align: right;" class="form-control" name="tam" id="tam" value="<?php echo $totalamnts; ?>"><input type="hidden" name="tammm" id="tammm" value="<?php echo $totalamnts; ?>"><input type="hidden" name="tamps" id="tamps"></div></td>
+							</tr>
+							</table>
+							
+
+
+	
+          </div>
+		  
+
+          </div>
+		  
+	 		<div class="col-lg-12"> 
+          <div class="form-group">
+           <table width="100%" class="table table-bordered " border="1">
+			<tr style="background-color:#A5918C;">
+			<th width="20%" style="text-align:center;"></th>
+			<th width="20%" style="text-align:center;" >Value</th>
+			<th width="20%" style="text-align:center;" >GST</th>
+			<th width="20%" style="text-align:center;display:none;" class="choice">TCS</th>
+			<th width="20%" style="text-align:center;" >Total</th>  
+			</tr>
+	
+	
+			<tr>
+			
+			<td style="text-align:center;"><b>Billed</b></td>
+			<td style="text-align:center;"><span id="amtms"></span><input type="hidden" name="amtms" id="amtms"></td>
+			<td style="text-align:center;"><span id="qtyact_gst"><input type="hidden" name="qtyact_gst" id="qtyact_gst"></span></td>
+			<td style="text-align:center;display:none;" class="choice"><span id="actl_tcs"><input type="hidden" name="actl_tcs" id="actl_tcs"></span></td>
+			<td style="text-align:center;"><span id="bilact_tot_act"><input type="hidden" name="bilact_tot_act" id="bilact_tot_act"></span></td>
+			</tr>
+			
+			<tr>
+			  <td style="text-align:center;"><b>Actual</b></td>
+			<td style="text-align:center;"><span id="bld_val"><input type="hidden" name="bld_val" id="bld_val"></span></td>
+			<td style="text-align:center;"><span id="bilact_gst"><input type="hidden" name="bilact_gst" id="bilact_gst"></span></td>			
+			<td style="text-align:center;display:none;" class="choice"><span id="bilact_tcs"><input type="hidden" name="bilact_tcs" id="bilact_tcs"></span></td>
+			<td style="text-align:center;"><span id="bilact_tot"><input type="hidden" name="bilact_tot" id="bilact_gst"></span></td>
+			
+			</tr> 
+			
+				
+			
+			<tr> 
+			<td style="text-align:center;"><b>Difference</b></td> 
+			<td style="text-align:center;"><span id="diffr"><input type="hidden" name="diffr" id="diffr"></span></td>
+			<td style="text-align:center;"><span id="diffr_gst"><input type="hidden" name="diffr_gst" id="diffr_gst"></span></td>			
+			
+			<td style="text-align:center;display:none;" class="choice"><span id="diffr_tcs"><input type="hidden" name="diffr_tcs" id="diffr_tcs"></span></td>
+			
+			<td style="text-align:center;"><span id="diffr_gst_tot"><input type="hidden" name="diffr_gst_tot" id="diffr_gst_tot"></span></td>
+			
+			
+			</tr>
+			</table>
+           </div>
+         </div>	
+		 
+
+		 <div class="col-lg-12">
+          <div class="form-group">
+           <label for="dispdt">Remarks</label>
+      		<textarea name="descpu" id="descpu" rows="2" class="form-control" style="resize: none;" ></textarea>
+           </div>
+         </div>
+		  
+		  
+		  
+		  	<div class="row" style="margin: auto;">
+				<div class="col-lg-11">
+					<div class="form-group" id="errorDiv" style="display:none;margin-top:20px;" align="right">
+						<strong id="errorMsg" style="color:red;font-size: 14px;"></strong>
+					</div>
+				</div>
+				<div class="col-lg-1">
+					<div class="form-group">
+						<input type="submit" name="save" id="save" value="Submit" onclick="return validateform()"  class="btn btn-success mr-2" style="margin-top: 15px; float: right;font-weight: 600;">
+					</div>
+				</div>
+          	</div>
+		  
+		  
+		  
+	  
+	 
+	  
+	     
+        
+	  </form> 
+	  
+	  
+      </div>
+      <!-- /#page-wrapper -->
+      <?php require_once('../footer.php'); ?>
+      </div>
+      <!-- /#wrapper -->
+
+      <!-- Metis Menu Plugin JavaScript -->
+      <script src="../js/metisMenu.min.js"></script>
+
+      <!-- Custom Theme JavaScript -->
+      <script src="../js/startmin.js"></script>
+
+	<script>
+		$(document).ready(function() {
+			$('.select2').select2();
+
+			// $("#save").click(function() {
+			// 	var descpu1 = $("#descpu").val().trim();
+			// 	if (descpu1 === "") {
+			// 		alert('Please provide the Message !')
+			// 		$("#descpu").css("border", 'red');
+			// 		$('#descpu').css("border", "1px solid red");
+			// 		$('#descpu').focus();
+			// 		return false;
+			// 	} else {
+			// 		return true;
+			// 	}
+
+			// });
+			
+		});
+	</script>
+
+	  <script>
+		$('.select2').select2();
+	        function getValues() {
+            var trnst_dip_qty = 0;
+            var trnst_ordr_qty = 0;
+            var rate = 0;
+          
+            
+            var obj = document.getElementsByTagName("input");
+            
+            for(var i=0; i<obj.length; i++) {
+				
+				
+              if(obj[i].name == "trnst_ordr_qty[]"){ 
+                var trnst_ordr_qty = obj[i].value;
+              }   
+			  
+			  if(obj[i].name == "trnst_dip_qty[]"){ 
+                var trnst_dip_qty = obj[i].value;
+              }
+
+              if(obj[i].name == "rt[]"){
+                var rate = obj[i].value;
+              }  
+
+              if(obj[i].name == "amnt[]") {
+                if(trnst_ordr_qty > 0 && rate > 0){
+                  obj[i].value = (trnst_ordr_qty * rate).toFixed(2);
+                }
+                else{
+                  obj[i].value = 0;
+                }
+              }  
+			  
+			  if(obj[i].name == "amntss[]") {
+                if(trnst_dip_qty > 0 && rate > 0){
+                  obj[i].value = (trnst_dip_qty * rate).toFixed(2);
+                }
+                else{
+                  obj[i].value = 0;
+                }
+              }
+			  
+  
+            }
+			
+			getgValues();
+			
+          }  
+		  
+		  
+		  
+		  
+		  
+	
+		  //bilact_tcs actl_tcs  diffr_tcs
+		  function getgValues(){
+			  
+			var igsts = 0;
+            var cgsts = 0;
+            var sgsts = 0;
+            var amnts = 0;
+            var totalamnt = 0;
+            var igstamnts = 0;
+            var cgstamnts = 0;
+            var sgstamnts = 0;
+            var valls = 0;
+            var vallsq = 0;
+            var totamt = 0;
+            var totamt_ss = 0;
+            var totamts = 0;
+            var totamtsm = 0;
+            var totamts_bill = 0;
+            var qtyactgst = 0;
+            var qtyactgst_actl = 0;
+            var tcstot = 0;
+            var totalamnt = 0;
+            var totalamnts = 0;
+            var aaa = 0;
+            var bbb = 0;
+     
+
+            var tcsprcnt = document.getElementById('tcsprcnt').value;
+            var tcstot = document.getElementById('tcstot').value;
+            
+            var obj = document.getElementsByTagName("*");
+
+            for(var i=0; i<obj.length; i++) {
+				
+       		   if(obj[i].name == "amnt[]"){ 
+                var amnts = obj[i].value;
+				totamts  = (parseFloat(totamts) + parseFloat(amnts)).toFixed(2);   
+				totamtsm  = (parseFloat(totamtsm) + parseFloat(amnts)).toFixed(2);   
+				//var actl_tcsss  = (parseFloat(totamtsm) * parseFloat(tcsprcnt))/100;   
+				//var actl_tcss  = parseFloat(actl_tcsss).toFixed(2);   
+              }
+			  
+			  if(obj[i].name == "amntss[]"){ 
+                var amntss = obj[i].value;
+				totamts_bill  = (parseFloat(totamts_bill) + parseFloat(amntss)).toFixed(2);  
+                //var bilact_tcsss  = (parseFloat(totamts_bill) * parseFloat(tcsprcnt))/100; 
+				//var bilact_tcss  = parseFloat(bilact_tcsss).toFixed(2); 			
+              }	 
+			  
+			  
+			   if(obj[i].name == "totalamnt[]"){ 
+                var aa = obj[i].value;
+				aaa  = (parseFloat(aaa) + parseFloat(aa)).toFixed(5);    
+				var actl_tcsss  = (parseFloat(aaa) * parseFloat(tcsprcnt))/100;   
+				var actl_tcss  = parseFloat(actl_tcsss).toFixed(5);   
+              }
+			  
+			  if(obj[i].name == "totalamntss[]"){ 
+                var bb = obj[i].value;
+				bbb  = (parseFloat(bbb) + parseFloat(bb)).toFixed(5);  
+                var bilact_tcsss  = (parseFloat(bbb) * parseFloat(tcsprcnt))/100; 
+				var bilact_tcss  = parseFloat(bilact_tcsss).toFixed(5); 			
+              } 
+			  
+			  if(obj[i].name == "igst[]"){ 
+                var igsts = obj[i].value;  
+              }
+			  
+			  if(obj[i].name == "cgst[]"){ 
+              var cgsts = obj[i].value;  
+              }
+			  
+			  if(obj[i].name == "sgst[]"){ 
+              var sgsts = obj[i].value;  
+              }
+			  
+		
+
+			  if(obj[i].name == "igstamnt[]") {
+				  
+                if(igsts > 0 && amnts > 0){
+					
+					
+                   var vall = (amnts * igsts)/100;
+				  
+                   obj[i].value = vall.toFixed(2);
+				    
+                }
+                else{
+                  obj[i].value = 0;
+                }
+              }  
+			  
+			  
+			  if(obj[i].name == "igstamnt_actl[]") {
+				  
+                if(igsts > 0 && amntss > 0){
+					
+					
+                   var vall = (amntss * igsts)/100;
+				  
+                   obj[i].value = vall.toFixed(2);
+				    
+                }
+                else{
+                  obj[i].value = 0;
+                }
+              }
+			  
+			  if(obj[i].name == "cgstamnt[]") {
+				  
+                if(cgsts > 0 && amnts > 0){
+					
+					
+                   var vall = (amnts * cgsts)/100;
+                   //var vallrr = (amnts * cgsts)/100;
+				  
+                   obj[i].value = vall.toFixed(2);
+				    
+                }
+                else{
+                  obj[i].value = 0;
+                }
+              } 
+			  
+			  
+			  if(obj[i].name == "cgstamnt_actl[]") {
+				  
+                if(cgsts > 0 && amntss > 0){
+					
+					
+                   var vall = (amntss * cgsts)/100;
+				  
+                   obj[i].value = vall.toFixed(2);
+				    
+                }
+                else{
+                  obj[i].value = 0;
+                }
+              }
+			  
+			  if(obj[i].name == "sgstamnt[]") {
+				  
+                if(sgsts > 0 && amnts > 0){
+					
+					
+                   var vall = (amnts * sgsts)/100;
+				  
+                   obj[i].value = vall.toFixed(2);
+				   
+                }
+                else{
+                  obj[i].value = 0;
+                }
+              }  
+			  
+			  if(obj[i].name == "sgstamnt_actl[]") {
+				  
+                if(sgsts > 0 && amntss > 0){
+					
+					
+                   var vall = (amntss * sgsts)/100;
+				  
+                   obj[i].value = vall.toFixed(2);
+				   
+                }
+                else{
+                  obj[i].value = 0;
+                }
+              }
+			  
+	          if(obj[i].name == "igstamnt[]"){ 
+              var igstamnts = obj[i].value;  
+              }
+			  
+			  if(obj[i].name == "igstamnt_actl[]"){ 
+              var igstamnts_actl = obj[i].value;  
+              }
+			  
+			  if(obj[i].name == "cgstamnt[]"){ 
+              var cgstamnts = obj[i].value;  
+              }
+			  
+			  if(obj[i].name == "cgstamnt_actl[]"){ 
+              var cgstamnts_actl = obj[i].value;  
+              }
+			  
+			  if(obj[i].name == "sgstamnt[]"){ 
+              var sgstamnts = obj[i].value;  
+              }  
+			  
+			  if(obj[i].name == "sgstamnt_actl[]"){ 
+              var sgstamnts_actl = obj[i].value;  
+              } 
+			  
+			   if(obj[i].name == "gstamnt[]") {
+
+				  obj[i].value = 0;
+
+                  var vallsq = (parseFloat(igstamnts) + parseFloat(cgstamnts) + parseFloat(sgstamnts)).toFixed(2);
+				  
+				  var vallsq_actl = (parseFloat(igstamnts_actl) + parseFloat(cgstamnts_actl) + parseFloat(sgstamnts_actl)).toFixed(2);
+
+                   obj[i].value = vallsq;
+				   
+				   qtyactgst = (qtyactgst + parseFloat(vallsq));
+				   qtyactgst_actl = (qtyactgst_actl + parseFloat(vallsq_actl));
+              
+			  }
+			  
+			  
+			  if(obj[i].name == "gstamnt_actl[]") {
+
+				  obj[i].value = 0;
+
+				  var vallsq_actl = (parseFloat(igstamnts_actl) + parseFloat(cgstamnts_actl) + parseFloat(sgstamnts_actl)).toFixed(2);
+
+                   obj[i].value = vallsq_actl;
+				   
+			  }
+			  
+			 
+			  
+			    
+	
+               	  
+				  if(obj[i].name == "totalamnt[]") {
+
+				  obj[i].value = 0;
+
+                  var valls = (parseFloat(amnts) + parseFloat(igstamnts) + parseFloat(cgstamnts) + parseFloat(sgstamnts)).toFixed(3);
+				
+                   obj[i].value = valls;
+				   totamt  = (parseFloat(totamt) + parseFloat(valls)).toFixed(3);
+			     }
+				 
+				 
+				  if(obj[i].name == "totalamntss[]") {
+
+				  obj[i].value = 0;
+
+                  var valls_ss = (parseFloat(amntss) + parseFloat(igstamnts_actl) + parseFloat(cgstamnts_actl) + parseFloat(sgstamnts_actl)).toFixed(2); 
+				
+                   obj[i].value = valls_ss;
+				   totamt_ss  = (parseFloat(totamt_ss) + parseFloat(valls_ss)).toFixed(2);
+			     }
+				 
+				 
+			
+				 
+            }
+
+				   document.getElementById('amt').value  = totamts; 
+				   document.getElementById('qtyact_gst').innerHTML  = qtyactgst.toFixed(2); 
+				   //document.getElementById('qtyact_gst').value  = qtyactgst.toFixed(2); 
+				   document.getElementById('bilact_gst').innerHTML  = qtyactgst_actl.toFixed(2);  
+			       //document.getElementById('tam').value  = parseFloat(totamt + tcstot).toFixed(2); 
+			       document.getElementById('tam').value  = totamt; 
+			       document.getElementById('tamps').value  = totamt; 
+			       document.getElementById('bld_val').innerHTML  = totamts_bill; 
+			       //document.getElementById('bld_val').value  = totamts_bill; 
+				   document.getElementById('amtms').innerHTML  = totamtsm; 
+				   document.getElementById('amtms').value  = totamtsm; 
+				  // document.getElementById('bilact_tcs').innerHTML  = bilact_tcss; 
+				   //document.getElementById('actl_tcs').innerHTML  = actl_tcss; 
+				   //document.getElementById('diffr_tcs').innerHTML  =(parseFloat(bilact_tcss) - parseFloat(actl_tcss)).toFixed(2); 
+				   document.getElementById('diffr').innerHTML  = (totamtsm - totamts_bill).toFixed(2); 
+				   document.getElementById('diffr').value  = (totamtsm - totamts_bill).toFixed(2); 
+
+				   document.getElementById('diffr_gst').innerHTML  = (parseFloat(qtyactgst) - parseFloat(qtyactgst_actl)).toFixed(2);
+				   
+				   document.getElementById('diffr_gst').value  = (parseFloat(qtyactgst) - parseFloat(qtyactgst_actl)).toFixed(2);
+				 
+					  //document.getElementById('bilact_tot').innerHTML  =(parseFloat(totamts_bill) + parseFloat(qtyactgst_actl) + parseFloat(bilact_tcss)).toFixed(2);
+					  
+					  document.getElementById('bilact_tot').innerHTML  =(parseFloat(totamts_bill) + parseFloat(qtyactgst_actl)).toFixed(2); 
+					  
+					  document.getElementById('bilact_tot').value  =(parseFloat(totamts_bill) + parseFloat(qtyactgst_actl)).toFixed(2); 
+					  
+				         
+					  
+					  document.getElementById('bilact_tot_act').innerHTML  =(parseFloat(totamtsm) + parseFloat(qtyactgst)).toFixed(4);
+					
+					  
+			
+				   
+				   
+			
+				   
+				   document.getElementById('diffr_gst_tot').innerHTML  = ((parseFloat(totamts_bill) + parseFloat(qtyactgst_actl)) - (parseFloat(totamtsm) + parseFloat(qtyactgst))).toFixed(2);
+				   
+				   
+				   
+          }
+		  
+		  	 function getTcs() 
+			  {
+			  var amnt = 0;
+              var amntss = 0;
+			  var ordqty = 0;
+			  var vlls = 0;
+			  var vlls_kk = 0;
+			  var vallls = 0;
+			  var vlls_kks = 0;
+			  var totalamntss = 0; 
+			  var tcsprcnt = 0;
+				  
+			  	  
+			  var tam = document.getElementById('tam').value;
+			  var bld_val = document.getElementById('bld_val').innerHTML;
+			  var bilact_gst = document.getElementById('bilact_gst').innerHTML;
+			  var qtyact_gst = document.getElementById('qtyact_gst').innerHTML;
+			  var amtms = document.getElementById('amtms').innerHTML;
+			  var totcnt = document.getElementById('totcnt').value;
+			  tcsprcnt = document.getElementById('tcsprcnt').value;
+			  var vvw = document.getElementById('istcs').value;
+			  var bilact_tot = document.getElementById('bilact_tot').value;
+			  var bilact_tcs = document.getElementById('bilact_tcs').value;
+
+		
+			  
+			  for(var i =0; i<= totcnt; i++)
+			  { 
+			      
+				  //var amnt = document.getElementById('amnt'+i).value;
+				  amnt = document.getElementById('totalamnt'+i).value;
+				  totalamntss = document.getElementById('totalamntss'+i).value; 
+				  //var amntss = document.getElementById('totalamntss'+i).value; 
+                  //ordqty = parseFloat(ordqty) + parseFloat(amntss);
+				  vlls = ((amnt) * tcsprcnt)/100;   
+				  vlls_kk = ((totalamntss) * tcsprcnt)/100;   
+				  vallls = parseFloat(vallls) + parseFloat(vlls);
+				  vlls_kks = parseFloat(vlls_kks) + parseFloat(vlls_kk);
+				  document.getElementById('tcstot').value  = (vallls).toFixed(2);
+				 //document.getElementById('actl_tcs').innerHTML  = actl_tcss;
+				  document.getElementById('actl_tcs').innerHTML  = (vallls).toFixed(3);
+				  
+				  document.getElementById('bilact_tcs').innerHTML  = (vlls_kks).toFixed(3);
+				  //document.getElementById('bilact_tcs').value  = (vlls_kks).toFixed(3);
+				  document.getElementById('diffr_tcs').innerHTML  =(parseFloat(vallls) - parseFloat(vlls_kks)).toFixed(2);
+				  document.getElementById('diffr_tcs').value  =(parseFloat(vallls) - parseFloat(vlls_kks)).toFixed(2);
+
+               			  
+				 
+				  if(vvw == 1)
+				  {
+				document.getElementById('tam').value =  (parseFloat(amtms) + parseFloat(qtyact_gst) + parseFloat(vallls)).toFixed(4);
+					
+					//document.getElementById('bilact_tot').innerHTML = (parseFloat(bilact_tot) + parseFloat(bilact_tcs)).toFixed(2);  
+					
+					document.getElementById('bilact_tot_act').innerHTML  =(parseFloat(amtms) + parseFloat(vallls) + parseFloat(qtyact_gst)).toFixed(3); 
+
+					
+					document.getElementById('bilact_tot').innerHTML  =(parseFloat(bld_val) + parseFloat(vlls_kks) + parseFloat(bilact_gst)).toFixed(3); 
+					
+					
+					 document.getElementById('diffr_gst_tot').innerHTML  = ((document.getElementById('bilact_tot_act').innerHTML) - (document.getElementById('bilact_tot').innerHTML)).toFixed(2);
+					
+					
+					
+					
+				  }
+				  else
+				  {
+					 document.getElementById('tam').value =  (parseFloat(amtms) + parseFloat(qtyact_gst)).toFixed(3);  
+					 
+					 document.getElementById('bilact_tot_act').innerHTML  =(parseFloat(amtms) + parseFloat(qtyact_gst)).toFixed(3);
+
+					document.getElementById('bilact_tot').innerHTML  =(parseFloat(bld_val) + parseFloat(bilact_gst)).toFixed(3); 
+					
+					document.getElementById('diffr_gst_tot').innerHTML  = ((document.getElementById('bilact_tot_act').innerHTML) - (document.getElementById('bilact_tot').innerHTML)).toFixed(2);
+					
+					
+				  } 
+			  }
+			   
+			  
+
+          }
+		  
+	
+	  </script>
+
+    </body>
+</html>

@@ -1,0 +1,43 @@
+.toggles {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    background: #efefef;
+    min-width: 200px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    right: 0;
+    box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.1);
+    }
+    .dropdown_table1{
+    right: 0;
+    padding: 0;
+    box-shadow: unset;
+    border: unset;
+    top: 60px;
+    position: absolute;
+    z-index: 9999;
+    display: none;
+    }   
+    .dropdown_table1.open{
+    display:block;
+    }
+    #listing_tableID th,
+    #listing_tableID td {
+    display: none;
+    }
+    #listing_tableID th.actv,
+    #listing_tableID td.actv {
+    display: table-cell;
+    }
+     .dataTables_wrapper .dataTables_paginate .paginate_button {
+    box-sizing: border-box;
+    display: inline-block;
+    min-width: 1.5em;
+    padding:0px !important;
+    margin-left: 2px;
+    text-align: center;
+    cursor: pointer;
+    color: #333 !important;
+    border: 1px solid transparent;
+    border-radius: 2px;

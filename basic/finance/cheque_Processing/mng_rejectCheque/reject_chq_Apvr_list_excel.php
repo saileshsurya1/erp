@@ -1,0 +1,278 @@
+<?php 
+    ob_start();
+    $action = $_REQUEST['action'];
+    $filename = "Reject_Cheque_Approval_List.csv";
+    
+    header("Content-Description: File Transfer");
+    header("Content-Disposition: attachment; filename=$filename");
+    header("Content-Type: application/csv");
+    header("Pragma: no-cache");
+    header("Expires: 0");
+
+    require_once('../../../auth.php');
+    require_once('../../../config.php'); 
+    include_once('../../../approvalmatrixfunction.php');
+
+    error_reporting(E_ALL);
+    $output = fopen('php://output', 'w');
+
+    //--25.09.2026  Puja
+    //- status with
+    $main_id_name      = "id";
+    $histrytable       = "chq_rejectdtls_history"; //- history table 
+    $history_fornid    = "chq_reject_id";
+    $histry_apvlid     = "aprvr_id"; //= history table aproval_status by id
+    $histry_act_status = 'approval_status'; //= history table where aproval_status status store
+    $histry_remrk      = "remarks"; //history table 
+    $stagenocol        = "history_stage_no"; //- history table stage no
+
+    $history_action_date= "updated_on"; //- history table create date column name
+    
+    $maintable       = 'chq_rejectdtls';
+    $maintbl_status  = 'apvlstatus'; //--main table where aproval_status status store
+    $maintbl_stage   = 'stage_no';   //--main table where stage_no store
+    $group_id_nm     = "group_id";  //- history table column name
+
+    $lineData = ["Sl. No.", "Organisation", "Bank Name", "Account Number", "Cheque Book Number", "Issue Date","Cheque Number", "Total Cheque", "1st Cheque No.", "Last Cheque No.", "Created By", "Created Date", "Status", "Approval Status Details", "Stage Remark"];
+    fputcsv($output, $lineData);
+
+
+    if ($action == "list_dtls" ){
+        //print_r($_REQUEST); exit();
+        $sessionid    = $_SESSION['ERP_SESS_ID'];
+        $wherecon     = "";
+        $wherecon1    = "";
+        $edit_html    = '';
+        $all_data_arr = array();
+        
+        $menuid       = $_REQUEST['menuid'];
+        $orgId        = $_REQUEST['orgId'];
+        $bnkId        = $_REQUEST['bnkId'];
+        $acuntNo      = $_REQUEST['acuntNo'];
+        $chq_bkNo     = $_REQUEST['chq_bkNo'];
+        $chqNo        = $_REQUEST['chqNo'];
+        $total_chq    = $_REQUEST['total_chq'];
+        $first_chq    = $_REQUEST['first_chq'];
+        $lst_chqNo    = $_REQUEST['lst_chqNo'];
+        $createdId    = $_REQUEST['createdId'];
+        $from_dt      = $_REQUEST['from_dt'];
+        $to_dt        = $_REQUEST['to_dt'];
+        $sts          = $_REQUEST['sts'];
+        $searchall    = trim($_REQUEST['searchall']);
+        $tab_listdata =  $_REQUEST['tab_listdata'];
+
+        //--Organisation
+        if ($orgId != ""){
+            $wherecon .= "AND x.orgnm='$orgId' ";
+        }
+        //--Bank Name
+        if ($bnkId != ""){
+            $wherecon .= "AND x.`bankname`='$bnkId' ";
+        }
+        //-- Account Number
+        if ($acuntNo != ""){
+            $wherecon .= "AND x.`bank_acno`='$acuntNo' ";
+        } 
+        //--Cheque Book Number 
+        if ($chq_bkNo != ""){
+            $wherecon .= "AND x.`chqbk_no`='$chq_bkNo' ";
+        }
+        //--Cheque Number 
+        if ($chqNo != ""){
+            $wherecon .= "AND x.`chq_no`='$chqNo' ";
+        } 
+        //--Total Cheque	
+        if ($total_chq != "") {  
+            $wherecon .= " AND x.`leaf_no` = '$total_chq' ";
+        }
+        //--1st Cheque Number
+        if ($first_chq != ""){
+            $wherecon .= "AND x.chqkno_1st='$first_chq' ";
+        }
+        //--Last Cheque Number
+        if ($lst_chqNo != ""){
+            $wherecon .= "AND x.lstchqno='$lst_chqNo' ";
+        }
+        //--craeted by 
+        if ($createdId != ""){
+            $wherecon .= "AND x.`createdby`='$createdId' ";
+        }
+        //-status
+        if($sts !=''){
+            if($sts =='0'){
+                $wherecon .= " AND x.apvlstatus IN ('0','2')";
+            }else{
+                $wherecon .= " AND x.apvlstatus='".$sts."'";
+            }
+              
+        }
+
+        if($from_dt !='' && $to_dt !=''){
+            $fdt = date('Y-m-d', strtotime($from_dt));
+            $tdt = date('Y-m-d', strtotime($to_dt));
+            $wherecon .= " AND ( (date(x.`create_on`) BETWEEN '".$fdt."' AND '".$tdt."') OR (x.`issudate` BETWEEN '".$fdt."' AND '".$tdt."') )";  
+        }
+        //- for all search
+        if ($searchall != '') {
+            $possible_formats = ['d/m/Y', 'd-m-Y', 'Y-m-d', 'Y/m/d'];
+            $is_date = false;
+            foreach ($possible_formats as $format) {
+                $date = DateTime::createFromFormat($format, $searchall);
+                if ($date !== false) {
+                    // Successfully parsed the date
+                    $searchall1 = $date->format('Y-m-d');
+                    $wherecon .= " AND ( (date(x.create_on) = '" . $searchall1 . "')  OR (x.issudate = '" . $searchall1 . "') )";
+                    $is_date = true;
+                    break;
+                }
+            }
+            if (!$is_date) {
+                $wherecon .= " AND (
+                    o.`organisation` LIKE '%$searchall%' OR 
+                    a.`bankname` LIKE '%$searchall%' OR
+                    b.accnum LIKE '%$searchall%' OR 
+                    cbk.`chkbk_no` LIKE '%$searchall%' OR 
+                    m.fullname LIKE '%$searchall%' OR
+                    cbkN.`no_ofchq` LIKE '%$searchall%' OR
+                    x.`leaf_no` LIKE '%$searchall%' OR
+                    x.chqkno_1st LIKE '%$searchall%' OR
+                    x.lstchqno LIKE '%$searchall%' OR
+                    (x.apvlstatus IN ('0', '2') AND 'Pending' LIKE '%$searchall%') OR 
+                    (x.apvlstatus = '1' AND 'Approved' LIKE '%$searchall%') OR 
+                    (x.apvlstatus = '3' AND 'Recheck' LIKE '%$searchall%') OR 
+                    (x.apvlstatus = '6' AND 'Reject' LIKE '%$searchall%') OR 
+                    (x.apvlstatus = '4' AND 'Hold' LIKE '%$searchall%') 
+                    
+                )";
+            }
+        }
+        if($tab_listdata =="hold_tab"){
+        
+            $wherecon1 .=" AND x.`apvlstatus` ='4' AND x.`aprovalby`='$sessionid' ";
+    
+        }else{
+            $sql = "select s.id as mainparentid,s.menu_id as menuid,m.id as detailstableid,m.is_parallel,m.stage_no as stage_no,d.id as employeetableid,d.emp_id as employeeid,m.min_amt,m.max_amt from module_approval_matrix s right join module_approval_matrix_details m on s.id = m.parent_id inner join module_approval_employee_details d on d.parent_id = m.id where s.menu_id = '" . $menuid . "' AND d.emp_id = '" . $sessionid . "'";
+            $res = mysqli_query($con, $sql);
+            $stage_details = mysqli_fetch_object($res);
+            $stage_no = $stage_details->stage_no;
+            $prllel_id = $stage_details->is_parallel;
+            $min_amnt = $stage_details->min_amt;
+            $max_amnt = $stage_details->max_amt;
+            $totalapprovalstage =  getTotalapprovalstage($con, $menuid,$min_amnt,$max_amnt);
+
+            if ($stage_no == 0) {
+            
+            if($prllel_id == '1'){
+                $stagevalue = $totalapprovalstage - 1;
+                $wherecon1 .=" AND x.`apvlstatus` IN ('0','2') AND (x.stage_no = '" . $stagevalue . "' OR x.stage_no < '" . $stagevalue . "')";
+            }else{
+                $wherecon1 .=" AND x.`apvlstatus` IN ('0','2') ";
+            }
+
+            
+            } else {  
+                if($prllel_id == '1'){
+                    $stagevalue = $stage_no - 1;
+                    $stageval = $totalapprovalstage - 1;
+                    // $wherecon1 .=" AND x.`approvestatus` IN ('0','2') AND (x.stage_no = '" . $stagevalue . "' OR x.stage_no = '" . $stageval . "')";
+                    $wherecon1 .=" AND x.`apvlstatus` IN ('0','2') ";
+                }else{
+                    
+                    $wherecon1 .=" AND x.`apvlstatus` IN ('0','2') ";
+                }       
+            }
+        }
+
+        $test = "SELECT x.*,a.`bankname`,m.`fullname` AS createdbyNm, o.`organisation` AS orgName, b.accnum, cbk.`chkbk_no`,cbkN.no_ofchq AS cheque_Number FROM `chq_rejectdtls` x
+        LEFT JOIN `fin_bankname` a ON x.`bankname`=a.`id`
+        LEFT JOIN `mstr_emp` m ON x.`createdby`=m.`id`
+        LEFT JOIN `prj_organisation` o ON x.`orgnm`=o.`id`
+        LEFT JOIN `chq_bkentry` cbk ON x.`chqbk_no`=cbk.`id`
+        LEFT JOIN `chq_bkno_list` cbkN ON x.`chq_no`=cbkN.`id`
+        LEFT JOIN `fin_bank` b ON x.`bank_acno`=b.`id` WHERE x.`status`='1' $wherecon $wherecon1 ORDER BY x.id DESC";
+
+        $result = mysqli_query($con, $test);
+        if (!$result) {
+            die('SQL Error: ' . mysqli_error($con));
+        }
+        $i = 0;
+        $total_data = mysqli_num_rows($result);
+        if($total_data > 0){
+            while ($fetch = mysqli_fetch_object($result)) {
+                $main_id       = $fetch->id;
+                $orgId         = $fetch->orgnm;
+                $orgName       = $fetch->orgName;
+                $bankname      = $fetch->bankname;
+                $accNum        = $fetch->accnum;
+                $chqbk_no      = $fetch->chkbk_no;
+                $cheque_Number = $fetch->cheque_Number;
+                $totl_chqNo    = $fetch->leaf_no;
+                $chqkno_1st    = $fetch->chqkno_1st;
+                $lstchqno      = $fetch->lstchqno;
+                $issudate      = ($fetch->issudate !='') ? date('d-m-Y',strtotime($fetch->issudate)) :'';
+                
+                $create_on     = ($fetch->create_on != '') ? date('d-m-Y H:i:s', strtotime($fetch->create_on)) : '';
+                $createdbyNm1  = $fetch->createdbyNm;
+                $createdby     = $fetch->createdby;
+                $apvlstatus    = $fetch->apvlstatus;
+                $stage_no      = $fetch->stage_no;
+                $createdbyNm   = strip_tags(getAllemployeedetails($con, $createdby));
+                
+                $prj_id        = '';
+                $subprj_id     = '';
+                $reqamount     = '';
+                $deptid        = getdeptid($con, $createdby); //- department id 
+
+                $where       = "$history_fornid = '$main_id' ORDER BY id DESC LIMIT 1";
+                $group_id    = getDbResult($con, $group_id_nm, $histrytable, $where);
+                
+                if($apvlstatus == '0'){
+                    $stat = 'Request Raised';
+                }else{
+                    $getdata = mysqli_query($con, "SELECT remarks,approval_status FROM `chq_rejectdtls_history` WHERE `chq_reject_id`='$main_id' ORDER BY id DESC LIMIT 1");
+                    if($getdata->num_rows == 0){
+                        $stat = 'Approved';
+                    }else{
+                        $stat = getstatus($con,$histrytable,$history_fornid,$main_id,$histry_remrk,$histry_act_status);
+                    }
+                    
+                }
+
+                if ($apvlstatus == '0' || $apvlstatus == '2') {
+                    $data =  payliststatuswith($con, $menuid, $stage_no, $apvlstatus,$prj_id,$subprj_id, $deptid,$reqamount,$createdby,$histrytable,$history_fornid,$histry_apvlid,$histry_act_status, $main_id_name,$main_id,$stagenocol,$orgId,$group_id_nm,$group_id,$maintable,$maintbl_status,$maintbl_stage); 
+                } else {
+                    $getdata = mysqli_query($con, "SELECT remarks,approval_status FROM `chq_rejectdtls_history` WHERE `chq_reject_id`='$main_id' ORDER BY id DESC LIMIT 1");
+                    if($getdata->num_rows == 0){
+                        $getapvl = mysqli_query($con, "SELECT `fullname` FROM `mstr_emp` WHERE `id`='$fetch->aprovalby'");
+                        $ftch_apvl = mysqli_fetch_object($getapvl);
+                        $data = ' Approved by ' . $ftch_apvl->fullname;
+                    }else{
+                        $data = statuswithother($con, $histrytable, $history_fornid, $main_id, $apvlstatus, $histry_apvlid,$histry_act_status);
+                    }
+                    
+                }
+                
+                $parallel_stageremark = getapprovalremark($con, $menuid, $histrytable, $main_id, $stage_no, $history_fornid,$stagenocol, $histry_act_status, $reqamount);
+                //---get pending ---
+                $approver_dtls = checkbutton($con, $menuid, $stage_no, $apvlstatus, $prj_id, $subprj_id, $deptid, $reqamount, $histrytable, $history_fornid, $main_id, $histry_apvlid, $histry_act_status, $createdby, $stagenocol,$orgId,$group_id_nm,$group_id);
+
+                $approvers_array = explode(",", $approver_dtls);   
+                if($tab_listdata =="hold_tab"){
+                    $slno = $i++;
+                    $lineData = [$i, $orgName, $bankname, $accNum, $chqbk_no, $issudate, $cheque_Number, $totl_chqNo, $chqkno_1st, $lstchqno, $createdbyNm, $create_on, $stat, $data, $parallel_stageremark];
+                    fputcsv($output,$lineData);
+                }else{
+                    if(in_array($sessionid, $approvers_array)){ 
+                        $slno = $i++;
+                        $lineData = [$i, $orgName, $bankname, $accNum, $chqbk_no, $issudate, $cheque_Number, $totl_chqNo, $chqkno_1st, $lstchqno, $createdbyNm, $create_on, $stat, $data, $parallel_stageremark];
+                        fputcsv($output,$lineData);
+                    }
+                }                     
+                
+            }
+        }
+    }
+    fclose($output);
+    ob_end_flush();
+    exit();
+?>

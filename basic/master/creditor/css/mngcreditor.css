@@ -1,0 +1,116 @@
+.toggles {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    background: #efefef;
+    min-width: 200px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    right: 0;
+    box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.1);
+}
+
+.dropdown-menu {
+    right: 0;
+    padding: 0;
+    box-shadow: unset;
+    border: unset;
+    top: 60px;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    box-sizing: border-box;
+    display: inline-block;
+    min-width: 1.5em;
+    padding: 0px !important;
+    margin-left: 2px;
+    text-align: center;
+    cursor: pointer;
+    color: #333 !important;
+    border: 1px solid transparent;
+    border-radius: 2px;
+}
+
+#tab-info-1 .table-responsive {
+    overflow-x: unset;
+}
+#data_Tbl thead{
+    position: sticky;
+    top: 50px;
+    z-index: 999;
+    background: #f9f9f9;
+}
+#data_Tbl th {
+    white-space: nowrap !important;
+    padding-right: 10px !important;
+}
+
+#tab-info-2 .table-responsive {
+    overflow-x: unset;
+}
+#data_Tbl1 thead{
+    position: sticky;
+    top: 50px;
+    z-index: 999;
+    background: #f9f9f9;
+}
+#data_Tbl1 th {
+    white-space: nowrap !important;
+    padding-right: 10px !important;
+}
+
+#tab-info-3 .table-responsive {
+    overflow-x: unset;
+}
+#data_Tbl2 thead{
+    position: sticky;
+    top: 50px;
+    z-index: 999;
+    background: #f9f9f9;
+}
+#data_Tbl2 th {
+    white-space: nowrap !important;
+    padding-right: 10px !important;
+}
+
+#tab-info-4 .table-responsive {
+    overflow-x: unset;
+}
+#data_Tbl3 thead{
+    position: sticky;
+    top: 50px;
+    z-index: 999;
+    background: #f9f9f9;
+}
+#data_Tbl3 th {
+    white-space: nowrap !important;
+    padding-right: 10px !important;
+}
+
+#tab-info-5 .table-responsive {
+    overflow-x: unset;
+}
+#data_Tbl4 thead{
+    position: sticky;
+    top: 50px;
+    z-index: 999;
+    background: #f9f9f9;
+}
+#data_Tbl4 th {
+    white-space: nowrap !important;
+    padding-right: 10px !important;
+}
+
+#tab-info-6 .table-responsive {
+    overflow-x: unset;
+}
+#data_Tbl5 thead{
+    position: sticky;
+    top: 50px;
+    z-index: 999;
+    background: #f9f9f9;
+}
+#data_Tbl5 th {
+    white-space: nowrap !important;
+    padding-right: 10px !important;
+}

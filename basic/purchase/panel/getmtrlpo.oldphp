@@ -1,0 +1,239 @@
+<?php include("../../config.php");
+
+session_start(); ?>
+
+
+
+<?php 
+  if(isset($_POST['p_id'])){
+    $rid = $_POST['p_id'];
+    $pr = $_POST['pr_id'];
+$ptm_typ = $_POST['ptm_typ'];
+
+if($ptm_typ == 'EPC' || $ptm_typ == 'CORPORATE'){
+    $sql_fetchm = mysqli_query($con,"SELECT y.*,sum(y.`final_qty`)as `all_fnl`,z.`material_name`,z.`id` as matide,x.`reqno` FROM `prj_requisition` x, `prj_requisition_bom` y, `prj_material` z WHERE x.`reqno` = '$rid' AND x.`unique_id` = y.`unique_id` AND z.`status`='1' AND y.`material_name` = z.`id` GROUP BY y.`material_name`");
+
+
+    $j = 1;
+?>
+
+<table class="table table-bordered table-hover table-responsive" id="pr_dtls<?php echo $pr; ?>" style="border: 2px solid grey;">
+    
+
+  
+  <tr>
+    <th>Sl. No</th>
+    <th>Materials</th>
+    <th>Quantity</th>
+    
+  </tr>
+
+  <?php
+      
+    while($show = mysqli_fetch_object($sql_fetchm)){
+  ?>
+
+  <tr>
+    <td><?php echo $j; ?></td>
+    <td>
+       <input type="checkbox" class="form-check-input" id="choose_mat<?php echo $j; ?>" name="choose_mat[]" value=""> <?php echo $show->material_name; ?>
+      <input type="hidden" class="form-control" id="material_id<?php echo $j; ?>" name="material_id[]" value="<?php echo $show->matide; ?>" disabled> 
+        <!-- <input type="hidden" name="unique_id" id="unique_id" value="<?php //echo $random; ?>"> -->
+     
+    <input type="hidden" name="pr_no[]" id="pr_no<?php echo $j; ?>" class="form-control" value="<?php echo $show->reqno; ?>" disabled> 
+  </td>
+      
+
+    <td>
+
+      <input type="text" name="qty_vrtl[]" id="qty_vrtl<?php echo $j; ?>"  class="form-control" value="<?php echo $show->all_fnl; ?>" disabled>
+      
+    </td>
+
+  </tr>
+<script>
+
+$(document).ready(function(){
+     $('#choose_mat<?php echo $j; ?>').click(function() {
+    $('#material_id<?php echo $j; ?>,#pr_no<?php echo $j; ?>,#qty_vrtl<?php echo $j; ?>').attr('disabled', !this.checked);
+
+  });
+       });
+</script>  
+
+
+  <?php $j++; } ?>
+
+  
+</table>
+
+<?php } else if($ptm_typ == 'CMC'){
+
+
+  ?>
+<table class="table table-bordered table-hover table-responsive" id="pr_dtls<?php echo $pr; ?>" style="border: 2px solid grey;">
+    
+
+  
+  <tr>
+    <th>Sl. No</th>
+    <th>Materials</th>
+    <th>Quantity</th>
+    
+  </tr>
+
+  <?php
+      
+$new_qry = mysqli_query($con,"SELECT x.`cmcpr_no`,y.*,SUM(y.`qty`)as `ttl_qty`,z.`material_name`,z.`id` as `matide` FROM  `main_pr_req` x,`main_pr_req_detail` y,`prj_material`z WHERE x.`unique_id` = y.`unique_id` AND x.`cmcpr_no`='$rid' AND y.`material`= z.`id` GROUP BY y.`material` ");
+$j =1;
+    while($show = mysqli_fetch_object($new_qry)){
+  ?>
+
+  <tr>
+    <td><?php echo $j; ?></td>
+    <td>
+       <input type="checkbox" class="form-check-input" id="choose_mat<?php echo $j; ?>" name="choose_mat[]" value=""> <?php echo $show->material_name; ?>
+      <input type="hidden" class="form-control" id="material_id<?php echo $j; ?>" name="material_id[]" value="<?php echo $show->matide; ?>" disabled> 
+
+     
+    <input type="hidden" name="pr_no[]" id="pr_no<?php echo $j; ?>" class="form-control" value="<?php echo $show->cmcpr_no; ?>" disabled> 
+  </td>
+      
+
+    <td>
+
+      <input type="text" name="qty_vrtl[]" id="qty_vrtl<?php echo $j; ?>" class="form-control"  value="<?php echo $show->ttl_qty; ?>" disabled >
+      
+    </td>
+
+  </tr>
+<script>
+
+$(document).ready(function(){
+     $('#choose_mat<?php echo $j; ?>').click(function() {
+    $('#material_id<?php echo $j; ?>,#pr_no<?php echo $j; ?>,#qty_vrtl<?php echo $j; ?>').attr('disabled', !this.checked);
+
+  });
+       });
+</script>  
+
+
+  <?php $j++; } ?>
+
+  
+</table>
+
+
+
+
+<?php } else if($ptm_typ == 'RESCO CMC'){?>
+<table class="table table-bordered table-hover table-responsive" id="pr_dtls<?php echo $pr; ?>" style="border: 2px solid grey;">
+    
+
+  
+  <tr>
+    <th>Sl. No</th>
+    <th>Materials</th>
+    <th>Quantity</th>
+    
+  </tr>
+
+  <?php
+      
+$new_qry = mysqli_query($con,"SELECT x.`rescopr_no`,y.*,SUM(y.`qty`)as`ttl_qty`,z.`material_name`,z.`id` as `matide` FROM  `resco_pr_req` x,`resco_pr_req_details` y,`prj_material`z WHERE x.`unique_id` = y.`unique_id` AND x.`rescopr_no`='$rid' AND y.`material`= z.`id`  GROUP BY y.`material` ");
+
+$j =1;
+    while($show = mysqli_fetch_object($new_qry)){
+  ?>
+
+  <tr>
+    <td><?php echo $j; ?></td>
+    <td>
+       <input type="checkbox" class="form-check-input" id="choose_mat<?php echo $j; ?>" name="choose_mat[]" value=""> <?php echo $show->material_name; ?>
+      <input type="hidden" class="form-control" id="material_id<?php echo $j; ?>" name="material_id[]" value="<?php echo $show->matide; ?>" disabled> 
+
+     
+    <input type="hidden" name="pr_no[]" id="pr_no<?php echo $j; ?>" class="form-control" value="<?php echo $show->rescopr_no; ?>" disabled> 
+  </td>
+      
+
+    <td>
+
+      <input type="text" name="qty_vrtl[]" id="qty_vrtl<?php echo $j; ?>" class="form-control"  value="<?php echo $show->ttl_qty; ?>" disabled >
+      
+    </td>
+
+  </tr>
+<script>
+
+$(document).ready(function(){
+     $('#choose_mat<?php echo $j; ?>').click(function() {
+    $('#material_id<?php echo $j; ?>,#pr_no<?php echo $j; ?>,#qty_vrtl<?php echo $j; ?>').attr('disabled', !this.checked);
+
+  });
+       });
+</script>  
+
+
+  <?php $j++; }?>
+
+  
+</table>
+
+<?php } else if($ptm_typ == 'ASSETS'){?>
+<table class="table table-bordered table-hover table-responsive" id="pr_dtls<?php echo $pr; ?>" style="border: 2px solid grey;">
+    
+
+  
+  <tr>
+    <th>Sl. No</th>
+    <th>Materials</th>
+    <th>Quantity</th>
+    
+  </tr>
+
+  <?php
+      
+$new_qry = mysqli_query($con,"SELECT x.`aset_pr_no`,y.*,SUM(y.`qty`)as`ttl_qty`,z.`name`,z.`prj_matid` as `matide` FROM  `aset_pr` x,`aset_pr_detail` y,`aset_item_creation`z WHERE x.`id` = y.`last_id` AND x.`aset_pr_no`='$rid' AND y.`aset_name`= z.`id`  GROUP BY y.`aset_name` ");
+
+$j =1;
+    while($show = mysqli_fetch_object($new_qry)){
+  ?>
+
+  <tr>
+    <td><?php echo $j; ?></td>
+    <td>
+       <input type="checkbox" class="form-check-input" id="choose_mat<?php echo $j; ?>" name="choose_mat[]" value=""> <?php echo $show->name; ?>
+      <input type="hidden" class="form-control" id="material_id<?php echo $j; ?>" name="material_id[]" value="<?php echo $show->matide; ?>" disabled> 
+
+     
+    <input type="hidden" name="pr_no[]" id="pr_no<?php echo $j; ?>" class="form-control" value="<?php echo $show->aset_pr_no; ?>" disabled> 
+  </td>
+      
+
+    <td>
+
+      <input type="text" name="qty_vrtl[]" id="qty_vrtl<?php echo $j; ?>" class="form-control"  value="<?php echo $show->ttl_qty; ?>" disabled >
+      
+    </td>
+
+  </tr>
+<script>
+
+$(document).ready(function(){
+     $('#choose_mat<?php echo $j; ?>').click(function() {
+    $('#material_id<?php echo $j; ?>,#pr_no<?php echo $j; ?>,#qty_vrtl<?php echo $j; ?>').attr('disabled', !this.checked);
+
+  });
+       });
+</script>  
+
+
+  <?php $j++; }?>
+
+  
+</table>
+
+<?php }} ?>
+
+        

@@ -1,0 +1,190 @@
+-- phpMyAdmin SQL Dump
+-- version 4.8.2
+-- https://www.phpmyadmin.net/
+--
+-- Host: 127.0.0.1
+-- Generation Time: Jun 01, 2024 at 08:07 AM
+-- Server version: 10.1.9-MariaDB
+-- PHP Version: 5.6.37
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+SET AUTOCOMMIT = 0;
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Database: `erp`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `prj_inventory`
+--
+
+CREATE TABLE `prj_inventory` (
+  `id` int(11) NOT NULL,
+  `inventory_name` varchar(200) NOT NULL,
+  `godown_incharge` int(11) NOT NULL,
+  `godown_mngr` int(11) NOT NULL,
+  `godown_keeper` int(11) NOT NULL,
+  `godown_type` int(11) NOT NULL DEFAULT '0',
+  `created_on` datetime NOT NULL,
+  `status` enum('0','1') NOT NULL,
+  `appr_status` int(11) DEFAULT NULL,
+  `stage` int(11) DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=latin1;
+
+--
+-- Dumping data for table `prj_inventory`
+--
+
+INSERT INTO `prj_inventory` (`id`, `inventory_name`, `godown_incharge`, `godown_mngr`, `godown_keeper`, `godown_type`, `created_on`, `status`, `appr_status`, `stage`, `created_by`) VALUES
+(0, 'No Inventory', 0, 0, 0, 0, '2019-12-01 00:00:00', '0', NULL, NULL, NULL),
+(1, 'KATIHAR', 0, 0, 0, 0, '2019-07-25 16:38:36', '0', NULL, NULL, NULL),
+(2, 'PURNIA', 0, 0, 0, 0, '2019-07-25 16:38:44', '0', NULL, NULL, NULL),
+(3, 'KISHANGANJ', 0, 0, 0, 0, '2019-07-25 16:38:49', '0', NULL, NULL, NULL),
+(4, 'ARARIA', 0, 0, 0, 0, '2019-07-25 16:38:55', '0', NULL, NULL, NULL),
+(5, 'JHAJHA, JAMUI', 0, 0, 0, 0, '2019-07-25 16:39:09', '0', NULL, NULL, NULL),
+(6, 'LAKHISARAI', 0, 0, 0, 0, '2019-07-25 16:39:15', '0', NULL, NULL, NULL),
+(7, 'KATIHAR I-120', 0, 0, 0, 0, '2019-07-25 16:54:24', '0', NULL, NULL, NULL),
+(8, 'KATIHAR I-121', 0, 0, 0, 0, '2019-07-25 16:54:31', '0', NULL, NULL, NULL),
+(9, 'KATIHAR I-26', 0, 0, 0, 0, '2019-07-25 16:54:59', '0', NULL, NULL, NULL),
+(10, 'KATIHAR I-74', 0, 0, 0, 0, '2019-07-25 16:55:14', '0', NULL, NULL, NULL),
+(11, 'KATIHAR I-74', 0, 0, 0, 0, '2019-07-25 17:23:54', '0', NULL, NULL, NULL),
+(12, 'KATIHAR I-115', 0, 0, 0, 0, '2019-07-25 17:24:00', '0', NULL, NULL, NULL),
+(13, 'KATIHAR I-120', 0, 0, 0, 0, '2019-07-25 17:24:06', '0', NULL, NULL, NULL),
+(14, 'KATIHAR I-121', 0, 0, 0, 0, '2019-07-25 17:24:16', '0', NULL, NULL, NULL),
+(15, 'KATIHAR I-127', 0, 0, 0, 0, '2019-07-25 17:24:25', '0', NULL, NULL, NULL),
+(16, 'KATIHAR I-128', 0, 0, 0, 0, '2019-07-25 17:24:30', '0', NULL, NULL, NULL),
+(17, 'KATIHAR STORE', 119, 119, 119, 0, '2020-04-28 12:59:56', '1', NULL, NULL, NULL),
+(18, 'PURNEA STORE', 221, 221, 221, 0, '2020-04-28 13:05:51', '1', NULL, NULL, NULL),
+(19, 'MIZORAM STORE', 455, 455, 455, 0, '2020-04-28 13:06:30', '1', NULL, NULL, NULL),
+(20, 'LAKHISARAI SMA-09 STORE', 0, 0, 0, 0, '2020-04-28 13:09:08', '1', NULL, NULL, NULL),
+(21, 'JORHAT, ASSAM STORE', 170, 170, 170, 0, '2020-04-28 13:10:26', '1', NULL, NULL, NULL),
+(22, 'HOJAI, ASSAM 2HP STORE', 64, 64, 64, 0, '2020-04-28 13:10:41', '1', NULL, NULL, NULL),
+(23, 'JORHAT ,ASSAM 3HP STORE', 544, 615, 616, 0, '2020-04-28 13:10:56', '1', NULL, NULL, NULL),
+(24, 'TRIPURA STORE', 66, 66, 249, 0, '2020-04-28 13:11:10', '1', NULL, NULL, NULL),
+(25, 'JAMUI STORE', 315, 315, 315, 0, '2020-04-28 13:11:58', '1', NULL, NULL, NULL),
+(26, 'KISHANGANJ STORE', 0, 0, 0, 0, '2020-04-28 13:12:27', '1', NULL, NULL, NULL),
+(27, 'HATADIH, KEONJHAR STORE', 0, 0, 0, 0, '2020-04-28 13:13:24', '1', NULL, NULL, NULL),
+(28, 'KORAPUT STORE', 0, 0, 0, 0, '2020-04-28 13:13:57', '0', NULL, NULL, NULL),
+(29, 'MALKANGIRI STORE', 0, 0, 0, 0, '2020-04-28 13:14:04', '0', NULL, NULL, NULL),
+(30, 'GANJAM STORE', 0, 0, 0, 0, '2020-04-28 13:14:11', '0', NULL, NULL, NULL),
+(31, 'MADANPUR, BBSR STORE', 0, 0, 0, 0, '2020-04-28 13:14:36', '1', NULL, NULL, NULL),
+(32, 'GANJAM STORE', 0, 0, 0, 0, '2020-04-28 13:14:44', '1', NULL, NULL, NULL),
+(33, 'MALKANGIRI STORE', 0, 0, 0, 0, '2020-04-28 13:14:48', '1', NULL, NULL, NULL),
+(34, 'KORAPUT STORE', 109, 109, 109, 0, '2020-04-28 13:14:53', '1', NULL, NULL, NULL),
+(35, 'Assam PHE Baksa', 170, 170, 170, 0, '2021-01-30 12:57:28', '1', NULL, NULL, NULL),
+(36, 'KATIHAR GODOWN', 119, 119, 119, 0, '2021-04-03 17:09:55', '1', NULL, NULL, NULL),
+(37, 'KOLLAM KERALA', 95, 90, 486, 0, '2021-07-01 13:03:48', '1', NULL, NULL, NULL),
+(38, 'OREDA ( LAXMIPUR)', 109, 109, 109, 0, '2021-08-27 11:31:56', '1', NULL, NULL, NULL),
+(39, 'Bihar CMC', 139, 272, 144, 0, '2021-09-11 13:00:28', '1', NULL, NULL, NULL),
+(40, 'OREDA (RAYAGADA)', 109, 109, 109, 0, '2021-09-11 14:37:30', '1', NULL, NULL, NULL),
+(41, 'KERALA ALAPUZHA', 559, 90, 559, 0, '2021-09-11 14:38:18', '1', NULL, NULL, NULL),
+(42, 'CHHATTISGARH GODOWN', 461, 90, 320, 0, '2021-09-17 16:35:38', '1', NULL, NULL, NULL),
+(43, 'Punjab Store', 163, 90, 163, 0, '2021-11-05 19:23:32', '1', NULL, NULL, NULL),
+(44, 'ALL CMC', 272, 689, 455, 0, '2021-12-03 11:44:42', '1', NULL, NULL, NULL),
+(45, 'BBSR OFC', 55, 55, 55, 0, '2021-12-07 17:05:10', '1', NULL, NULL, NULL),
+(46, 'BONGAIGAON RLY WAGONSHOP', 546, 546, 546, 0, '2022-01-05 17:30:46', '1', NULL, NULL, NULL),
+(47, 'RWSS Gajapati Pkd', 670, 670, 670, 0, '2022-02-02 10:49:25', '1', NULL, NULL, NULL),
+(48, 'RWSS Kendrapada', 74, 74, 74, 0, '2022-02-15 16:13:52', '1', NULL, NULL, NULL),
+(49, 'STP Kaliapani', 636, 90, 109, 0, '2022-04-08 15:33:42', '1', NULL, NULL, NULL),
+(50, 'NBI BBSR', 538, 53, 424, 0, '2022-04-22 11:39:22', '1', NULL, NULL, NULL),
+(51, 'GILOTH FACTORY', 854, 6, 740, 0, '2022-04-22 12:01:55', '1', NULL, NULL, NULL),
+(52, 'ASSAM TINSUKIA STORE', 122, 122, 122, 0, '2022-04-22 12:56:51', '1', NULL, NULL, NULL),
+(53, 'COIMBATORE FACTORY', 563, 562, 563, 0, '2022-05-07 17:54:14', '1', NULL, NULL, NULL),
+(54, 'KERALA KANNUR', 95, 90, 223, 0, '2022-05-20 17:49:57', '1', NULL, NULL, NULL),
+(55, 'KERALA KOTTAYAM', 352, 90, 181, 0, '2022-05-20 17:51:06', '1', NULL, NULL, NULL),
+(56, 'RESCO CMC', 489, 689, 210, 0, '2022-06-06 16:28:59', '1', NULL, NULL, NULL),
+(57, 'RWSS ATHAGARH ODISHA', 670, 90, 670, 0, '2022-06-06 17:22:55', '1', NULL, NULL, NULL),
+(58, 'RWSS BANPUR ODISHA', 543, 543, 543, 0, '2022-06-06 17:23:33', '1', NULL, NULL, NULL),
+(59, 'RESCO CMC', 490, 0, 574, 0, '2022-07-30 11:14:39', '0', NULL, NULL, NULL),
+(60, 'BBSR FACTORY', 315, 315, 776, 0, '2022-08-01 16:43:20', '1', NULL, NULL, NULL),
+(61, 'NBI Third Party', 424, 53, 283, 0, '2022-08-03 12:13:29', '1', NULL, NULL, NULL),
+(62, 'NBI Gurgaon', 424, 283, 288, 0, '2022-08-03 12:13:47', '1', NULL, NULL, NULL),
+(63, 'RWSS Muniguda', 532, 635, 532, 0, '2022-08-06 19:28:47', '1', NULL, NULL, NULL),
+(64, 'RWSS DEOGARH', 583, 636, 90, 0, '2022-08-25 18:02:40', '1', NULL, NULL, NULL),
+(65, 'RWSS ANGUL', 583, 90, 527, 0, '2022-09-02 15:00:18', '1', NULL, NULL, NULL),
+(66, 'ETP ANPARA 30MLD', 541, 541, 541, 197, '2022-09-19 17:28:12', '1', NULL, NULL, NULL),
+(67, 'STP Punjab Store', 629, 90, 163, 0, '2022-09-23 10:57:08', '1', NULL, NULL, NULL),
+(68, 'GURGAON FACTORY', 6, 414, 740, 0, '2022-12-29 19:05:34', '1', NULL, NULL, NULL),
+(69, 'JAMALPUR WORKSHOP', 253, 689, 90, 0, '2023-02-05 16:06:03', '1', NULL, NULL, NULL),
+(70, 'RWSS PHULBANI', 192, 227, 192, 0, '2023-02-22 11:09:57', '1', NULL, NULL, NULL),
+(71, 'GILOTH MFG UNIT', 854, 6, 740, 0, '2023-02-24 13:05:57', '1', NULL, NULL, NULL),
+(72, 'KATIHAR FACTORY', 401, 6, 401, 0, '2023-03-29 13:38:33', '1', NULL, NULL, NULL),
+(73, 'MICADA HARYANA', 124, 90, 602, 0, '2023-03-30 12:48:43', '1', NULL, NULL, NULL),
+(74, 'LILUAH WORKSHOP', 253, 689, 603, 0, '2023-03-30 16:20:30', '1', NULL, NULL, NULL),
+(75, 'ANERT KERALA', 698, 111, 90, 0, '2023-04-27 18:30:50', '1', NULL, NULL, NULL),
+(76, 'RWSS Ramnaguda', 782, 663, 782, 0, '2023-05-01 18:36:21', '1', NULL, NULL, NULL),
+(77, 'TRIPURA CMC', 66, 689, 249, 0, '2023-05-14 15:29:43', '1', NULL, NULL, NULL),
+(78, 'ASSAM CMC', 149, 689, 320, 0, '2023-05-14 15:31:15', '1', NULL, NULL, NULL),
+(79, 'RESCO Bihar CMC', 489, 689, 210, 0, '2023-05-19 19:38:54', '1', NULL, NULL, NULL),
+(80, 'RESCO Assam CMC', 489, 689, 265, 0, '2023-05-19 19:39:36', '1', NULL, NULL, NULL),
+(81, 'RESCO Tripura CMC', 66, 689, 249, 0, '2023-05-19 19:40:21', '1', NULL, NULL, NULL),
+(82, 'KAPURTHALA RAILWAY COACH', 615, 689, 658, 0, '2023-05-24 14:38:56', '1', NULL, NULL, NULL),
+(83, 'RWSS BBSR CMC', 541, 541, 541, 197, '2023-08-17 20:38:00', '1', NULL, NULL, NULL),
+(84, 'CREDA KANKER', 606, 606, 606, 0, '2023-10-05 18:50:18', '1', NULL, NULL, NULL),
+(85, 'HRL HIMACHAL', 260, 711, 260, 0, '2023-10-18 12:29:49', '1', NULL, NULL, NULL),
+(86, 'IOCL DELHI', 663, 663, 663, 0, '2023-10-20 15:40:09', '1', NULL, NULL, NULL),
+(87, 'TREDA PM KUSUM', 66, 66, 66, 0, '2023-11-20 20:39:05', '1', NULL, NULL, NULL),
+(88, 'NCL ETP MP', 657, 657, 657, 0, '2023-12-22 14:33:34', '1', NULL, NULL, NULL),
+(89, 'OREDA PM KUSUM', 543, 109, 543, 0, '2023-12-27 15:04:27', '1', NULL, NULL, NULL),
+(90, 'Ambassa', 66, 122, 434, 0, '2023-12-27 18:49:06', '1', NULL, NULL, NULL),
+(91, 'Udaipur', 88, 66, 88, 0, '2023-12-29 11:01:58', '1', NULL, NULL, NULL),
+(92, 'Daringbadi', 98, 98, 98, 0, '2023-12-29 16:23:14', '1', NULL, NULL, NULL),
+(93, 'Micada Mahendragarh', 710, 564, 710, 0, '2023-12-29 18:56:38', '1', NULL, NULL, NULL),
+(94, 'N.f Railway Mechanical workshop Dibrugarh ', 590, 209, 893, 198, '2023-12-30 10:42:12', '1', NULL, NULL, NULL),
+(95, 'Creda Sukma', 715, 122, 715, 0, '2023-12-30 11:01:41', '1', NULL, NULL, NULL),
+(96, 'Micada Rohtak', 808, 564, 808, 0, '2023-12-30 17:57:22', '1', NULL, NULL, NULL),
+(97, 'Agartala', 66, 122, 66, 197, '2024-01-01 10:49:21', '1', NULL, NULL, NULL),
+(98, 'JANMEJAYA G1', 545, 545, 545, 199, '2024-03-29 16:44:33', '1', NULL, NULL, NULL),
+(99, 'nbzxc', 808, 808, 249, 199, '2024-05-10 10:19:14', '1', NULL, NULL, NULL),
+(100, 'Anpara', 541, 541, 541, 197, '2024-05-23 16:01:28', '1', 2, 1, 541),
+(101, 'ABC STORE', 801, 666, 681, 197, '2024-05-27 10:49:52', '1', 3, 1, 579),
+(102, 'soumitra 1', 684, 678, 809, 198, '2024-05-27 11:41:57', '1', 3, 0, 579),
+(103, 'soumitra 2', 815, 842, 579, 199, '2024-05-27 11:44:49', '1', 3, 1, 579),
+(104, 'soumitra 3', 2, 6, 6, 198, '2024-05-27 11:48:10', '1', 6, 0, 579),
+(105, 'soumitra 4', 6, 2, 6, 197, '2024-05-27 11:51:53', '1', 3, 0, 579),
+(106, 'soumitra 5', 74, 1, 2, 198, '2024-05-27 12:15:01', '1', 2, 1, 579),
+(107, 'soumitra 6', 1, 11, 11, 199, '2024-05-27 12:20:42', '1', 6, 1, 579),
+(108, 'soumitra 7', 49, 110, 115, 198, '2024-05-27 12:21:57', '1', 6, 2, 579),
+(109, 'soumitra 8', 2, 6, 16, 199, '2024-05-27 12:58:56', '1', 0, 0, 579),
+(110, 'soumitra 9', 2, 6, 1, 199, '2024-05-27 14:44:31', '1', 1, 11, 579),
+(111, 'soumitra kumar', 1, 2, 6, 197, '2024-05-27 16:40:03', '1', 0, 0, 579),
+(112, 'gtrety', 17, 23, 14, 198, '2024-05-28 10:58:03', '1', 0, 0, 74),
+(113, '878u67', 2, 6, 6, 199, '2024-05-28 11:23:29', '1', 0, 0, 74);
+
+--
+-- Indexes for dumped tables
+--
+
+--
+-- Indexes for table `prj_inventory`
+--
+ALTER TABLE `prj_inventory`
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `prj_inventory_id` (`id`),
+  ADD KEY `prj_inventory_godown_incharge` (`godown_incharge`);
+
+--
+-- AUTO_INCREMENT for dumped tables
+--
+
+--
+-- AUTO_INCREMENT for table `prj_inventory`
+--
+ALTER TABLE `prj_inventory`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=114;
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;

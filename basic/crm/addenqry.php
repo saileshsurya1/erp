@@ -1,0 +1,572 @@
+<?php require_once('../auth.php'); ?>
+<?php require_once('../authadmin.php');?>
+<?php require_once('../config.php'); ?>
+
+<?php
+if(isset($_POST['enquiryinf'])){
+
+
+    $createdby_id = $_SESSION['ERP_SESS_ID'];
+    $custmr_name = mysqli_real_escape_string($con, $_POST['custmr_name']);
+    $email_id = mysqli_real_escape_string($con, $_POST['email_id']);
+    $state_id = $_POST['state_id'];
+    $district_id = $_POST['district_id'];
+    $mob_no = mysqli_real_escape_string($con, $_POST['mob_no']);
+    $place = mysqli_real_escape_string($con, $_POST['place']);
+    $com_name = mysqli_real_escape_string($con, $_POST['com_name']);
+    $gst_no = mysqli_real_escape_string($con, $_POST['gst_no']);
+    $bill_address = mysqli_real_escape_string($con, $_POST['bill_address']);
+    $ship_address = mysqli_real_escape_string($con, $_POST['ship_address']);
+    $model_id = $_POST['model_id'];
+    $follow_date = $_POST['follow_date'];
+    $enqry_status = '1';
+    $mode_contact = mysqli_real_escape_string($con, $_POST['mode_contact']);
+    $portal_name = mysqli_real_escape_string($con, $_POST['portal_name']);
+    $final_price = mysqli_real_escape_string($con, $_POST['final_price']);
+    $created_on = date('Y-m-d H:i:s');
+    $enqry_follwup_dt = date('Y-m-d H:i:s');
+$insqry = "INSERT INTO crm_enquiry(createdby_id,custmr_name,email_id,state_id,district_id,mob_no,place,com_name,gst_no,bill_address,ship_address,model_id,follow_date,enqry_status,mode_contact,portal_name,final_price,created_on,enqry_follwup_dt,status)VALUES('$createdby_id','$custmr_name','$email_id','$state_id','$district_id','$mob_no','$place','$com_name','$gst_no','$bill_address','$ship_address','$model_id','$follow_date','$enqry_status','$mode_contact','$portal_name','$final_price','$created_on','$enqry_follwup_dt','1')";
+$sql = mysqli_query($con, $insqry);
+
+if ($sql) {
+  $msg = "Enquiry Added Successfully";
+}
+else{ 
+$msg = "Enquiry Already Added";
+}
+
+}
+
+ ?>
+
+ <?php 
+if(isset($_POST['upenquiryinf'])){
+
+$id= $_GET['id'];
+$custmr_name = mysqli_real_escape_string($con, $_POST['custmr_name']);
+$email_id = mysqli_real_escape_string($con, $_POST['email_id']);
+$mob_no = mysqli_real_escape_string($con, $_POST['mob_no']);
+$place = mysqli_real_escape_string($con, $_POST['place']);
+$com_name = mysqli_real_escape_string($con, $_POST['com_name']);
+$gst_no = mysqli_real_escape_string($con, $_POST['gst_no']);
+$bill_address = mysqli_real_escape_string($con, $_POST['bill_address']);
+$ship_address = mysqli_real_escape_string($con, $_POST['ship_address']);
+$model_id = $_POST['model_id'];
+$final_price = mysqli_real_escape_string($con, $_POST['final_price']);
+
+$upsql = mysqli_query($con, "UPDATE crm_enquiry SET custmr_name='$custmr_name',place='$place', email_id='$email_id',mob_no='$mob_no',com_name='$com_name',gst_no='$gst_no',bill_address='$bill_address',ship_address='$ship_address',model_id='$model_id',final_price='$final_price' WHERE id=".$id);
+
+if($upsql){
+     $msg = "Enquiry Updated Successfully";
+  
+}
+
+}
+
+
+ ?>
+
+ <?php
+ if(isset($_GET['id'])){ //fetch query
+    $id = $_GET['id'];
+
+    $ftqry = mysqli_query($con, "SELECT x.*,y.`sname`,z.`distname`,a.`model_name` FROM `crm_enquiry` x,`crmwtp_state` y,`crmwtp_district` z,`crm_product_details` a WHERE x.`state_id`=y.`id` AND x.`district_id`=z.`id` AND x.`model_id`=a.`id` AND x.`status`= '1' AND x.`id`=".$id);
+    $result = mysqli_fetch_object($ftqry);
+
+ }
+
+
+
+  ?>
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+       
+
+        <title><?php if(isset($_GET['id'])) { echo "Update Details :"; } else { echo "Enquiry Details :" ;} ?> Suryam Group</title>
+
+        <!-- Bootstrap Core CSS -->
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+
+        <!-- MetisMenu CSS -->
+        <link href="../css/metisMenu.min.css" rel="stylesheet">
+
+        <!-- Timeline CSS -->
+        <link href="../css/timeline.css" rel="stylesheet">
+
+        <!-- Custom CSS -->
+        <link href="../css/startmin.css" rel="stylesheet">
+
+        <!-- Morris Charts CSS -->
+        <link href="../css/morris.css" rel="stylesheet">
+
+        <!-- Custom Fonts -->
+        <link href="../css/font-awesome.min.css" rel="stylesheet" type="text/css">
+
+        <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+        <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+        <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+        <![endif]-->
+       
+        <!-- jQuery -->
+        <script src="../js/jquery.min.js"></script>
+        <!-- Bootstrap Core JavaScript -->
+        <!-- <script src="js/bootstrap.min.js"></script> -->
+
+        <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+        <!-- DATETIMEPICKER CDNs -->
+        <script src="https://cdn.jsdelivr.net/momentjs/2.14.1/moment.min.js"></script>
+        <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+       <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/js/bootstrap-datetimepicker.min.js"></script>
+     
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/css/bootstrap-datetimepicker.min.css">
+        <!-- DATETIMEPICKER CDNs -->
+    
+        <link rel="shortcut icon" href="../images/favicon.png" />
+        <!--Clock-->
+        <script src="../js/clock.js" type="text/javascript"></script>
+<!--//Clock-->
+<script>
+$(document).ready(function() { 
+  startclock ();
+})
+</script>
+<script>
+   $(function () {
+    $('#datetimepicker1').datetimepicker({
+
+      format:'YYYY-MM-DD',
+    });
+  });
+</script>
+<script>
+
+$(document).ready(function(){
+$("#enquiryinf").click(function(){
+
+var custmr_name = $("#custmr_name").val();
+var email_id = $("#email_id").val();
+var state_id = $("#state_id").val();
+var district_id = $("#district_id").val();
+var mob_no = $("#mob_no").val();
+var place = $("#place").val();
+var model_id = $("#model_id").val();
+var follow_date = $("#follow_date").val();
+var mode_contact = $("#mode_contact").val();
+var portal_name = $("#portal_name").val();
+var bill_address = $("#bill_address").val();
+var ship_address = $("#ship_address").val();
+
+if (custmr_name == ''){
+$('#custmr_name').css("border","2px solid #ec1313");
+alert("Enter Costumer Name.");
+$('#custmr_name').focus();
+return false;
+}
+// else if (email_id == '' ) {
+// $('#custmr_name').css("border","1px solid #D3D3D3");
+
+// $('#email_id').css("border","2px solid #ec1313");
+// alert("Enter Email Id.");
+// $('#email_id').focus();
+// return false;
+// }
+else if (state_id == '' ) {
+$('#custmr_name,#email_id').css("border","1px solid #D3D3D3");
+
+$('#state_id').css("border","2px solid #ec1313");
+alert("Select State.");
+$('#state_id').focus();
+return false;
+}
+else if (district_id == '' ) {
+$('#custmr_name,#email_id,#state_id').css("border","1px solid #D3D3D3");
+
+$('#district_id').css("border","2px solid #ec1313");
+alert("Select District.");
+$('#district_id').focus();
+return false;
+}
+else if (mob_no == '' ) {
+$('#custmr_name,#email_id,#state_id,#district_id').css("border","1px solid #D3D3D3");
+
+$('#mob_no').css("border","2px solid #ec1313");
+alert("Enter Mobile Number.");
+$('#mob_no').focus();
+return false;
+}
+else if (place == '' ) {
+$('#custmr_name,#email_id,#state_id,#district_id,#mob_no').css("border","1px solid #D3D3D3");
+
+$('#place').css("border","2px solid #ec1313");
+alert("Enter Place.");
+$('#place').focus();
+return false;
+}
+else if (model_id == '' ) {
+$('#custmr_name,#email_id,#state_id,#district_id,#mob_no,#place').css("border","1px solid #D3D3D3");
+
+$('#model_id').css("border","2px solid #ec1313");
+alert("Select Model.");
+$('#model_id').focus();
+return false;
+}
+else if (follow_date == '' ) {
+$('#custmr_name,#email_id,#state_id,#district_id,#mob_no,#place,#model_id').css("border","1px solid #D3D3D3");
+
+$('#follow_date').css("border","2px solid #ec1313");
+alert("Enter Follow Date.");
+$('#follow_date').focus();
+return false;
+}
+else if (mode_contact == '' ) {
+$('#custmr_name,#email_id,#state_id,#district_id,#mob_no,#place,#model_id,#follow_date').css("border","1px solid #D3D3D3");
+
+$('#mode_contact').css("border","2px solid #ec1313");
+alert("Enter Mode Of Contact.");
+$('#mode_contact').focus();
+return false;
+}
+else if (portal_name == '' ) {
+$('#custmr_name,#email_id,#state_id,#district_id,#mob_no,#place,#model_id,#follow_date,#mode_contact').css("border","1px solid #D3D3D3");
+
+$('#portal_name').css("border","2px solid #ec1313");
+alert("Enter Where I Get?.");
+$('#portal_name').focus();
+return false;
+}
+else{
+
+    return true;
+}
+
+})
+})
+</script>
+
+    </head>
+    <body>
+
+        <div id="wrapper">
+
+            <!-- Navigation -->
+            <nav class="navbar navbar-inverse navbar-fixed-top" role="navigation" style="background-color: #2e5f77;">
+               
+			   <?php require_once('../header.php'); // include Header Portion ?>
+               
+			   <?php require_once('../menu.php'); // include Menu Portion ?>
+              
+            </nav>
+
+            <div id="page-wrapper">
+				 <div class="row">
+                   <div class="col-lg-12">
+                        <h4 class="page-header"><?php if(isset($_GET['id'])) { echo "Update Details :"; } else { echo "Enquiry Details :" ;} ?> </h4>
+                        <span style="font-size:10px; color: #c23611;">* Kindly don't refresh the page while Entering the Details.</span>
+               <span style="float:right;">
+                             <button onClick='<?php if(isset($msg)) { echo 'javascript:history.go(-2)';}else{ echo 'javascript:history.go(-1)';}?>' class="btn btn-warning btn-xs" style="font-weight: bold;">Back To List</button>
+                         </span> 
+                 </div>
+                    <!-- /.col-lg-12 -->
+                </div>
+			   
+                <!-- /.row -->
+                <div class="row">
+                <!-- Body Starts Here --> 
+                <?php if(isset($msg)) { echo "<i style=color:#33D15B;>".$msg."</i>"; } ?>
+                    <form name="form" method="post" class="forms-sample" enctype="multipart/form-data">
+                        <fieldset><legend><h5><b>Basic:</b></h5></legend>
+
+
+                            <div class="col-lg-12">
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="custmr_name">Customer Name</label>
+                                    <input type="text" name="custmr_name" id="custmr_name" class="form-control"  value="<?php if(isset($_GET['id'])){ echo $result->custmr_name;} ?>"  placeholder="Customer Name" autocomplete="off">
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="email_id">Email</label>
+                                    <input type="email" name="email_id" id="email_id" class="form-control" value="<?php if(isset($_GET['id'])){ echo $result->email_id;} ?>" placeholder="Email" autocomplete="off">
+                                </div>
+                            </div>
+                          </div>
+                          <div class="col-lg-12">
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="state_id">State</label>
+                                    <select name="state_id" id="state_id"  class="form-control">
+
+                                        <?php 
+                                           if(isset($_GET['id'])){
+                                             echo '<option value="'. $result->state_id .'">'. $result->sname .'</option> ';
+                                           }
+                                         if(!isset($_GET['id'])){ ?> 
+                                    <option value="">--Select--</option>
+                                     <?php
+                                    
+                                                $qry = "SELECT * FROM crmwtp_state WHERE status='1' ";
+                                                $res = mysqli_query($con,$qry );
+                                                while ($restat = mysqli_fetch_object($res))
+                                                {
+                                                    echo '<option value="'. $restat->id .'">'. $restat->sname .'</option> ';
+                                                }
+                                           } ?>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="district_id">District</label>
+                                    <select name="district_id" id="district_id"  class="form-control">
+                                    <?php 
+                                           if(isset($_GET['id'])){
+                                             echo '<option value="'. $result->district_id .'">'. $result->distname .'</option> ';
+                                           }
+                                         if(!isset($_GET['id'])) {?>
+                                          <option value="">--Select--</option>
+                                   <?php }?>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                          </div>
+                          <div class="col-lg-12">
+                             <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="mob_no">Mobile No.</label>
+                                    <input type="text" name="mob_no" id="mob_no" class="form-control" value="<?php if(isset($_GET['id'])){ echo $result->mob_no;} ?>"  placeholder="Mobile No." autocomplete="off">
+                                </div>
+                            </div> 
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="place">Place</label>
+                                    <input type="text" name="place" id="place" class="form-control" value="<?php if(isset($_GET['id'])){ echo $result->place;} ?>"  placeholder="Place" autocomplete="off">
+                                </div>
+                            </div>
+
+                          </div>
+                          <div class="col-lg-12">
+
+                           
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="com_name">Company Name</label>
+                                    <input type="text" name="com_name" id="com_name" class="form-control" value="<?php if(isset($_GET['id'])){ echo $result->com_name;} ?>"  placeholder="Company Name" autocomplete="off">
+                                </div>
+                            </div> 
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="gst_no">GST No.</label>
+                                    <input type="text" name="gst_no" id="gst_no" class="form-control" value="<?php if(isset($_GET['id'])){ echo $result->gst_no;} ?>"  placeholder="GST No." autocomplete="off">
+                                </div>
+                            </div> 
+
+                          </div>
+                          <div class="col-lg-12">
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="bill_address">Billing Address</label>
+                                    
+                                     <textarea name="bill_address" id="bill_address" class="form-control" rows="4" placeholder="Billing Address" autocomplete="off"><?php if(isset($_GET['id'])){ echo $result->bill_address; } ?></textarea>
+                                </div>
+                            </div>
+                             <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="ship_address">Shipping Address</label>&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" name="copy" id="copy" >
+                                              Shipping Address Same as Billing Address.
+                                    
+                                     <textarea name="ship_address" id="ship_address" class="form-control" rows="4" placeholder="Shipping Address" autocomplete="off"><?php if(isset($_GET['id'])){ echo $result->ship_address; } ?></textarea>
+                                </div>
+                            </div>
+                             
+                            
+
+                          </div>
+                          
+                          </fieldset>
+                           <fieldset><legend><h5><b>Product Info:</b></h5></legend>
+                           <div class="col-lg-12">
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="model_id">Model Name</label>
+                                    <select name="model_id" id="model_id"  class="form-control">
+                                           <?php 
+                                           if(isset($_GET['id'])){
+                                             echo '<option value="'. $result->model_id .'">'. $result->model_name .'</option> ';
+                                           }
+                                         ?>
+                                    <option value="">--Select--</option>
+                                     <?php
+                                                $dtals = "SELECT * FROM crm_product_details WHERE status='1' ";
+                                                $resss = mysqli_query($con,$dtals );
+                                                while ($resdet = mysqli_fetch_object($resss))
+                                                {
+                                                    echo '<option value="'. $resdet->id .'">'. $resdet->model_name .'</option> ';
+                                                }
+                                            ?>
+                                    </select>
+                                </div>
+                            </div>
+                               
+                           </div>
+                           <div class="col-lg-12" id ="add"> <!-- for binding -->
+                               
+                           </div>
+                       </fieldset>
+                       <fieldset><legend><h5><b>Follow Up:</b></h5></legend>
+<div class="col-lg-12">
+                        <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="follow_date">Follow Date</label>
+                            <div class='input-group date' id='datetimepicker1'>
+                                    <input type="text" name="follow_date" id="follow_date" placeholder="YYYY-MM-DD" value="<?php if(isset($_GET['id'])){ echo $result->follow_date;} ?>" <?php if(isset($_GET['id'])){ echo 'readonly';} ?> class="form-control datepicker" autocomplete="off">
+                                <span class="input-group-addon">
+                                       <span class="glyphicon glyphicon-calendar"></span>
+                                   </span>
+                          </div>
+                                </div>
+                            </div>
+                             <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="mode_contact">Mode Of Contact</label>
+                                    <select name="mode_contact" id="mode_contact"  class="form-control">
+                                         <?php 
+                                           if(isset($_GET['id'])){
+                                             echo '<option value="'. $result->mode_contact .'">'. $result->mode_contact .'</option> ';
+                                           }
+                                          if(!isset($_GET['id'])) {?>
+                                    <option value="">--Select--</option>
+                                    <option value="Call">Call</option>
+                                    <option value="Email">Email</option>
+                                    <option value="Online Chat">Online Chat</option>
+                                    <option value="Message">Message</option>
+                                    <?php } ?>
+                                    </select>
+                                </div>
+                            </div>
+</div>
+                     <div class="col-lg-12">
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="portal_name">Where I Get?</label>
+                                    <input type="text" name="portal_name" id="portal_name" class="form-control"  value="<?php if(isset($_GET['id'])){ echo $result->portal_name;} ?>" <?php if(isset($_GET['id'])){ echo 'readonly';} ?> placeholder="Eg. India Mart, Just Dial" autocomplete="off">
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="form-group">
+                                    <label for="final_price">Final Price</label>
+                                    <input type="text" name="final_price" id="final_price" class="form-control"  value="<?php if(isset($_GET['id'])){ echo $result->final_price;} ?>"  placeholder="Final Price" autocomplete="off">
+                                </div>
+                            </div>
+                           
+                          </div>
+                       </fieldset>
+
+                       <div class="col-lg-12">
+
+                                  <input type="submit" name="<?php if(isset($_GET['id'])) { echo "upenquiryinf"; } else { echo "enquiryinf" ;} ?>" id="enquiryinf"
+                             value="<?php if(isset($_GET['id'])) { echo  "UPDATE" ; } else { echo "ADD" ;} ?>" class="btn btn-success mr-2" style="float:right;">
+                            </div>
+
+                        
+                    </form>   
+					
+				
+							
+				 <!-- //Body Ends Here -->    	
+                </div>
+                <!-- /.row -->
+            </div>
+            <!-- /#page-wrapper -->
+        <?php require_once('../footer.php'); ?>
+        </div>
+        <!-- /#wrapper -->
+<script>
+    
+    $("#state_id").change(function() { 
+        var state = $("#state_id").val();
+        if(state != "") {
+          $.ajax({
+            url:"check_districts.php",
+            data:{s_id:state},
+            type:'POST',
+            success:function(response) {
+              var resp = $.trim(response);
+              $("#district_id").html(resp);
+            }
+          });
+        } 
+    });
+</script>
+
+<script>
+			function setShippingDetails(){
+			  if ($("#copy").is(":checked")) {
+			    $('#ship_address').val($('#bill_address').val());
+			    $('#ship_address').attr('readonly', 'readonly');
+			  } else {
+			    $('#ship_address').removeAttr('readonly');
+			    $('#ship_address').val('');
+			  }
+			}
+
+			$('#copy').click(function(){
+			  setShippingDetails();
+			})
+			
+</script>
+
+ 
+<script>
+    
+    $("#model_id").change(function() { 
+        var model = $("#model_id").val();
+        if(model != "") {
+          $.ajax({
+            url:"check_product.php",
+            data:{m_id:model},
+            type:'POST',
+            success:function(response) {
+              var resp = $.trim(response);
+              $("#add").html(resp);
+            }
+          });
+        } 
+    });
+</script>
+<script>
+    
+  <?php if(isset($_GET['id'])) {?>
+        var model = $("#model_id").val();
+        if(model != "") {
+          $.ajax({
+            url:"check_product.php",
+            data:{m_id:model},
+            type:'POST',
+            success:function(response) {
+              var resp = $.trim(response);
+              $("#add").html(resp);
+            }
+          });
+        } 
+ <?php } ?>
+</script>
+
+       
+
+        <!-- Metis Menu Plugin JavaScript -->
+        <script src="../js/metisMenu.min.js"></script>
+
+        <!-- Custom Theme JavaScript -->
+        <script src="../js/startmin.js"></script>
+
+    </body>
+</html>

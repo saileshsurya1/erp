@@ -1,0 +1,262 @@
+<?php require_once('../../auth.php'); ?>
+ <!-- ../authadmin.php Set This Page For Only Admin Accessible --> 
+<?php require_once('../../config.php'); ?>
+
+<?php
+
+if(isset($_POST['sbmtenqry'])){
+    $updt_date = $_POST['updt_date'];
+    $curnt_pstn = mysqli_real_escape_string($con,$_POST['curnt_pstn']);
+    $smrn_no = $_POST['smrn_no'];
+    $created_on = date('Y-m-d H:i:s');
+
+    $sql = mysqli_query($con, "INSERT INTO `prj_rtrn_updates`(`smrn_no`, `updt_date`, `curnt_pstn`, `created_on`, `status`) VALUES ('$smrn_no', '$updt_date', '$curnt_pstn', '$created_on', '1')" );
+
+    //$last_id = mysqli_insert_id($con);
+
+    if($sql){
+
+        $msg="Updated Current Position Successfully.";
+    }
+    else{ 
+        $msg = "Not Added.";
+    }
+
+}
+?>
+
+<?php
+
+if(isset($_POST['sbmtarv'])){
+    $updt_date = $_POST['updt_date'];
+    $curnt_pstn = mysqli_real_escape_string($con,$_POST['curnt_pstn']);
+    $smrn_no = $_POST['smrn_no'];
+    $created_on = date('Y-m-d H:i:s');
+
+    $sql = mysqli_query($con, "INSERT INTO `prj_rtrn_updates`(`smrn_no`, `updt_date`, `curnt_pstn`, `created_on`, `status`) VALUES ('$smrn_no', '$updt_date', '$curnt_pstn', '$created_on', '1')" );
+
+    //$last_id = mysqli_insert_id($con);
+
+    if($sql){
+
+        $msg="Updated Current Position Successfully.";
+
+        $updt_qry = mysqli_query($con,"UPDATE prj_mtrl_rtrn_splr SET arvl_flag = '1' WHERE smrn_no = $smrn_no ");
+    }
+    else{ 
+        $msg = "Not Added.";
+    }
+
+}
+?>
+
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+       
+
+        <title>Store to Store Dispatch Details: Suryam Group</title>
+
+        <!-- Bootstrap Core CSS -->
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+
+        <!-- MetisMenu CSS -->
+        <link href="../../css/metisMenu.min.css" rel="stylesheet">
+
+        <!-- Timeline CSS -->
+        <link href="../../css/timeline.css" rel="stylesheet">
+
+        
+
+        <!-- Morris Charts CSS -->
+        <link href="../../css/morris.css" rel="stylesheet">
+
+        <!-- Custom Fonts -->
+        <link href="../../css/font-awesome.min.css" rel="stylesheet" type="text/css">
+
+        <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+        <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+        <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.../js/1.4.2/respond.min.js"></script>
+        <![endif]-->
+    
+     <!-- jQuery -->
+        <script src="../../js/jquery.min.js"></script>
+        <!-- Bootstrap Core JavaScript -->
+        <script src="../../js/bootstrap.min.js"></script>
+    
+    <link rel="shortcut icon" href="images/favicon.png" />
+        <!--Clock-->
+        <script src="../../js/clock.js" type="text/javascript"></script>
+        <!--//Clock-->
+
+
+<!-- DATETIMEPICKER CDNs -->
+            <script src="https://cdn.jsdelivr.net/momentjs/2.14.1/moment.min.js"></script>
+            
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/js/bootstrap-datetimepicker.min.js"></script>
+            <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/css/bootstrap-datetimepicker.min.css">
+        <!-- DATETIMEPICKER CDNs -->
+
+<!-- Custom CSS -->
+        <link href="../../css/startmin.css" rel="stylesheet">
+        <script>
+          $(document).ready(function() { 
+            startclock ();
+          })
+        </script>
+
+        <!-- <script>
+          $(document).ready(function() { 
+            startclock ();
+            $('#proid').DataTable();
+          })
+        </script> -->
+
+        <script>
+           $(function () {
+            $('#datetimepicker1').datetimepicker({
+                format:'YYYY-MM-DD',
+                widgetPositioning:{
+                    horizontal: 'auto',
+                    vertical: 'bottom'
+                }
+            });
+          });
+        </script>
+    </head>
+    <body>
+
+        <div id="wrapper">
+            <!-- Navigation -->
+            <nav class="navbar navbar-inverse navbar-fixed-top" role="navigation" style="background-color: #2e5f77;">
+               
+         <?php require_once('../../header.php'); // include Header Portion ?>
+               
+         <?php require_once('../../menu.php'); // include Menu Portion ?>
+              
+            </nav>
+
+            <div id="page-wrapper">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <h4 class="page-header">STORE TO STORE DISPATCH DETAILS</h4>
+                    </div>
+                    <!-- /.col-lg-12 -->
+                </div>
+                <span>
+                    <a href="vw_str_dsptch.php" class="btn btn-info btn-xs"><b>Request Details</b></a>  
+                    <a href="str_dsptch_dtl.php" class="btn btn-default btn-md active"><b>Dispatch Details</b></a>
+                </span>
+                <!-- /.row -->
+                <div class="row" style="margin-top: 25px;">
+                <!-- Body Starts Here -->    
+      <?php if(isset($delmsg)) { echo "<i style=color:#D71313;>".$delmsg."</i>"; } ?>   
+          <div class="col-lg-12">
+                        <div class="panel panel-default">
+                            <div class="panel-heading">
+                                <span>
+                                    <button onclick="javascript:location.href='str_to_str_dsptch.php'" class="btn btn-success btn-xs" style="font-weight: bold;visibility: hidden;">RAISE REQUEST</button>
+                                    <!-- <a href="dpr_check.php" class="btn btn-success btn-xs">ADD DAILY REPORT</a> --> 
+                                </span>
+                            </div>
+                            <!-- /.panel-heading -->
+                            <div class="panel-body">
+                                <div class="table-responsive" style="overflow: unset;">
+                                    <table class="table table-striped" id="proid">
+                                        <thead> 
+                                            <tr> 
+                                                <th>Sl. No</th>
+                                                <th>Req No</th>
+                                                <th>Date</th>
+                                                <th>Req By</th>
+                                                <th>From Store</th>
+                                                <th>To Store</th>
+                                                <th>Status</th>
+                                                <th>Operations</th>
+                                            </tr> 
+                                        </thead> 
+                                        <tbody>
+
+
+<?php
+        
+    //$search_by = mysqli_real_escape_string($con,$_GET['search_by']);
+    //$pm = $_SESSION['ERP_SESS_ID']; // Prevent SQL-Injection
+    $result = mysqli_query($con,"SELECT x.*, d.`fullname`,y.`inventory_name`, DATE(x.`created_on`) as cdt FROM `prj_str_slct` x, `mstr_emp` d, `prj_inventory` y WHERE x.`created_by` = d.`id` AND x.`to_store` = y.`id`");
+
+    $i=1; 
+
+    while($fetchp=mysqli_fetch_object($result))
+      {
+
+        $ssn_id = $_SESSION['ERP_SESS_ID'];
+
+        $sqry = mysqli_query($con,"SELECT * FROM prj_inventory WHERE godown_incharge = '$ssn_id' ");
+        $fstr = mysqli_fetch_object($sqry);
+        $inv_id = $fstr->id;
+
+        if($inv_id == $fetchp->to_store){   //Store to Store dispatch for same Godown Incharge..
+?>
+        <tr>
+            <td><?php echo $i; ?></td> 
+            <td><?php echo $fetchp->req_no; ?></td>
+            <td><?php echo $fetchp->cdt; ?></td>
+            <td><?php echo $fetchp->fullname; ?></td>
+            <td>
+                <?php
+                    $qry1 = mysqli_query($con,"SELECT y.`inventory_name` FROM `prj_str_dsptch` x, `prj_inventory` y WHERE x.`req_no` = '$fetchp->req_no' AND x.`frm_str` = y.`id` ");
+                    $ftqry = mysqli_fetch_object($qry1);
+                    echo $ftqry->inventory_name;
+                ?>
+            </td>
+            <td>
+                <?php echo $fetchp->inventory_name; ?>
+            </td>
+            <td></td>
+            
+            <td nowrap>
+                <a href="str_dsptch.php?id=<?php echo $fetchp->id; ?>" style="text-decoration:none;" class="btn btn-success btn-xs"><b>Dispatch</b></a>
+            </td>
+        </tr> 
+
+        <?php $i++; } } ?>
+        <?php // Error Message For Record Not Found.
+            if(isset($Error_message))
+            {
+                echo "<tr align='center'><td colspan='9'> $Error_message </td></tr>";
+            }
+        ?>
+                                        </tbody>
+                                    </table>
+
+                                </div>
+                                <!-- /.table-responsive -->
+                            </div>
+                            <!-- /.panel-body -->
+                        </div>
+                        <!-- /.panel -->
+                    </div>              
+         <!-- //Body Ends Here -->      
+                </div>
+                <!-- /.row -->
+            </div>
+            <!-- /#page-wrapper -->
+        <center> <?php require_once('../../footer.php'); ?> </center>
+        </div>
+        <!-- /#wrapper -->
+
+       
+        <!-- Metis Menu Plugin JavaScript -->
+        <script src="../../js/metisMenu.min.js"></script>
+
+        <!-- Custom Theme JavaScript -->
+        <script src="../../js/startmin.js"></script>
+
+    </body>
+</html>

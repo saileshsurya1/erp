@@ -1,0 +1,314 @@
+<?php
+   require_once('../../auth.php');
+   require_once('../../config.php'); 
+   include('../../approvalmatrixfunction.php');
+   include_once('../../workflownotif.php');
+   require_once '../../new_header.php';
+?>
+
+<?php
+  if(isset($_POST['comm'])){
+      $year = mysqli_real_escape_string($con,$_POST['year']);
+      $office_name = mysqli_real_escape_string($con,$_POST['office_name']);
+      //$year = mysqli_escape_string($con,$_POST['year']);
+      $unique = date("YmdHis");
+      $current_date = date("Y-m-d H:i:s");
+      $createdby = $_SESSION['ERP_SESS_ID'];
+
+      //---------for data checking  start
+      $fetchchk = mysqli_query($con, "SELECT * FROM `hr_holidays` WHERE `year`='$year' and `office`='$office_name'");
+      $fetch = mysqli_fetch_object($fetchchk);
+      $yearchck = mysqli_num_rows($fetchchk);
+
+      $common_hld = mysqli_query($con, "SELECT unique_id FROM `hr_common_holidays` WHERE `unique_id` = '$fetch->unique_id'");
+      $common_hldchck = mysqli_num_rows($common_hld);
+
+      $aditional_hld = mysqli_query($con, "SELECT holiday_id FROM `hr_addional_holidays` WHERE `holiday_id`='$fetch->id'");
+      $aditional_hldchck = mysqli_num_rows($aditional_hld);
+      $additionalfetch1 = mysqli_fetch_object($aditional_hld);
+
+      //---------for data checking  end
+
+      if($yearchck > 0) {
+          if($common_hldchck > 0) {
+              echo "<script>
+                      alert('Common Holiday is Already Exist');
+                      window.location.href = 'add_common_holiday.php';
+                    </script>";
+          } else if($aditional_hldchck > 0) {  
+              $res = mysqli_query($con, "SELECT id,unique_id FROM `hr_holidays` WHERE `id`='$additionalfetch1->holiday_id'");
+              $fetch1 = mysqli_fetch_object($res);
+
+              // $day = $_POST['day'];
+              // //print_r($day);
+              // foreach ($day as $key => $value) {
+              //     $day1 = mysqli_real_escape_string($con,$_POST['day'][$key]);
+              //     $t_date1 = mysqli_real_escape_string($con,$_POST['t_date'][$key]);
+              //     $program1 = mysqli_real_escape_string($con,$_POST['program'][$key]);
+
+              //     $sql_insert1 =  mysqli_query($con,"INSERT INTO hr_common_holidays(dated,day,program,unique_id) VALUES('$t_date1','$day1','$program1','$fetch1->unique_id')");
+              // }   
+
+
+              $day = $_POST['day'];
+                      $processedDates = array();
+
+                      // Check if the database connection is successful
+                      if (!$con) {
+                          die("Connection failed: " . mysqli_connect_error());
+                      }
+
+                      foreach ($day as $key => $value) {
+                          $day1 = mysqli_real_escape_string($con, $_POST['day'][$key]);
+                          $t_date1 = mysqli_real_escape_string($con, $_POST['t_date'][$key]);
+                          $program1 = mysqli_real_escape_string($con, $_POST['program'][$key]);
+
+                          // Check if the date has already been processed
+                          if (!in_array($t_date1, $processedDates)) {
+                              $sql_insert1 =  mysqli_query($con,"INSERT INTO hr_common_holidays(dated,day,program,unique_id) VALUES('$t_date1','$day1','$program1','$fetch1->unique_id')");
+
+                              if (!$sql_insert1) {
+                                  // Display an error message if the query fails
+                                  die("Error inserting data: " . mysqli_error($con));
+                              }
+
+                              $processedDates[] = $t_date1;
+                          }
+                      }
+
+                      // Close the database connection
+                      mysqli_close($con);
+          }
+      } else {
+          $sql_insert = mysqli_query($con,"INSERT INTO hr_holidays(year,office,unique_id,created_on,created_by) VALUES('$year','$office_name','$unique','$current_date','$createdby')");
+      }
+
+      // if($sql_insert){
+      //     $day = $_POST['day'];
+      //     foreach ($day as $key => $value) {
+      //         $day1 = mysqli_real_escape_string($con,$_POST['day'][$key]);
+      //         $t_date1 = mysqli_real_escape_string($con,$_POST['t_date'][$key]);
+      //         $program1 = mysqli_real_escape_string($con,$_POST['program'][$key]);
+
+      //         $sql_insert1 =  mysqli_query($con,"INSERT INTO hr_common_holidays(dated,day,program,unique_id) VALUES('$t_date1','$day1','$program1','$unique')");
+      //     }
+      // } 
+
+
+
+      if ($sql_insert) {
+                $day = $_POST['day'];
+                $processedDates = array();
+
+                // Check if the database connection is successful
+                if (!$con) {
+                    die("Connection failed: " . mysqli_connect_error());
+                }
+
+                foreach ($day as $key => $value) {
+                    $day1 = mysqli_real_escape_string($con, $_POST['day'][$key]);
+                    $t_date1 = mysqli_real_escape_string($con, $_POST['t_date'][$key]);
+                    $program1 = mysqli_real_escape_string($con, $_POST['program'][$key]);
+
+                    // Check if the date has already been processed
+                    if (!in_array($t_date1, $processedDates)) {
+                       $sql_insert1 =  mysqli_query($con,"INSERT INTO hr_common_holidays(dated,day,program,unique_id) VALUES('$t_date1','$day1','$program1','$unique')");
+
+                        if (!$sql_insert1) {
+                            // Display an error message if the query fails
+                            die("Error inserting data: " . mysqli_error($con));
+                        }
+
+                        $processedDates[] = $t_date1;
+                    }
+                }
+
+                // Close the database connection
+                mysqli_close($con);
+            }
+
+  }
+?>
+
+
+<script>
+      $(document).ready(function(){
+        $('#t_date').blur(function(){
+            var a = $('#t_date').val();
+            
+            //to calculate day
+            var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            var d = new Date(a);
+            var dayName = days[d.getDay()];
+            //alert(dayName);
+            $('#day').val(dayName);
+        });
+      });
+
+    </script>  
+
+    <script>
+        $(function () {
+            $('#datetimepicker1').datetimepicker({format:'YYYY'});
+            $('.date1').datetimepicker({format:'YYYY-MM-DD'});
+        });
+    </script>
+    <script>
+        $(document).ready(function(){
+            $('#year').blur(function(){
+              
+                yr = $(this).val();
+                //alert(yr);
+                if(yr != ''){
+                    $.ajax({
+                        url:'year_sunday.php',
+                        data:{year:yr},
+                        type:'POST',
+                        success:function(bat){
+                            var sd = $.trim(bat);
+                            //$('#ss').html(sd);
+                            //alert(sd);
+                          $('#sd').html(sd);
+                        }
+
+                    });
+                }
+            });
+
+            
+        });
+    </script>
+
+   <div id="page-wrapper">
+      <section class="top-sec">
+         <div class="row">
+           <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+              <h4 class="alert-success p-3 fw-bolder text-center">ADD Common Holidays 
+                 <span class="float-right list_icon mt-1">
+                     <a href="new_mngloc.php" onclick="location.href = document.referrer; return false;"><i class="fa-duotone fa-square-left fa-xl"></i></a>
+                  </span>
+              </h4>
+           </div>
+         </div>
+         <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+              <form name="form" method="post" class="forms-sample">
+                    <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+                        <div class="form-group">    
+                            <label for="taskto">Year</label>
+                            <div class='input-group date' id='datetimepicker1'>
+                              <input type="text" class="form-control" name="year" placeholder="Enter Year" id="year" autocomplete="off" >
+                              <span class="input-group-addon"><i class="fa-duotone fa-calendar-days" style="--fa-primary-color: #0a0a0a; --fa-secondary-color: #030303;"></i></span>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-4 col-sm-6 col-xs-12">
+                        <div class="form-group mb-1">
+                           <label for="taskto">Office</label>
+                              <select name="office_name" id="office_name" class="form-control select2">
+                                  <option value="">SELECT LOCATION</option>
+                                  <?php 
+                                      $sql = mysqli_query($con,"SELECT lname,id FROM hr_location WHERE app_status ='1'");
+                                      while($fetch_office = mysqli_fetch_object($sql)){?>
+
+                                      <option value="<?php echo $fetch_office->id;?>"><?php echo $fetch_office->lname;?></option>
+                                  <?php } ?>
+                              </select>           
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-4 col-sm-12 col-xs-12" >
+                      <div class="form-group mb-0 mt-3" id="sd"></div>
+                    </div>
+
+                   <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 mt-2">
+                      <div class="table-responsive">
+                        <table class="table table-bordered">
+                          <thead> 
+                            <tr class="bg-dark"> 
+                              <th>Date</th>
+                              <th>Day</th>
+                              <th>Program</th>
+                              <th>ADD</th>
+                            </tr>
+                          </thead> 
+                          <tbody class="input_fields_wrap">
+                            <tr>
+                              <td>
+                                    <!-- <input type="text" class="form-control" name="t_date[]" id="t_date" required autocomplete="off"> -->
+                                <input type="text" class="form-control date1" name="t_date[]" id="t_date" autocomplete="off" placeholder="Enter Date" required>
+                              </td>
+                              <td>
+                                  <input type="text" name="day[]" placeholder="Enter Day" readonly id="day" class="form-control">
+                              </td>
+                              <td><input type="text" name="program[]" id="program" class="form-control" required autocomplete="off" placeholder="Enter Program"></td>
+                              <td><button class="btn btn-primary btn-xs add_field_button">+</button></td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                   </div>
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">    
+                      <div class="float-right form-group m-0">
+                         <input type="submit" name="comm" id="comm" value="ADD" class="btn btn-primary btn-xs fw-bolder">   
+                      </div>
+                    </div>
+            </form>
+            </div>
+            
+         </div>
+      </section>           
+  </div>
+<!-- /#page-wrapper -->
+<?php require_once('../../new_footer.php'); ?>
+    <script>
+        $(document).ready(function(){
+            var wrapper = $('.input_fields_wrap');
+            var add_button = $('.add_field_button');
+            var y = 1;
+
+            $(add_button).click(function(a){
+                a.preventDefault();
+                $(wrapper).append('<tr id="append"><td><input type="text" class="form-control" name="t_date[]" id="t_dated'+y+'" data-id='+y+' autocomplete="off" placeholder="Enter Date" required></td><td><input type="text" name="day[]" placeholder="Enter Day" readonly id="day'+y+'" class="form-control"></td><td><input type="text" name="program[]" id="program'+y+'" class="form-control" autocomplete="off" placeholder="Enter Program" required></td><td><button class="btn btn-danger btn-xs remove_field">X</button></td></tr>');
+
+                $('#t_dated'+y).datetimepicker({format:'YYYY-MM-DD'});
+
+                $("#t_dated"+y).blur(function(){
+                    var did = $(this).attr("data-id");
+                    var dates = $('#t_dated'+did).val();
+                    var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                    var d = new Date(dates);
+                    var dayName = days[d.getDay()];
+                    $('#day'+did).val(dayName);
+                });
+
+                y++;
+
+                $(wrapper).on('click','.remove_field',function(e){
+                    e.preventDefault();
+                    $(this).closest('#append').remove();
+                });
+            });
+        });
+    </script>
+    <!-- Used For Auto Typing Search -->                
+    <script type="text/javascript">
+      // $(document).ready(function () {
+      //     $('#proj').selectize({
+      //         sortField: 'text'
+      //     });
+      // });
+    </script>   
+    <!-- //Used For Auto Typing Search -->    
+    
+    
+
+
+   
+  
+
+
+
+

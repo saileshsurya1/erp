@@ -1,0 +1,11 @@
+Sl.No.,"Beneficiary Name",SubType,"Account Type","Account Number","Bank Name","IFSC/SWIFT Code","Branch Name",Status
+1,"RELIABLE SPONGE PVT. LTD.","MATERIAL SUPPLIER",Domestic,38842883787,SBI,SBIN0012347,Puri,"Request Raised"
+2,,"AXIS BANK  LTD (SURYAM)",Domestic,000405007899,icici,ICIC0000004,cchgv,"Request Raised"
+3,,"AXIS BANK  LTD (SURYAM)",Domestic,000405007899,icici,ICIC0000004,cchgv,"Request Raised"
+4,iuifyd,TRANSPORTER,International,654321987078,HHJHJ,SBININBB787,JHJHJ,"Request Raised"
+5,nhhhd,"WORK VENDOR",Domestic,9876543210789,LKLKL,SBIN0087890,JHJH,"Request Raised"
+6,jgkj,"MATERIAL SUPPLIER",International,787878787878,JHGJH,SBININBB898,JHKHK,"Request Raised"
+7,"mbvj,","MATERIAL SUPPLIER",Domestic,78945612307,JIKI,SBIN0014167,HIKI,"Request Raised"
+8,jidhd,TRANSPORTER,Domestic,4567891230784,KJK,SBIN0012345,JKJ,"Request Raised"
+9,"HI tech solutions ","WORK VENDOR",International,789456123078,JKJK,SBININBB482,LKLK,"Request Raised"
+10,"Shiraj consultancy ","MATERIAL SUPPLIER",Domestic,787878787,Andhra,SBIN000WD34,gtg,"Request Raised"

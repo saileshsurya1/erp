@@ -1,0 +1,247 @@
+
+
+/* XXl Device :1500px. */
+@media (min-width: 1500px) and (max-width: 1750px) {
+ 
+}
+
+/* XL Device :1200px. */
+@media (min-width: 1200px) and (max-width: 1500px) {
+    .navbar-default.sidebar {
+        top: 0px !important;
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1199px) {
+    .sec-viewpayreq {
+        margin-top: 20px;
+    }
+
+    .navbar-default.sidebar {
+        top: 0px !important;
+    }
+    .notification_topbar {
+        position: absolute;
+        top: 65px;
+        right: 0;
+        left: 0;
+    }
+    .rent-view-topsec {
+        margin-top: 23px;
+    }
+
+}
+
+/* LG Device :992px. */
+@media (min-width: 992px) and (max-width: 923px) {
+    .navbar-default.sidebar {
+        top: 0px !important;
+    }
+}
+
+@media (min-width: 942px) and (max-width: 940px) {
+    .navbar-default.sidebar {
+    top: 50px !important;
+   }
+}
+
+/* MD Device :768px. */
+@media (min-width: 768px) and (max-width: 991px) {
+    .dropdown span {
+        display: none;
+    }
+    .sec-viewpayreq {
+        margin-top: 20px;
+    }
+    .journal_exp {top-sec
+        margin-top: 24px;
+    }
+    .top-sec {
+        margin-top: 10px;
+    }
+    .notification {
+        top: 101px;
+        right: 112px;
+    }
+    .navbar-default.sidebar {
+        top:0px !important;
+    }
+    .notification_topbar {
+        position: absolute;
+        top: 65px;
+        right: 0;
+        left: 0;
+    }
+    .main-mail-subject span {
+        white-space: normal;
+        font-size: 12px;
+    }
+    .rent-view-topsec {
+        margin-top: 94px;
+    }
+}
+
+/* SM Device :320px. */
+@media (max-width: 767px) {
+    .mobile_menu li {
+        font-size: 14px;
+    }
+    .navbar-right {
+        text-align: center;
+    }
+}
+
+@media (min-width: 320px) and (max-width: 480px){
+    .dropdown span {
+        display: none;
+    }
+    .navbar>ul>li.bell_icon {
+        position: absolute;
+        right: 0px;
+        top: 2px;
+        left: 78px;
+        width: 57px;
+    }
+    .navbar>ul>li.i {
+    font-size: 18px;
+    }
+    .sec-viewpayreq {
+       margin-top: 75px;
+    }
+    .journal_exp {
+        margin-top: 27%;
+    }
+    .top-sec {
+        margin-top: 25%;
+    }
+    .notification-tab .read-more-nav-allnoti ul {
+        display: none;
+        position: absolute;
+        margin: 0;
+        padding: 0;
+        background: #1d2228d9;
+        width: 120px;
+        right: 0px;
+        z-index: 999;
+        left: 184px;
+    }
+    .notification {
+        z-index: 999;
+        top: 100%;
+    }
+    .bx-menu i {
+        display: none;
+    }
+    .navbar-inverse {
+        background: #f8f8f8;
+       }
+    .mobile_menu li {
+        padding: 0px 1px;
+        text-align: center;
+        border: 0px;
+        margin: 0 auto;
+    }
+    .butnabbar {
+        position: absolute;
+        right: -3px;
+    }
+    .notification_topbar {
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        top: 145px;
+    }
+    .main-mail-date {
+        font-size: 11px;
+        position: absolute;
+        top: 4px;
+        right: 9px;
+        color: #93969b;
+        margin-left: auto;
+    }
+    .form-check-inline {
+        position: absolute;
+        top: 17px;
+    }
+    .main-img-user {
+        position: absolute;
+        top: 6px;
+        left: 39px;
+    }
+    .main-mail-body {
+        margin-top: 33px;
+    }
+    .rent-view-topsec {
+        margin-top: 138px;
+    }
+}
+
+/* iPhone Mobile :480px. */
+@media only screen and (min-width: 480px) and (max-width: 767px) {
+    .dropdown span {
+        display: none;
+    }
+    .navbar>ul>li.bell_icon {
+        position: absolute;
+        right: 11px;
+        bottom: 44px;
+        /* border: 1px solid #e3dcdc; */
+        box-shadow: rgb(0 0 0 / 19%) 0px 4px 12px;
+    }
+    .nav.navbar-right.navbar-top-links.mobile_menu {
+        position: relative;
+    }
+    .sec-viewpayreq {
+       margin-top: 75px;
+    }
+    .journal_exp {
+       margin-top: 18%;
+    }
+    .top-sec {
+       margin-top: 13%;
+    }
+    .notification {
+        top: 138px;
+        right: 112px;
+    }
+    /*.bx-menu i {
+        display: none;
+    }*/
+    .navbar-toggle.butnabbar {
+      display: none;
+   }
+   #page-wrapper {
+    position: inherit;
+    margin-left: 188px;
+    padding: 50px 30px 0 30px;
+    border-left: 1px solid #e7e7e7;
+    background-color: #f4f6f9;
+    }
+    
+
+    .navbar-default.sidebar {
+        top: 97px !important;
+    }
+    .notification_topbar {
+        position: absolute;
+        right: 6px;
+        left: 8px;
+        top: 113px;
+    }
+    .rent-view-topsec {
+        margin-top: 102px;
+    }
+}
+
+@media (min-width: 320px) and (max-width: 432px){
+    .navbar-default.sidebar {
+        top: 118px !important;
+    }
+
+}
+
+@media (min-width: 433px) and (max-width: 647px){
+    .navbar-default.sidebar {
+    top: 99px !important;
+    }
+}

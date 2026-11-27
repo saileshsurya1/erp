@@ -1,0 +1,13 @@
+" "
+" ",,"Particular ",Head,Ledger
+" "
+" Organisation","Suryam International Private Limited"
+" "
+" Dated From  ",2020-01-26," to ",2021-12-13
+" "
+"Head Name",Opening,"Total Debit","Total Credit",Closing
+ELECTRICALS,0,0,3500.00,3500
+" "
+"Sl. No.",Date,Employee,"Employee Code",debit,credit,Closing,Project,"Sub - Project"
+1,2021-08-27,"Narayan barik",1081,0,3500.00,3500,"ASSAM 3HP ","ASSAM IRRIGATION"
+,,,"Total = ",0,3500

@@ -1,0 +1,233 @@
+<?php require_once('../auth.php'); ?>
+<?php require_once('../config.php'); ?>
+<?php
+ include "fin_loan/clsLoan.php";
+ $objLoan = new clsLoan($con);
+ include "dbFunctions.php";
+ $db = new Dbfunctions($con);
+?>
+
+  
+<?php
+$filename="incoming_payment_register_report".date("Y-m-d").".csv";
+$file = fopen($filename,"w");
+$sqlquery="";
+
+		$enteredid=$_SESSION['ERP_SESS_ID'];
+    $srch_org_id = $_GET['srch_org_id'];
+    $dept_id = $_GET['dept_id'];
+    $prj_id = $_GET['prj_id'];
+    $sub_id = $_GET['sub_id'];
+    $status = $_GET['status'];
+    //echo $sup_id;exit;
+    $date1 = date("Y-m-d", strtotime($_GET['date1']));
+    $date2 = date("Y-m-d", strtotime($_GET['date2']));  
+    $edt = date('Y-m-d');
+    $bf1year=date('Y-m-d', strtotime('-1095 day', strtotime($edt)));
+
+
+    if(isset($_GET['date1']) && $_GET['date1']!='' && isset($_GET['date2']) && $_GET['date2']!=''){
+      //echo "hii";exit;
+      $date1=$_GET['date1'];
+      $date2=$_GET['date2'];
+    }else{
+      $date1=$bf1year;
+      $date2=$edt;	
+    }
+    $dtstmt="AND DATE(y.transac_dt) BETWEEN '$date1' AND '$date2'";
+
+    if(isset($_GET['srch_org_id']) && $_GET['srch_org_id']!=''){
+      $srch_org_id=$_GET['srch_org_id'];
+      $orgstmt="AND x.orgnsn_name=".$srch_org_id."";
+    }else $orgstmt="AND 1=1";
+    
+    if(isset($_GET['dept_id']) && $_GET['dept_id']!=''){
+      $dept_id=$_GET['dept_id'];
+      $suphead="AND c.party_name=".$dept_id."";
+    }else $suphead="AND 1=1";
+    
+    if(isset($_GET['prj_id']) && $_GET['prj_id']!=''){
+      $prj_id=$_GET['prj_id'];
+      $projectsearch="AND e.id=".$prj_id."";
+    }else $projectsearch="AND 1=1";
+
+    if(isset($_GET['sub_id']) && $_GET['sub_id']!=''){
+      $sub_id=$_GET['sub_id'];
+      $subprj="AND c.sub_prj=$sub_id";
+    }else $subprj="AND 1=1";
+    
+    
+    $result = mysqli_query($con, "SELECT x.*, x.id as payentid, y.*, y.id as bnkimpid, z.*,Org.organisation,bnk.accnm,bnk.accntnum FROM `fin_payment_entry` x
+    LEFT JOIN fin_banking_imports y ON x.bnkimprt_id = y.id
+    LEFT JOIN fin_statement_preview z ON x.statement_id = z.id
+    LEFT JOIN prj_organisation Org ON x.orgnsn_name = Org.id
+    LEFT JOIN fin_bankaccount bnk ON x.bankacc_id = bnk.id
+    WHERE x.`pay_approval_stat`='2' AND z.`status`='1' AND x.`trnsc_type`='Credit'
+    $orgstmt $dtstmt
+    ORDER BY y.`transac_dt` ASC");
+    
+                  $lineData = array("#","TXN DATE","DESCRIPTION","REF NO./CHEQUE NO.","CREDIT","TRASACTION TYPE","REQUEST FOR","PROJECT NAME","SUBPROJECT NAME","DEPARTMENT/CLIENT","COMPANY NAME","Bank NAME","ACCOUNT NUMBER","SD","GST TDS","IT (TDS)","WCT","LABOUR CESS","ROYALITY","EOT","WITHELD","OTHER DEDUCTION","GROSS AMOUNT");
+              
+              
+              fputcsv($file,$lineData);
+               
+                  $i=1;      
+                  while($fetch=mysqli_fetch_object($result))
+                  {    
+
+                              $a = $fetch->transac_dt;
+                              $b = $fetch->dscrptn;
+                              $c = $fetch->reference;
+                              $d = $fetch->transac_amt;
+                              $e = $fetch->transac_type;
+                              $w=  $fetch->request_for;
+                              if ($fth->trnscto == "Supplier") {
+                                $splrqr = mysqli_query($con, "SELECT x.*,y.supplier_name,z.pname,a.spname FROM `fin_payment_entry_supplier` x, `prj_supplier` y, `prj_project` z,prj_subproject a WHERE x.`suplrnm`=y.`id` AND x.`prj_name`=z.`id` AND x.`payent_id`='$fth->payentid' AND x.`subprj_nm`= a.`id`");
+                                $fthsplr = mysqli_fetch_object($splrqr);
+                                $cre_to = $fthsplr->supplier_name;
+                                $prjname = $fthsplr->pname;
+                                $subprjname=$fthsplr->spname;
+                              }
+                              elseif ($fth->trnscto == "Vendor") {
+                                $vnqr =  mysqli_query($con, "SELECT x.*,y.vendor_name,z.pname,a.spname FROM `fin_payment_entry_vendor` x, `prj_vendor` y, `prj_project` z,prj_subproject a WHERE x.`vndrnm`=y.`id` AND x.`prjct_name`=z.`id` AND x.`payent_id`='$fth->payentid' AND x.`subprjct_nm`= a.`id`");
+                                $fthvndrs = mysqli_fetch_object($vnqr);
+                                $cre_to = $fthvndrs->vendor_name;
+                                $prjname = $fthvndrs->pname;
+                                $subprjname=$fthvndrs->spname;
+                              }
+                              elseif ($fth->trnscto == "Bank Transfer") {
+                                $vnqr =  mysqli_query($con, "SELECT x.*, y.bnkname FROM `fin_payment_entry_lc` x, `fin_bank` y WHERE x.`bnkaccnt`=y.`id`  AND x.`payent_id`='$fth->payentid' ");
+    
+                                $fthvndrs = mysqli_fetch_object($vnqr);
+                                $cre_to = $fthvndrs->bnkname;
+                                $prjname = "Not Available";
+                                $subprjname="Not Available";
+                              }
+                              elseif ($fth->trnscto == "LC Processing") {
+                                $vnqr =  mysqli_query($con, "SELECT x.*, y.supplier_name FROM `fin_payment_entry_bank_trans` x, `prj_supplier` y WHERE x.`client_id`=y.`id`  AND x.`payent_id`='$fth->payentid' ");
+                                $fthvndrs = mysqli_fetch_object($vnqr);
+                                $cre_to = $fthvndrs->supplier_name;
+                                $prjname = "Not Available";
+                                $subprjname="Not Available";
+                              }
+                              elseif ($fth->trnscto == "Loan Advance") {
+                                $vnqr =  mysqli_query($con, "SELECT x.*, y.fullname FROM `fin_payment_entry_loan_adv` x, `mstr_emp` y WHERE x.`fullname_id`=y.`id`  AND x.`payent_id`='$fth->payentid' ");
+                                $fthvndrs = mysqli_fetch_object($vnqr);
+                                $cre_to = $fthvndrs->fullname;
+                                $prjname = "Not Available";
+                                $subprjname="Not Available";
+                              }
+                              elseif ($fth->trnscto == "Transporter") {
+                                $vnqr =  mysqli_query($con, "SELECT x.*,y.transport_name,z.pname,a.spname FROM `fin_payment_entry_transporter` x, `prj_transport` y, `prj_project` z,prj_subproject a WHERE x.`trnsprtrnm`=y.`id` AND x.`prjctnm`=z.`id` AND x.`payent_id`='$fth->payentid' AND x.`subprjnm`= a.`id`");
+                                $fthvndrs = mysqli_fetch_object($vnqr);
+                                $cre_to = $fthvndrs->transport_name;
+                                $prjname = $fthvndrs->pname;
+                                $subprjname=$fthvndrs->spname;
+    
+                              }
+                              elseif ($fth->trnscto == "GST") {
+                                $cre_to = "Not Available";
+                                $prjname = "Not Available";
+                                $subprjname="Not Available";
+                              }elseif ($fth->trnscto == "Withdraw") {
+                                $cre_to = "Not Available";
+                                $prjname = "Not Available";
+                                $subprjname="Not Available";
+                              }
+                              elseif ($fth->trnscto == "Collection") {
+                                $clnqr = mysqli_query($con, "SELECT x.*, y.companynm, z.subtypenm FROM `fin_payment_entry_collection` x, `fin_customers` y, `fin_grouping_subtype` z WHERE x.`clientnm`=y.`id` AND x.`dbtr_typ`=z.`id` AND x.`payent_id`='$fth->payentid'");
+                                $fthcln = mysqli_fetch_object($clnqr);
+                                $cre_to = $fthcln->companynm;
+                                $prjname = "Not Available";
+                                $subprjname="Not Available";
+                              }
+                              elseif ($fth->trnscto == "Rent") {
+                              $rentprtqr = mysqli_query($con, "SELECT x.*,y.supplier_name, z.pname, a.spname FROM `fin_payment_entry_rent` x, `prj_project` z, `prj_subproject` a,`prj_supplier` y  WHERE  x.`prjct`= z.`id` AND x.`sub_prj`= a.`id` AND x.`client`= y.`id` AND x.`payent_id`='$fth->payentid'");
+                              
+                                $fthtrns = mysqli_fetch_object($rentprtqr);
+                                $cre_to = $fthtrns->supplier_name;
+                                $prjname = $fthtrns->pname;
+                                $subprjname=$fthtrns->spname;
+                              }
+                              elseif ($fth->trnscto == "Others") {
+                                
+                              $othrqr = mysqli_query($con, "SELECT x.*,z.pname,y.subtypenm FROM `fin_payment_entry_others` x,`prj_project` z, `fin_grouping_subtype` y WHERE x.`othrhd`=y.`id` AND x.`payent_id`='$fth->payentid'");
+    
+                              $fthothr = mysqli_fetch_object($othrqr);
+                                  if ($fthothr->prtclr != 0) {
+                                    $sql = mysqli_query($con,"SELECT `lnkwith`, `col_nm` FROM `fin_grouping_subtype` WHERE `id`='$fthothr->othrhead'");
+                                    $res = mysqli_fetch_object($sql);
+                                    $lnkwith=$res->lnkwith;
+                                    $col_nm=$res->col_nm;
+                                    $prclrid = $fthothr->prtclr;
+                                    $gtprtclr = mysqli_query($con, "SELECT `id`, $col_nm FROM $lnkwith WHERE `id`='$prclrid'");
+                                    $fthprtclr = mysqli_fetch_object($gtprtclr);
+                                $cre_to = $fthprtclr->$col_nm;
+                                  }
+                                else {
+                                  $cre_to = "Not Available";
+                                  $prjname = "Not Available";
+                                  $subprjname="Not Available";
+                                }
+                                $prjname = $fthothr->pname ? $fthothr->pname : "Not Available";
+                                $subprjname="Not Available";
+                              }else{
+                                $cre_to = "Not Available";
+                                $prjname = "Not Available";
+                                $subprjname="Not Available";
+                              }
+                              $f =$prjname;
+                              $g = $subprjname;
+                              $h = $cre_to;
+                              $j= $fetch->organisation;
+                              $k= $fetch->accnm;
+                              $l=$fetch->accntnum;
+                              $m="";
+                              $n="";
+                              $o="";
+                              $p="";
+                              $q="";
+                              $r="";
+                              $s="";
+                              $t="";
+                              $u="";
+                              $v="";
+                             
+                                  
+                                $lineData = array($i,$a,$b,$c,$d,$e,$w,$f,$g,$h,$j,$k,$l,$m,$n,$o,$p,$q,$r,$s,$t,$u,$v);
+                                
+              
+                  fputcsv($file,$lineData); 
+                  $i++; 
+                          }
+            
+           
+    fclose($file);
+	header("Content-Description: File Transfer");
+	header("Content-Disposition: attachment; filename=".$filename);
+    $srch_org_id = $_GET['srch_org_id'];
+    $date1 = date("Y-m-d", strtotime($_GET['date1']));
+    $date2 = date("Y-m-d", strtotime($_GET['date2']));
+    $organisation2=$db->shownamefromidAlt("organisation","prj_organisation","id=$srch_org_id");
+
+        if(isset($_GET['srch_org_id'])&&$_GET['date1']==""&&$_GET['date2']=="" )
+         {$msg= "Displaying Data Of : ($organisation2)";} 
+        else if(isset($_GET['date1']) && isset($_GET['date2']) && $_GET['srch_org_id']=="" ) 
+        {
+          $msg= "Displaying From Date : ($date1) To Date : ($date2) ";
+        }
+        else if(isset($_GET['srch_org_id'])&&isset($_GET['date1'])&&isset($_GET['date2'])){
+          $msg= "Displaying Data Of : ($organisation2) From Date :($date1) To :($date2)";
+        }else{
+          $msg= "No data to show";
+        }
+	$contents = "$msg \t \n";
+	header("Content-Type: application/csv"); 
+	header("Content-Type: text/html");
+	echo $contents;
+	readfile($filename); 
+	unlink($filename);
+	
+exit();
+?>
+

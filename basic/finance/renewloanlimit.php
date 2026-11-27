@@ -1,0 +1,2839 @@
+<?php require_once('../auth.php'); ?>
+<?php require_once('../config.php'); ?>
+<?php include_once('../workflownotif.php');  // Workflow Notification ?>
+<?php
+$viewid = $_GET['id'];
+$getval= mysqli_query($con, "SELECT * FROM `fin_loan_sanction` WHERE `id`='$viewid'");
+$fetch = mysqli_fetch_object($getval);
+?>
+<?php
+if(isset($_POST['upusrsbmt'])) // Add query
+  {
+    $viewid = $_GET['id'];
+    $orgname = mysqli_real_escape_string($con, $_POST['orgname']);
+    $loanfrom = mysqli_real_escape_string($con, $_POST['loanfrom']);
+    if ($loanfrom == "Bank") {
+      $bank_nbfc_id = $_POST['bnkname'];
+      $branch_name = $_POST['branch'];
+    } else {
+      $bank_nbfc_id = $_POST['nbfcnm'];
+      $branch_name = $_POST['nbfcloc'];
+    }
+    $sanc_amt = mysqli_real_escape_string($con, $_POST['sanc_amt']);
+    $do_sanc = mysqli_real_escape_string($con, $_POST['do_sanc']);
+    $do_exp = mysqli_real_escape_string($con, $_POST['do_exp']);
+    $letter_no = mysqli_real_escape_string($con, $_POST['letter_no']);
+    $tot_limit = mysqli_real_escape_string($con, $_POST['total']);
+    $loan_remark = mysqli_real_escape_string($con, $_POST['loan_remark']);
+
+    $loancc = mysqli_real_escape_string($con, $_POST['loancc']);
+    $loanbg = mysqli_real_escape_string($con, $_POST['loanbg']);
+    $loanlc = mysqli_real_escape_string($con, $_POST['loanlc']);
+    $loanwcdl = mysqli_real_escape_string($con, $_POST['loanwcdl']);
+    $loanod = mysqli_real_escape_string($con, $_POST['loanod']);
+    $loandlod = mysqli_real_escape_string($con, $_POST['loandlod']);
+    $loaneclgs = mysqli_real_escape_string($con, $_POST['loaneclgs']);
+
+    $cc_interest = mysqli_real_escape_string($con, $_POST['cc_interest']);
+    $wcdl_interest = mysqli_real_escape_string($con, $_POST['wcdl_interest']);
+    $od_interest = mysqli_real_escape_string($con, $_POST['od_interest']);
+    $dlod_interest = mysqli_real_escape_string($con, $_POST['dlod_interest']);
+
+    $cc_limit = mysqli_real_escape_string($con, $_POST['cc_limit']);
+    $cc_lc_limit = mysqli_real_escape_string($con, $_POST['cc_lc_limit']);
+    $bg_limit = mysqli_real_escape_string($con, $_POST['bg_limit']);
+    $bg_lc_limit = mysqli_real_escape_string($con, $_POST['bg_lc_limit']);
+    $lc_limit = mysqli_real_escape_string($con, $_POST['lc_limit']);
+    $wcdl_limit = mysqli_real_escape_string($con, $_POST['wcdl_limit']);
+    $wcdl_lc_limit = mysqli_real_escape_string($con, $_POST['wcdl_lc_limit']);
+    $od_limit = mysqli_real_escape_string($con, $_POST['od_limit']);
+    $dlod_limit = mysqli_real_escape_string($con, $_POST['dlod_limit']);
+    $eclgs_limit = mysqli_real_escape_string($con, $_POST['eclgs_limit']);
+    $empid = $_SESSION['ERP_SESS_ID'];
+
+    if($_FILES['attachment']['name'] !='' && !empty($_FILES['attachment']['name'])){
+   
+    $loanlimit = pathinfo($_FILES['attachment']['name'], PATHINFO_FILENAME); // Returns Filename without extention
+    $new_str = str_replace(' ', '', $loanlimit);
+    $upddext = pathinfo($_FILES['attachment']['name'], PATHINFO_EXTENSION); // Returns extention without Filename
+    $attachment = $new_str.'-'.time().'.'.$upddext;
+    move_uploaded_file($_FILES["attachment"]["tmp_name"], 'images/loanlimitupld/'.$attachment);
+  }
+  else{
+    $attachment= mysqli_real_escape_string($con, $_POST['oldattachment']);
+  }
+
+    $vndrinqr = mysqli_query($con, "INSERT INTO `fin_loan_sanction` (`sanc_id`, `org_id`, `fin_inst_type`, `bank_nbfc_id`, `branch_name`, `sanc_amt`, `do_sanc`, `do_exp`, `letter_no`, `attachment`, `tot_limit`, `remarks`, `status`, `created_by`) VALUES ('$fetch->sanc_id', '$orgname', '$loanfrom', '$bank_nbfc_id', '$branch_name', '$sanc_amt', '$do_sanc', '$do_exp', '$letter_no', '$attachment', '$tot_limit', '$loan_remark', '1', '$empid')");
+
+    $loan_sanc_id = mysqli_insert_id($con);
+     $dtls_coltype = mysqli_query($con,"INSERT INTO `fin_loan_sanc_collateral`(`secrytpe`,`fdno_emd`, `amtfd_emd`, `avl_remnfd_amt`, `fdamt_usdg`, `ramtfd_emd`, `othr_no`, `othr_amt`, `created_by`, `created_on`, `status`, `bgno_emd`, `amtbg_emd`, `expirybd_date`, `bg_bnknm`, `tc_no`, `tc_amt`, `tc_attach`, `td_no`, `td_amt`, `rtgs_no`, `rtgs_amt`, `ddno_emd`, `amtdd_emd`, `expirydd_date`, `dd_bnknm`, `dd_attch`, `td_attach`, `rtgs_attach`, `othr_attach`,`loan_sanc_id`) SELECT `secrytpe`,`fdno_emd`, `amtfd_emd`, `avl_remnfd_amt`, `fdamt_usdg`, `ramtfd_emd`, `othr_no`, `othr_amt`, `created_by`, `created_on`, `status`, `bgno_emd`, `amtbg_emd`, `expirybd_date`, `bg_bnknm`, `tc_no`, `tc_amt`, `tc_attach`, `td_no`, `td_amt`, `rtgs_no`, `rtgs_amt`, `ddno_emd`, `amtdd_emd`, `expirydd_date`, `dd_bnknm`, `dd_attch`, `td_attach`, `rtgs_attach`, `othr_attach`,'$loan_sanc_id' FROM `fin_loan_sanc_collateral` WHERE `loan_sanc_id` ='$viewid'");
+
+    $number = count($_POST['cc_interest_rate']);
+    if ($_POST['loancc']!="") {
+      if ($_POST['chkprim']!="") {
+        $is_primary= "1";
+        $pri_lim = $_POST['cc_pri_limit'];
+        $sec_lim = $_POST['cc_sec_limit'];
+      }else{
+        $is_primary = "0";
+        $pri_lim = "";
+        $sec_lim = "";
+      }
+      $dtls_type = mysqli_query($con,"INSERT INTO `fin_loan_type`(`loan_sanc_id`,`loan_type`,`loan_limit`,`is_primary`,`pri_limit`,`sec_limit`, `loan_interest`) VALUES ('$loan_sanc_id', '$loancc','$cc_limit','$is_primary','$pri_lim','$sec_lim', '$cc_interest')");
+    }
+    for($i=0; $i<$number; $i++)  
+    {  
+        if($_POST['cc_interest_rate'][$i]!="") {
+            $cc_interest_rate = $_POST['cc_interest_rate'][$i];
+            $cc_processing_fee = $_POST['cc_processing_fee'][$i];
+
+            $dtls_entry = mysqli_query($con,"INSERT INTO `fin_loan_type_cc`(`loan_sanc_id`,`cc_interest_rate`, `cc_processing_fee`) VALUES ('$loan_sanc_id','$cc_interest_rate', '$cc_processing_fee')");
+        } 
+    }
+    $cnt_clc = count($_POST['cc_lc_charges']);
+    for ($i=0; $i < $cnt_clc; $i++) { 
+    if($_POST['cc_lc_charges'][$i]!="") {
+      $cc_lc_charges = mysqli_real_escape_string($con, $_POST['cc_lc_charges'][$i]);
+      $cc_lc_rate = mysqli_real_escape_string($con, $_POST['cc_lc_rate'][$i]);
+
+      $dtls_entry = mysqli_query($con,"INSERT INTO `fin_loan_type_cc_lc`(`loan_sanc_id`,`cc_id`,`cc_lc_limit` ,`cc_lc_charges`, `cc_lc_rate`) VALUES ('$loan_sanc_id', '', '$cc_lc_limit','$cc_lc_charges', '$cc_lc_rate')");
+    }
+}
+    $cnt_bir = count($_POST['bg_interest_rate']);
+    if ($_POST['loanbg']!="") {
+      $dtls_type = mysqli_query($con,"INSERT INTO `fin_loan_type`(`loan_sanc_id`,`loan_type`,`loan_limit`) VALUES ('$loan_sanc_id', '$loanbg','$bg_limit')");
+    }
+    for ($i=0; $i < $cnt_bir; $i++) { 
+    if($_POST['bg_interest_rate'][$i]!="") {
+      $bg_interest_rate = mysqli_real_escape_string($con, $_POST['bg_interest_rate'][$i]);
+      $bg_processing_fee = mysqli_real_escape_string($con, $_POST['bg_processing_fee'][$i]);
+
+      $dtls_entry = mysqli_query($con,"INSERT INTO `fin_loan_type_bg`(`loan_sanc_id`,`bg_interest_rate`, `bg_processing_fee`) VALUES ('$loan_sanc_id','$bg_interest_rate', '$bg_processing_fee')");
+      $bg_id = mysqli_insert_id($con);
+
+    } 
+}
+    $cnt_blc = count($_POST['bg_lc_charges']);
+    for ($i=0; $i < $cnt_blc; $i++) {  
+        if($_POST['bg_lc_charges'][$i]!="") {
+      $bg_lc_charges = mysqli_real_escape_string($con, $_POST['bg_lc_charges'][$i]);
+      $bg_lc_rate = mysqli_real_escape_string($con, $_POST['bg_lc_rate'][$i]);
+
+      $dtls_entry = mysqli_query($con,"INSERT INTO `fin_loan_type_bg_lc`(`loan_sanc_id`,`bg_id`,`bg_lc_limit` ,`bg_lc_charges`, `bg_lc_rate`) VALUES ('$loan_sanc_id', '', '$bg_lc_limit','$bg_lc_charges', '$bg_lc_rate')");
+    }
+}
+    $cnt_lir = count($_POST['lc_interest_rate']);
+      if ($_POST['loanlc']!="") {
+        $dtls_type = mysqli_query($con,"INSERT INTO `fin_loan_type`(`loan_sanc_id`,`loan_type`,`loan_limit`) VALUES ('$loan_sanc_id', '$loanlc','$lc_limit')");
+      }
+    for ($i=0; $i < $cnt_lir; $i++) { 
+        if($_POST['lc_interest_rate'][$i]!="") {
+      $lc_interest_rate = mysqli_real_escape_string($con, $_POST['lc_interest_rate'][$i]);
+      $lc_processing_fee = mysqli_real_escape_string($con, $_POST['lc_processing_fee'][$i]);
+
+      $dtls_entry = mysqli_query($con,"INSERT INTO `fin_loan_type_lc`(`loan_sanc_id` ,`lc_interest_rate`, `lc_processing_fee`) VALUES ('$loan_sanc_id','$lc_interest_rate', '$lc_processing_fee')");
+}
+    }
+    $cnt_wir = count($_POST['wcdl_interest_rate']);
+    if ($_POST['loanwcdl']!="") {
+      $dtls_type = mysqli_query($con,"INSERT INTO `fin_loan_type`(`loan_sanc_id`,`loan_type`,`loan_limit`, `loan_interest`) VALUES ('$loan_sanc_id', '$loanwcdl','$wcdl_limit', '$wcdl_interest')");
+    }
+    for ($i=0; $i < $cnt_wir; $i++) { 
+        if($_POST['wcdl_interest_rate'][$i]!="") {
+      $wcdl_interest_rate = mysqli_real_escape_string($con, $_POST['wcdl_interest_rate'][$i]);
+      $wcdl_processing_fee = mysqli_real_escape_string($con, $_POST['wcdl_processing_fee'][$i]);
+
+      $dtls_entry = mysqli_query($con,"INSERT INTO `fin_loan_type_wcdl`(`loan_sanc_id`,`wcdl_interest_rate`, `wcdl_processing_fee`) VALUES ('$loan_sanc_id','$wcdl_interest_rate', '$wcdl_processing_fee')");
+      $wcdl_id = mysqli_insert_id($con);
+    }
+}
+    $cnt_wlc = count($_POST['wcdl_lc_charges']);
+    for ($i=0; $i < $cnt_wlc; $i++) { 
+    if($_POST['wcdl_lc_charges'][$i]!="") {
+      $wcdl_lc_charges = mysqli_real_escape_string($con, $_POST['wcdl_lc_charges'][$i]);
+      $wcdl_lc_rate = mysqli_real_escape_string($con, $_POST['wcdl_lc_rate'][$i]);
+
+      $dtls_entry = mysqli_query($con,"INSERT INTO `fin_loan_type_wcdl_lc`(`loan_sanc_id`,`wcdl_id`,`wcdl_lc_limit` ,`wcdl_lc_charges`, `wcdl_lc_rate`) VALUES ('$loan_sanc_id', '', '$wcdl_lc_limit','$wcdl_lc_charges', '$wcdl_lc_rate')");
+    }
+}
+    $cnt_oir = count($_POST['od_interest_rate']);
+    if ($_POST['loanod']!="") {
+      $dtls_type = mysqli_query($con,"INSERT INTO `fin_loan_type`(`loan_sanc_id`,`loan_type`,`loan_limit`, `loan_interest`) VALUES ('$loan_sanc_id', '$loanod','$od_limit', '$od_interest')");
+    }
+    for ($i=0; $i < $cnt_oir; $i++) { 
+    if($_POST['od_interest_rate'][$i]!="") {
+      $od_interest_rate = mysqli_real_escape_string($con, $_POST['od_interest_rate'][$i]);
+      $od_processing_fee = mysqli_real_escape_string($con, $_POST['od_processing_fee'][$i]);
+      $dtls_entry = mysqli_query($con,"INSERT INTO `fin_loan_type_od`(`loan_sanc_id`,`od_interest_rate`, `od_processing_fee`) VALUES ('$loan_sanc_id','$od_interest_rate', '$od_processing_fee')");
+    }
+}
+    $cnt_dir = count($_POST['dlod_interest_rate']);
+      if ($_POST['loandlod']!="") {
+        $dtls_type = mysqli_query($con,"INSERT INTO `fin_loan_type`(`loan_sanc_id`,`loan_type`,`loan_limit`, `loan_interest`) VALUES ('$loan_sanc_id', '$loandlod','$dlod_limit', '$dlod_interest')");
+      }
+    for ($i=0; $i < $cnt_dir; $i++) { 
+    if($_POST['dlod_interest_rate'][$i]!="") {
+      $dlod_interest_rate = mysqli_real_escape_string($con, $_POST['dlod_interest_rate'][$i]);
+      $dlod_processing_fee = mysqli_real_escape_string($con, $_POST['dlod_processing_fee'][$i]);
+
+      $dtls_entry = mysqli_query($con,"INSERT INTO `fin_loan_type_dlod`(`loan_sanc_id`,`dlod_interest_rate`, `dlod_processing_fee`) VALUES ('$loan_sanc_id','$dlod_interest_rate', '$dlod_processing_fee')");
+    }
+}
+$cnt_dir = count($_POST['eclgs_interest_rate']);
+    if ($_POST['loaneclgs']!="") {
+      $dtls_type = mysqli_query($con,"INSERT INTO `fin_loan_type`(`loan_sanc_id`,`loan_type`,`loan_limit`) VALUES ('$loan_sanc_id', '$loaneclgs','$eclgs_limit')");
+    }
+    for ($i=0; $i < $cnt_dir; $i++) { 
+      if($_POST['eclgs_interest_rate'][$i]!="") {
+      $eclgs_interest_rate = mysqli_real_escape_string($con, $_POST['eclgs_interest_rate'][$i]);
+      $eclgs_tenure = mysqli_real_escape_string($con, $_POST['eclgs_tenure'][$i]);
+
+      $dtls_entry = mysqli_query($con,"INSERT INTO `fin_loan_type_eclgs`(`loan_sanc_id`,`eclgs_interest_rate`, `eclgs_tenure`) VALUES ('$loan_sanc_id','$eclgs_interest_rate', '$eclgs_tenure')");
+      }
+    }
+    $cnt_tc = count($_POST['terms_cond']);
+    for ($i=0; $i < $cnt_tc; $i++) { 
+    if($_POST['terms_cond'][$i]!="") {
+      $terms_cond = mysqli_real_escape_string($con, $_POST['terms_cond'][$i]);
+
+      $dtls_entry = mysqli_query($con,"INSERT INTO `fin_loan_sanc_tc`(`loan_sanc_id`, `terms_cond`) VALUES ('$loan_sanc_id', '$terms_cond')");
+    }
+}
+      $cnt = count($_POST['secrytpe']);
+      for($i = 0; $i < $cnt; $i++) {
+        $secrytpe = mysqli_real_escape_string($con, $_POST['secrytpe'][$i]); 
+        $created_by= $_SESSION['ERP_SESS_ID'];
+        $created_on= date('Y-m-d H:i:s'); 
+
+          if($_POST['secrytpe'][$i] == "FD"){
+          $fdno_emd = mysqli_real_escape_string($con, $_POST['doc_no'][$i]);
+          $amtfd_emd = mysqli_real_escape_string($con, $_POST['amtfd_emd'][$i]);
+          $fdremnamt = mysqli_real_escape_string($con, $_POST['fdremnamt'][$i]);
+          $fdamt_usdg = mysqli_real_escape_string($con, $_POST['fdamt_usdg'][$i]);
+          $ramtfd_emd = mysqli_real_escape_string($con, $_POST['ramtfd_emd'][$i]);
+          $expirybd_date = mysqli_real_escape_string($con, $_POST['expirybd_date'][$i]);
+
+          $insqry = mysqli_query($con, "INSERT INTO `fin_loan_sanc_collateral`(`loan_sanc_id`, `secrytpe`, `fdno_emd`, `amtfd_emd`,`expirybd_date`,`avl_remnfd_amt`, `fdamt_usdg`, `ramtfd_emd`, `created_by`, `created_on`, `status`) VALUES ('$loan_sanc_id','$secrytpe','$fdno_emd','$fdremnamt','$expirybd_date','0','$fdamt_usdg','$ramtfd_emd','$created_by','$created_on','1')");
+          $slctqrmn = mysqli_query($con, "SELECT `remaingfd_amt`,`fd_amt`,`fdusd_amt` FROM `fin_fddtls` WHERE `id`='$fdno_emd'");
+          $cntfdr = mysqli_num_rows($slctqrmn);
+          $rmnvl = mysqli_fetch_object($slctqrmn);
+          $fdrmnamt = $rmnvl->remaingfd_amt;
+          $fdusdamt = $rmnvl->fdusd_amt;
+          if($cntfdr > 0){
+              $sumuamt = $fdusdamt +  $fdamt_usdg;
+              $strrmn = $fdrmnamt - $fdamt_usdg;
+              $updtfde= mysqli_query($con, "UPDATE `fin_fddtls` SET `fdusd_amt`='$sumuamt',`remaingfd_amt`='$strrmn',`status_emd`='1' WHERE `id`='$fdno_emd'");
+          }
+          }
+          if($_POST['secrytpe'][$i] == "BG"){
+          $bgno_emd = mysqli_real_escape_string($con, $_POST['doc_no'][$i]);
+          $amtbg_emd = mysqli_real_escape_string($con, $_POST['amtfd_emd'][$i]);
+          $expirybd_date = mysqli_real_escape_string($con, $_POST['expirybd_date'][$i]);
+          $bg_bnknm = mysqli_real_escape_string($con, $_POST['bank_name'][$i]);
+          $bgdoc_no = mysqli_real_escape_string($con, $_POST['doc_no'][$i]);
+
+          $insqry = mysqli_query($con, "INSERT INTO `fin_loan_sanc_collateral`(`loan_sanc_id`, `secrytpe`, `bgno_emd`, `amtbg_emd`, `expirybd_date`, `bg_bnknm`, `created_by`, `created_on`, `status`) VALUES ('$loan_sanc_id','$secrytpe','$bgno_emd','$amtbg_emd','$expirybd_date','$bg_bnknm','$created_by','$created_on','1')");
+          $updtfde= mysqli_query($con, "UPDATE `fin_bgdtls` SET `finalbg_status`='1' WHERE `id`='$bgno_emd'");
+          }
+        if($_POST['secrytpe'][$i] == "DD"){
+          $ddno_emd = mysqli_real_escape_string($con, $_POST['doc_no'][$i]);
+          $amtdd_emd = mysqli_real_escape_string($con, $_POST['amtfd_emd'][$i]);
+          $expirydd_date = mysqli_real_escape_string($con, $_POST['expirydd_date'][$i]);
+          $dd_bnknm = mysqli_real_escape_string($con, $_POST['bank_name'][$i]);
+          $dd_attch = mysqli_real_escape_string($con, $_POST['attach_file'][$i]);
+
+          $insqry = mysqli_query($con, "INSERT INTO `fin_loan_sanc_collateral`(`loan_sanc_id`, `secrytpe`, `ddno_emd`, `amtdd_emd`, `expirydd_date`, `dd_bnknm`, `dd_attch`, `created_by`, `created_on`, `status`,'finaldd_status') VALUES ('$loan_sanc_id','$secrytpe','$ddno_emd','$amtdd_emd','$expirydd_date','$dd_bnknm','$dd_attch','$created_by','$created_on','1','1')");
+        }
+        if($_POST['secrytpe'][$i] == "TC"){
+          $tc_no = mysqli_real_escape_string($con, $_POST['doc_no'][$i]);
+          $tc_amt = mysqli_real_escape_string($con, $_POST['fdamt_usdg'][$i]);
+          if($_FILES['attach_file']['name'] !='' && !empty($_FILES['attach_file']['name'])){
+            $ddup = pathinfo($_FILES['attach_file']['name'], PATHINFO_FILENAME); // Returns Filename without extention
+            $upddext = pathinfo($_FILES['attach_file']['name'], PATHINFO_EXTENSION); // Returns extention without Filename
+            $attach_file = $ddup.'-'.time().'.'.$upddext;
+            move_uploaded_file($_FILES["attach_file"]["tmp_name"], 'images/loanlimitupld/'.$attach_file);
+          }else{
+            $attach_file="";
+          }
+          $insroth = mysqli_query($con, "INSERT INTO `fin_loan_sanc_collateral`(`loan_sanc_id`, `secrytpe`, `tc_no`, `tc_amt`, `created_by`, `created_on`, `status`) VALUES ('$loan_sanc_id','$secrytpe','$tc_no','$tc_amt','$created_by','$created_on','1')");
+        }
+        if($_POST['secrytpe'][$i] == "TD"){
+          $td_no = mysqli_real_escape_string($con, $_POST['doc_no'][$i]);
+          $td_amt = mysqli_real_escape_string($con, $_POST['fdamt_usdg'][$i]);
+          if($_FILES['attach_file']['name'][$i] !='' && !empty($_FILES['attach_file']['name'][$i])){
+            $ddup = pathinfo($_FILES['attach_file']['name'][$i], PATHINFO_FILENAME); // Returns Filename without extention
+            $upddext = pathinfo($_FILES['attach_file']['name'][$i], PATHINFO_EXTENSION); // Returns extention without Filename
+            $attach_file = $ddup.'-'.time().'.'.$upddext;
+            move_uploaded_file($_FILES["attach_file"]["tmp_name"][$i], 'images/loanlimitupld/'.$attach_file);
+          }else{
+            $attach_file="";
+          }
+          $insroth = mysqli_query($con, "INSERT INTO `fin_loan_sanc_collateral`(`loan_sanc_id`, `secrytpe`, `td_no`, `td_amt`,`td_attach`,`created_by`, `created_on`, `status`) VALUES ('$loan_sanc_id','$secrytpe','$td_no','$td_amt','$attach_file','$created_by','$created_on','1')");
+        }
+        if($_POST['secrytpe'][$i] == "RTGS"){
+          $rtgs_no = mysqli_real_escape_string($con, $_POST['doc_no'][$i]);
+          $rtgs_amt = mysqli_real_escape_string($con, $_POST['fdamt_usdg'][$i]);
+          if($_FILES['attach_file']['name'][$i] !='' && !empty($_FILES['attach_file']['name'][$i])){
+            $ddup = pathinfo($_FILES['attach_file']['name'][$i], PATHINFO_FILENAME); // Returns Filename without extention
+            $upddext = pathinfo($_FILES['attach_file']['name'][$i], PATHINFO_EXTENSION); // Returns extention without Filename
+            $attach_file = $ddup.'-'.time().'.'.$upddext;
+            move_uploaded_file($_FILES["attach_file"]["tmp_name"][$i], 'images/loanlimitupld/'.$rtgs_amt);
+          }else{
+            $attach_file="";
+          }
+          $insroth = mysqli_query($con, "INSERT INTO `fin_loan_sanc_collateral`(`loan_sanc_id`, `secrytpe`, `rtgs_no`, `rtgs_amt`,`rtgs_attach`, `created_by`, `created_on`, `status`) VALUES ('$loan_sanc_id','$secrytpe','$rtgs_no','$rtgs_amt','$attach_file','$created_by','$created_on','1')");
+        }
+        if($_POST['secrytpe'][$i] == "Others"){
+          $othr_no = mysqli_real_escape_string($con, $_POST['doc_no'][$i]);
+          $othr_amt = mysqli_real_escape_string($con, $_POST['fdamt_usdg'][$i]);
+          if($_FILES['attach_file']['name'][$i] !='' && !empty($_FILES['attach_file']['name'][$i])){
+            $ddup = pathinfo($_FILES['attach_file']['name'][$i], PATHINFO_FILENAME); // Returns Filename without extention
+            $upddext = pathinfo($_FILES['attach_file']['name'][$i], PATHINFO_EXTENSION); // Returns extention without Filename
+            $attach_file = $ddup.'-'.time().'.'.$upddext;
+            move_uploaded_file($_FILES["attach_file"]["tmp_name"][$i], 'images/loanlimitupld/'.$rtgs_amt);
+          }else{
+            $attach_file="";
+          }
+          $insroth = mysqli_query($con, "INSERT INTO `fin_loan_sanc_collateral`(`loan_sanc_id`, `secrytpe`, `othr_no`, `othr_amt`,`othr_attach`,`created_by`, `created_on`, `status`) VALUES ('$loan_sanc_id','$secrytpe','$othr_no','$othr_amt','$attach_file','$created_by','$created_on','1')");
+        }
+        
+      }
+      $status_type = "Renewed";
+      $notmsg = "Limit Sanction ". $fetch->sanc_id. " of Rs.". $sanc_amt ." ".$status_type ." By ".$_SESSION['ERP_SESS_FULLNAME'];
+      sendWfnotification($con,$notmsg,$loan_sanc_id,"Limit Sanction",$req_no,$amount,"43","finance/loansanction.php",$empid);
+  }
+?>
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Add A Loan : Suryam Group</title>
+      <!-- Bootstrap Core CSS -->
+      <link href="../css/bootstrap.min.css" rel="stylesheet">
+      <!-- MetisMenu CSS -->
+      <link href="../css/metisMenu.min.css" rel="stylesheet">
+      <!-- Timeline CSS -->
+      <link href="../css/timeline.css" rel="stylesheet">
+      <!-- Custom CSS -->
+      <link href="../css/startmin.css" rel="stylesheet">
+      <!-- Morris Charts CSS -->
+      <link href="../css/morris.css" rel="stylesheet">
+
+    <!-- Custom Fonts -->
+    <link href="../css/font-awesome.min.css" rel="stylesheet" type="text/css">
+    <link href="../css/custom-menu.css" rel="stylesheet" type="text/css">
+    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+    <!--[if lt IE 9]>
+    <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+    <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+    <![endif]-->
+    <!-- jQuery -->
+    <script src="../js/jquery.min.js"></script>
+    <!-- Bootstrap Core JavaScript -->
+    <!-- <script src="../js/bootstrap.min.js"></script> -->
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <!-- DATETIMEPICKER CDNs -->
+    <script src="https://cdn.jsdelivr.net/momentjs/2.14.1/moment.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/js/bootstrap-datetimepicker.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/css/bootstrap-datetimepicker.min.css">
+    <!-- DATETIMEPICKER CDNs -->
+    <link rel="shortcut icon" href="../images/favicon.png" />
+    <!--Clock-->
+    <script src="../js/limitsanction.js"></script>
+    <script src="../js/clock.js" type="text/javascript"></script>
+    <!--//Clock-->
+    <script>
+      $(document).ready(function() { 
+        startclock ();
+      })
+    </script>
+    <script>
+      $(document).ready(function() {
+        $("#bnkname").change(function() { 
+          var bnk_id = $(this).val();
+          if(bnk_id != "") {
+            $.ajax({
+              url:"bnkifsc.php",
+              data:{bnkname:bnk_id},
+              type:'POST',
+              success:function(response) {
+                var resp = $.trim(response);
+                var str = resp;
+                var bankinfo = str.split("-");
+                document.getElementById("ifsc").value = bankinfo[0];
+                document.getElementById("bnkloc").value = bankinfo[1];
+              }
+            });
+          }
+          else {
+            document.getElementById("ifsc").value = '';
+            document.getElementById("bnkloc").value = '';
+          }
+        });
+      });
+    </script>
+   
+    <script>
+      $(function () {
+        $('#datetimepicker1,#datetimepicker2,#datetimepicker3').datetimepicker({
+          format:'DD-MM-YYYY',
+        });
+      });
+    </script>
+    <script>
+      $(document).ready(function(){
+        $('#loanfrom').on('change', function() {
+          if (this.value == 'Bank') {
+            $("#bankDtls").show();
+            $("#nbfcDtls").hide();
+          }
+          else if (this.value == 'NBFC/Others') {
+            $("#nbfcDtls").show();
+            $("#bankDtls").hide();
+          }
+          else {
+            $("#bankDtls").hide();
+            $("#nbfcDtls").hide();
+          }
+        });
+      });
+    </script>
+    <script>
+      $(function () {
+        $("#loancc").click(function () {
+          if ($(this).is(":checked")) {
+            $("#cc_id").show();
+          } else {
+            $("#cc_id").hide();
+          }
+        });
+        $("#chkprim").click(function () {
+          if ($(this).is(":checked")) {
+            $("#sel_pri").show();
+          } else {
+            $("#sel_pri").hide();
+          }
+        });
+      });
+
+      $(function () {
+        $("#loancc_lc").click(function () {
+          if ($(this).is(":checked")) {
+            $("#loan_cc_lc_hk").show();
+          } else {
+            $("#loan_cc_lc_hk").hide();
+          }
+        });
+      });
+    </script>
+    <script>
+      $(function () {
+        $("#loanbg").click(function () {
+          if ($(this).is(":checked")) {
+            $("#bg_id").show();
+          } else {
+            $("#bg_id").hide();
+          }
+        });
+      });
+      $(function () {
+        $("#loanbglc").click(function () {
+          if ($(this).is(":checked")) {
+            $("#loanbgchk").show();
+          } else {
+            $("#loanbgchk").hide();
+          }
+        });
+      });
+    </script>
+    <script>
+      $(function () {
+        $("#loanlc").click(function () {
+          if ($(this).is(":checked")) {
+            $("#lc_id").show();
+          } else {
+            $("#lc_id").hide();
+          }
+        });
+      });
+    </script>
+    <script>
+      $(function () {
+        $("#loanwcdl").click(function () {
+          if ($(this).is(":checked")) {
+            $("#wcdl_id").show();
+          } else {
+            $("#wcdl_id").hide();
+          }
+        });
+      });
+      $(function () {
+        $("#loan_wcdl_lc").click(function () {
+          if ($(this).is(":checked")) {
+            $("#loan_wcdl_chk").show();
+          } else {
+            $("#loan_wcdl_chk").hide();
+          }
+        });
+      });
+    </script>
+    <script>
+      $(function () {
+        $("#loanod").click(function () {
+          if ($(this).is(":checked")) {
+            $("#od_id").show();
+          } else {
+            $("#od_id").hide();
+          }
+        });
+      });
+      $(function () {
+        $("#loan_od_lc").click(function () {
+          if ($(this).is(":checked")) {
+            $("#loan_od_chk").show();
+          } else {
+            $("#loan_od_chk").hide();
+          }
+        });
+      });
+    </script>
+    <script>
+      $(function () {
+        $("#loandlod").click(function () {
+          if ($(this).is(":checked")) {
+            $("#dlod_id").show();
+          } else {
+            $("#dlod_id").hide();
+          }
+        });
+      });
+      $(function () {
+        $("#loan_dlod_lc").click(function () {
+          if ($(this).is(":checked")) {
+            $("#loan_dlod_chk").show();
+          } else {
+            $("#loan_dlod_chk").hide();
+          }
+        });
+      });
+    </script>
+    <script type="text/javascript">
+      $(document).ready(function() {
+          var max_fields      = 15; //Maximum input boxes allowed
+          var wrapper         = $(".input_fields_wrap"); //Fields wrapper
+          var add_button      = $(".add_field_button"); //Add button ID
+          var i = $('.input_fields_wrap_count').length;
+          var j = i + 1;
+          $(add_button).click(function(e){ //on add input button click
+              e.preventDefault();
+                  j++; //text box increment
+              if(j < max_fields){ //max input box allowed
+                 $(wrapper).append('<div class="col-lg-12" id="lcappend"><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="cc_interest_rate[]" id="cc_interest_rate'+j+'" value=""></div></div><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="cc_processing_fee[]" id="cc_processing_fee'+j+'" value=""></div></div><div class="col-lg-3 col-md-6 col-sm-6 col-xs-6"><div class="form-group"><label for="other">&nbsp;</label><button type="button" class="btn btn-danger btn-xs remove_field" style="margin-top:3px;">X</button></div></div></div>'); //add input box
+              }
+          });
+         
+          $(wrapper).on("click",".remove_field", function(e){ //user click on remove text
+              e.preventDefault(); 
+          $(this).closest('#lcappend').remove(); j--;
+          })
+      });
+      $(document).ready(function() {
+          var max_fields      = 15; //Maximum input boxes allowed
+          var wrapper         = $(".input_fields_wrap1"); //Fields wrapper
+          var add_button      = $(".add_field_button1"); //Add button ID
+          var i = $('.input_fields_wrap_count1').length;
+          var j = i + 1;
+          $(add_button).click(function(e){ //on add input button click
+              e.preventDefault();
+              if(j < max_fields){ //max input box allowed
+                 $(wrapper).append('<div class="col-lg-12" id="append"><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="cc_lc_charges[]" id="cc_lc_charges'+j+'" value=""></div></div><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="cc_lc_rate[]" id="cc_lc_rate'+j+'" value=""></div></div><div class="col-lg-3 col-md-6 col-sm-6 col-xs-6"><div class="form-group"><label for="other">&nbsp;</label><button type="button" class="btn btn-danger btn-xs remove_field1" style="margin-top:3px;">X</button></div></div></div>'); //add input box
+                  j++; //text box increment
+          }
+          });
+         
+          $(wrapper).on("click",".remove_field1", function(e){ //user click on remove text
+              e.preventDefault(); 
+          $(this).closest('#append').remove(); j--;
+          })
+      });
+    </script> 
+    <script type="text/javascript">
+      $(document).ready(function() {
+          var max_fields      = 7; //Maximum input boxes allowed
+          var wrapper         = $(".input_fields_wrap_bg"); //Fields wrapper
+          var add_button      = $(".add_field_button_bg"); //Add button ID
+          var i = $('.input_fields_wrap_bg_count').length;
+          var j = i + 1;
+         
+          $(add_button).click(function(e){ //on add input button click
+              e.preventDefault();
+              if(j < max_fields){ //max input box allowed
+                 $(wrapper).append('<div class="col-lg-12" id="append"><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="bg_interest_rate[]" id="bg_interest_rate'+j+'" value=""></div></div><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="bg_processing_fee[]" id="bg_processing_fee'+j+'" value=""></div></div><div class="col-lg-3 col-md-6 col-sm-6 col-xs-6"><div class="form-group"><label for="other">&nbsp;</label><button type="button" class="btn btn-danger btn-xs remove_field_bg" style="margin-top:3px;">X</button></div></div></div>'); //add input box
+                  j++; //text box increment
+          }
+          });
+         
+          $(wrapper).on("click",".remove_field_bg", function(e){ //user click on remove text
+              e.preventDefault(); 
+          $(this).closest('#append').remove(); j--;
+          })
+      });
+
+      $(document).ready(function() {
+          var max_fields      = 7; //Maximum input boxes allowed
+          var wrapper         = $(".input_fields_wrap_bg1"); //Fields wrapper
+          var add_button      = $(".add_field_button_bg1"); //Add button ID
+          var i = $('.input_fields_wrap_bg_count1').length;
+          var j = i + 1;
+         
+          $(add_button).click(function(e){ //on add input button click
+              e.preventDefault();
+              if(j < max_fields){ //max input box allowed
+                 $(wrapper).append('<div class="col-lg-12" id="append"><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="bg_lc_charges[]" id="bg_lc_charges'+j+'" value=""></div></div><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="bg_lc_rate[]" id="bg_lc_rate'+j+'" value=""></div></div><div class="col-lg-3 col-md-6 col-sm-6 col-xs-6"><div class="form-group"><label for="other">&nbsp;</label><button type="button" class="btn btn-danger btn-xs remove_field_bg1" style="margin-top:3px;">X</button></div></div></div>'); //add input box
+                  j++; //text box increment
+          }
+          });
+         
+          $(wrapper).on("click",".remove_field_bg1", function(e){ //user click on remove text
+              e.preventDefault(); 
+          $(this).closest('#append').remove(); j--;
+          })
+      });
+    </script> 
+       <script type="text/javascript">
+      $(document).ready(function() {
+          var max_fields      = 7; //Maximum input boxes allowed
+          var wrapper         = $(".input_fields_wrap_lc"); //Fields wrapper
+          var add_button      = $(".add_field_button_lc"); //Add button ID
+          var i = $('.input_fields_wrap_lc_count').length;
+          var j = i + 1;
+
+          $(add_button).click(function(e){ //on add input button click
+              e.preventDefault();
+              if(j < max_fields){ //max input box allowed
+                 $(wrapper).append('<div class="col-lg-12" id="append"><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="lc_interest_rate[]" id="lc_interest_rate'+j+'" value=""></div></div><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="lc_processing_fee[]" id="lc_processing_fee'+j+'" value=""></div></div><div class="col-lg-3 col-md-6 col-sm-6 col-xs-6"><div class="form-group"><label for="other">&nbsp;</label><button type="button" class="btn btn-danger btn-xs remove_field_lc" style="margin-top:3px;">X</button></div></div></div>'); //add input box
+                  j++; //text box increment
+          }
+          });
+         
+          $(wrapper).on("click",".remove_field_lc", function(e){ //user click on remove text
+              e.preventDefault(); 
+          $(this).closest('#append').remove(); j--;
+          })
+      });
+    </script>
+    <script type="text/javascript">
+      $(document).ready(function() {
+          var max_fields      = 7; //Maximum input boxes allowed
+          var wrapper         = $(".input_fields_wrap_wcdl"); //Fields wrapper
+          var add_button      = $(".add_field_button_wcdl"); //Add button ID
+          var i = $('.input_fields_wrap_wcdl_count').length;
+          var j = i + 1;
+         
+          $(add_button).click(function(e){ //on add input button click
+              e.preventDefault();
+              if(j < max_fields){ //max input box allowed
+                 $(wrapper).append('<div class="col-lg-12" id="append"><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="wcdl_interest_rate[]" id="wcdl_interest_rate'+j+'" value=""></div></div><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="wcdl_processing_fee[]" id="wcdl_processing_fee'+j+'" value=""></div></div><div class="col-lg-3 col-md-6 col-sm-6 col-xs-6"><div class="form-group"><label for="other">&nbsp;</label><button type="button" class="btn btn-danger btn-xs remove_field_wcdl" style="margin-top:3px;">X</button></div></div></div>'); //add input box
+                  j++; //text box increment
+          }
+          });
+         
+          $(wrapper).on("click",".remove_field_wcdl", function(e){ //user click on remove text
+              e.preventDefault(); 
+          $(this).closest('#append').remove(); j--;
+          })
+      });
+      
+      $(document).ready(function() {
+          var max_fields      = 7; //Maximum input boxes allowed
+          var wrapper         = $(".input_fields_wrap_wcdl1"); //Fields wrapper
+          var add_button      = $(".add_field_button_wcdl1"); //Add button ID
+          var i = $('.input_fields_wrap_wcdl_count1').length;
+          var j = i + 1;
+         
+          $(add_button).click(function(e){ //on add input button click
+              e.preventDefault();
+              if(j < max_fields){ //max input box allowed
+                  j++; //text box increment
+                 $(wrapper).append('<div class="col-lg-12" id="append"><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="wcdl_lc_charges[]" id="wcdl_lc_charges'+j+'" value=""></div></div><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="wcdl_lc_rate[]" id="wcdl_lc_rate'+j+'" value=""></div></div><div class="col-lg-3 col-md-6 col-sm-6 col-xs-6"><div class="form-group"><label for="other">&nbsp;</label><button type="button" class="btn btn-danger btn-xs remove_wcdl_field1" style="margin-top:3px;">X</button></div></div></div>'); //add input box
+          }
+          });
+         
+          $(wrapper).on("click",".remove_wcdl_field1", function(e){ //user click on remove text
+              e.preventDefault(); 
+          $(this).closest('#append').remove(); j--;
+          })
+      });
+    </script>
+    <script type="text/javascript">
+      $(document).ready(function() {
+          var max_fields      = 7; //Maximum input boxes allowed
+          var wrapper         = $(".input_fields_wrap_od"); //Fields wrapper
+          var add_button      = $(".add_field_button_od"); //Add button ID
+          var i = $('.input_fields_wrap_od_count').length;
+          var j = i + 1;
+         
+          $(add_button).click(function(e){ //on add input button click
+              e.preventDefault();
+              if(j < max_fields){ //max input box allowed
+                 $(wrapper).append('<div class="col-lg-12" id="append"><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="od_interest_rate[]" id="od_interest_rate'+j+'" value=""></div></div><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="od_processing_fee[]" id="od_processing_fee'+j+'" value=""></div></div><div class="col-lg-3 col-md-6 col-sm-6 col-xs-6"><div class="form-group"><label for="other">&nbsp;</label><button type="button" class="btn btn-danger btn-xs remove_field_od" style="margin-top:3px;">X</button></div></div></div>'); //add input box
+                  j++; //text box increment
+          }
+          });
+         
+          $(wrapper).on("click",".remove_field_od", function(e){ //user click on remove text
+              e.preventDefault(); 
+          $(this).closest('#append').remove(); x--;
+          })
+      });
+    </script>
+    <script type="text/javascript">
+      $(document).ready(function() {
+          var max_fields      = 7; //Maximum input boxes allowed
+          var wrapper         = $(".input_fields_wrap_dlod"); //Fields wrapper
+          var add_button      = $(".add_field_button_dlod"); //Add button ID
+          var i = $('.input_fields_wrap_dlod_count').length;
+          var j = i + 1;
+         
+          $(add_button).click(function(e){ //on add input button click
+              e.preventDefault();
+
+              if(j < max_fields){ //max input box allowed
+                 $(wrapper).append('<div class="col-lg-12" id="append"><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="dlod_interest_rate[]" id="dlod_interest_rate'+j+'" value=""></div></div><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="dlod_processing_fee[]" id="dlod_processing_fee'+j+'" value=""></div></div><div class="col-lg-3 col-md-6 col-sm-6 col-xs-6"><div class="form-group"><label for="other">&nbsp;</label><button type="button" class="btn btn-danger btn-xs remove_field_dlod" style="margin-top:3px;">X</button></div></div></div>'); //add input box
+                  j++; //text box increment
+          }
+          });
+         
+          $(wrapper).on("click",".remove_field_dlod", function(e){ //user click on remove text
+              e.preventDefault(); 
+          $(this).closest('#append').remove(); j--;
+          })
+      });
+    </script>
+    <script type="text/javascript">
+      $(document).ready(function() {
+          var max_fields      = 7; //Maximum input boxes allowed
+          var wrapper         = $(".input_fields_wrap_eclgs"); //Fields wrapper
+          var add_button      = $(".add_field_button_eclgs"); //Add button ID
+          var i = $('.input_fields_wrap_eclgs_count').length;
+          var j = i + 1;
+         
+          $(add_button).click(function(e){ //on add input button click
+              e.preventDefault();
+
+              if(j < max_fields){ //max input box allowed
+                 $(wrapper).append('<div class="col-lg-12" id="append"><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control" name="eclgs_interest_rate[]" id="eclgs_interest_rate'+j+'" value=""></div></div><div class="col-lg-4 col-md-6"><div class="form-group"><input type="text" class="form-control numbers" name="eclgs_tenure[]" id="eclgs_tenure'+j+'" value=""></div></div><div class="col-lg-3 col-md-6 col-sm-6 col-xs-6"><div class="form-group"><label for="other">&nbsp;</label><button type="button" class="btn btn-danger btn-xs remove_field_dlod" style="margin-top:3px;">X</button></div></div></div>'); //add input box
+                  j++; //text box increment
+          }
+          });
+         
+          $(wrapper).on("click",".remove_field_dlod", function(e){ //user click on remove text
+              e.preventDefault(); 
+          $(this).closest('#append').remove(); j--;
+          })
+      });
+    </script>
+    <script type="text/javascript">
+      $(document).ready(function() {
+          var max_fields      = 7; //Maximum input boxes allowed
+          var wrapper         = $(".input_fields_wrap_tc"); //Fields wrapper
+          var add_button      = $(".add_field_button_tc"); //Add button ID
+          var i = $('.input_fields_wrap_tc_count').length;
+          var j = i + 1;
+         
+          $(add_button).click(function(e){ //on add input button click
+              e.preventDefault();
+              if(j < max_fields){ //max input box allowed
+                 $(wrapper).append('<div class="col-lg-12" id="append"><div class="col-lg-8 col-md-6"><div class="form-group"><input type="text" class="form-control" name="terms_cond[]" id="terms_cond'+j+'" value=""></div></div><button type="button" class="btn btn-danger btn-xs remove_dlod_tc" style="margin-top:3px;">X</button></div></div></div>'); //add input box
+                  j++; //text box increment
+          }
+          });
+         
+          $(wrapper).on("click",".remove_dlod_tc", function(e){ //user click on remove text
+              e.preventDefault(); 
+          $(this).closest('#append').remove(); j--;
+          })
+      });
+    </script>
+    <script>
+          $(document).ready(function () {
+
+              $(".my-input:not(#tot_limit)").each(function () {
+                  $(this).keyup(function () {
+                      calculateSum();
+                  });
+              });
+
+          });
+          function calculateSum() {
+              debugger;
+              var sum = 0;
+
+              $(".my-input:not(#tot_limit)").each(function () {
+                  if (!isNaN(this.value) && this.value.length != 0) {
+                      sum += parseFloat(this.value);
+                  }
+              });
+              document.getElementById('tot_limit').value = sum;
+
+          }
+      </script>
+    <script>
+// Form Validation
+$(document).ready(function(){ 
+  $("#usrsbmt").click(function(){ 
+  var orgname= $("#orgname").val();        
+  var loanfrom = $("#loanfrom").val();    
+  var bnkname = $("#bnkname").val();    
+  var branch = $("#branch").val();
+  var nbfcnm = $("#nbfcnm").val();
+  var nbfcloc = $("#nbfcloc").val();
+  var sanc_amt = $("#sanc_amt").val();
+  var do_sanc = $("#do_sanc").val();
+  var do_exp = $("#do_exp").val();
+  var letter_no = $("#letter_no").val();
+  var oldattachment = $("#oldattachment").val();
+  var attachment = $("#attachment").val();
+  var tot_limit = $("#tot_limit").val();
+  var loan_remark = $("#loan_remark").val();
+
+  var loancc_lc = $("#loancc_lc").val();
+  var loanbglc = $("#loanbglc").val();
+  var loan_wcdl_lc = $("#loan_wcdl_lc").val();
+  var cc_lc_limit = $("#cc_lc_limit").val();
+  var bg_lc_limit = $("#bg_lc_limit").val();
+  var wcdl_lc_limit = $("#wcdl_lc_limit").val();
+
+  if( orgname ==''){
+    $('#orgname').css("border","2px solid #ec1313");
+    alert("Organisation cannot be empty");
+    $('#orgname').focus();
+    return false;
+  }else if( loanfrom ==''){
+    $('#loanfrom').css("border","2px solid #ec1313");
+    alert("Financial Inst Type cannot be empty");
+    $('#loanfrom').focus();
+    return false;
+  }else if( loanfrom =='Bank' && bnkname == ''){
+    $('#bnkname').css("border","2px solid #ec1313");
+    alert("Bank Name cannot be empty");
+    $('#bnkname').focus();
+    return false;
+  }else if( loanfrom =='Bank' && branch == ''){
+    $('#branch').css("border","2px solid #ec1313");
+    alert("Bank Name cannot be empty");
+    $('#branch').focus();
+    return false;
+  }else if( loanfrom =='NBFC/Others' && nbfcnm == ''){
+    $('#nbfcnm').css("border","2px solid #ec1313");
+    alert("NBFC/Other Name cannot be empty");
+    $('#nbfcnm').focus();
+    return false;
+  }else if( loanfrom =='NBFC/Others' && nbfcloc == ''){
+     $('#nbfcloc').css("border","2px solid #ec1313");
+    alert("Branch Name cannot be empty");
+    $('#nbfcloc').focus();
+    return false;
+  }else if( sanc_amt ==''){
+    $('#sanc_amt').css("border","2px solid #ec1313");
+    alert("Sanction Amount cannot be empty");
+    $('#sanc_amt').focus();
+    return false;
+  }else if( do_sanc ==''){
+    $('#do_sanc').css("border","2px solid #ec1313");
+    alert("Date of Sanction cannot be empty");
+    $('#do_sanc').focus();
+    return false;
+  }else if( do_exp ==''){
+    $('#do_exp').css("border","2px solid #ec1313");
+    alert("date of Expiry cannot be empty");
+    $('#do_exp').focus();
+    return false;
+  }else if( letter_no ==''){
+    $('#letter_no').css("border","2px solid #ec1313");
+    alert("Letter No cannot be empty");
+    $('#letter_no').focus();
+    return false;
+  }else if( attachment =='' && oldattachment==''){
+    $('#attachment').css("border","2px solid #ec1313");
+    alert("Attachment cannot be empty");
+    $('#attachment').focus();
+    return false;
+  }else if( tot_limit ==''){
+    $('#tot_limit').css("border","2px solid #ec1313");
+    alert("Total Amount cannot be empty");
+    $('#tot_limit').focus();
+    return false;
+  }else if( tot_limit != sanc_amt){
+    $('#tot_limit').css("border","2px solid #ec1313");
+    alert("Total amount should be matched with sum of lc limit!");
+    $('#tot_limit').focus();
+    return false;
+  }else if( loan_remark ==''){
+    $('#loan_remark').css("border","2px solid #ec1313");
+    alert("Remarks cannot be empty");
+    $('#loan_remark').focus();
+    return false;
+  }
+  else {
+    return true;
+  }
+  });
+});
+</script>
+  </head>
+  <body>
+    <div id="wrapper">
+      <!-- Navigation -->
+      <nav class="navbar navbar-inverse navbar-fixed-top" role="navigation">
+        <?php require_once('../header.php'); // include Header Portion ?>
+        <?php require_once('../menu.php'); // include Menu Portion ?>
+      </nav>
+      <div id="page-wrapper">
+        <section class="top-sec">
+          <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12">
+               <h4 class="page-header alert-success p-3 mb-2">
+                 <?php if(isset($_GET['id'])) { echo "Update Loan Details :"; } else { echo "Add A Loan Details" ;} ?>
+               </h4>
+            </div>
+         </div>
+           <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 mb-2">
+               <div class="text-right">
+                 <a href="loansanction.php" class="btn btn-warning fw-bolder">Back</a>
+               </div>
+            </div>
+         </div>
+
+        <!-- /.row -->
+        <div class="row">
+        <!-- Body Starts Here -->
+          <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+
+          <?php if(isset($msg)) { echo "<i style=color:#33D15B;>".$msg."</i>"; } ?>
+          <form name="adloan" id="addloan" method="post" class="forms-sample" enctype="multipart/form-data">
+             <?php 
+                $viewid = $_GET['id'];
+                $getval= mysqli_query($con, "SELECT * FROM `fin_loan_sanction` WHERE `id`='$viewid'");
+                $fetch = mysqli_fetch_object($getval);
+            ?>
+          <!-- START OF BANK DETAILS -->
+           <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                <h5 class="fw-bolder text-danger">Bank/NBFC/Others Details:</h5>
+            </div>
+            <div class="col-lg-12 col-md-12 col-sm-12">
+              
+              <div class="form-row">
+                <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+                  <div class="form-group">
+                    <label for="orgname">Organisation Name</label>
+                    <select class="form-control" name="orgname" id="orgname">
+                      <?php
+                        if (isset($_GET['id'])) {
+                          $gtorg = mysqli_query($con, "SELECT * FROM `prj_organisation` WHERE `id`='$fetch->org_id'");
+                          $fchorg = mysqli_fetch_object($gtorg);
+                          echo "<option value='".$fchorg->id."'>".$fchorg->organisation."</option>";
+                        }
+                      ?>
+                      <option value="">--- Select ---</option>
+                      <?php
+                        $getorgs = mysqli_query($con, "SELECT * FROM `prj_organisation` WHERE `status`='1'");
+                        while ($fthorg = mysqli_fetch_object($getorgs)) {
+                        echo "<option value='".$fthorg->id."'>".$fthorg->organisation."</option>";
+                        }
+                      ?>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+                  <div class="form-group">
+                    <label for="loanfrom">Financial Inst Type</label>
+                    <select class="form-control" name="loanfrom" id="loanfrom">
+                        <?php
+                    if (isset($_GET['id'])) {
+                      echo "<option value='".$fetch->fin_inst_type."'>".$fetch->fin_inst_type."</option>";
+                    }
+                  ?>
+                      <option value="">--- Select Loan Account Type ---</option>
+                      <option value="Bank">Bank</option>
+                      <option value="NBFC/Others">NBFC/Others</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+                
+                <div id="bankDtls" <?php if (!(isset($_GET['id']) && ($fetch->fin_inst_type == "Bank"))) { echo "style='display: none;'"; } ?>>
+                  <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+                    <div class="form-group">
+                      <label for="bnkname">Bank & Branch Name</label>
+                      <select name="bnkname" id="bnkname" class="form-control">
+                         <?php
+                    if (isset($_GET['id'])) {
+                    $gtorg = mysqli_query($con, "SELECT * FROM `fin_bankname` WHERE `id`='$fetch->bank_nbfc_id'");
+                    $fchorg = mysqli_fetch_object($gtorg);
+                    echo "<option value='".$fchorg->id."'>".$fchorg->bankname."</option>";
+                    }
+                    ?>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+                    <div class="form-group">
+                      <label for="branch">Branch</label>
+                      <input type="text" class="form-control" name="branch" id="branch" placeholder="Branch Name" value="<?php echo $fetch->branch_name; ?>">
+                    </div>
+                  </div>
+                </div>
+                <div id="nbfcDtls" <?php if (!(isset($_GET['id']) && ($fetch->fin_inst_type == "NBFC/Others"))) { echo "style='display: none;'"; } ?>>
+                  <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+                    <div class="form-group">
+                      <label for="nbfcnm">NBFC/Other Name</label>
+                      <select class="form-control" name="nbfcnm" id="nbfcnm">
+                        <?php
+                          if(isset($_GET['id']) && ($row->nbfcnm != 0)) { // Only for Update Purpose
+                            $nbfcnmqr = mysqli_query($con, "SELECT x.*,y.nbfcnm,z.lname FROM `fin_nbfc` x, `fin_loan` y, `fin_location` z WHERE x.`id` =y.`nbfcnm` AND x.`locatn`=z.`id` AND x.`status`='1' AND y.`id`=".$_GET['id']);
+                            $gtnbfcnm = mysqli_fetch_object($nbfcnmqr);
+                            echo "<option value='".$gtnbfcnm->id."'>".$gtnbfcnm->nbfcname."</option>";
+                          }
+                        ?>
+                        <option value="">--- NBFC/Other Name ---</option>
+                        <?php 
+                          $nbfcqr = mysqli_query($con, "SELECT * FROM `fin_nbfc` WHERE `id`='$fetch->bank_nbfc_id'");
+                          while ($gtnbfc = mysqli_fetch_object($nbfcqr)) {
+                          echo "<option value='".$gtnbfc->id."'>".$gtnbfc->nbfcname."</option>";
+                          }
+                        ?>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+                    <div class="form-group">
+                      <label for="nbfcloc">Branch</label>
+                      <input type="text" class="form-control" name="nbfcloc" id="nbfcloc" placeholder="Location of The NBFC" value="<?php echo $fetch->branch_name; ?>">
+                    </div>
+                  </div>
+                </div>
+                <div class="clearfix"></div>
+                <div class="form-row">
+                  <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+                    <div class="form-group">
+                      <label for="sanc_amt">Sanction Amount</label>
+                      <input type="text" class="form-control" name="sanc_amt" id="sanc_amt" placeholder="Sanction Amount" value="">
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+                    <div class="form-group">
+                      <label for="do_sanc">Dt. Of Sanc</label>
+                      <input type="date" class="form-control" name="do_sanc" id="do_sanc" value="">
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+                    <div class="form-group">
+                      <label for="do_exp">Dt. Of Exp</label>
+                      <input type="date" class="form-control" name="do_exp" id="do_exp" value="">
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+                    <div class="form-group">
+                      <label for="letter_no">Letter No.</label>
+                      <input type="text" class="form-control" name="letter_no" id="letter_no" value="">
+                    </div>
+                  </div>
+                  <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
+                    <div class="form-group">
+                      <label for="attachment">Attachment</label>
+                       <?php if($fetch->attachment!=''){ ?> <a href="dwnloadls_file.php?download_file=<?php echo $fetch->attachment; ?>"><?php  echo $fetch->attachment; ?></a>  
+                        <?php }else{
+                          echo "NA";
+                        } ?>
+                       <input type="file" class="form-control" name="attachment" id="attachment" value="">
+                       <input type="hidden" class="form-control" name="oldattachment" id="attachment" value="<?php echo $fetch->attachment; ?>">
+                    </div>
+                  </div>
+                </div>
+            </div>
+            <div class="clearfix"></div>
+
+          <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+            <h5 class="fw-bolder text-danger border-bottom">Loan Type:</h5>
+             
+              <ul>
+                <?php
+                $myArray=array();
+              $fetchdlodlc = mysqli_query($con,"SELECT * FROM `fin_loan_type` WHERE `loan_sanc_id`='$fetch->id'");
+              while($fetchdlodlcresult=mysqli_fetch_object($fetchdlodlc))
+              {
+                $myArray[]=$fetchdlodlcresult->loan_type; 
+               ?>
+                <?php if ($fetchdlodlcresult->loan_type=="CC") { ?>
+               <li style="list-style: none;"><input type="checkbox" name="loancc" id="loancc" value="CC" checked> CC
+                  <div class="col-lg-12" id="cc_id">
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Limit</label>
+                            <input type="text" class="form-control my-input numbers" name="cc_limit" id="cc_limit" value="<?php echo $fetchdlodlcresult->loan_limit; ?>">
+                        </div>
+                      </div>
+                      <?php if ($fetchdlodlcresult->is_primary=="1") { ?>
+                        <div class="col-lg-4 col-md-6">
+                          <input type="checkbox" checked name="chkprim" id="chkprim" value="setprimary">
+                        </div>
+                      <?php } ?>
+                    </div>
+                    <?php if ($fetchdlodlcresult->is_primary=="1") { ?>
+                      <div class="col-lg-12" id="sel_pri">
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="orgname">Primary Limit</label>
+                            <input type="text" class="form-control" name="cc_pri_limit" id="cc_pri_limit" value="<?php echo $fetchdlodlcresult->pri_limit; ?>">
+                          </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="orgname">Secondary Limit</label>
+                            <input type="text" class="form-control" name="cc_sec_limit" id="cc_sec_limit" value="<?php echo $fetchdlodlcresult->sec_limit; ?>">
+                          </div>
+                        </div>
+                      </div>
+                    <?php } ?>
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Interest</label>
+                            <input type="text" class="form-control numbers" name="cc_interest" id="cc_interest" value="<?php echo $fetchdlodlcresult->loan_interest; ?>">
+                        </div>
+                      </div>
+                    </div>
+                    <?php
+                    $id = $_GET['id'];
+                    $fetchemp = mysqli_query($con,"SELECT * FROM `fin_loan_type_cc` where `loan_sanc_id`=".$id);
+                    $i = 1;
+                    while($fetchtaskresult=mysqli_fetch_object($fetchemp))
+                    {
+                    ?>
+                    <div class="input_fields_wrap">
+                    <?php
+                      $fetchemp = mysqli_query($con,"SELECT * FROM `fin_loan_type_cc` where `loan_sanc_id`=".$id);
+                      $i = 1;
+                      while($fetchtaskresult=mysqli_fetch_object($fetchemp))
+                      {
+                    ?>
+                      <div class="col-lg-12 input_fields_wrap_count">
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Charges</label>
+                            <input type="text" class="form-control" name="cc_interest_rate[]" id="cc_interest_rate<?php echo $i; ?>" value="<?php echo $fetchtaskresult->cc_interest_rate; ?>">
+                          </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Rate</label>
+                            <input type="text" class="form-control numbers" name="cc_processing_fee[]" id="cc_processing_fee<?php echo $i; ?>" value="<?php echo $fetchtaskresult->cc_processing_fee; ?>">
+                          </div>
+                        </div>
+                        <?php 
+                      if ($i ==1) { ?>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-primary btn-xs add_field_button" value="<?php echo $i; ?>" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                          </div>
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-danger btn-xs remove_field" id="" onclick="dellimittypes('<?php echo $fetchtaskresult->id; ?>','CC');" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                          </div>
+                        </div>
+                        <?php }else{ ?>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-danger btn-xs remove_field" id="" onclick="dellimittypes('<?php echo $fetchtaskresult->id; ?>','CC');" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                          </div>
+                        </div>
+                        <?php }  ?>
+                      </div>
+                    <?php $i++; } ?>
+                    </div>
+                    <?php } ?>
+                    <?php
+                    if(isset($_GET['id']))
+                    {
+                    $id = $_GET['id'];
+                    $fetchcclc = mysqli_query($con,"SELECT * FROM `fin_loan_type_cc_lc` where `loan_sanc_id`=".$id);
+                    $getcclc = mysqli_num_rows($fetchcclc);
+                    $fchcclc = mysqli_fetch_object($fetchcclc);
+                    }
+                    ?>
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <input type="checkbox" name="loancc_lc" id="loancc_lc" value="LC"<?php if(isset($_GET['id']) && ($getcclc !=0)) { echo "checked"; } ?>> LC
+                        </div>
+                      </div>
+                    </div>
+                    <div id="loan_cc_lc_hk" <?php if(isset($_GET['id']) && ($getcclc == 0)) { ?> style="display:none;" <?php } ?>>
+                      <div class="input_fields_wrap1">
+                        <div class="col-lg-12">
+                            <div class="col-lg-4 col-md-6">
+                                <div class="form-group">
+                                    <label for="orgname">Limit</label>
+                                    <input type="text" class="form-control numbers" name="cc_lc_limit" id="cc_lc_limit" value="<?php if(isset($_GET['id']) && ($getcclc != 0)) { echo $fchcclc->cc_lc_limit; } ?>">
+                                </div>
+                            </div>
+                        </div>
+                        <?php
+                        if($getcclc != 0){
+                        $id = $_GET['id'];
+                        $fetchcclc = mysqli_query($con,"SELECT * FROM `fin_loan_type_cc_lc` where `loan_sanc_id`=".$id);
+                        $i=1;
+                        while($fetchcclcres=mysqli_fetch_object($fetchcclc))
+                        {
+                        ?>
+                        <div class="col-lg-12 input_fields_wrap_count1">
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="orgname">Charges</label>
+                              <input type="text" class="form-control" name="cc_lc_charges[]" id="cc_lc_charges<?php echo $i; ?>" value="<?php echo $fetchcclcres->cc_lc_charges; ?>">
+                            </div>
+                          </div>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="loanfrom">Rate</label>
+                              <input type="text" class="form-control numbers" name="cc_lc_rate[]" id="cc_lc_rate<?php echo $i; ?>" value="<?php echo $fetchcclcres->cc_lc_rate; ?>">
+                            </div>
+                          </div>
+                          <?php 
+                          if ($i ==1) { ?>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-primary btn-xs add_field_button1" value="<?php echo $i; ?>" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                            </div>
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-danger btn-xs remove_field1" onclick="dellimittypes('<?php echo $fetchcclcres->id; ?>','CCLC');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                            </div>
+                          </div>
+                          <?php }else{ ?>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-danger btn-xs remove_field1" onclick="dellimittypes('<?php echo $fetchcclcres->id; ?>','CCLC');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                            </div>
+                          </div>
+                          <?php }  ?>
+                        </div>
+                         <?php $i++; }} else { ?>
+
+                          <div class="col-lg-12 input_fields_wrap_count1">
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="orgname">Charges</label>
+                              <input type="text" class="form-control" name="cc_lc_charges[]" id="cc_lc_charges" value="">
+                            </div>
+                          </div>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="loanfrom">Rate</label>
+                              <input type="text" class="form-control numbers" name="cc_lc_rate[]" id="cc_lc_rate" value="">
+                            </div>
+                          </div>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-primary btn-xs add_field_button1" value="" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                            </div>
+                          </div>
+                        </div>
+                         <?php } ?>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+                <?php } ?>
+                <?php if ($fetchdlodlcresult->loan_type=="BG") { ?>
+                <li style="list-style: none;"><input type="checkbox" name="loanbg" id="loanbg" value="BG" checked> BG
+                  <div class="col-lg-12">
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Limit</label>
+                          <input type="text" class="form-control my-input numbers" name="bg_limit" id="bg_limit" value="<?php echo $fetchdlodlcresult->loan_limit; ?>">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="input_fields_wrap_bg">
+                    <?php
+                    $id = $_GET['id'];
+                    $fetchbg = mysqli_query($con,"SELECT * FROM `fin_loan_type_bg` where `loan_sanc_id`=".$id);
+                    $i = 1;
+                    while($fetchbgresult=mysqli_fetch_object($fetchbg))
+                    {
+                    ?>
+                      <div class="col-lg-12 input_fields_wrap_bg_count">
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Charges</label>
+                            <input type="text" class="form-control" name="bg_interest_rate[]" id="bg_interest_rate<?php echo $i; ?>;" value="<?php echo $fetchbgresult->bg_interest_rate ?>">
+                          </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Rate</label>
+                            <input type="text" class="form-control numbers" name="bg_processing_fee[]" id="bg_processing_fee<?php echo $i; ?>" value="<?php echo $fetchbgresult->bg_processing_fee; ?>">
+                          </div>
+                        </div>
+                        <?php 
+                        if ($i ==1) { ?>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-primary btn-xs add_field_button_bg" value="<?php echo $i; ?>" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                            </div>
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-danger btn-xs remove_field_bg" onclick="dellimittypes('<?php echo $fetchbgresult->id; ?>','BG');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                            </div>
+                          </div>
+                          <?php }else{ ?>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-danger btn-xs remove_field_bg" onclick="dellimittypes('<?php echo $fetchbgresult->id; ?>','BG');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                            </div>
+                          </div>
+                        <?php }  ?>
+                      </div>
+                    <?php $i++; } ?>
+                    </div>
+                    <?php
+                    if(isset($_GET['id']))
+                    {
+                    $id = $_GET['id'];
+                    $fetchbglc = mysqli_query($con,"SELECT * FROM `fin_loan_type_bg_lc` where `loan_sanc_id`=".$id);
+                    $getbglc = mysqli_num_rows($fetchbglc);
+                    $fchbglc = mysqli_fetch_object($fetchbglc);
+                    }
+                    ?>
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <input type="checkbox" name="loanbglc" id="loanbglc" value="LC" <?php if(isset($_GET['id']) && ($getbglc !=0)) { echo "checked"; } ?>> LC
+                        </div>
+                      </div>
+                    </div>
+                    <div id="loanbgchk" <?php if(isset($_GET['id']) && ($getbglc == 0)) { ?> style="display:none;" <?php } ?>>
+                      <div class="input_fields_wrap_bg1">
+                        <div class="col-lg-12">
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="orgname">Limit</label>
+                              <input type="text" class="form-control numbers" name="bg_lc_limit" id="bg_lc_limit" value="<?php if(isset($_GET['id']) && ($getcclc != 0)) { echo $$fchbglc->bg_lc_limit; } ?>">
+                            </div>
+                          </div>
+                        </div>
+                        <?php
+                        if(isset($_GET['eid']) && ($getbglc != 0)){
+                        $id = $_GET['id'];
+                        $fetchbglc = mysqli_query($con,"SELECT * FROM `fin_loan_type_bg_lc` where `loan_sanc_id`=".$id);
+                        $i=1;
+                        while($fetchbglcresult=mysqli_fetch_object($fetchbglc))
+                        {
+                        ?>   
+                        <div class="col-lg-12 input_fields_wrap_bg_count1">
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="orgname">Charges</label>
+                              <input type="text" class="form-control" name="bg_lc_charges[]" id="bg_lc_charges" value="<?php echo $fetchbglcresult->bg_lc_charges; ?>">
+                            </div>
+                          </div>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="loanfrom">Rate</label>
+                              <input type="text" class="form-control numbers" name="bg_lc_rate[]" id="bg_lc_rate" value="<?php echo $fetchbglcresult->bg_lc_rate; ?>">
+                            </div>
+                          </div>
+                          <?php 
+                          if ($i ==1) { ?>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-primary btn-xs add_field_button_bg1" value="<?php echo $i; ?>" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                            </div>
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-danger btn-xs remove_field_bg1" onclick="dellimittypes('<?php echo $fetchbglcresult->id; ?>','BGLC');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                            </div>
+                          </div>
+                          <?php }else{ ?>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-danger btn-xs remove_field_bg1" onclick="dellimittypes('<?php echo $fetchbglcresult->id; ?>','BGLC');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                            </div>
+                          </div>
+                        <?php }  ?>
+                        </div>
+                         <?php $i++; } } else { ?>
+
+                        <div class="col-lg-12">
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="orgname">Charges</label>
+                              <input type="text" class="form-control" name="bg_lc_charges[]" id="bg_lc_charges" value="">
+                            </div>
+                          </div>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="loanfrom">Rate</label>
+                              <input type="text" class="form-control numbers" name="bg_lc_rate[]" id="bg_lc_rate" value="">
+                            </div>
+                          </div>
+                          <div class="col-lg-3 col-md-6 col-sm-6 col-xs-6">
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-primary btn-xs add_field_button_bg1" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                            </div>
+                          </div>
+                        </div>
+                         <?php } ?>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+               <?php } ?>
+               <?php if ($fetchdlodlcresult->loan_type=="LC") { ?>
+                <li style="list-style: none;"><input type="checkbox" name="loanlc" id="loanlc" value="LC" checked> LC
+                  <div class="col-lg-12" id="lc_id">
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Limit</label>
+                          <input type="text" class="form-control my-input numbers" name="lc_limit" id="lc_limit" value="<?php echo $fetchdlodlcresult->loan_limit; ?>">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="input_fields_wrap_lc">
+                      <?php
+                        $id = $_GET['id'];
+                      $fetchlc = mysqli_query($con,"SELECT * FROM `fin_loan_type_lc` where `loan_sanc_id`=".$id);
+                      $i = 1;
+                      while($fetchlcresult=mysqli_fetch_object($fetchlc))
+                      {
+                      ?>
+                      <div class="col-lg-12 input_fields_wrap_lc_count">
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Charges</label>
+                            <input type="text" class="form-control" name="lc_interest_rate[]" id="lc_interest_rate<?php echo $i; ?>" value="<?php echo $fetchlcresult->lc_interest_rate; ?>">
+                          </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Rate</label>
+                            <input type="text" class="form-control numbers" name="lc_processing_fee[]" id="lc_processing_fee<?php echo $i; ?>" value="<?php echo $fetchlcresult->lc_processing_fee; ?>">
+                          </div>
+                        </div>
+                        <?php 
+                        if ($i ==1) { ?>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-primary btn-xs add_field_button_lc" value="<?php echo $i; ?>" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                          </div>
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-danger btn-xs remove_field_lc" onclick="dellimittypes('<?php echo $fetchlcresult->id; ?>','LC');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                          </div>
+                        </div>
+                        <?php }else{ ?>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-danger btn-xs remove_field_lc" onclick="dellimittypes('<?php echo $fetchlcresult->id; ?>','LC');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                          </div>
+                        </div>
+                        <?php }  ?>
+                      </div>
+                      <?php $i++; } ?>
+                    </div>
+                </li>
+               <?php } ?>
+               <?php if ($fetchdlodlcresult->loan_type=="WCDL") { ?>
+                <li style="list-style: none;"><input type="checkbox" name="loanwcdl" id="loanwcdl" value="WCDL" checked> WCDL
+                  <div class="col-lg-12" id="wcdl_id" style="">
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Limit</label>
+                          <input type="text" class="form-control my-input numbers" name="wcdl_limit" id="wcdl_limit" value="<?php echo $fetchdlodlcresult->loan_limit; ?>">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Interest</label>
+                          <input type="text" class="form-control numbers" name="wcdl_interest" id="wcdl_interest" value="<?php echo $fetchdlodlcresult->loan_interest; ?>">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="input_fields_wrap_wcdl">
+                    <?php
+                    $id = $_GET['id'];
+                    $fetchwcdl = mysqli_query($con,"SELECT * FROM `fin_loan_type_wcdl` where `loan_sanc_id`=".$id);
+                    $i=1;
+                    while($fetchwcdlresult=mysqli_fetch_object($fetchwcdl))
+                    {
+                    ?>
+                      <div class="col-lg-12 input_fields_wrap_wcdl_count">
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Charges</label>
+                            <input type="text" class="form-control" name="wcdl_interest_rate[]" id="wcdl_interest_rate<?php echo $i; ?>" value="<?php echo $fetchwcdlresult->wcdl_interest_rate; ?>">
+                          </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Rate</label>
+                            <input type="text" class="form-control numbers" name="wcdl_processing_fee[]" id="wcdl_processing_fee<?php echo $i; ?>" value="<?php echo $fetchwcdlresult->wcdl_processing_fee; ?>">
+                          </div>
+                        </div>
+                        <?php 
+                        if ($i ==1) { ?>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-primary btn-xs add_field_button_wcdl" value="<?php echo $i; ?>" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                          </div>
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-danger btn-xs remove_field_wcdl" onclick="dellimittypes('<?php echo $fetchwcdlresult->id; ?>','WCDL');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                          </div>
+                        </div>
+                        <?php }else{ ?>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-danger btn-xs remove_field_wcdl" onclick="dellimittypes('<?php echo $fetchwcdlresult->id; ?>','WCDL');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                          </div>
+                        </div>
+                        <?php }  ?>
+                      </div>
+                    <?php $i++; } ?>
+                    </div>
+                    <?php
+                    if(isset($_GET['id']))
+                    {
+                    $id = $_GET['id'];
+                    $fetchwcdllc = mysqli_query($con,"SELECT * FROM `fin_loan_type_wcdl_lc` where `loan_sanc_id`=".$id);
+                    $getwcdllc = mysqli_num_rows($fetchwcdllc);
+                    $fchwcdllc = mysqli_fetch_object($fetchwcdllc);
+                    }
+                    ?>
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <input type="checkbox" name="loan_wcdl_lc" id="loan_wcdl_lc" value="LC" <?php if(isset($_GET['id']) && ($getwcdllc !=0)) { echo "checked"; } ?>> LC
+                        </div>
+                      </div>
+                    </div>
+                    <div id="loan_wcdl_chk" <?php if(isset($_GET['id']) && ($getwcdllc == 0)) { ?> style="display:none;" <?php } ?>>
+                      <div class="input_fields_wrap_wcdl1">
+                            <div class="col-lg-12">
+                                <div class="col-lg-4 col-md-6">
+                                  <div class="form-group">
+                                    <label for="orgname">Limit</label>
+                                    <input type="text" class="form-control numbers" name="wcdl_lc_limit" id="wcdl_lc_limit" value="<?php if(isset($_GET['id']) && ($getwcdllc != 0)) { echo $fchwcdllc->wcdl_lc_limit; } ?>">
+                                  </div>
+                                </div>
+                            </div>
+                            <?php
+                            $fetchwcdllc = mysqli_query($con,"SELECT * FROM `fin_loan_type_wcdl_lc` where `loan_sanc_id`=".$id);
+                            if ($getwcdllc!=0) {
+                            $i=1;
+                            while($fetchwcdllcresult=mysqli_fetch_object($fetchwcdllc))
+                            {
+                            ?>
+                            <div class="col-lg-12 input_fields_wrap_wcdl_count1">
+                              <div class="col-lg-4 col-md-6">
+                                <div class="form-group">
+                                  <label for="orgname">Charges</label>
+                                  <input type="text" class="form-control" name="wcdl_lc_charges[]" id="wcdl_lc_charges<?php echo $i; ?>" value="<?php echo $fetchwcdllcresult->wcdl_lc_charges; ?>">
+                                </div>
+                              </div>
+                              <div class="col-lg-4 col-md-6">
+                                <div class="form-group">
+                                  <label for="loanfrom">Rate</label>
+                                  <input type="text" class="form-control numbers" name="wcdl_lc_rate[]" id="wcdl_lc_rate<?php echo $i; ?>" value="<?php echo $fetchwcdllcresult->wcdl_lc_rate; ?>">
+                                </div>
+                              </div>
+                              <?php 
+                            if ($i ==1) { ?>
+                              <div class="col-lg-4 col-md-6">
+                                <div class="form-group">
+                                  <label for="other">&nbsp;</label>
+                                  <button type="button" class="btn btn-primary btn-xs add_field_button_wcdl1" value="<?php echo $i; ?>" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                                </div>
+                                <div class="form-group">
+                                  <label for="other">&nbsp;</label>
+                                  <button type="button" class="btn btn-danger btn-xs remove_field" onclick="dellimittypes('<?php echo $fetchwcdllcresult->id; ?>','WCDLLC');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                                </div>
+                              </div>
+                              <?php }else{ ?>
+                              <div class="col-lg-4 col-md-6">
+                                <div class="form-group">
+                                  <label for="other">&nbsp;</label>
+                                  <button type="button" class="btn btn-danger btn-xs remove_field" onclick="dellimittypes('<?php echo $fetchwcdllcresult->id; ?>','WCDLLC');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                                </div>
+                              </div>
+                              <?php }  ?>
+                            </div>
+                        <?php $i++; } ?>
+                        <?php }else{ ?>
+                          <div class="col-lg-12 input_fields_wrap_wcdl_count1">
+                            <div class="col-lg-4 col-md-6">
+                              <div class="form-group">
+                                <label for="orgname">Charges</label>
+                                <input type="text" class="form-control" name="wcdl_lc_charges[]" id="wcdl_lc_charges" value="">
+                              </div>
+                            </div>
+                            <div class="col-lg-4 col-md-6">
+                              <div class="form-group">
+                                <label for="loanfrom">Rate</label>
+                                <input type="text" class="form-control numbers" name="wcdl_lc_rate[]" id="wcdl_lc_rate" value="">
+                              </div>
+                            </div>
+                            <div class="col-lg-4 col-md-6">
+                              <div class="form-group">
+                                <label for="other">&nbsp;</label>
+                                <button type="button" class="btn btn-primary btn-xs add_field_button_wcdl1" value="" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                              </div>
+                            </div>
+                          </div>
+                        <?php } ?>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+               <?php } ?>
+               <?php if ($fetchdlodlcresult->loan_type=="OD") { ?>
+                <li style="list-style: none;"><input type="checkbox" name="loanod" id="loanod" value="OD" checked> OD
+                  <div class="col-lg-12" id="od_id">
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Limit</label>
+                          <input type="text" class="form-control my-input numbers" name="od_limit" id="od_limit" value="<?php echo $fetchdlodlcresult->loan_limit; ?>">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Interest</label>
+                          <input type="text" class="form-control numbers" name="od_interest" id="od_interest" value="<?php echo $fetchdlodlcresult->loan_interest; ?>">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="input_fields_wrap_od">
+                  <?php
+                    $fetchod = mysqli_query($con,"SELECT * FROM `fin_loan_type_od` where `loan_sanc_id`=".$id);
+                    $i=1;
+                    while($fetchodresult=mysqli_fetch_object($fetchod))
+                    {
+                    ?>
+                    <div class="col-lg-12 input_fields_wrap_od_count">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="loanfrom">Charges</label>
+                          <input type="text" class="form-control" name="od_interest_rate[]" id="od_interest_rate<?php echo $i; ?>" value="<?php echo $fetchodresult->od_interest_rate; ?>">
+                        </div>
+                      </div>
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="loanfrom">Rate</label>
+                          <input type="text" class="form-control numbers" name="od_processing_fee[]" id="od_processing_fee<?php echo $i; ?>" value="<?php echo $fetchodresult->od_processing_fee; ?>">
+                        </div>
+                      </div>
+                      <?php if ($i ==1) { ?>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-primary btn-xs add_field_button_od" value="<?php echo $i; ?>" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                          </div>
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-danger btn-xs remove_field1" onclick="dellimittypes('<?php echo $fetchodresult->id; ?>','OD');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                          </div>
+                        </div>
+                        <?php }else{ ?>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-danger btn-xs remove_field1" onclick="dellimittypes('<?php echo $fetchodresult->id; ?>','OD');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                          </div>
+                        </div>
+                      <?php }  ?>
+                    </div>
+                    <?php $i++; } ?>
+                  </div>
+                  </div>
+                </li>
+               <?php } ?>
+               <?php if ($fetchdlodlcresult->loan_type=="DLOD") { ?>
+                <li style="list-style: none;"><input type="checkbox" name="loandlod" id="loandlod" value="DLOD" <?php if(isset($_GET['id']) && ($fetchdlodlcresult->loan_type=="DLOD")) { echo "checked"; } ?>> DLOD
+                  <div class="col-lg-12" id="dlod_id" >
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Limit</label>
+                          <input type="text" class="form-control my-input numbers" name="dlod_limit" id="dlod_limit" value="<?php echo $fetchdlodlcresult->loan_limit; ?>">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Interest</label>
+                          <input type="text" class="form-control numbers" name="dlod_interest" id="dlod_interest" value="<?php echo $fetchdlodlcresult->loan_interest; ?>">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="input_fields_wrap_dlod">
+                    <?php
+                      $fetch_dldo = mysqli_query($con,"SELECT * FROM `fin_loan_type_dlod` where `loan_sanc_id`=".$id);
+                      $i=1;
+                      while($fetchdldoresult=mysqli_fetch_object($fetch_dldo))
+                      {
+                    ?>
+                      <div class="col-lg-12 input_fields_wrap_dlod_count">
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Charges</label>
+                            <input type="text" class="form-control" name="dlod_interest_rate[]" id="dlod_interest_rate<?php echo $i; ?>" value="<?php echo $fetchdldoresult->dlod_interest_rate; ?>">
+                          </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Ratae</label>
+                            <input type="text" class="form-control numbers" name="dlod_processing_fee[]" id="dlod_processing_fee<?php echo $i; ?>" value="<?php echo $fetchdldoresult->dlod_processing_fee; ?>">
+                          </div>
+                        </div>
+                          <?php 
+                          if ($i ==1) { ?>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-primary btn-xs add_field_button_dlod" value="<?php echo $i; ?>" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                            </div>
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-danger btn-xs remove_field1" onclick="dellimittypes('<?php echo $fetchdldoresult->id; ?>','DLOD');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                            </div>
+                          </div>
+                          <?php }else{ ?>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-danger btn-xs remove_field1" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                            </div>
+                          </div>
+                          <?php }  ?>
+                      </div>
+                      <?php $i++; } ?>
+                    </div>
+                  </div>
+                </li>
+               <?php } ?>
+
+               <?php if ($fetchdlodlcresult->loan_type=="ECLGS") { ?>
+                <li style="list-style: none;"><input type="checkbox" name="loaneclgs" id="loaneclgs" value="ECLGS" <?php if(isset($_GET['id']) && ($fetchdlodlcresult->loan_type=="ECLGS")) { echo "checked"; } ?>> ECLGS
+                  <div class="col-lg-12" id="eclgs_id" >
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Loan Amount</label>
+                          <input type="text" class="form-control my-input numbers" name="eclgs_limit" id="eclgs_limit" value="<?php echo $fetchdlodlcresult->loan_limit; ?>">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="input_fields_wrap_eclgs">
+                    <?php
+                      $fetch_dldo = mysqli_query($con,"SELECT * FROM `fin_loan_type_eclgs` where `loan_sanc_id`=".$id);
+                      $geteclgs = mysqli_num_rows($fetch_dldo);
+                      if ($geteclgs!=0) {
+                        $i=1;
+                      while($fetcheclgsresult=mysqli_fetch_object($fetch_dldo))
+                      {
+                      ?>
+                      <div class="col-lg-12 input_fields_wrap_eclgs_count">
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Interest Rate</label>
+                            <input type="text" class="form-control" name="eclgs_interest_rate[]" id="eclgs_interest_rate<?php echo $i; ?>" value="<?php echo $fetcheclgsresult->eclgs_interest_rate; ?>">
+                          </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Tenure</label>
+                            <input type="text" class="form-control numbers" name="eclgs_tenure[]" id="eclgs_tenure<?php echo $i; ?>" value="<?php echo $fetcheclgsresult->eclgs_tenure; ?>">
+                          </div>
+                        </div>
+                          <?php 
+                          if ($i ==1) { ?>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-primary btn-xs add_field_button_eclgs" value="<?php echo $i; ?>" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                            </div>
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-danger btn-xs remove_field1" onclick="dellimittypes('<?php echo $fetcheclgsresult->id; ?>','ECLGS');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                            </div>
+                          </div>
+                          <?php }else{ ?>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-danger btn-xs remove_field1" onclick="dellimittypes('<?php echo $fetcheclgsresult->id; ?>','ECLGS');" id="" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                            </div>
+                          </div>
+                        <?php }  ?>
+                      </div>
+                      <?php $i++; } ?>
+                      <?php }else{ ?>
+                        <div class="col-lg-12 input_fields_wrap_eclgs_count">
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Interest Rate</label>
+                            <input type="text" class="form-control" name="eclgs_interest_rate[]" id="eclgs_interest_rate" value="">
+                          </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Tenure</label>
+                            <input type="text" class="form-control numbers" name="eclgs_tenure[]" id="eclgs_tenure" value="">
+                          </div>
+                        </div>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-primary btn-xs add_field_button_eclgs" value="" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                            </div>
+                          </div>
+                      </div>
+                      <?php } ?>
+                    </div>
+                  </div>
+                </li>
+               <?php } ?>
+              <?php }
+              ?>
+              <?php
+              if (!in_array("CC", $myArray)) { ?>
+                <li style="list-style: none;"><input type="checkbox" name="loancc" id="loancc" value="CC"> CC
+                  <div class="col-lg-12" id="cc_id" style="display:none;">
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Limit</label>
+                          <input type="text" class="form-control my-input numbers" name="cc_limit" id="cc_limit">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Interest</label>
+                          <input type="text" class="form-control numbers" name="cc_interest" id="cc_interest">
+                        </div>
+                      </div>
+                      <div class="col-lg-4 col-md-6">
+                        <input type="checkbox" name="chkprim" id="chkprim" value="setprimary">
+                      </div>
+                    </div>
+                    <div class="col-lg-12" id="sel_pri" style="display:none;">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Primary Limit</label>
+                          <input type="text" class="form-control" name="cc_pri_limit" id="cc_pri_limit">
+                        </div>
+                      </div>
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Secondary Limit</label>
+                          <input type="text" class="form-control" name="cc_sec_limit" id="cc_sec_limit">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="input_fields_wrap">
+                      <div class="col-lg-12 input_fields_wrap_count">
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Charges</label>
+                            <input type="text" class="form-control" name="cc_interest_rate[]" id="cc_interest_rate" value="">
+                          </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Rate</label>
+                            <input type="text" class="form-control numbers" name="cc_processing_fee[]" id="cc_processing_fee" value="">
+                          </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-primary btn-xs add_field_button" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <input type="checkbox" name="loancc_lc" id="loancc_lc" value="LC"> LC
+                        </div>
+                      </div>
+                    </div>
+                    <div id="loan_cc_lc_hk" style="display:none;">
+                      <div class="input_fields_wrap1">
+                        <div class="col-lg-12">
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="orgname">Limit</label>
+                              <input type="text" class="form-control numbers" name="cc_lc_limit" id="cc_lc_limit" value="">
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-lg-12">
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="orgname">Charges</label>
+                              <input type="text" class="form-control" name="cc_lc_charges[]" id="cc_lc_charges" value="">
+                            </div>
+                          </div>
+                          <div class="col-lg-4 col-md-6">
+                            <div class="form-group">
+                              <label for="loanfrom">Rate</label>
+                              <input type="text" class="form-control numbers" name="cc_lc_rate[]" id="cc_lc_rate" value="">
+                            </div>
+                          </div>
+                          <div class="col-lg-3 col-md-6 col-sm-6 col-xs-6">
+                            <div class="form-group">
+                              <label for="other">&nbsp;</label>
+                              <button type="button" class="btn btn-primary btn-xs add_field_button1" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+                <?php } ?>
+            <?php if (!in_array("BG", $myArray)) { ?>
+            <li style="list-style: none;"><input type="checkbox" name="loanbg" id="loanbg" value="BG"> BG
+              <div class="col-lg-12" id="bg_id" style="display:none;">
+                <div class="col-lg-12">
+                  <div class="col-lg-4 col-md-6">
+                    <div class="form-group">
+                      <label for="orgname">Limit</label>
+                      <input type="text" class="form-control my-input numbers" name="bg_limit" id="bg_limit" value="">
+                    </div>
+                  </div>
+                </div>
+                <div class="input_fields_wrap_bg">
+                  <div class="col-lg-12">
+                    <div class="col-lg-4 col-md-6">
+                      <div class="form-group">
+                        <label for="loanfrom">Charges</label>
+                        <input type="text" class="form-control" name="bg_interest_rate[]" id="bg_interest_rate" value="">
+                      </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                      <div class="form-group">
+                        <label for="loanfrom">Rate</label>
+                        <input type="text" class="form-control numbers" name="bg_processing_fee[]" id="bg_processing_fee" value="">
+                      </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                      <div class="form-group">
+                        <label for="other">&nbsp;</label>
+                        <button type="button" class="btn btn-primary btn-xs add_field_button_bg" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-lg-12">
+                  <div class="col-lg-4 col-md-6">
+                    <div class="form-group">
+                      <input type="checkbox" name="loanbglc" id="loanbglc" value="LC"> LC
+                    </div>
+                  </div>
+                </div>
+                <div id="loanbgchk" style="display:none;">
+                  <div class="input_fields_wrap_bg1">
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Limit</label>
+                          <input type="text" class="form-control numbers" name="bg_lc_limit" id="bg_lc_limit" value="">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Charges</label>
+                          <input type="text" class="form-control" name="bg_lc_charges[]" id="bg_lc_charges" value="">
+                        </div>
+                      </div>
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="loanfrom">Rate</label>
+                          <input type="text" class="form-control numbers" name="bg_lc_rate[]" id="bg_lc_rate" value="">
+                        </div>
+                      </div>
+                      <div class="col-lg-3 col-md-6 col-sm-6 col-xs-6">
+                        <div class="form-group">
+                          <label for="other">&nbsp;</label>
+                          <button type="button" class="btn btn-primary btn-xs add_field_button_bg1" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+                <?php } ?>
+            <?php if (!in_array("LC", $myArray)) { ?>
+            <li style="list-style: none;"><input type="checkbox" name="loanlc" id="loanlc" value="LC"> LC
+              <div class="col-lg-12" id="lc_id" style="display:none;">
+                <div class="col-lg-12">
+                  <div class="col-lg-4 col-md-6">
+                    <div class="form-group">
+                      <label for="orgname">Limit</label>
+                      <input type="text" class="form-control my-input numbers" name="lc_limit" id="lc_limit" value="">
+                    </div>
+                  </div>
+                </div>
+                <div class="input_fields_wrap_lc">
+                  <div class="col-lg-12">
+                    <div class="col-lg-4 col-md-6">
+                      <div class="form-group">
+                        <label for="loanfrom">Charges</label>
+                        <input type="text" class="form-control" name="lc_interest_rate[]" id="lc_interest_rate" value="">
+                      </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                      <div class="form-group">
+                        <label for="loanfrom">Rate</label>
+                        <input type="text" class="form-control numbers" name="lc_processing_fee[]" id="lc_processing_fee" value="">
+                      </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                      <div class="form-group">
+                        <label for="other">&nbsp;</label>
+                        <button type="button" class="btn btn-primary btn-xs add_field_button_lc" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </li>
+                <?php } ?>
+            <?php if (!in_array("WCDL", $myArray)) { ?>
+             <li style="list-style: none;"><input type="checkbox" name="loanwcdl" id="loanwcdl" value="WCDL"> WCDL
+                <div class="col-lg-12" id="wcdl_id" style="display:none;">
+                  <div class="col-lg-12">
+                    <div class="col-lg-4 col-md-6">
+                      <div class="form-group">
+                        <label for="orgname">Limit</label>
+                        <input type="text" class="form-control my-input numbers" name="wcdl_limit" id="wcdl_limit" value="">
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-12">
+                    <div class="col-lg-4 col-md-6">
+                      <div class="form-group">
+                        <label for="orgname">Interest</label>
+                        <input type="text" class="form-control numbers" name="wcdl_interest" id="wcdl_interest">
+                      </div>
+                    </div>
+                  </div>
+                  <div class="input_fields_wrap_wcdl">
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="loanfrom">Charges</label>
+                          <input type="text" class="form-control" name="wcdl_interest_rate[]" id="wcdl_interest_rate" value="">
+                        </div>
+                      </div>
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="loanfrom">Rate</label>
+                          <input type="text" class="form-control numbers" name="wcdl_processing_fee[]" id="wcdl_processing_fee" value="">
+                        </div>
+                      </div>
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="other">&nbsp;</label>
+                          <button type="button" class="btn btn-primary btn-xs add_field_button_wcdl" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-12">
+                    <div class="col-lg-4 col-md-6">
+                      <div class="form-group">
+                        <input type="checkbox" name="loan_wcdl_lc" id="loan_wcdl_lc" value="LC"> LC
+                      </div>
+                    </div>
+                  </div>
+                  <div id="loan_wcdl_chk" style="display:none;">
+                    <div class="input_fields_wrap_wcdl1">
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Limit</label>
+                          <input type="text" class="form-control numbers" name="wcdl_lc_limit" id="wcdl_lc_limit" value="">
+                        </div>
+                      </div>
+                    </div>
+                      <div class="col-lg-12">
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="orgname">Charges</label>
+                            <input type="text" class="form-control" name="wcdl_lc_charges[]" id="wcdl_lc_charges" value="">
+                          </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Rate</label>
+                            <input type="text" class="form-control numbers" name="wcdl_lc_rate[]" id="wcdl_lc_rate" value="">
+                          </div>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-6 col-xs-6">
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-primary btn-xs add_field_button_wcdl1" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+             </li>
+                <?php } ?>
+            <?php if (!in_array("OD", $myArray)) { ?>
+<li style="list-style: none;"><input type="checkbox" name="loanod" id="loanod" value="OD"> OD
+                  <div class="col-lg-12" id="od_id" style="display:none;">
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Limit</label>
+                          <input type="text" class="form-control my-input numbers" name="od_limit" id="od_limit" value="">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Interest</label>
+                          <input type="text" class="form-control numbers" name="od_interest" id="od_interest">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="input_fields_wrap_od">
+                      <div class="col-lg-12">
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Charges</label>
+                            <input type="text" class="form-control" name="od_interest_rate[]" id="od_interest_rate" value="">
+                          </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Rate</label>
+                            <input type="text" class="form-control numbers" name="od_processing_fee[]" id="od_processing_fee" value="">
+                          </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-primary btn-xs add_field_button_od" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                  </div>
+                </li>
+                <?php } ?>
+            <?php if (!in_array("DLOD", $myArray)) { ?>
+                <li style="list-style: none;"><input type="checkbox" name="loandlod" id="loandlod" value="DLOD"> DLOD
+                  <div class="col-lg-12" id="dlod_id" style="display:none;">
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Limit</label>
+                          <input type="text" class="form-control my-input numbers" name="dlod_limit" id="dlod_limit" value="">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-lg-12">
+                      <div class="col-lg-4 col-md-6">
+                        <div class="form-group">
+                          <label for="orgname">Interest</label>
+                          <input type="text" class="form-control numbers" name="dlod_interest" id="dlod_interest">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="input_fields_wrap_dlod">
+                      <div class="col-lg-12">
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Charges</label>
+                            <input type="text" class="form-control" name="dlod_interest_rate[]" id="dlod_interest_rate" value="">
+                          </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="loanfrom">Rate</label>
+                            <input type="text" class="form-control numbers" name="dlod_processing_fee[]" id="dlod_processing_fee" value="">
+                          </div>
+                        </div>
+                        <div class="col-lg-4 col-md-6">
+                          <div class="form-group">
+                            <label for="other">&nbsp;</label>
+                            <button type="button" class="btn btn-primary btn-xs add_field_button_dlod" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+                <?php } ?>
+              </ul>
+              <div class="col-lg-12">
+                <div class="col-lg-1">
+                  <div class="form-group">
+                    <label for="orgname"><b>Total</b></label>
+                  </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                  <div class="form-group">
+                    <input type="text" name="total" readonly id="tot_limit" class="form-control" placeholder="9999.99" value="<?php echo $fetch->tot_limit;?>">
+                  </div>
+                </div>
+              </div>
+              <h3>Terms & Conditions</h3>
+              <div class="input_fields_wrap_tc"> 
+                <?php
+                $fetchtc = mysqli_query($con,"SELECT * FROM `fin_loan_sanc_tc` where `loan_sanc_id`=".$id);
+                $i=1;
+                while($fetchtcresult=mysqli_fetch_object($fetchtc))
+                {
+                ?>
+                <div class="col-lg-12 input_fields_wrap_tc_count">
+                  <div class="col-lg-8 col-md-6">
+                    <div class="form-group">
+                      <input type="text" class="form-control" name="terms_cond[]" id="terms_cond<?php echo $i; ?>" value="<?php echo $fetchtcresult->terms_cond;?>">
+                    </div>
+                  </div>
+                  <?php 
+                  if ($i ==1) { ?>
+                  <div class="col-lg-4 col-md-6">
+                    <div class="form-group">
+                      <label for="other">&nbsp;</label>
+                      <button type="button" class="btn btn-primary btn-xs add_field_button_tc" value="<?php echo $i; ?>" style="margin-top: 20px;"><i class="fa fa-plus fa-fw"></i></button>
+                    </div>
+                    <div class="form-group">
+                      <label for="other">&nbsp;</label>
+                      <button type="button" class="btn btn-danger btn-xs remove_field1" id=""  onclick="dellimittypes('<?php echo $fetchtcresult->id; ?>','TC');" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                    </div>
+                  </div>
+                  <?php }else{ ?>
+                  <div class="col-lg-4 col-md-6">
+                    <div class="form-group">
+                      <label for="other">&nbsp;</label>
+                      <button type="button" class="btn btn-danger btn-xs remove_field1" id=""  onclick="dellimittypes('<?php echo $fetchtcresult->id; ?>','TC');" value="<?php echo $i; ?>" style="margin-top:3px;">X</button>
+                    </div>
+                  </div>
+                  <?php }  ?>
+                </div>
+                <?php $i++; } ?>
+              </div>
+              <h3>Collateral</h3>
+              <div class="input_fields_wrap_coll">
+               <?php if(isset($_GET['id'])){ 
+                  $id= $_GET['id'];
+                  $sqlbgapd= mysqli_query($con, "SELECT * FROM `fin_loan_sanc_collateral` WHERE `loan_sanc_id` ='$id'");
+                  $count_bg = mysqli_num_rows($sqlbgapd); 
+                  if($count_bg > 0) {
+                      $x = 1;
+                      while($getbgapv=mysqli_fetch_array($sqlbgapd)) {
+                    ?>
+                    <div class="col-lg-12">
+                      <div class="table-responsive">
+                          <?php if($getbgapv['secrytpe'] == 'FD'){
+                              $fdno_emd = $getbgapv['fdno_emd'];
+                              $sqs = mysqli_query($con,"SELECT * FROM `fin_fddtls` WHERE `id`='$fdno_emd'") or die(mysqli_error($con));
+                              while($details = mysqli_fetch_array($sqs)){
+                                  $name = $details['fd_no'];
+                                  $amount = $getbgapv['amtfd_emd'];
+                                  $ramtfd_emd = $getbgapv['ramtfd_emd'];
+                                  $usedamt = $getbgapv['fdamt_usdg'];
+                          ?>
+                          <table id="aptbl" width="100%" class="table table-bordered" border="1">
+                              <tr>
+                              <th width="11%">Doc No</th>
+                              <th width="11%">Amount</th>
+                              <th width="11%">Actual Remaining Amt</th>
+                              <th width="5%">Used Amount</th>
+                              <th width="8%">Expiry Date</th>
+                              <th width="8%">Bank Name</th>
+                              <th width="8%">Bank Ifsc</th>
+                              <th width="9%">Status</th>
+                              <th width="8%">Attach</th>
+                              <th width="8%">Action</th>
+                              </tr>
+                              <tr id="loadalldeatils">
+                                  <td>
+                                      <div class="loadsub1">
+                                          <input class="form-control" value="<?php echo $name; ?>" readonly>
+                                      </div>
+                                  </td>
+                                  <td >
+                                      <div>
+                                          <input type="text" readonly name="amtfd_emd[]" id="amtfd_emd" class="form-control detailsamt" placeholder="Amount" value="<?php echo $amount; ?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <div>
+                                          <input type="text" readonly class="form-control" required placeholder="Actual Remaining Amount" value="<?php echo $ramtfd_emd;?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <div>
+                                          <input type="text" class="form-control tolval" placeholder="Amount Used"  value="<?php echo $usedamt; ?>" readonly>
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <div>
+                                          <input type="text" name="expirybd_date[]" id="expirybd_date" class="form-control"  placeholder="Expiry Date" readonly value="<?php echo $details['fdexpr_date']; ?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                    <div>
+                                        <input type="text" name="bank_name[]" id="bank_name" class="form-control"  placeholder="Bank Name" readonly value="<?php echo $details['fd_banknm']; ?>">
+                                    </div>
+                                      </td>
+                                      <td>
+                                    <div>
+                                        <input type="text" name="bank_ifsc[]" id="bank_ifsc" class="form-control"  placeholder="Bank IFSC" readonly value="<?php echo $details['bank_ifsc']; ?>">
+                                    </div>
+                                      </td>
+                                      <td>
+                                    <div>
+                                      <input type="text" name="status[]" id="status" class="form-control"  placeholder="Status" readonly value="<?php echo "Live"; ?>">
+                                    </div>
+                                      </td>
+                                      <td>
+                                    <div>
+                                      <input type="text" name="attach_file[]" id="attach_file" class="form-control"  placeholder="Attach File" readonly value="<?php echo $details['fd_attch']; ?>">
+                                  </div>
+                                  </td>
+                                  <td>
+                                    <div>
+                                      <button class="btn btn-danger" onclick="deletedata('<?php echo $getbgapv['id'];?>','FD','<?php echo $usedamt;?>');" style="margin-top: 22px;">X</button>
+                                  </div>
+                                  </td>
+                              </tr>
+                          </table>
+                          <?php }}?>
+                          <?php if($getbgapv['secrytpe'] == 'BG'){
+                              $bgno_emd = $getbgapv['bgno_emd'];
+                              $sqs = mysqli_query($con,"SELECT * FROM `fin_bgdtls` WHERE `id`='$bgno_emd'") or die(mysqli_error($con));
+                              while($details = mysqli_fetch_array($sqs)){
+                                  $name = $details['bgdoc_no'];
+                                  $amount = $getbgapv['amtbg_emd'];
+                                  $ramtfd_emd = 0.00;
+                                  $usedamt = $getbgapv['amtbg_emd'];
+                                  $id = $details['id'];
+                              }
+                          ?>
+                          <table id="aptbl" width="100%" class="table table-bordered" border="1">
+                              <tr>
+                              <th width="11%">Doc No</th>
+                              <th width="11%">Amount</th>
+                              <th width="11%">Actual Remaining Amt</th>
+                              <th width="5%">Used Amount</th>
+                              <th width="8%">Expiry Date</th>
+                              <th width="8%">Bank Name</th>
+                              <th width="9%">Status</th>
+                              <th width="8%">Attach</th>
+                              <th width="8%">Action</th>
+                              </tr>
+                              <tr id="loadalldeatils">
+                                  <td>
+                                      <div class="loadsub1">
+                                          <input class="form-control" value="<?php echo $name; ?>" readonly>
+                                      </div>
+                                  </td>
+                                  <td >
+                                      <div>
+                                          <input type="text" readonly name="amtfd_emd[]" id="amtfd_emd" class="form-control detailsamt" placeholder="Amount" value="<?php echo $amount; ?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <div>
+                                          <input type="text" readonly name="fdremnamt[]" id="fdremnamt" class="form-control tolval" required placeholder="Actual Remaining Amount" value="<?php echo $ramtfd_emd;?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <div>
+                                          <input type="text" class="form-control tolval" readonly placeholder="Amount Used" value="<?php echo $usedamt; ?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <div>
+                                          <input type="text" name="expirybd_date[]" id="expirybd_date" class="form-control"  placeholder="Expiry Date" readonly value="<?php echo $getbgapv['expirybd_date']; ?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                    <div>
+                                          <input type="text" name="bank_name[]" id="bank_name" class="form-control"  placeholder="Bank Name" readonly value="<?php echo $getbgapv['bg_bnknm']; ?>">
+                                          </div>
+                                      </td>
+                                      <td>
+                                    <div>
+                                          <input type="text" name="status[]" id="status" class="form-control"  placeholder="Status" readonly value="<?php echo "Live"; ?>">
+                                          </div>
+                                      </td>
+                                      <td>
+                                    <div>
+                                      <input type="text" name="bg_attch[]" id="bg_attch" class="form-control"  placeholder="Attach File" readonly value="<?php echo $details['bg_attch']; ?>">
+                                  </div>
+                                  </td>
+                                  <td>
+                                    <div>
+                                      <button class="btn btn-danger" onclick="deletedata('<?php echo $getbgapv['id'];?>','BG','<?php echo $getbgapv['amtbg_emd'];?>');" style="margin-top: 22px;">X</button>
+                                  </div>
+                                  </td>
+                              </tr>
+                          </table>
+                          <?php }?>
+                          <?php if($getbgapv['secrytpe'] == 'DD'){
+                              $ddno_emd = $getbgapv['ddno_emd'];
+                              $sqs = mysqli_query($con,"SELECT * FROM `fin_dddtls` WHERE `id`='$ddno_emd'") or die(mysqli_error($con));
+                              while($details = mysqli_fetch_array($sqs)){
+                                  $name = $details['orgns_dd'];
+                              }
+                          ?>
+                          <table id="aptbl" width="100%" class="table table-bordered" border="1">
+                              <tr>
+                              <th width="11%">Doc No</th>
+                              <th width="11%">Amount</th>
+                              <th width="11%">Actual Remaining Amt</th>
+                              <th width="5%">Used Amount</th>
+                              <th width="8%">Remaining Amt</th>
+                              <th width="8%">Expiry Date</th>
+                              <th width="8%">Bank Name</th>
+                              <th width="8%">Bank Ifsc</th>
+                              <th width="9%">Status</th>
+                              <th width="8%">Attach</th>
+                              </tr>
+                              <tr id="loadalldeatils">
+                                  <td>
+                                      <div class="loadsub1">
+                                          <input  class="form-control" value="<?php echo $name; ?>">
+                                      </div>
+                                  </td>
+                                  <td >
+                                      <div>
+                                          <input type="text" readonly name="amtfd_emd[]" id="amtfd_emd" class="form-control detailsamt" required placeholder="Amount" value="">
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <div>
+                                          <input type="text" readonly name="fdremnamt[]" id="fdremnamt" class="form-control tolval" required placeholder="Actual Remaining Amount" value="<?php echo $remaingfd_amt;?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <div>
+                                          <input type="text"  class="form-control tolval" readonly placeholder="Amount Used" autocomplete="off" required>
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <div>
+                                          <input type="text" name="ramtfd_emd[]" id="ramtfd_emd"  readonly class="form-control"  placeholder="Remaining Amount" autocomplete="off" required>
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <div>
+                                          <input type="text" name="expirybd_date[]" id="expirybd_date" class="form-control"  placeholder="Expiry Date" autocomplete="off" required>
+                                      </div>
+                                  </td>
+                                  <td>
+                                    <div>
+                                              <input type="text" name="bank_name[]" id="bank_name" class="form-control"  placeholder="Bank Name" autocomplete="off" required>
+                                          </div>
+                                      </td>
+                                      <td>
+                                    <div>
+                                              <input type="text" name="bank_ifsc[]" id="bank_ifsc" class="form-control"  placeholder="Bank IFSC" autocomplete="off" required>
+                                          </div>
+                                      </td>
+                                      <td>
+                                    <div>
+                                              <input type="text" name="status[]" id="status" class="form-control"  placeholder="Status" autocomplete="off" required>
+                                          </div>
+                                      </td>
+                                      <td>
+                                    <div>
+                                      <input type="text" name="attach_file[]" id="attach_file" class="form-control"  placeholder="Attach File" autocomplete="off" required>
+                                  </div>
+                                  </td>
+                                  <td>
+                                    <div>
+                                      <button class="btn btn-danger" onclick="deletedata('<?php echo $getbgapv['id'];?>','DD','<?php echo 5;?>');" style="margin-top: 22px;">X</button>
+                                  </div>
+                                  </td>
+                              </tr>
+                          </table>
+                          <?php }?>
+                          <?php if($getbgapv['secrytpe'] == 'TD'){
+                              
+                          ?>
+                          <table id="aptbl" width="100%" class="table table-bordered" border="1">
+                              <tr>
+                              <th width="21%">TD Doc No</th>
+                              <th width="21%">Amount</th>
+                              <th width="28%">Attach</th>
+                              <th width="18%">Action</th>
+                              </tr>
+                              <tr id="loadalldeatils">
+                                  <td >
+                                      <div>
+                                          <input type="text"  class="form-control detailsamt" readonly placeholder="Document Numbert" value="<?php echo $getbgapv['td_no'];?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <div> 
+                                          <input type="text" class="form-control tolval" readonly placeholder="Actual Amount" value="<?php echo $getbgapv['td_amt'];?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                    <div>
+                                      <?php if($getbgapv['td_attach']!=''){ ?> <a href="dwnloadls_file.php?download_file=<?php echo $fetch->attachment; ?>"><?php  echo $getbgapv['td_attach']; ?></a>  
+                                        <?php }else{
+                                          echo "NA";
+                                        } ?>">
+                                  </div>
+                                  </td>
+                                  <td>
+                                    <div>
+                                      <button class="btn btn-danger" onclick="deletedata('<?php echo $getbgapv['id'];?>','fd','<?php echo $getbgapv['td_amt'];?>');" style="margin-top: 22px;">X</button>
+                                  </div>
+                                  </td>
+                              </tr>
+                          </table>
+                          <?php }?>
+                          <?php if($getbgapv['secrytpe'] == 'TC'){
+                              
+                          ?>
+                          <table id="aptbl" width="100%" class="table table-bordered" border="1">
+                              <tr>
+                              <th width="21%">TC Doc No</th>
+                              <th width="21%">Amount</th>
+                              <th width="28%">Attach</th>
+                              <th width="18%">Action</th>
+                              </tr>
+                              <tr id="loadalldeatils">
+                                  <td >
+                                      <div>
+                                          <input type="text"  class="form-control detailsamt" readonly placeholder="Document Numbert" value="<?php echo $getbgapv['tc_no'];?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <div> 
+                                          <input type="text" class="form-control tolval" readonly placeholder="Actual Amount" value="<?php echo $getbgapv['tc_amt'];?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                    <div>
+                                      <?php if($getbgapv['tc_attach']!=''){ ?> <a href="dwnloadls_file.php?download_file=<?php echo $fetch->attachment; ?>"><?php  echo $getbgapv['tc_attach']; ?></a>  
+                                        <?php }else{
+                                          echo "NA";
+                                        } ?>">
+                                  </div>
+                                  </td>
+                                  <td>
+                                    <div>
+                                      <button class="btn btn-danger" onclick="deletedata('<?php echo $getbgapv['id'];?>','TC','<?php echo $getbgapv['tc_amt'];?>');" style="margin-top: 22px;">X</button>
+                                  </div>
+                                  </td>
+                              </tr>
+                          </table>
+                          <?php }?>
+                          <?php if($getbgapv['secrytpe'] == 'RTGS'){
+                              
+                          ?>
+                          <table id="aptbl" width="100%" class="table table-bordered" border="1">
+                              <tr>
+                              <th width="21%">RTGS Doc No</th>
+                              <th width="21%">Amount</th>
+                              <th width="28%">Attach</th>
+                              <th width="18%">Action</th>
+                              </tr>
+                              <tr id="loadalldeatils">
+                                  <td >
+                                      <div>
+                                          <input type="text"  class="form-control detailsamt" readonly placeholder="Document Numbert" value="<?php echo $getbgapv['rtgs_no'];?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <div> 
+                                          <input type="text" class="form-control tolval" readonly placeholder="Actual Amount" value="<?php echo $getbgapv['rtgs_amt'];?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                    <div>
+                                      <?php if($getbgapv['rtgs_attach']!=''){ ?> <a href="dwnloadls_file.php?download_file=<?php echo $fetch->attachment; ?>"><?php  echo $getbgapv['rtgs_attach']; ?></a>  
+                                        <?php }else{
+                                          echo "NA";
+                                        } ?>">
+                                  </div>
+                                  </td>
+                                  <td>
+                                    <div>
+                                      <button class="btn btn-danger" onclick="deletedata('<?php echo $getbgapv['id'];?>','RTGS','<?php echo $getbgapv['rtgs_amt'];?>');" style="margin-top: 22px;">X</button>
+                                      </div>
+                                  </td>
+                              </tr>
+                          </table>
+                          <?php }?>
+                          <?php if($getbgapv['secrytpe'] == 'Others'){
+                              
+                          ?>
+                          <table id="aptbl" width="100%" class="table table-bordered" border="1">
+                              <tr>
+                              <th width="21%">Others Doc No</th>
+                              <th width="21%">Amount</th>
+                              <th width="28%">Attach</th>
+                              <th width="18%">Action</th>
+                              </tr>
+                              <tr id="loadalldeatils">
+                                  <td >
+                                      <div>
+                                          <input type="text" class="form-control detailsamt" readonly placeholder="Document Numbert" value="<?php echo $getbgapv['othr_no'];?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                      <div> 
+                                          <input type="text" class="form-control tolval" readonly placeholder="Actual Amount" value="<?php echo $getbgapv['othr_amt'];?>">
+                                      </div>
+                                  </td>
+                                  <td>
+                                    <div>
+                                      <?php if($getbgapv['othr_attach']!=''){ ?> <a href="dwnloadls_file.php?download_file=<?php echo $fetch->attachment; ?>"><?php  echo $getbgapv['othr_attach']; ?></a>  
+                                      <?php }else{
+                                        echo "NA";
+                                      } ?>
+                                  </div>
+                                  </td>
+                                  <td>
+                                    <div>
+                                      <button class="btn btn-danger" onclick="deletedata('<?php echo $getbgapv['id'];?>','others','<?php echo $getbgapv['othr_amt'];?>');" style="margin-top: 22px;">X</button>
+                                      </div>
+                                  </td>
+                              </tr>
+                          </table>
+                          <?php }?>
+                      </div>
+                    </div>
+                    <?php }}?>
+                    <div class="col-lg-4" id="hdslct">
+                      <div class="form-group">
+                          <label for="secrytpe" style="font-size: 10px; font-weight: 700;">Security Type</label>
+                          <select name="secrytpe[]" id="secrytpe" class="form-control secrytpe">
+                            <option value="">---Select---</option>
+                            <option value="FD">FD</option>
+                            <option value="BG">BG</option>
+                            <option value="DD">DD</option>
+                            <option value="TC">TC</option>
+                            <option value="TD">TD</option>
+                            <option value="RTGS">RTGS</option>
+                            <option value="Others">Others</option>
+                          </select>
+                      </div>
+                      <div class="col-md-12" id="errorsec" style="display:none;" align="center">
+                        <strong style="color:red;font-size: 14px;" id="secmsg"></strong>
+                      </div>
+                    </div>
+                    <div class="addDetails" id="addDetails">
+                      <div>
+                          <div class="form-group">
+                              <label for="" style="font-size: 10px; font-weight: 700;">Add</label>
+                              <div id="Addfdtls">
+                                  <a href="javascript:void(0)" class="btn btn-primary Addfdtls" id="add">+</a>
+                              </div>
+                          </div>
+                      </div>
+                      <div id="getdetails" class="getdetails"></div>
+                      <div class="col-md-12" id="errortype" style="display:none;" align="center">
+                          <strong style="color:red;font-size: 14px;" id="typemsg"></strong>
+                      </div>
+                    </div>
+                    <?php }?>
+                    <!-- edit section end-->
+              </div>
+              
+              <div class="col-lg-12">
+                <div class="col-lg-10 col-md-6">
+                  <div class="form-group">
+                    <label for="loanfrom">Remarks</label>
+                    <textarea class="form-control" name="loan_remark" id="loan_remark"><?php echo $fetch->remarks;?></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- END OF BANK DETAILS -->
+            <div class="col-lg-12" style="margin-top: 50px;">
+              <input type="submit" name="<?php if(isset($_GET['id'])) { echo "upusrsbmt"; } else { echo "usrsbmt" ;} ?>" id="usrsbmt" value="<?php if(isset($_GET['id'])) { echo "UPDATE"; } else { echo "Submit" ;} ?>" class="btn btn-success mr-2" style="float:right;">
+            </div>
+          </form>
+          <p style="padding-top:20px;">&nbsp;</p>
+
+          </div><!-- //col-md-12 -->
+
+        <!-- //Body Ends Here -->
+        </div>
+      <!-- /.row -->
+        </section>
+      </div>
+    <!-- /#page-wrapper -->
+    <?php require_once('../footer.php'); ?>
+    </div>
+    <!-- /#wrapper -->      
+    <script type="text/javascript">
+             function deletedata(emdid,val,type,typeid,amt){
+                var parameter = 'deleteemdaction';
+                var amt = amt;
+                if(confirm('Are you sure you want to remove this record ?'))
+                {
+                    $.ajax({
+                        url:"lsgetajaxfile_dtl.php",
+                        data:{emdid:emdid,val:val,type:type,typeid:typeid,parameter:parameter,amt:amt},
+                        type:'POST',
+                        success:function(data) {
+                            if(data == 1){
+                                alert("Remove Successfully");
+                                // window.location.reload();
+                            }else if(data == 2){
+                                alert("Please Try Again");
+                            }
+                        }
+                    });
+                }
+            }
+            function dellimittypes(val,type){
+                var deletetypes = 'deletetypes';
+                if(confirm('Are you sure you want to remove this record ?'))
+                {
+                    $.ajax({
+                        url:"lsgetajaxfile_dtl.php",
+                        data:{val:val,type:type,deletetypes:deletetypes},
+                        type:'POST',
+                        success:function(data) {
+                            if(data == 1){
+                                alert("Remove Successfully");
+                                location.reload();
+                                $('#totl_amnt').val(restamt);
+                            }else if(data == 2){
+                                alert("Please Try Again");
+                            }
+                        }
+                    });
+                }
+            }
+        </script>
+        <script type="text/javascript">
+           $(document).ready(function() {
+                var max_fields      = 20; //Maximum input boxes allowed
+                var wrapper         = $(".addDetails"); //Fields wrapper
+                var add_button      = $(".Addfdtls"); //Add button ID
+                var x = 1; //initlal text box count
+                var a= 1;
+                $(add_button).click(function(e){ //on add input button click
+                    e.preventDefault();
+                    var secrytpe = $("#secrytpe").val();
+                    var orgnstion = $("#orgname").val();
+                    if(orgnstion != '' && secrytpe !=''){
+                        if(x < max_fields){ //max input box allowed
+                            x++; //text box increment
+                            a++;
+                            $(wrapper).append('<div class="col-lg-12" id="append" style="padding:5px;"><div class="col-lg-4" id="hdslct"><div class="form-group"><label for="secrytpe" style="font-size: 10px; font-weight: 700;">Secury Type</label><select name="secrytpe[]" id="secrytpe'+x+'" data-id="'+x+'" class="form-control secrytpe"><option value="">---Select---</option><option value="FD">FD</option><option value="BG">BG</option><option value="DD">DD</option><option value="TC">TC</option><option value="TD">TD</option><option value="RTGS">RTGS</option><option value="Others">Others</option></select></div></div><button class="btn btn-danger remove_crdgn"  style="margin-top: 22px;" id="'+a+'" >X</button><div id="getdetails'+x+'" ></div></div>');
+                            $(".secrytpe").change(function(){
+                                var b= $(this).data('id');
+                                var secrytpe = $("#secrytpe"+b).val();
+                                if(secrytpe != "" && orgnstion != ""){
+                                    $('#getdetails'+b).load('lsgetsecurity_details.php?secrytpe='+secrytpe+'&id='+b+'&organisation='+orgnstion).fadeIn('fast');
+                                }
+                            });
+                        }else{
+                            alert('Maximum '+max_fields+' security are allowed.');
+                        }
+                    }else if(orgnstion == ''){
+                        $("#orgmsg").html("! Please Select Organization");
+                        $("#errororg").show().delay(2000).fadeOut();
+                        $('#orgnstion').css("border","1px solid #ec1313");
+                        $('#orgnstion').focus();
+                        $("#secrytpe").val('');
+                    }else if(secrytpe == '' || secrytpe == 'null'){
+                        $("#secmsg").html("! Please Select Security Type");
+                        $("#errorsec").show().delay(2000).fadeOut();
+                        $('#secrytpe').css("border","1px solid #ec1313");
+                        $('#secrytpe').focus();
+                    }
+                    var a= 1;
+                    $(wrapper).on("click",".remove_crdgn", function(e){ 
+                        e.preventDefault(); 
+                        var id = parseInt($(this).attr('id'));
+                            $(this).parent('#append').remove(); x--;
+                            a--;
+                    
+                    }); 
+                });
+                $(".secrytpe").change(function(){
+                    var secrytpe = $("#secrytpe").val();
+                    var orgnstion = $("#orgname").val();
+                    if(secrytpe != "" && orgnstion != ""){
+                        $('.getdetails').load('lsgetsecurity_details.php?secrytpe='+secrytpe+'&id='+1+'&organisation='+orgnstion).fadeIn('fast');
+                    }
+                });
+                $("#orgnstion").change(function(){
+                    var secrytpe = $("#secrytpe").val();
+                    var orgnstion = $("#orgname").val();
+                    if(secrytpe != "" && orgnstion != ""){
+                        $('.getdetails').load('lsgetsecurity_details.php?secrytpe='+secrytpe+'&id='+1+'&organisation='+orgnstion).fadeIn('fast');
+                    }
+                });
+            });  
+        </script>
+        
+      <!-- Metis Menu Plugin JavaScript -->
+      <script src="../js/metisMenu.min.js"></script>
+      <!-- Custom Theme JavaScript -->
+      <script src="../js/startmin.js"></script>
+  </body>
+</html>

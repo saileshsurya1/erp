@@ -1,0 +1,12 @@
+// Super Admin Page
+
+allsearching.php
+alltechbid.php
+
+
+//server page (look n verify details carefully)
+menu.php
+authSadmin.php
+index.php
+
+=============================

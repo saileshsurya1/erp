@@ -1,0 +1,28 @@
+col name	db. col name		table name
+=========	===========		==========
+sl.no		
+-------------------------------------------------------
+Req. No.	pay_request_id/		fin_all_pay_request /fin_payment_request
+		id
+-------------------------------------------------------------------
+Req. Dt. 	payreq_dt/payreqdt	fin_all_pay_request /fin_payment_request
+------------------------------------------------------------------
+CreditorName	organisation_id/	fin_all_pay_request
+------------------------------------------------------------------
+Project		prjid/			fin_payment_request_others
+---------------------------------------------------------------------
+Sub Proj	subprj_id		fin_payment_request_others
+-----------------------------------------------------------------------
+Req. Amount	payreq_amt/reqst_amt	fin_all_pay_request/fin_payment_request_others
+------------------------------------------------------------------------
+Amnt. Assigned
+-------------------------------------------------------------------
+Amnt. Pending
+----------------------------------------------------------------------------
+PFR Time	pfr_comp_time		fin_payment_request_others
+----------------------------------------------------------------------
+Req. By		payreq_by_id/reqby/	fin_all_pay_request/fin_payment_request
+		reqbyid
+-----------------------------------------------------------------------------
+Res. Persion	res_person		fin_payment_request_others
+

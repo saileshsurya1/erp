@@ -1,0 +1,1144 @@
+<?php 
+require_once('../../config.php');
+include_once('../../approvalmatrixfunction.php');
+if (session_id() == ""){
+      session_start(); 
+    }
+
+
+$sessionid = $_SESSION['ERP_SESS_ID'];
+$pageName = $_POST['pageName'];
+
+$limit = $_POST['limit'];
+$page = 1;
+
+if(isset($_POST['page'])){
+if($_POST['page'] > 1)
+{
+  $start = (($_POST['page'] - 1) * $limit);
+  $page = $_POST['page'];
+}else{
+  $start = 0;
+}
+} else if(isset($_SESSION['pgNum'])){
+  if(isset($_POST['start'])==0){
+    $start = 0;
+  }else{
+  $start = (($_SESSION['pgNum'] - 1) * $limit);
+  $page = $_SESSION['pgNum'];
+}
+  
+}else{
+  $start = 0;
+}
+if(isset($_REQUEST['action'])){
+$action = $_REQUEST['action'];
+//if ($action=='getUserDetailsVls') {  
+  $rows = $_REQUEST['rows'];
+  //$rowsdata = explode('|', $rows);
+  $limits = $_REQUEST['limit'];
+  $limitsdata = explode('|', $limits);
+  $limit = $limitsdata[1];
+  $start = ($rows - 1)*$limit;
+}
+
+$response = array();
+$query = $_POST['query'];
+
+
+$_SESSION['maxRow']=$limit;
+$_SESSION['pgNum']=$page;
+
+if($pageName == "pend_cs_rqst" ){
+
+  $filter_query = $query;
+
+}else{
+  $filter_query = $query . ' LIMIT '.$start.', '.$limit.'';
+}
+
+
+
+$statement = mysqli_query($con, $query);
+$total_data = mysqli_num_rows($statement);
+
+$filter_statement = mysqli_query($con, $filter_query);
+
+
+//$statement->execute();
+
+
+$output ="";
+$output1 ="";
+
+//From here changes start as per requirment
+if($pageName == "bom_prj" ){
+
+  if($total_data > 0)
+  { $i = $start + 1;
+    while($result = mysqli_fetch_object($filter_statement))
+    { 
+      /*-- get project value  --*/
+                  $getproj = mysqli_query($con,"SELECT x.`sub_id`, y.`project_name`, y.`unique_id` FROM `prj_bill_material` x, `prj_order` y WHERE x.`id` = '$result->id' AND x.`project_name` = y.`id` ");
+               
+                  $getde = mysqli_fetch_object($getproj);
+                  $subproid = $getde->sub_id;
+                  $projid =  $getde->project_name;
+               
+                  $getpval = mysqli_query($con,"SELECT `project_value`, `unit_cost` from `prj_valuation` WHERE `project_id`='$projid' and `subprj_id`='$subproid'  AND `first_stage_aprrove`='1' AND `second_stage_aprrove`='1'");
+
+                  $getqty = mysqli_query($con,"SELECT `bmqty_allvill`, `allbill_smqty`, `id` from `prj_village_qty` WHERE `project_id`='$projid' AND `subprj_id`='$subproid'AND `first_stage_aprrove`='1' AND `second_stage_aprrove`='1'");
+               
+                     $countvillage = mysqli_num_rows($getqty);
+                  if(mysqli_num_rows($getpval)>0){
+                   $respval =mysqli_fetch_object($getpval);
+               
+                   $project_value = $respval->project_value;
+                   $unitvalue = $respval->unit_cost;
+               
+               
+                  
+                     if($countvillage>0)
+                     {
+                     $res = mysqli_fetch_object($getqty);
+                     $bmqtyallv = $res->bmqty_allvill;
+                     $bmqtyallb = $res->allbill_smqty;
+               
+                     if($bmqtyallv=="Yes" && $bmqtyallb =="Yes"){
+                     $unitvalue = $unitvalue;
+               
+                      }
+                    elseif($bmqtyallv=="Yes" && $bmqtyallb =="No") {
+                     
+                     $unitvalue= $project_value;
+                    }
+                    elseif($bmqtyallv=="No" && $bmqtyallb =="Yes"){
+                      $unitvalue= $unitvalue;
+                    }
+                    elseif($bmqtyallv=="No" && $bmqtyallb =="No"){
+                     $unitvalue= $project_value;
+                    }
+                  }
+                }
+                
+               $qr2 = mysqli_query($con,"SELECT `id` FROM `prj_order_add` WHERE `unique_id` = '$getde->unique_id'");
+               $ftc2 = mysqli_num_rows($qr2);
+               
+               if($countvillage==0){
+               
+                      $unitvalue = $result->award_value/$ftc2;
+                      
+               }
+               
+              
+               
+
+               $get_totallls=0;
+
+                        $vwb = mysqli_query($con,"SELECT DISTINCT z.*,x.`project_name` FROM `prj_bill_material` x, `prj_material_info` y, `prj_sub_bms` z WHERE x.`id` = '$result->id' AND x.`unique_id` = y.`unique_id` AND y.`sub_work` = z.`id`");
+                        while($ftvw = mysqli_fetch_object($vwb)){ 
+                          if($result->ptype!='RESCO'){
+                            if($countvillage>0)
+                             {
+                            if($bmqtyallv=="Yes" && $bmqtyallb =="Yes"){
+                               $mqty= 1;
+                                }
+                              elseif($bmqtyallv=="Yes" && $bmqtyallb =="No") {
+                                $get_same = mysqli_query($con,"SELECT SUM(`qty`) as tot_qty FROM `prj_village_qty_detail` WHERE `prj_vill_id` ='$res->id' AND `bm`='$ftvw->main_bms_id' AND bm_type='Supply'");
+                              $res_qty  = mysqli_fetch_object($get_same);
+                              $mqty= $res_qty->tot_qty;
+                              }
+                              elseif($bmqtyallv=="No" && $bmqtyallb =="Yes"){
+                                $mqty ='1';
+                              }
+                              elseif($bmqtyallv=="No" && $bmqtyallb =="No"){
+                                $get_same = mysqli_query($con,"SELECT SUM(`qty`) as tot_qty FROM `prj_village_qty_detail` WHERE `prj_vill_id` ='$res->id' AND `bm`='$ftvw->main_bms_id' AND `bm_type`='Supply'");
+                              $res_qty  = mysqli_fetch_object($get_same);
+                              $mqty= $res_qty->tot_qty;
+                              
+                              }
+                            }else{
+                              $mqty='1';
+                            }
+                          }else{
+                             if($countvillage>0){ 
+                             $get_same = mysqli_query($con,"SELECT SUM(`qty`) as tot_qty FROM `prj_village_qty_detail` WHERE `prj_vill_id` ='$res->id' AND `bm`='$ftvw->main_bms_id' AND `bm_type`='Supply'");
+                              $res_qty  = mysqli_fetch_object($get_same);
+                              $mqty= $res_qty->tot_qty;
+                            }
+                            else{
+                                $mqty='1';
+                              }
+               
+                           }
+                           if($result->ptype=='EPC'){
+               
+                              $getqty = $mqty ;
+                            }else{
+               
+                              $getqty ='1';
+               
+                            }
+               
+                           
+               
+                        }
+
+                        $getlqw = mysqli_query($con,"SELECT  SUM(y.`qty`) as wto_qty FROM `prj_village_qty` x, `prj_village_qty_detail` y WHERE x.`project_id`='$projid' AND x.`subprj_id`='$subproid' AND x.`first_stage_aprrove`='1' AND x.`second_stage_aprrove`='1' AND y.`bm_type`='Work' AND x.`id`=y.`prj_vill_id`");
+                                 $getlqw_labqyt  = mysqli_fetch_object($getlqw);
+                                 
+                           
+                           
+                           $sumtotalm2 = $get_totallls;
+
+                           $resultmat= mysqli_query($con,"SELECT SUM(y.`vendor_rate`) AS totalrate, SUM(y.`vendor_total`) AS totalvndr FROM `prj_bill_material` x, `prj_bom_labour` y WHERE x.`id`='$result->id' AND x.`unique_id` = y.`unique_id`");
+                           if(mysqli_num_rows($resultmat)>0){
+                           $rowto = mysqli_fetch_object($resultmat); 
+                           $sumtotalvrt = $rowto->totalrate;
+                           if($result->ptype == 'EPC')
+                            {
+                           $sumtotalv = $rowto->totalvndr;
+                            }else{
+                             $sumtotalv = $rowto->totalvndr*$getlqw_labqyt->wto_qty;
+                           }
+
+                           $sql_fetchd = mysqli_query($con,"SELECT y.* FROM `prj_bill_material` x, `prj_bom_deduction` y WHERE x.`id`= '$result->id' AND x.`unique_id` = y.`unique_id`");
+            $fetchd = mysqli_fetch_object($sql_fetchd);
+
+            if (isset($fetchd->site_transport_amount)) { $stms = $fetchd->site_transport_amount; }else{$stms = '0';}
+            if (isset($fetchd->dept_comision_amount)) { $decm = $fetchd->dept_comision_amount; }else{$decm = '0';}
+            if (isset($fetchd->tds_it_amount)) { $tds = $fetchd->tds_it_amount; }else{$tds = '0';}
+            if (isset($fetchd->gst_amount)) { $gsti = $fetchd->gst_amount; }else{$gsti = '0';}
+            if (isset($fetchd->management_exp_amount)) { $mngexp = $fetchd->management_exp_amount; }else{$mngexp = '0';}
+            if (isset($fetchd->security_deposit_amount)) { $secdp = $fetchd->security_deposit_amount; }else{$secdp = '0';}
+                           
+                           
+                           $ttlcst = $sumtotalv+$sumtotalm2;
+
+                           //$cntr = ($ttlcst*100)/$unitvalue;
+
+                          
+                         
+                        if($result->ptype!='RESCO')
+                           {
+                           $ttldc =$ttlcst+$stms+$decm+$tds+$gsti+$mngexp+$secdp;
+                          }else{
+               
+                           $ttldc = $ttlcst+($fetchd->site_transport_percent/100)*($ttlcst)+($fetchd->dept_comision_percent/100)*($ttlcst)+($fetchd->tds_it_percent/100)*($ttlcst)+($fetchd->gst_percent_other/100)*($ttlcst)+($fetchd->management_exp_percent/100)*($ttlcst)+($fetchd->security_deposit_percent/100)*($ttlcst);
+                         }
+                           
+                $prft = $unitvalue-$ttldc;
+                         
+                            
+                   }
+             
+               
+                  
+  
+        $output .= '<tr>';
+   
+        
+      $output .= '
+      <td>'.$i.'</td>';
+      $output .= '<td>'.$result->pname.'</td>
+      <td>'.$result->spname.'</td>
+      <td>Rs. ' .number_format($unitvalue,2). '</td>
+      <td>Rs. '.number_format($ttldc,2) .'</td>
+      <td>Rs. '.number_format($prft,2) .'</td> 
+      
+      <td >'.$result->created_on.'</td>
+     
+   
+  
+      
+      
+      <td class="text-center" nowrap>
+      
+          <a href="vw_prj_bom.php?id='. $result->id .'" style="text-decoration:none;" class="btn btn-success btn-xs"><i class="fa-solid fa-eye"></i> View</a></td>
+         
+      </tr>';  
+      $i++;
+    }
+  }
+} else if($pageName == "rate_rqst"){
+  if($total_data > 0)
+    { $i = $start + 1;
+      while($result = mysqli_fetch_object($filter_statement))
+      { 
+
+          $output .= '<tr>';
+     
+        $output .= '
+        <td>'.$i.'</td>';
+        $output .= '<td>'.$result->req_no_rr.'</td>       
+        
+        <td>'.$result->req_dte_rr.'</td>
+        <td>'.$result->mtrls.'</td>
+        
+        <td>'.$result->supplier.'</td>
+        <td>'.$result->prj_type.'</td>
+        <td>'.$result->pname.'</td>
+        <td>'.$result->sub_prjct.'</td>
+        <td>Rs.'.number_format($result->final_amount,2).'</td>
+        <td>'.$result->fullname.'</td>';
+        if ($result->cncl_flag == 1) {
+            $stus = "Canceled";
+            
+            } else {
+            
+                $stus = $result->current_stage;
+            
+            }
+            $output .= '<td>'.$stus.'</td>
+        
+        <td class="text-center" nowrap>
+        
+            <a href="view_rate_rqst.php?id='. $result->id .'" class="btn btn-success btn-xs"><i class="fas fa-eye"></i> View</a></td>
+           
+        </tr>';  
+        $i++;
+      }
+    }
+} else if($pageName == "pend_rate_rqst"){
+  if($total_data > 0)
+    { $i = $start + 1;
+      while($result = mysqli_fetch_object($filter_statement))
+      { 
+
+          $output .= '<tr>';
+     
+        $output .= '
+        <td>'.$i.'</td>';
+        $output .= '<td>'.$result->req_no_rr.'</td>       
+        
+        <td>'.$result->req_dte_rr.'</td>
+        <td>'.$result->mtrls.'</td>
+       
+        <td>'.$result->supplier.'</td>
+        <td>'.$result->prj_type.'</td>
+        <td>'.$result->pname.'</td>
+        <td>'.$result->sub_prjct.'</td>
+        <td>Rs.'.number_format($result->final_amount,2).'</td>
+        <td>'.$result->fullname.'</td>';
+        if ($result->cncl_flag == 1) {
+            $stus = "Canceled";
+            
+            } else {
+            
+                $stus = $result->current_stage;
+            
+            }
+            $output .= '<td>'.$stus.'</td>
+        
+        <td class="text-center" nowrap>
+        
+            <a href="view_rate_rqst.php?id='. $result->id .'" class="btn btn-success btn-xs"><i class="fa-solid fa-eye"></i> View</a>';
+
+            if($result->cncl_flag != '1' && $result->current_stage == 'Revised') {
+
+        $output .= ' <a href="add_rate_rqst.php?id='. $result->id .'" class="btn btn-warning btn-xs" ><i class="fa-solid fa-pencil"></i>  Edit</a>';
+
+       } /*if($result->cncl_flag != '1' && $result->no_of_stgs !=$result->current_no_of_stages && $result->current_stage != 'Revised') {
+
+        $cnfrm = "'Are you sure to Approve?'";
+
+      $output .= ' <a href="javascript:void(0)" class="btn btn-danger btn-xs" onClick="return rr_cncl('. $result->id.')"><i class="fa fa-trash"></i> <b>Cancel</b></a>
+
+                                                     
+
+       <a href="pending_rate_rqst.php?apprv_id='. $result->id.'" class="btn btn-success btn-xs" onClick="return confirm('.$cnfrm.');"><b>Approve</b></a>
+
+        <a href="javascript:void(0)" class="btn btn-info btn-xs" onClick="return rr_cncl('. $result->id.')"><b>Revise</b></a>';
+
+                                                      
+     }*/
+
+      $output .= '
+           
+        </tr>';  
+        $i++;
+      }
+    }
+} else if($pageName == "rfq"){
+  if($total_data > 0)
+    { $i = $start + 1;
+      while($result = mysqli_fetch_object($filter_statement))
+      { 
+
+        
+          $output .= '<tr>';
+           
+        $output .= '
+        <td>'.$i.'</td>';
+        $output .= '<td>'.$result->rfq_no.'</td>';
+        $date = $result->created_on;
+        $dt = new DateTime($date); 
+        $dt1 = $dt->format('Y-m-d');
+        $output .= '<td>'.$dt1.'</td>
+        <td>'.$result->prj_type.'</td>
+        <td>'.$result->pname.'</td>
+        <td>'.$result->fullname.'</td>';
+        $cntqry = mysqli_query($con,"SELECT COUNT(*) as num from `prj_cs_quotation` where `rfq_no` =".$result->rfq_no);
+        $cntftch = mysqli_fetch_object($cntqry);
+        $output .= '<td>'.$cntftch->num.'</td>
+        <td class="text-center" nowrap>';
+        $fnct  = "getId('".$result->id."', '". $result->rfq_no."', '". $result->unique_id."')";
+        $url1 = "'resend_mnl_rfq.php?rfq_no=". $result->rfq_no."&uniq_id=". $result->unique_id."', '_blank','width=700,height=500'";
+            $output .='<a onClick="window.open('.$url1.')" style="text-decoration:none;" class="btn btn-primary btn-xs"><i class="fa-solid fa-envelope"></i> Resend</a>
+            <a href="javascript:void(0)" class="btn btn-info btn-xs" data-toggle="popover" data-placement="left" data-content="" id="datacontent'. $result->id.'" onClick="'.$fnct.'"><i class="fa-solid fa-link"></i> Show Link </a>
+            <a href="view_rfq_mnl.php?rfq_no='. $result->rfq_no.'" style="text-decoration:none;" class="btn btn-success btn-xs"><i class="fa-solid fa-eye"></i> View</a></td>
+           
+        </tr>';  
+        $i++;
+      }
+    }
+} else if($pageName == "epc_req"){
+  if($total_data > 0)
+  { $i = $start + 1;
+    while($result = mysqli_fetch_object($filter_statement))
+    {
+
+      $sql_fetchs = mysqli_query($con,"SELECT SUM(`total_value`) as tlvlu FROM `prj_requisition_bom` WHERE `unique_id` ='$result->unique_id' AND `status`='1'");
+                  $tftch = mysqli_fetch_object($sql_fetchs);
+                 
+      
+        $output .= '<tr>';
+        $output .= '
+        <td>'.$i.'</td>';
+        $output .= '<td>'.$result->reqno.'</td>
+        <td>'.$result->req_date.'</td>
+        <td>'.$result->pname.'</td>
+        <td>'.$result->spname.'</td>
+        <td>'.$result->sub_bms.'</td>
+        <td>Rs.'. number_format($tftch->tlvlu, 2).'</td>
+        <td>'.$result->placeby.'</td>
+        <td>'.$result->created_on.'</td>  
+        <td>'.$result->fullname.'</td>';
+      
+          $output .= '
+        <td class="text-center" nowrap>
+        <a href="../../project/panel/view_rfq.php?id='. $result->req_id.'" class="btn btn-success btn-xs"><i class="fa-solid fa-eye"></i> View</a></td>
+      </tr>';  
+      $i++;
+    }
+  }
+} else if($pageName == "cmc_req"){
+  if($total_data > 0)
+  { $i = $start + 1;
+    while($result = mysqli_fetch_object($filter_statement))
+    {
+      
+        $output .= '<tr>';
+        $output .= '
+        <td>'.$i.'</td>';
+        $output .= '<td>'.$result->cmcpr_no.'</td>
+        <td>'.$result->present_date.'</td>
+        <td>'.$result->pname.'</td>
+        <td>'.$result->spname.'</td>
+        
+        <td>'.$result->fullname.'</td>
+        <td>'.$result->update_date.'</td> ';
+        if($result->approval == 0) {
+            $stus = '<span class="badgepending" style="--bg-clr: #fbb10f3d;--font-clr-white-rglr:#cf8e09;">Pending</span>';
+          }else if($result->approval == 1){ 
+           $stus = '<span class="badgepending" style="--bg-clr: #ffbe93;--font-clr-white-rglr:#a74402;">1st stage Approved</span>';
+          } else if($result->approval == 2){ 
+            $stus = '<span class="badgeapproved" style="--bg-clr: #4ee1043d;--font-clr-white-rglr:#419f0f;">Approved</span>';
+          } else{ 
+            $stus = '<span class="badgecancelled" style="--bg-clr: #f5c0cd;--font-clr-white-rglr:#ed063ed6;">Rejected</span>';
+          } 
+        $output .= '<td class="text-center">'.$stus.'</td>';
+      
+          $output .= '
+        <td class="text-center" nowrap>
+        <a href="view_cmc_rqtn.php?id='. $result->id.'" style="text-decoration:none;" class="btn btn-success btn-xs"><i class="fa-solid fa-eye"></i> View</a></td>
+      </tr>';  
+      $i++;
+    }
+  }
+} else if($pageName == "resco_req"){
+  if($total_data > 0)
+  { $i = $start + 1;
+    while($result = mysqli_fetch_object($filter_statement))
+    {
+      
+        $output .= '<tr>';
+        $output .= '
+        <td>'.$i.'</td>';
+        $output .= '<td>'.$result->present_date.'</td>
+        <td>'.$result->rescopr_no.'</td>
+        <td>'.$result->pname.'</td>
+        <td>'.$result->spname.'</td>
+        
+        <td>'.$result->fullname.'</td>';
+
+        
+        if($result->approval == '0')
+
+                      {
+                        $stus = '<span class="badgepending" style="--bg-clr: #ffbe93;--font-clr-white-rglr:#a74402;">Waiting For 1st stage Approval</span>';
+                        
+
+                      }
+
+                      else if($result->approval == '1')
+
+                      {
+                        $stus = '<span class="badgereview" style="--bg-clr: #e7e7ff;--font-clr-white-rglr:#696cff;">Waiting For 2nd stage Approval</span>';
+                        
+
+                      }
+
+                      else if($result->approval == '2')
+
+                      {
+
+                        
+                        $stus = '<span class="badgeapproved" style="--bg-clr: #4ee1043d;--font-clr-white-rglr:#419f0f;">Approved</span>';
+                      }
+
+                       else if($result->approval == '3')
+
+                      {
+                        $stus = '<span class="badgecancelled" style="--bg-clr: #f5c0cd;--font-clr-white-rglr:#ed063ed6;">Rejected</span>';
+                        
+
+                      }
+        $output .= '<td class="text-center">'.$stus.'</td>
+        <td>'.$result->update_date.'</td>
+        <td>'.$result->apprvBy.'</td>';
+      
+          $output .= '
+        <td class="text-center" nowrap>
+        <a href="pr_detaileddata.php?p_id='. $result->id.'" style="text-decoration:none;" class="btn btn-success btn-xs"><i class="fa-solid fa-eye"></i> View</a></td>
+      </tr>';  
+      $i++;
+    }
+  }
+} else if($pageName == "asset_req"){
+  if($total_data > 0)
+  { $i = $start + 1;
+    while($result = mysqli_fetch_object($filter_statement))
+    {
+      
+        $output .= '<tr>';
+        $output .= '
+        <td>'.$i.'</td>';
+        $output .= '<td>'.$result->created_on.'</td>
+        <td>'.$result->aset_pr_no.'</td>
+        <td>'.$result->pname.'</td>
+        <td>'.$result->spname.'</td>
+        
+        <td>'.$result->fullname.'</td>';
+
+        
+        
+      
+          $output .= '
+        <td class="text-center" nowrap>
+        <a href="view_asset_rqtn.php?p_id='. $result->id.'" style="text-decoration:none;" class="btn btn-success btn-xs"><i class="fa-solid fa-eye"></i> View</a></td>
+      </tr>';  
+      $i++;
+    }
+  }
+}else if($pageName == "view_quot"){
+    if($total_data > 0)
+    { $i = $start + 1;
+      while($result = mysqli_fetch_object($filter_statement))
+      { 
+
+        
+                                    
+                                   
+          $output .= '<tr>';
+        $output .= '
+        <td>'.$i.'</td>
+        <td>'.$result->rfq_no.'</td>
+        <td>'.$result->req_date.'</td>';
+        
+        $output .= '<td>'.$result->quote_no.'</td>
+        <td>'.$result->prj_type.'</td>
+        <td>'.$result->pname.'</td>
+        <td>'.$result->supl_name.'</td>
+        <td>'.number_format($result->total_sum_all, 2).'</td>
+        <td>'.$result->created_on.'</td>';
+        
+            $output .= '
+        
+        <td class="text-center" nowrap>
+            <a href="view_quote.php?id='. $result->id .'" style="text-decoration:none;" class="btn btn-success btn-xs"><i class="fa-solid fa-eye"></i> <b>View</b></a></td>
+            
+        </tr>';  
+        $i++;
+      }
+    }
+  } else if($pageName == "cs_rqst"){
+    $url = "purchase/panel/comparison_statement_rqst.php";   
+    $menuid = getMenuById($con, $url);
+      if($total_data > 0) {
+        $i = $start + 1;
+
+        while($result = mysqli_fetch_object($filter_statement)) {
+            $cntqry = mysqli_query($con, "SELECT `id` FROM prj_cs_quotation WHERE `rfq_no` = " . $result->rfq_no);
+            $cntftch = mysqli_num_rows($cntqry);
+
+            /*$stage_no = $result->apprval_flag;
+            $status = $result->csStatus;
+            $approver = checkbutton($con, $menuid, $stage_no, $status);                            
+            $approvers_array = explode(",", $approver);                            
+          
+          if (in_array($sessionid, $approvers_array) && $status != 6 && $status != 1 ) {*/
+
+            $output .= '<tr>';
+            $output .= '<td>'.$i.'</td>';
+            $output .= '<td>'.$result->rfq_no.'</td>';
+            $output .= '<td>'.$result->created_on.'</td>';
+            $output .= '<td>'.$result->ptype.'</td>';
+            $output .= '<td>'.$result->pname.'</td>
+            <td>'.$result->spname.'</td>'; 
+    
+            // Display the count of questions
+            $output .= '<td> '.$cntftch.'</td>
+            <td>'.$result->fullname.'</td>';
+            $output .='<td> '.$result->rfq_status.'</td>';
+            if(isset($result->apprval_flag)){
+                if($result->canceled_flag != '0'){
+
+
+
+                    $stus = '<span class="badgecancelled" style="--bg-clr: #f5c0cd;--font-clr-white-rglr:#ed063ed6;">Canceled</span>';
+
+                  }
+                  else if($result->rechecked_flag != '0'){
+
+
+
+                    $stus = '<span class="badgepending" style="--bg-clr: #ffbe93;--font-clr-white-rglr:#a74402;">Rechecked</span>';
+
+                  }
+
+                else{
+
+                    if($result->apprval_flag == '1'){
+
+
+
+                      $stus = '<span class="badgepending" style="--bg-clr: #fbb10f3d;--font-clr-white-rglr:#cf8e09;">Initiated</span>';
+
+
+
+                    }
+
+                    else if($result->apprval_flag == '2'){
+
+                      $stus = '<span class="badgepending" style="--bg-clr: #ffbe93;--font-clr-white-rglr:#a74402;">Checked</span>';
+
+                    }
+
+                    else if($result->apprval_flag == '3'){
+
+                      $stus = '<span class="badgereview" style="--bg-clr: #e7e7ff;--font-clr-white-rglr:#696cff;">Passed</span>';
+
+                    }
+
+                    else{
+
+                      $stus = '<span class="badgeapproved" style="--bg-clr: #4ee1043d;--font-clr-white-rglr:#419f0f;">Approved</span>';
+
+                    } 
+
+            
+  if($result->created_on=='0000-00-00 00:00:00'){$created_dt='';}else{$created_dt=date('d/m/Y', strtotime($result->created_on));}
+  
+    
+
+    }
+
+    if(isset($result->rechecked_flag)){
+
+      if($result->canceled_flag == '0' && $result->rechecked_flag == '0'){
+     $pendWith = payliststatuswith($con,$menuid,$result->apprval_flag,$result->csStatus,'','','','',$result->raised_by_id);
+  } else{
+    $pendWith = statuswithother($con, 'prj_cs_approval_msg','rfq_no', $result->rfq_no, $result->act_status ,'prsn_id');
+  }
+$output .='<td>'.$pendWith.'</td>';
+    }
+            $output .= '<td class="text-center"> '.$stus.'</td>';      
+            
+
+            if($result->canceled_flag != 1){ $cs_dt = $result->apprvl_flag_dt;}else{ $cs_dt = $result->canceled_dt;}
+
+            $output .= '<td> '.$cs_dt.'</td>';
+
+          }
+            $output .='<td class="text-center">';
+
+            if($cntftch == 0){ 
+
+
+
+              $output .= '<a href="rfq_quote_mnl.php?rfq_no='. $result->rfq_no.'" class="btn btn-xs btn-info" >ADD SUPPLIER</a>';
+
+
+
+           } else{
+
+             $output .= '<a href="cs_rqst_viewcs.php?rfq_no='. $result->rfq_no.'&prj_id='. $result->prj_id.'" style="text-decoration:none;" class="btn btn-success btn-xs mb-1"><i class="fa-solid fa-eye"></i> View</a>';
+
+              } 
+            $output .= '</td></tr>';
+            
+            
+            $i++;
+        //}
+      }
+    } 
+  } else if($pageName == "pend_cs_rqst"){
+    $url = "purchase/panel/comparison_statement_rqst.php";   
+    $menuid = getMenuById($con, $url);
+
+    $sessionid = $_SESSION['ERP_SESS_ID'];
+    $all_action = "";
+    $maintable = "prj_cs_approval_msg";  
+
+      if($total_data > 0) {
+        $i = $start + 1;
+
+         $all_cs_arr = array();
+
+        while($result = mysqli_fetch_object($filter_statement)) {
+            $cntqry = mysqli_query($con, "SELECT `id` FROM prj_cs_quotation WHERE `rfq_no` = " . $result->rfq_no);
+            $cntftch = mysqli_num_rows($cntqry);           
+
+
+            $stage_no = $result->apprval_flag;
+            $status = $result->csStatus;
+
+            if ($status != 6 && $status != 1 ) {
+
+            $approver = checkbutton($con, $menuid, $stage_no, $status,'','','','',$maintable,'rfq_no',$result->rfq_no,'prsn_id','act_status');                            
+            $approvers_array = explode(",", $approver);   
+
+
+          
+          if (in_array($sessionid, $approvers_array) ) {
+
+            
+
+            
+            if(isset($result->apprval_flag)){
+                if($result->canceled_flag != '0'){
+
+
+
+                    $stus = '<span class="badgecancelled" style="--bg-clr: #f5c0cd;--font-clr-white-rglr:#ed063ed6;">Canceled</span>';
+
+                  }
+                  else if($result->rechecked_flag != '0'){
+
+
+
+                    $stus = '<span class="badgepending" style="--bg-clr: #ffbe93;--font-clr-white-rglr:#a74402;">Rechecked</span>';
+
+                  }
+
+                else{
+
+                    if($result->apprval_flag == '1'){
+
+
+
+                      $stus = '<span class="badgepending" style="--bg-clr: #fbb10f3d;--font-clr-white-rglr:#cf8e09;">Initiated</span>';
+
+
+
+                    }
+
+                    else if($result->apprval_flag == '2'){
+
+                      $stus = '<span class="badgepending" style="--bg-clr: #ffbe93;--font-clr-white-rglr:#a74402;">Checked</span>';
+
+                    }
+
+                    else if($result->apprval_flag == '3'){
+
+                      $stus = '<span class="badgereview" style="--bg-clr: #e7e7ff;--font-clr-white-rglr:#696cff;">Passed</span>';
+
+                    }
+
+                    else{
+
+                      $stus = '<span class="badgeapproved" style="--bg-clr: #4ee1043d;--font-clr-white-rglr:#419f0f;">Approved</span>';
+
+                    } 
+
+            
+  if($result->created_on=='0000-00-00 00:00:00'){$created_dt='';}else{$created_dt=date('d/m/Y', strtotime($result->created_on));}
+  
+    
+
+    }
+
+    if(isset($result->rechecked_flag)){
+
+      if($result->canceled_flag == '0' && $result->rechecked_flag == '0'){
+     $pendWith = payliststatuswith($con,$menuid,$result->apprval_flag,$result->csStatus,'','','','',$result->raised_by_id);
+  } else{
+    $pendWith = statuswithother($con, 'prj_cs_approval_msg','rfq_no', $result->rfq_no, $result->act_status ,'prsn_id');
+  }
+
+    }
+            
+            
+
+            if($result->canceled_flag != 1){ $cs_dt = $result->apprvl_flag_dt;}else{ $cs_dt = $result->canceled_dt;}
+
+           
+
+          }
+            
+
+            if($cntftch == 0){ 
+
+
+
+              $all_action .= '<a href="rfq_quote_mnl.php?rfq_no='. $result->rfq_no.'" class="btn btn-xs btn-info" >ADD SUPPLIER</a>';
+
+
+
+           } else{
+
+             $all_action .= '<a href="cs_rqst_viewcs.php?rfq_no='. $result->rfq_no.'&prj_id='. $result->prj_id.'" style="text-decoration:none;" class="btn btn-success btn-xs mb-1"><i class="fa-solid fa-eye"></i> View</a>';
+
+              } 
+          
+             
+            array_push($all_cs_arr, array(
+              "sl_no"=>$i,
+              "rfq_no"=>$result->rfq_no,
+              "created_no"=>$result->created_on,
+              "prj_type"=>$result->ptype,
+              "prj_nm"=>$result->pname,
+              "sub_prj"=>$result->spname,
+              "cs_cnt"=>$cntftch,
+              "req_by"=>$result->fullname,
+              "rfq_sts"=>$result->rfq_status,
+              "pend_with"=>$pendWith,              
+              "status"=>$stus,
+              "cs_dt"=>$cs_dt,              
+              "action_html"=>$all_action,
+          
+            ));
+            
+            
+            $i++;
+        }
+      }
+      }
+      if(count($all_cs_arr)>0){
+        $end = $limit * $page;
+        
+      foreach ($all_cs_arr as $key => $value) { 
+
+      if($value['sl_no']>=$start && $value['sl_no']<$end){         
+        
+          $output .='
+          <tr>
+            <td>'.$value['sl_no'].'</td>
+            <td>'.$value['rfq_no'].'</td>
+            <td>'.$value['created_no'].'</td>
+            <td>'.$value['prj_type'].'</td>
+            <td>'.$value['prj_nm'].'</td>
+            <td>'.$value['sub_prj'].'</td>
+            <td>'.$value['cs_cnt'].'</td>
+            <td>'.$value['req_by'].'</td>
+            <td>'.$value['rfq_sts'].'</td>
+            <td>'.$value['pend_with'].'</td>
+            <td>'.$value['status'].'</td>
+            <td>'.$value['cs_dt'].'</td>
+            <td>'.$value['action_html'].'</td>
+          </tr>';
+       
+       } 
+      } 
+    }else{
+      $output .='<tr><td colspan="13"></td></tr>';
+    } 
+    $total_data = count($all_cs_arr);
+    }
+  } else if($pageName == "po_flwp"){
+    if($total_data > 0)
+    { $i = $start + 1;
+      while($result = mysqli_fetch_object($filter_statement))
+      { 
+          $output .= '<tr>';
+        $output .= '
+        <td>'.$i.'</td>';
+        $output .= '<td>'.$result->po_no.'</td>
+        <td>'.$result->apprv_date.'</td>
+        <td>'.$result->organisation.'</td>
+        <td>'.$result->pname.'</td>
+        <td>'.$result->supplier_name.'</td>
+        <td>'.$result->supl_contact.'</td>';
+
+        $all_sum = $result->advnc_amt + $result->intrm_amt + $result->final_amt;
+
+        $pend_sum = $result->total_sum_all - ($result->lc_amnt + $result->chque_amnt);
+       $output .= ' <td>'.$result->total_sum_all.'</td>
+                        <td>'.$result->lc_amnt.'</td>
+                        <td>'.$result->chque_amnt.'</td>
+                        <td>'.$result->crdt_amnt.'</td>
+                        <td>'.$all_sum.'</td>
+                        <td></td>
+                        <td>'.$pend_sum.'</td>
+                        
+                        <td>'.$result->complt_dte.'</td>';
+                    
+        $output .= '<td nowrap>
+            <a href="dwld_po_accptnc.php?id='.$result->id.'&download_file='.$result->po_attachment.'">'.$result->po_attachment.'</a></td>
+        <td>'.$result->sname.'</td>';
+
+        
+            $output .= '
+        
+        <td class="text-center" nowrap>
+            <button type="button" class="btn btn-primary" data-toggle="modal" data-id="'.$result->id.'"  data-target="#modalfollowup" onClick="openpomodal('.$result->id.')">Follow Up</button> ';
+
+            $dte  = date('Y-m-d');                     
+
+        
+        $res = mysqli_query($con,"SELECT y.`id` as empID FROM `hr_employee_service_register` x, `mstr_emp` y WHERE x.`ref_id` = 0 AND x.`emp_name`= y.`id` AND x.`department_id`= '10' AND (x.`addnl_lst_wrking_dt`>'$dte' OR x.`addnl_lst_wrking_dt` = '0000-00-00' OR x.`addnl_lst_wrking_dt`!='$dte') UNION ALL SELECT y.`id` as empID FROM `hr_employee_service_register` x, `mstr_emp` y WHERE x.`ref_id` <> 0 AND y.`mstr_ref_id` = x.`ref_id` AND x.`department_id`= '10' AND (x.`addnl_lst_wrking_dt`>'$dte' OR x.`addnl_lst_wrking_dt` = '0000-00-00' OR x.`addnl_lst_wrking_dt`!='$dte')");
+
+      while($prfq=mysqli_fetch_object($res)){
+
+$pr_no_ref[] = $prfq->empID;
+
+      }     
+$pr_no_ref[] = "315";
+
+//if (in_array($_SESSION['ERP_SESS_ID'], $pr_no_ref))  
+
+     // {
+
+            if($result->po_attachment == '' && ($result->follow_up_status == '3' || $result->follow_up_status =='7')) {
+
+
+
+             $output .= '<br /><button type="button" class="mt-1 btn btn-success" data-toggle="modal"  data-id="'.$result->id.'" data-target="#Acceptancemodal" onClick="openpomodal1('.$result->id.')">Acceptance</button>';
+}
+     
+
+                       //   }
+
+           $output .= ' </td>
+            
+        </tr>';  
+        $i++;
+      }
+    }
+  } else if($pageName == "po_list"){
+    if($total_data > 0)
+    { $i = $start + 1;
+      while($result = mysqli_fetch_object($filter_statement))
+      { 
+         if( $result->currency == 'INR') { $currencycode = 'Rs.'; $currency = '';} 
+
+          if( $result->currency == 'USD') { $currencycode = '$'; $currency = '(USD)';} 
+
+          if( $result->currency == 'GBP') { $currencycode = '&pound;'; $currency = '(GBP)';}
+
+          if( $result->currency == 'CNY') { $currencycode = '&yen;'; $currency = '(CNY)';} 
+
+          if( $result->currency == 'EURO') { $currencycode = '&euro;'; $currency = '(EURO)';}           
+
+         if( $result->currency == NULL) { $currencycode = 'Rs.'; $currency = '';} 
+
+          $pt =  $result->po_type;
+
+                            if($pt == 'po_order'){
+
+                              $po_type = "Purchase Order";
+
+                            }if($pt == 'job_order'){
+
+                              $po_type = "Job Order";
+
+                            }if($pt == 'asset_purchase_order'){
+
+                              $po_type = "Asset Purchase Order";
+
+                            }
+$termq = mysqli_query($con,"SELECT * FROM `pur_po_terms` WHERE `quotn_id` = $result->quote_no");
+                        $ftch_term = mysqli_fetch_object($termq);
+
+          $output .= '<tr>';
+        $output .= '
+        <td>'.$i.'</td>';
+        $output .= '<td>'.$po_type.'</td>
+        <td>'.$result->po_no.'</td>
+        <td>'.$result->apprv_date.'</td>
+        <td>'.$currencycode. ' ' .round($result->total_sum_all). ' ' .$currency.'</td>
+        <td>'.$result->pname.'</td>
+        <td>'.$result->supplier_name.'</td>
+        <td>'.$result->fullname.'</td>
+        <td>'.$ftch_term->dsptch_dt.'</td>';
+
+        $typeq = mysqli_query($con,"SELECT * FROM `prj_quotation` WHERE `quote_no` = $result->quote_no");
+                        $ftch_type = mysqli_fetch_object($typeq);
+                        if($ftch_type->po_term_type=='1') { $poType = "Additional"; } else if($ftch_type->po_term_type=='2'){$poType = "Direct";} else {$poType = "Regular";}
+        
+            $output .= '
+        <td>'.$poType.'</td>
+        
+        <td>'.$currencycode. ' ' .round($ftch_term->lc_amnt). ' ' .$currency.'</td>
+        <td>'.$currencycode. ' ' .round($ftch_term->chque_amnt). ' ' .$currency.'</td>
+        <td>'.$currencycode. ' ' .round($ftch_term->crdt_amnt). ' ' .$currency.'</td>
+        <td>'.$currencycode. ' ' .round($ftch_term->intrm_amt). ' ' .$currency.'</td>
+        <td>'.$currencycode. ' ' .round($ftch_term->intrm_amt). ' ' .$currency.'</td>
+        <td>'.$currencycode. ' ' .round($result->total_sum_all - ($ftch_term->lc_amnt + $ftch_term->chque_amnt)). ' ' .$currency.'</td>
+        <td>'.$result->complt_dte.'</td>
+        <td class="text-center" nowrap>
+            <a href="purchase_order.php?id='. $result->po_id .'" style="text-decoration:none;" class="btn btn-success btn-xs"><i class="fa-solid fa-eye"></i> VIEW</a> <a href="print_po.php?id='. $result->po_id .'" style="text-decoration:none;" class="btn btn-warning btn-xs"><i class="fa-solid fa-print"></i> PRINT</a></td>
+            
+        </tr>';  
+        $i++;
+      }
+    }
+  }
+  
+
+//changes end here 
+if($total_data > 0) {
+$start = $start + 1;
+$end = $limit * $page;
+$string = "Showing ". $start ." to ". $end ." of ". $total_data ." entries";
+
+$output1 .= '
+<div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">'.$string.'</div>
+<div class="col-lg-8 col-md-6 col-sm-6 col-xs-12 text-right">
+    <div class="pagination-container">
+        <nav>
+            <ul class="pagination">';
+
+$total_links = ceil($total_data/$limit);
+$previous_link = '';
+$next_link = '';
+$page_link = '';
+
+//echo $total_links;
+
+if($total_links > 4)
+{
+  if($page < 5)
+  {
+    for($count = 1; $count <= 5; $count++)
+    {
+      $page_array[] = $count;
+    }
+    $page_array[] = '...';
+    $page_array[] = $total_links;
+  }
+  else
+  {
+    $end_limit = $total_links - 5;
+    if($page > $end_limit)
+    {
+      $page_array[] = 1;
+      $page_array[] = '...';
+      for($count = $end_limit; $count <= $total_links; $count++)
+      {
+        $page_array[] = $count;
+      }
+    }
+    else
+    {
+      $page_array[] = 1;
+      $page_array[] = '...';
+      for($count = $page - 1; $count <= $page + 1; $count++)
+      {
+        $page_array[] = $count;
+      }
+      $page_array[] = '...';
+      $page_array[] = $total_links;
+    }
+  }
+}
+else
+{
+  for($count = 1; $count <= $total_links; $count++)
+  {
+    $page_array[] = $count;
+  }
+}
+
+for($count = 0; $count < count($page_array); $count++)
+{ 
+  if($page == $page_array[$count])
+  {
+    $page_link .= '
+    <li class="page-item active">
+      <a class="page-link" href="#" data-page="'.$page_array[$count].'">'.$page_array[$count].' <span class="sr-only">(current)</span></a>
+    </li>
+    ';
+
+    $previous_id = $page_array[$count] - 1;
+    if($previous_id > 0)
+    {
+      $previous_link = '<li class="page-item"><a class="page-link" href="javascript:void(0)" data-page_number="'.$previous_id.'" onClick="navPage('.$previous_id.')">« Previous</a></li>';
+    }
+    else
+    {
+      $previous_link = '
+      <li class="page-item disabled">
+        <a class="page-link" href="#">« Previous</a>
+      </li>
+      ';
+    }
+    $next_id = $page_array[$count] + 1;
+    if($next_id >= $total_links)
+    {
+      $next_link = '
+      <li class="page-item disabled">
+        <a class="page-link" href="#">Next »</a>
+      </li>
+        ';
+    }
+    else
+    {
+      $next_link = '<li class="page-item"><a class="page-link" href="javascript:void(0)" data-page_number="'.$next_id.'" onClick="navPage('.$next_id.')">Next »</a></li>';
+    }
+  }
+  else
+  {
+    if($page_array[$count] == '...')
+    {
+      $page_link .= '
+      <li class="page-item disabled">
+          <a class="page-link" href="#">...</a>
+      </li>
+      ';
+    }
+    else
+    {
+      $page_link .= '
+      <li class="page-item"><a class="page-link" href="javascript:void(0)" data-page_number="'.$page_array[$count].'" onClick="navPage('.$page_array[$count].')">'.$page_array[$count].'</a></li>
+      ';
+    }
+  }  
+}
+
+
+$output1 .= $previous_link . $page_link . $next_link;
+$output1 .= '</ul>
+        </nav>
+    </div>
+</div>';
+}
+
+$response["tbl"] = $output;
+
+$response["tTl"] = $total_data;
+
+$response["pgHtml"] = $output1;
+echo json_encode($response);
+?>

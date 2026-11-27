@@ -1,0 +1,536 @@
+"Task By","Task To","Task [ID] Name","Start Date","Expected Completion Date",Status
+"Jitendra kumar jena","(1) Smita Mishra","[5307]Employee Service Register-- Structure modification for maintaining old employee data. ",2021-03-24,2021-03-31,Open
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5302]Transporter master design and validation and database creation",2021-03-23,2021-03-25,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[5292]Changes of Maintenance Complaints, Site reports (Old and New)",2021-03-22,2021-03-26,Open
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5285]edit and view operation of vendor master",2021-03-20,2021-03-22,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[5267]Payment approval after assignment in finance module",2021-03-15,2021-03-26,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[5266]crm wtp invoice modification",2021-03-19,2021-03-20,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5265]Database creation and insertion of vendor master",2021-03-19,2021-03-20,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[5237]payment assignment approval in finance module",2021-03-12,2021-03-25,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5231]Master vendor Form design and validation",2021-03-16,2021-03-17,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5211]Supplier master edit and view operation",2021-03-13,2021-03-15,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[5206]Linking of employee service register form.",2021-03-12,2021-03-20,Open
+"Jitendra kumar jena","(1) Prabhat pani","[5192]Stock entry of material (Master form)",2021-03-09,2021-03-13,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5187]Add two separate cmc and epc requisition list to requisition details page with each one having different view operation",2021-03-09,2021-03-11,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5182]Design and validation of creditor form.",2021-03-08,2021-03-10,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5165]Rent approval form database design with approval master form link",2021-03-03,2021-03-04,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[5164]Payment auto assignment for supplier in finance module",2021-03-01,2021-03-10,Open
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5163]Modification of cs report and details page and added manual approval.",2021-03-03,2021-03-05,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[5156]B2C Option add in crm medical ",2021-03-01,2021-03-09,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5149]View page of rent approval form",2021-03-01,2021-03-03,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5146]Link newly added  master address form to po terms form ,po pdf ,and  with po view",2021-02-27,2021-03-01,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5145]1.cost center will be added to transit details.
+2.pending and completed list will show separately in transit details.
+3.pin code will be added to master purchase address form.",2021-02-26,2021-03-01,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5139]Rent Approval Form list page design and main form design.",2021-02-25,2021-03-27,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5136]Modification of telegram notification for rate request notification",2021-02-25,2021-03-04,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[5124]Changes in Project valuation and Order receipt of Project module.",2021-02-20,2021-03-24,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[5122]Preview and Approval system after statement upload",2021-02-18,2021-02-26,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[5120]Clone crmwtp SO-Dispatch module to crm medical",2021-02-17,2021-02-27,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5119]Telegram Notification for rate request approval",2021-02-17,2021-02-19,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5118]LPP need to be linked with each material in cs report .",2021-02-16,2021-02-18,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[5116]Changes in DPR (as per the quantity assigned) in project module.",2021-02-11,2021-02-13,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[5115]Employee Service Register",2021-02-10,2021-02-20,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[5113]Supplier payment request modification",2021-02-06,2021-02-16,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5108]After editing the cs there should be any changes to orignal quote",2021-02-06,2021-02-09,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[5090]Changes in Vendor assign and Job order request in project module.",2021-02-01,2021-02-08,Completed
+"Jitendra kumar jena","(1) Manaswini Samantaray","[5089]cmc prohect details",2021-01-30,2021-02-06,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[5084]Offer Letter Listing Page and Processing through mail",2021-01-28,2021-02-06,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[5083]Collection payment request form in finance module",2021-01-27,2021-02-04,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[5082]Quotation edit with discount approval in crmwtp",2021-01-27,2021-02-08,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5081]Po terms manual form modification for better search",2021-01-25,2021-01-27,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[5079]Material Issue report (MIS)",2021-01-23,2021-01-28,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[5078]Owner Withdraw payment request form in finance module",2021-01-22,2021-01-25,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[5076]Salary structure making for showing in offer letter.",2021-01-18,2021-01-25,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[5075]GST Payment request in finance module",2021-01-18,2021-01-22,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[5074]Financial report upgradation",2021-01-18,2021-02-01,Open
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[5062]Quotation link with price list and calculation",2021-01-16,2021-01-20,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[5059]Material Issue report (MIS)",2021-01-15,2021-01-20,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5056]GST percentage should be in select box for both po and cs",2021-01-13,2021-01-15,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5054]Edit of po terms mannual form according to new modification",2021-01-13,2021-01-18,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[5044]Transporter payment request form with its approval in finance module.",2021-01-09,2021-01-18,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[5042]Statutory Master(Salary Management of HR module)",2021-01-09,2021-01-16,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5037]CC and BCC option in Quotation link and in Resend Link",2021-01-08,2021-01-11,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5035]Testing and live of Rate chart form to erp.",2021-01-06,2021-01-08,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[5034]Godown stock report MIS",2021-01-06,2021-01-11,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5021]Dynamic Search of Rate Chart.",2021-01-05,2021-01-08,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[5019]price list modification in crmwtp",2021-01-04,2021-01-11,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[5016]Payroll --> Salary Component Master.",2021-01-02,2021-01-08,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5015]Rate Chart form further modification.",2021-01-02,2021-01-04,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[5004]Modification of comparison statement according to rate chart form",2020-12-21,2020-12-23,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[5003]Vendor Stock Report with multiple filter search options.",2020-12-21,2020-12-28,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[5002]CRMWTP  Quotation ",2020-12-18,2020-12-26,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4999]Rate Chart form modification for approved materials",2020-12-17,2020-12-19,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4998]Debit note First stage implementation with Supplier portion in finance module",2020-12-17,2020-12-21,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4997]Supplier payment request modification and linking with approval in finance module",2020-12-14,2020-12-23,Completed
+"Jitendra kumar jena","(1) Ashutosh Mohanty","[4996]gst  and tds followup",2020-12-16,2020-12-19,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4993]changes in master godown form and material request in project module.",2020-12-14,2020-12-16,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4990]Edit dispatch and changes in crmwtp module",2020-12-07,2020-12-12,Completed
+"Jitendra kumar jena","(1) Ashutosh Mohanty","[4988]non collectable deduction details",2020-12-09,2020-12-14,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4987]On Boarding Process",2020-12-09,2020-12-18,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4986]Rate Chart Design and validation",2020-12-09,2020-12-11,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4985]Upgrade Invoice processing",2020-12-04,2020-12-13,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4971]BOM Approval in project module.",2020-12-05,2020-12-09,Completed
+"Jitendra kumar jena","(1) Ashutosh Mohanty","[4946]deduction followup of complete tab and collection of deduction",2020-12-03,2020-12-08,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4945]Testing and making live of po follow up form with telegram notification.",2020-12-09,2020-12-11,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4943]Hr-Module--Data merging of hr cv shortlisting and walkin format tables.",2020-11-30,2020-12-04,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4942]Vendor payment request linking with payment approval and new list page of vendor payment request in finance module",2020-11-28,2020-12-07,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4941]Telegram Notification generation for po follow up",2020-11-30,2020-12-02,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4940]BOM entry (Supplier,Amount and GST part) by Purchase Form.",2020-11-28,2020-12-02,Completed
+"Jitendra kumar jena","(1) Ashutosh Mohanty","[4938]deduction followup",2020-11-27,2020-12-02,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4937]Hr-module -chnages in interview process.",2020-11-27,2020-11-29,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4935]Telegram notification link  in crmwtp po,so and challan",2020-11-26,2020-12-04,Completed
+"Jitendra kumar jena","(1) Manaswini Samantaray","[4932]stock report",2020-11-26,2020-12-03,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4925]Design of Po Follow up form and validation.",2020-11-24,2020-11-28,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4914]Dispatch edit And approval",2020-11-16,2020-11-21,Completed
+"Jitendra kumar jena","(1) Ashutosh Mohanty","[4913]deduction details",2020-11-17,2020-11-21,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4906]Material Transfer to Godown form in Project module.",2020-11-11,2020-11-18,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4905]Payment entry form mis for linking with finance module.",2020-11-11,2020-11-13,Completed
+"Jitendra kumar jena","(1) Ashutosh Mohanty","[4903]collection report",2020-11-10,2020-11-13,Completed
+"Jitendra kumar jena","(1) Manaswini Samantaray","[4902]maintainance req. form",2020-11-09,2020-11-16,Closed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4899]DISPATCH FORM  & CHALLAN",2020-11-05,2020-11-13,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4898]Multiple search option in list of po.",2020-11-05,2020-11-06,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4897]Modification for description field should be wide , Line breaking for other terms and decimal separation in po pdf generation.",2020-11-05,2020-11-06,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4896]Hr-Module--data migration for interview format.",2020-11-05,2020-11-12,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4895]Material inter transfer form in project module.",2020-11-04,2020-11-07,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4894]Modification in Po generation pdf for print purpose.",2020-11-03,2020-11-04,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4892]Rate Request manual form edit operation",2020-10-30,2020-10-31,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4891]Rate Request manual form view page creation",2020-10-29,2020-11-30,Completed
+"Jitendra kumar jena","(1) Ashutosh Mohanty","[4890]bill details",2020-10-29,2020-11-06,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4889] Hr-Module-Interview system(1st round, 2nd round, 3rd round, hold/reject) from walkin.",2020-10-29,2020-11-13,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4888]Rate request form manual data base creation and insertion.",2020-10-29,2020-10-30,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4887]SO FORM FACTORY",2020-10-28,2020-11-06,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4883]Rate Request manual form design and validation.",2020-10-28,2020-10-29,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4882]Master rate request approval form view and edit operation",2020-10-27,2020-11-28,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4881]Data base creation and insertion of master rate request approval form.",2020-10-23,2020-10-27,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4880]Master from of rate request approval design and validation",2020-10-23,2020-10-24,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4879]Payment approval changes in finance module",2020-10-19,2020-10-25,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4878]add multiple search option in master address for purchase module",2020-10-22,2020-10-23,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4877]Rate request form list page, design and validation.",2020-10-22,2020-10-24,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4876]Changes in assign vendor form (as per the total unit assign per site assign vendor) in project module.",2020-10-22,2020-10-28,Completed
+"Jitendra kumar jena","(1) Manaswini Samantaray","[4868]Asset item creation and stock entry details",2020-09-09,2020-10-26,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4864]View Page of Manual RFQ Form",2020-10-17,2020-10-20,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4863]Modification of CS comparison statement design ",2020-10-17,2020-10-19,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4857]Modification of telegram notification for material movement.",2020-10-16,2020-10-17,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4849]Resend button for resending the manual rfq to different suppliers.",2020-10-15,2020-10-16,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4848]So form create for crmwtp module",2020-10-14,2020-10-27,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4845]CRM medical Bulk upload enquiry",2020-10-13,2020-10-14,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4844]Comparison Statement edit/view of manual quotations.",2020-10-13,2020-10-16,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4842]Update GST in vendor and supplier in finance module",2020-10-09,2020-10-14,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4841]Database creation and insertion of rfq manual form",2020-10-09,2020-10-12,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4840]Purchase payment request form in finance module",2020-10-08,2020-10-20,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4839]Add Quantity and Rate & Amount In CS Report",2020-10-06,2020-10-09,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[4837]Design Slider MENU for ERP.",2020-10-06,2020-10-13,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4836]Material issue to site form in project module.",2020-10-05,2020-10-12,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4835]Manual enquiry form design and validation",2020-10-05,2020-10-08,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4834]supplier collection entry for po in crmwtp module",2020-10-01,2020-10-10,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4833]Modification in walkin interview tracker form and list page.",2020-10-01,2020-10-03,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4832]Live and testing of purchase module cs form",2020-09-30,2020-10-01,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4831]Multiple site selection in Manual requisition form in project module.",2020-09-29,2020-10-01,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4830]Hr-Module-Interview system(1st round, 2nd round, 3rd round, and walkin)",2020-09-28,2020-10-10,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4829]Transport entry form with all operation",2020-09-28,2020-10-05,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4828]Transport Invoice processing",2020-09-28,2020-10-15,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4827]Add cancel option in cs for each quotation",2020-09-25,2020-10-27,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4825]Approval stages master form of payment approval in finance module",2020-09-23,2020-09-26,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4824]Edit of all the quotation in cs list",2020-09-24,2020-09-28,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4812]Payment approval master form of finance module",2020-09-23,2020-10-03,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4810]List Page of All CS Report",2020-09-21,2020-09-23,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[4809]Header and footer Design for frp vessel website.",2020-09-21,2020-09-28,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4808]Vendor Invoice Processing ",2020-09-19,2020-09-26,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4805]CS modification with extra fields",2020-09-19,2020-09-23,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4792]Order entry and PI generation new feture  add in crmwtp module",2020-09-14,2020-09-30,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4790]Voucher entry in Vendor in finance module",2020-09-14,2020-09-19,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[4789]Design home page for frp vessel website.",2020-09-14,2020-09-21,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4785]Rectification of Manpower assignment in Project module.",2020-09-10,2020-09-15,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4781]Hr-module-->CV shortlisting format form modification and all new features adding and changes.",2020-09-08,2020-09-25,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4774]Rectification of Vendor assignment in project module.",2020-09-02,2020-09-04,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4773]GST master form of finance module",2020-09-01,2020-09-07,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4771]Bulk enquiry upload  in  crmwtp module ",2020-08-31,2020-09-01,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4770]CUSTOMER MASTER FORM  in CRMWTP Module add some changes.",2020-08-31,2020-09-07,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4762]Modification in comparison statement",2020-08-27,2020-09-01,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4760]Telegram notification for purchase order, Material movment, mrn and utilisation",2020-08-26,2020-08-28,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4759]Telegram Notification for purchase quotation,po terms request,po terms approve 2nd stage,po terms approval",2020-08-26,2020-08-28,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4758]Mail Sending integration in call tracking of HR-Module.",2020-08-25,2020-08-31,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4757]Sub type form of grouping in financial module",2020-08-25,2020-08-28,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4756]CRM WTP -> CRM MEDICAL replication , All features included with reports ",2020-08-24,2020-08-26,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4755]Type form of grouping in finance module",2020-08-21,2020-08-24,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4754]Telegram Notifications for Project Module.",2020-08-24,2020-08-27,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4751]Bulk upload of enquires for Debidutta. ",2020-08-21,2020-08-24,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4749] Replace the 276 super admin id to 323 in CRM,CRMWTP menu along with query page.
+And also please note down on a txt page for furure reference , where u actually used the admin id's.",2020-08-20,2020-08-24,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4748]Notification for purchase quotation",2020-08-20,2020-08-24,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4747]Sub-group form of grouping in finance module",2020-08-01,2020-08-21,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[4746]Design of form for grouping element in finance module.",2020-08-19,2020-08-24,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4745]IT-Dev Module Telegram  API Integration for alert message.",2020-08-18,2020-08-25,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4744]Invoice Processing of supplier in finance module",2020-08-18,2020-08-25,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4743]Create a crm medical module  clone of crm module  with database ",2020-08-18,2020-08-31,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4742]Changes in Project Valuation form.",2020-08-17,2020-08-19,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4741]Add valid upto  field, valid reports,changes in lp price and download reports",2020-08-17,2020-08-24,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4740]Group form of financial grouping in finance modulw",2020-08-14,2020-08-18,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4739]Po terms Form Calculation for Advance ,interim and final amount according to LC.database changes for the same and edit view and pdf design for the same.",2020-08-12,2020-08-16,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[4738]Design of Project C B form.",2020-08-12,2020-08-19,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4737]modification of po terms form. Po no will be changed accordingly when the po will generate/approved.",2020-08-11,2020-08-14,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4736]Call Tracking form with required functionalities.",2020-08-11,2020-08-20,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4735]Grouping Head form of finance module",2020-08-10,2020-08-14,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[4733]Design of call tracking form in HR.",2020-08-06,2020-08-10,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4732]Project cost breakup master form.",2020-08-06,2020-08-13,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4731]Changes of the payment entry forms",2020-07-30,2020-08-06,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4722]Job Description Form",2020-07-31,2020-08-07,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4718]Price list Approval for CRMWTP Module",2020-07-30,2020-08-10,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4717]MRN no will be auto incremented according to the Godown name and  godown code and responsible person will be  added and fetched to mrn form. ",2020-07-30,2020-08-03,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4715]Opening Balance form of finance module",2020-07-28,2020-08-05,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4713]HR-Module Changes for job description search and auto fetch data to job description 
+form for data insertion.",2020-07-28,2020-08-04,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4709]View page and list page of mrn material entry.",2020-07-28,2020-08-02,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4708]Create new data base and add page form mrn materials received.",2020-07-28,2020-07-31,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4697]Changes in daily progress report module and as per job order value percentage value will get calculate.",2020-07-27,2020-08-29,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4696]Finance grouping Analysis and testing of payment entry forms",2020-07-24,2020-07-31,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4694]Create List page for  MRN entry with edit option .",2020-07-22,2020-07-24,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[4693]Add webmail button in groupsurya  home page(header).",2020-07-22,2020-07-29,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4692]Modification of list page of transit details form. And new fields add in two database alongside with prj_dispatch table and new button add in the list page name as Dispatch reached.",2020-07-21,2020-07-24,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4690]Changes of billing milestone in other pages of project module",2020-07-20,2020-07-23,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4687]gst & others payment entry form in finance module",2020-07-17,2020-07-23,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4686]Modification and redesign of pdf version of Po terms form.",2020-07-20,2020-07-27,Completed
+"Jitendra kumar jena","(1) Krushna Chandra Sahoo","[4676]Searching MIS And Following MIS  For CRMWTP Module
+
+",2020-07-14,2020-07-24,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4675]HR-Module Changes of Manpower Requisition form. and erp-dev and mom module live and check. ",2020-07-15,2020-07-25,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4673]Live of Transit details form and the database in erp.",2020-07-15,2020-07-17,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4671]EMI payment entry form in finance module",2020-07-14,2020-07-17,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4669]Finance Statement(payment) in finance module ",2020-07-14,2020-07-21,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4657]Owner Withdraw payment entry form in finance module",2020-07-09,2020-07-14,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4656]Changes in Master billing milestone - Add supply and work BMS with descriptions.",2020-07-10,2020-07-15,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4651]Erp-development module testing and debugging(acceptance).",2020-07-09,2020-07-10,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4650]Job order list creation , and job order request modification .",2020-07-08,2020-07-15,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4649]complete change of View and edit operation of transit details form.",2020-07-08,2020-07-13,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4648]Database Creation of Transit details form.",2020-07-08,2020-07-10,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4646]View Page design and development of payment entry in finance module",2020-07-07,2020-07-10,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[4644]Change Font Awesome Text Icons and Size for newsroom page(group surya).",2020-07-07,2020-07-13,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4628]Employee payment entry form on finance module",2020-07-02,2020-07-07,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4620]Credit limit request form in project module.",2020-07-02,2020-07-06,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4619]Job order form in job order request module ",2020-07-02,2020-07-09,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4609]Supplier payment entry form in finance module",2020-06-29,2020-07-06,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4606]ERP-Development Module, acceptance of modification assigned implementation.",2020-06-30,2020-07-07,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4604]Edit and Approval of Vendor rate request form.",2020-06-29,2020-07-01,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4584]Transporter payment entry form in finance module",2020-06-24,2020-06-29,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4583]Insertion and Validation of vendor rate request form.",2020-06-25,2020-07-26,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[4582]Re-Design text size and font size for About us , contact us page(Group Surya).",2020-06-25,2020-07-02,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4581]Working on list page and view page of job order request form.",2020-06-25,2020-07-29,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4535]CRM & CRMWTP Module, analysis of database design change and creation of new master table for excel import purpose with duplicate data checking.",2020-06-22,2020-06-29,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4534]Changes in Master vendor manage form",2020-06-22,2020-06-23,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4494]Vendor form in Payment Entry in finance module",2020-06-15,2020-06-19,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4493]HSN CODE IN PO
+REPLACE UNIT BY UOM
+DESIGNATION OF SUPPLIER CONTACT PERSON
+BILLING AND SHIPPING ARRANGEMENT SIDE BY SIDE
+WARRANTY CONDITIONS MUST BE ATTACHED IN APPROVAL SYSTEM
+CURRENCY ALLIGNMENT Changes in purchase Module.",2020-06-17,2020-06-21,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4481]Job order request functional implementation ",2020-06-15,2020-06-19,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4479]Working on changes in the Requisition form of project module.",2020-06-15,2020-06-16,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4478]Study of crm module and report analysis.",2020-06-15,2020-06-22,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[4476]Re-Design Banners & Font for GroupSurya.co.in .",2020-06-15,2020-06-22,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4464]Study of CRMWTP Module project flow and code review. ",2020-06-11,2020-06-18,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[4459]Design FRP Vessel Banner.",2020-06-09,2020-06-16,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4458]Analyzing the inventory part form of Project module",2020-06-09,2020-06-10,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4457]Payment entry page and transaction overview page design and development in finance module",2020-06-08,2020-06-16,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4456]job order request form design ,validation and database creation.",2020-06-09,2020-06-12,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4455]Modification of view and generation of pdf of purchase po terms.All the pay term field will be added in pdf.",2020-06-09,2020-06-12,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4431]MOM-Module listing page according to participate member and assign reviewer. Review page for view details. mom report.",2020-06-08,2020-06-08,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4420]Changes in loan details and pbf work contract form in finance",2020-06-04,2020-06-07,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4419]validation and insertion of machinery / tools form in project module  ",2020-06-05,2020-06-08,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4409]Creation Of virtual Table for po terms form.and modification in calculation part.",2020-06-03,2020-06-10,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4390]Working on the requisition form manual mode from different sites.",2020-06-02,2020-06-05,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4352]Reconstruction of po terms. 3 new fields will be added named as responsible person with his/her contact no. and selection of po will be changed",2020-06-01,2020-06-08,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4351]Reopen Option In cancelled enquiry as well as dead and false enquiry. ",2020-06-01,2020-06-03,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4335]Machinery/Tools CURD module in project module ............",2020-05-28,2020-06-05,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[4311]Login page design using photo shop.",2020-05-29,2020-06-08,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4305]Vendor payment request form in finance module",2020-05-28,2020-06-04,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4298]Payment request form in finance module",2020-05-28,2020-06-20,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4243]Analyzing the flow of project module .",2020-05-26,2020-06-28,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4242]Working on Requisition form changes.",2020-05-26,2020-06-29,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4239]Minutes of Meeting(MOM) Module- Form design and validation.",2020-05-25,2020-05-27,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4229]Reconstruction of add address form in purchase master.all the previous fields will be deleted and new 7 fields will be added.",2020-05-23,2020-05-26,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4211]Manage NBFC/Others master form in finance module",2020-05-22,2020-05-24,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4209]Loan form changes in Finance Module",2020-05-21,2020-05-24,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4189]Requisition form changes - Select BMS and Manual types of requisition.",2020-05-19,2020-05-22,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4188]Po Terms Modification .2 new stages of approval. database changes and list page changes.",2020-05-19,2020-05-21,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4183]DPR changes in maintenance module",2020-05-18,2020-05-22,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4174]Add the respective Billing milestone for BOM supply and work.",2020-05-16,2020-05-18,Completed
+"Jitendra kumar jena","(1) Saheb Chakraborty","[4164]Task 3",2020-05-15,2020-05-22,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[4152]Banners design for Atmanirbhar Bharat Abhiyan.",2020-05-14,2020-05-15,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4144]ERP-Development Module, approval system to each change request assign by super admin.",2020-05-14,2020-05-17,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4135]Modification in Hr Manpower requisition form with edit and view and database changes",2020-05-13,2020-05-16,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4123]Working on implementation of Billing milestone planning details in PPR form.",2020-05-12,2020-05-14,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4120]Searching form changes in tender module",2020-05-12,2020-05-19,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4118]ERP-Development Module--Report section for showing request assigned report in xl.",2020-05-11,2020-05-18,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4108]Reconstruction of Transit Details form for multiple po value.",2020-05-09,2020-05-23,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4107]Working on changes in Billing milestone details",2020-05-09,2020-05-11,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4091]ERP-Development Module",2020-05-07,2020-05-09,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4084]Finance ledger",2020-05-02,2020-05-17,"On Hold"
+"Jitendra kumar jena","(1) Smita Mishra","[4070]ERP-Development Module complete flow testing with dummy data.",2020-05-04,2020-05-06,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4069]Billing Milestone Planning in Project Module - Insertion, View, Database design and Validation",2020-05-04,2020-05-06,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4051]In Invoice Processing Supplier Name linked with Supplier master",2020-05-01,2020-05-03,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[4050]Design ERP report form for 'ERP modification module'",2020-05-01,2020-05-08,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4049]Changes in bank master form in finance as 2 new fields (organisation & account number) need to be added",2020-04-30,2020-05-03,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4037]Payment Dashboard to different payment approval process like advance payment, interim payment and final payment",2020-04-29,2020-05-06,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4036]Changes in DPR form in Project Module",2020-04-29,2020-05-01,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[4026]Re-Design surya frp page for groupsurya website.",2020-04-27,2020-05-04,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4021]ERP-Development module--search, view and report action.",2020-04-27,2020-05-02,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[4020]Import bank statement option in finance banking transaction",2020-04-23,2020-04-29,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4016]Changes in PPR Project module",2020-04-25,2020-05-27,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4014]Complete Analysis of form design, validation, edit & view, database design and flow of purchase module. ",2020-04-23,2020-04-26,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4012]Module-ERP Development(for tracking assign task)",2020-04-21,2020-04-25,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4009]Manual PO Terms form and link with Payment Dashboard",2020-04-18,2020-04-21,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4004]Checking and learning full process flow of Task module.",2020-04-14,2020-04-18,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[4003]Sales order form design, database creation ,validation and pdf generation for print and view purpose.",2020-04-13,2020-04-20,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[4002]Payment Dashboard in purchase module",2020-04-13,2020-04-16,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[4000]Review bug report on assignment 2 and 3 , bug fixing according to the report.",2020-04-10,2020-04-11,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3999]Design drop down menu (third menu active) for ERP.",2020-04-10,2020-04-17,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3997]Add new payment flow for the payment entry form. ",2020-04-10,2020-04-13,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3994]Payment refund form of finance transaction",2020-04-06,2020-04-10,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3993]Changes in Order receipt and BOM form in Project Module.",2020-04-07,2020-04-09,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[3992]Append field validation with java script implementation with edit different fields including append fields and update. ",2020-04-06,2020-04-10,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3991]Design Collapse Sidebar for ERP.",2020-04-03,2020-04-10,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3990]Credit Note Refund form of finance transaction",2020-03-31,2020-04-04,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3989]Walk in interview form design,database creation,edit operation, view page and list page.",2020-04-02,2020-04-08,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3988]Changes in Project planning as per the new excel sheet given by Tutu sir",2020-04-01,2020-04-03,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[3986]Making of student form of having name, contact, address and academic detail fields. creation of append field of academic details using js/jquery. and crud operation of this form.",2020-03-31,2020-04-05,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3985]Menu creation for frp vessel page.",2020-03-30,2020-04-01,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3984]Master page of post applied for in hr module. database creation,edit ,delete and view operation.",2020-03-30,2020-04-02,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[3983]Proper implementation of pagination in data listing page and error fixing with drop down fetching of data from different table.",2020-03-30,2020-03-30,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[3982]country-state-district-complain form,data fetching from table by joining with different table and showing the fetched data in tabular form. and
+pagination of fetched data.",2020-03-28,2020-03-30,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3981]Material Form in PPR - Design, Insertion, Validation, View",2020-03-28,2020-03-31,Completed
+"Jitendra kumar jena","(1) Smita Mishra","[3980]Country state  district form data fetch in drop down from country and state table...and save data in to database of district table.
+Form making of country-state-district-complain field and data fetching in drop down from different table implementing ajax call.",2020-03-27,2020-03-28,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3977]Card Payment Form of Finance Transaction",2020-03-25,2020-03-30,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3976]Banners design for FRP Vessel page.",2020-03-26,2020-04-01,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3970]New form (Work Plan)in Project Planning Report - Project Module",2020-03-25,2020-04-27,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3967]add the sales stage and make two different enquiry forms for crmwtp module.",2020-03-25,2020-04-27,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3962]Follow the facebook,twitter or any social media and prepare 6/7 best posters for company on which it appeals that fight against corona-virus.",2020-03-24,2020-03-25,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3923]Transfer to another account form of finance transaction",2020-03-23,2020-03-27,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3922]Modify cv shortlisting format. Add position applied for in manage cv shortlisting form.",2020-03-23,2020-03-25,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3921]Change the Comparison Statement format - Purchase Module",2020-03-23,2020-03-25,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3916]Header and footer design for vessel page.",2020-03-21,2020-03-28,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3908]Job order request and Job order request approval in Project module",2020-03-20,2020-03-24,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3899]Bank Account form of financial transaction",2020-03-20,2020-03-25,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3888]Add auto increment quotation no. in crmwtp quotation nform",2020-03-19,2020-03-20,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3877]Add Position Applied for in Cv shortlisting format",2020-03-17,2020-03-18,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3853]Rate Request form in Project Module",2020-03-17,2020-03-20,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3850]Transfer To Another Account form of finance transaction",2020-03-17,2020-03-21,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3849]Modified view proforma invoice add 3 more fields to the pdf.",2020-03-17,2020-03-18,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3848]Add NIT NO,GR NO,Letter no in proforma invoice form.",2020-03-17,2020-03-18,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3824]Assign Crmwtp module access to anuttama satpathy.",2020-03-16,2020-03-17,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3823]Vendor Advance and Vendor payment forms of finance transaction",2020-03-14,2020-03-20,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3808]Create view Invoice pdf.",2020-03-13,2020-03-14,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3807]Changes in purchase module",2020-03-13,2020-03-16,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3806]Create Manage Invoice Form .",2020-03-13,2020-03-15,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3805]Database Design for FRP Vessel.",2020-03-13,2020-03-20,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3787]Searching template for FRP Vessel.",2020-03-11,2020-03-14,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3784]Store to site dispatch materials - new form in project module",2020-03-07,2020-03-10,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3783]Customer Payment & Advance Forms of Finance Transaction",2020-03-07,2020-03-13,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3782]Proforma Invoice form calculation and remodification.",2020-03-07,2020-03-09,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3761]Proforma invoice form design and database insertion.",2020-03-04,2020-03-06,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3751]Invoice processing and Inventory process new form in Purchase module.",2020-03-02,2020-03-05,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3749]Brochure design for Medical Equipment's.",2020-03-02,2020-03-09,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3747]Other Income Form of Finance Money In Transaction",2020-03-02,2020-03-07,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3731]Bulk Upload in CRMWTP module enquiry form for Debidutta Mohanty",2020-03-02,2020-03-03,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3728]Testing groupsurya.co.in website.",2020-02-29,2020-03-04,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3727]Bulk Upload in CRMWTP module enquiry form for titan nayak",2020-02-29,2020-03-02,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3700]Add company name in crm wtp add quotation form and modified add quotation form.",2020-02-27,2020-02-28,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3694]Bulk Upload in CRMWTP module add enquiry form for Amit Baral",2020-02-27,2020-03-28,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3693]Expense Refund Form under Transaction section of Finance",2020-02-27,2020-03-02,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3671]Changes in purchase module and po terms new form",2020-02-25,2020-03-28,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3664]Deposit From Other Accounts Form in Finance Transaction",2020-02-25,2020-02-28,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3661]Modification of add product form in crmwtp master form.",2020-02-25,2020-03-26,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3660]Bulk Upload In CrmWTP enquiry form",2020-02-25,2020-03-26,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3657]Modification in followup form. ",2020-02-24,2020-03-25,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3655]Manage Account Master Form of Finance",2020-02-24,2020-03-27,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3650]Add content in groupsurya website.",2020-02-24,2020-02-28,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3628]Modify view collection form.",2020-02-20,2020-02-22,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3627]Add created by and  Follow up to the collection info form.",2020-02-20,2020-02-21,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3594]sticker design for frp vessel.",2020-02-18,2020-02-20,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3590]Visiting Card design for sales dept.",2020-02-18,2020-02-20,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3589]Changes in purchase module ",2020-02-17,2020-02-19,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3588]Add company Name in the proposal form.",2020-02-17,2020-02-18,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3586]Two separate type of entries like proposal and database in investor details form.",2020-02-17,2020-02-19,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3581]In the available product head make option for ""product"" and  ""Sanction Limit"".",2020-02-17,2020-02-18,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3580] Show all data as pending in Quick reminder if not contacted in the follow up date.(mark as red color)",2020-02-17,2020-02-18,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3579]Add edit option in manage investor details while selecting from dashboard in funding module.",2020-02-17,2020-02-18,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3575]Re modified View page of investor details  form in funding module.",2020-02-17,2020-02-18,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3562]Add attachment option in sent documents list in funding module investor details form.",2020-02-15,2020-02-17,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3558]Add asked documents in Follow up list in funding module..investor details ",2020-02-14,2020-02-15,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3535]Design website structure And  Collect all  information.",2020-02-13,2020-02-15,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3516]Add State and District in CRMWTP quotation form",2020-02-11,2020-02-12,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3515]Search template for Product Website.",2020-02-11,2020-02-12,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3513]Changes in the purchase module.",2020-02-11,2020-02-13,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3508]Vendor payment refund form in finance",2020-02-10,2020-02-15,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3474]Drilling Machine & Pilling Machine page design for groupsurya.",2020-02-08,2020-02-10,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3459]Redesign of  View quotation form in crmwtp module.",2020-02-07,2020-02-10,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3442]Changes in Project module",2020-02-06,2020-02-08,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3441]Update Manage Quotation Page in CRMWTP module according to the new excel format",2020-02-06,2020-02-07,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3437]CRMWTP module sales stage edit part modification.",2020-02-06,2020-02-07,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3415]Add Delete Option In CRM WTP manage enquiry Form",2020-02-05,2020-02-06,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3403]Modification in Funding module investor details form edit part.",2020-02-04,2020-02-05,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3397]Add mobile number search option in CRMWTP manage enquiry form.",2020-02-03,2020-02-04,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3383]changes in purchase module",2020-02-03,2020-02-05,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3379]GI Structure,HMP & Solar street light pole page design.",2020-02-03,2020-02-07,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3342]Battery and Water Treatment page design(Chemical Industry).",2020-01-31,2020-02-02,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3321]Audit Report form",2020-01-29,2020-02-05,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3320]PO format for crmwtp module ",2020-01-29,2020-02-03,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3314]Manual procurement changes in purchase module",2020-01-27,2020-01-29,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3305]HDPE,WST and FRP page design for groupsurya.co.in",2020-01-27,2020-02-01,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3279]Add convert option in manage enquiry form in crmwtp module.",2020-01-23,2020-01-26,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3278]Changes in View Enquiry Form  in Crmwtp module.",2020-01-23,2020-01-25,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3277]Change the add enquiry form in crmwtp module according to the sales stage",2020-01-23,2020-01-24,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3276]Add Sales stages in Enquiry form Crmwtp module.",2020-01-23,2020-01-26,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3275]Finance module testing",2020-01-22,2020-01-25,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3274]view product id, sub product id and model id  list  in respective forms.",2020-01-22,2020-01-23,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3271]Add filter search option in collection module.",2020-01-21,2020-01-22,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3268]Csv format for bulk entry in crmwtp module.",2020-01-20,2020-01-21,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3267]Payment approval in purchase module",2020-01-20,2020-01-23,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3261]Products page design.",2020-01-17,2020-01-25,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3260]Modified Assign to option in crmwtp module add enquiry form.",2020-01-16,2020-01-17,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3257]Payment requisition in Purchase module",2020-01-14,2020-01-17,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3256]Employee wise sorting of the enquires in Funding module ",2020-01-14,2020-01-16,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3254]Design vehicle parking.",2020-01-13,2020-01-14,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3252]Add date wise report in funding module menu To find out how many investor contacted in the span of searched dates.",2020-01-13,2020-01-15,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3250]Careers page design.",2020-01-09,2020-01-16,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3249]Changes in purchase module",2020-01-09,2020-01-11,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3243]Report JCC Billing Status Modification ",2019-12-30,2020-01-03,Completed
+"Jitendra kumar jena","(1) Paresh kumar Samantray  (2) Manoranjan Prusti","[3241]Give a brief details about surya group's portfolio i.e on which area/segment it works for the new websites. ",2019-12-27,2020-01-03,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3240]Changes in purchase module",2019-12-26,2019-12-28,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3239]Gallery page design for suryaindustry.co.in",2019-12-26,2019-12-31,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3237]Design Header And Footer (groupsurya.co.in).",2019-12-24,2019-12-31,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3236]Payment form - Purchase module",2019-12-23,2019-12-26,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3235]Multiple add option in contact and designation",2019-12-23,2019-12-25,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3234]Delete option in enquiry list and follow up time update in investor details form",2019-12-23,2019-12-26,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3233]Maintenance site reports modifications",2019-12-17,2019-12-24,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3232]Funding Module ADD invester Form re modification",2019-12-17,2019-12-21,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3231]Funding Module Dash Board design According to Given Excel sheet",2019-12-17,2019-12-18,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3230]About us page design for Group Surya website.",2019-12-14,2019-12-21,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3229]Duplicating value from billing address to shipping address in crm module",2019-12-14,2019-12-15,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3228]Payment form of purchase module",2019-12-13,2019-12-17,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3227]ERP Tender Searching form modification",2019-12-12,2019-12-19,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3226]Add Assign to option in CRMWTP Module Enquiry form.",2019-12-12,2019-12-15,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3225]Login page design for erpsurya.",2019-12-07,2019-12-14,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3224]Merging of all modules",2019-12-02,2019-12-06,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3223]ERP Merging & Testing",2019-12-02,2019-12-09,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3222]Contact us page design for Group Surya website.",2019-12-02,2019-12-07,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3221]Sliding Videos & Images design for Home page(Group surya).",2019-11-26,2019-11-29,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3220]All modules merging",2019-11-25,2019-12-30,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3219]Template setting and menu,widget creation. (group surya)",2019-11-22,2019-11-25,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3218]Collection Module ADD jcc flow form modification with 3 extra field.",2019-11-20,2019-11-22,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3217]Iron removal unit sticker design for surya international (Tender Department).",2019-11-19,2019-11-21,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3215]module integration and Purchase module mail integration",2019-11-18,2019-11-22,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3214]Collection Module Add collection form ageing calculation modification .",2019-11-15,2019-11-17,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3213]Collection Module Manage Collection Form Modification.",2019-11-14,2019-11-15,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3212]Home page re-design (suryaindustry.co.in)",2019-11-14,2019-11-16,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3211]Banner design for funding department.",2019-11-13,2019-11-13,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3210]Collection Module JCC flow Form Midification",2019-11-13,2019-11-20,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3209]product page design",2019-11-13,2019-11-18,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3207]Process Guide Of Funding Module",2019-11-12,2019-11-13,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3206]Changes in project module",2019-11-12,2019-11-15,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3205]Banner design for  funding department.",2019-11-11,2019-11-12,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3204]About us page design",2019-11-11,2019-11-12,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3203]Collection Module Upload In ERP",2019-11-06,2019-11-08,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3202]Landing page design of group surya.",2019-11-05,2019-11-06,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3201]Homepage and contact us page design ",2019-11-07,2019-11-09,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3200]Template setting and menu,widget creation.",2019-11-06,2019-11-07,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3199]logo design of surya industry",2019-11-05,2019-11-05,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3198]PO print in pdf page design",2019-11-04,2019-11-08,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3197]GST Compliance form of Finance Module",2019-11-04,2019-11-10,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3196]HR Module Salary Allocation form modification",2019-11-04,2019-11-07,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3195]HR module Assign Department Form Modification",2019-11-04,2019-11-06,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3194]Purchase Order view page and pdf print page",2019-10-31,2019-11-04,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3193]Multiple Product Assign In inquiry form of CRM WTP Module",2019-10-30,2019-11-06,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3189]Funding Module categoy Of Investers Master data creation",2019-11-01,2019-11-04,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3188]Funding Module Master Data Manage Status Creation.",2019-10-28,2019-11-01,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3187]Funding Module Database Creation",2019-10-28,2019-10-30,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3186]Funding Module analysis.",2019-10-25,2019-10-27,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3184]New Site visit DPR form designing and develop for project team.",2019-10-22,2019-10-29,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3183]New Video Creation for Suryam profile by tender department. ",2019-10-23,2019-10-25,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3182]Bank Details form of Finance Module",2019-10-22,2019-10-25,Completed
+"Jitendra kumar jena","(1) Arabinda Praharaj","[3181]Company profile modification by funding department.",2019-10-22,2019-10-22,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3180]Transit details page - design, insertion, update",2019-10-18,2019-10-24,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3178]HR Module Letter Management Form View,update part. Database creation and design",2019-10-16,2019-10-18,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3177]HR Module Master Data Letter Category Creation",2019-10-14,2019-10-16,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3175]Purchase Order ",2019-10-10,2019-10-17,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3174]Manage JCC document flow",2019-10-14,2019-10-17,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3173]JCC flow billing report",2019-10-12,2019-10-14,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3172]JCC flow billing status",2019-10-10,2019-10-12,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3171]Testing of CRM WTP module",2019-10-09,2019-10-10,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3161]PPR module new changes",2019-10-01,2019-10-05,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3160]Testing of tender module",2019-10-01,2019-10-08,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3159]Prepare process guide for crmWTP",2019-09-30,2019-10-07,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3156]Financial, Document Upgradation, JV, Order Entry forms of tender.",2019-09-23,2019-10-05,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3155]Collection Module collection info form ",2019-09-23,2019-10-01,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3154]Update in Master Location and PPR in project module",2019-09-20,2019-09-25,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3153]Project Master Table for collection module",2019-09-19,2019-09-21,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3152]Location Master table for collection module",2019-09-19,2019-09-21,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3151]Replica of crm module as crmwtp",2019-09-17,2019-09-24,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3150]Changes in PPR ",2019-09-16,2019-09-18,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3149]Data Base  and login page Creation of collection module.",2019-09-16,2019-09-20,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3148]CRM module Modification",2019-09-12,2019-09-15,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3147]Tender Testing Form",2019-09-12,2019-09-19,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3136]CRM module modification",2019-09-09,2019-09-11,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3132]DPR view page in project module",2019-09-06,2019-09-10,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3131]Upload of bike module in online suryam erp",2019-09-06,2019-09-08,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3130]Testing of bike module",2019-09-04,2019-09-05,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3128]Bike Module Maintenance form Approval Sequence.",2019-08-31,2019-09-05,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3120]Changes in DPR- Project Module",2019-08-29,2019-09-04,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3119]Bike Module Maintenance form.",2019-08-29,2019-09-06,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3118]Add Cost center in Bike maintenance module ownership form",2019-08-29,2019-09-30,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3117]Testing Of HR module",2019-08-28,2019-09-29,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3105]Quotation page design and database",2019-08-22,2019-08-28,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3102]Bike Module Manage Ownership Form",2019-08-22,2019-08-29,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3101]Bike Maintenance Module bike details form.",2019-08-19,2019-08-23,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3095]Add District name, search option for follow up date In Add enquiry form in crm module .",2019-08-20,2019-08-22,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3094]Tech bidding form of tender module",2019-08-20,2019-08-27,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[3087]Purchase Requisition page with design and database",2019-08-19,2019-08-23,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3086]ADD today's follow up menu in CRM Module .",2019-08-19,2019-08-20,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3075]Database Design and Analysis Of Bike expensive and maintenance .",2019-08-16,2019-08-19,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[3065]Enquiry Form of CRM Module ",2019-08-06,2019-08-11,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3045]Searching of Tender Module",2019-08-01,2019-08-08,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3036]Download option for all complaints & site reports in maintenance module",2019-07-16,2019-07-23,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3024]Tender module template & dashboard desing",2019-07-11,2019-07-18,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[3014]Modifications in complaints & site reports section in maintenance module",2019-07-02,2019-07-05,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2999]Modifications of photos & duration section in maintenance module",2019-06-28,2019-07-29,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[2974]'Leave application' of HR module.",2019-06-24,2019-06-27,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[2973]PPR implementation in the project module.",2019-06-24,2019-06-28,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2972]Modification of Site Reports in Maintenance module",2019-06-24,2019-07-27,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[2960]DPR implementation in project module.",2019-06-12,2019-06-16,Completed
+"Jitendra kumar jena","(1) Abhishek Pradhan","[2959]""Salary Advance"" form implementation in hr module.",2019-06-12,2019-06-15,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2927]search query status for general user using ticket number",2019-05-29,2019-06-30,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2912]change request for add reporting through complaint ticket ",2019-05-24,2019-05-27,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2872]Database design for complaints, submit details to database",2019-05-17,2019-05-18,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2867]Complaint Registration form design with validation",2019-05-16,2019-05-16,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2865]Analysis of Complaint Management sub-module and view page design",2019-05-15,2019-05-15,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2845]Testing of maintenance module",2019-04-29,2019-05-02,Completed
+"Jitendra kumar jena","(1) Ipsita Mishra","[2834]Kindly give me a list of employee, who left the organization in recent months. *You can check the it in task module ""Task To"" drop down list.",2019-04-26,2019-05-03,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2824]Add A Report page with form design and validation",2019-04-25,2019-04-29,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2772]Master table for Location with pagination view",2019-04-17,2019-04-17,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[2771]Master table for Location with pagination view",2019-04-17,2019-04-17,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[2721]Master table for Project with pagination view",2019-04-16,2019-04-16,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2720]Master table for Project with pagination view",2019-04-16,2019-04-16,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[2690]User role access for user and admin for accessing respect page",2019-04-13,2019-04-15,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2687]User role access for user and admin for accessing respect page",2019-04-13,2019-04-15,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[2657]User database design , submit details to database , user paginational view",2019-04-11,2019-04-12,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2656]User database design , submit details to database , user paginational view",2019-04-11,2019-04-12,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[2601]User creation Page Designing and Page Validation",2019-04-09,2019-04-10,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2600]User creation Page Designing and Page Validation",2019-04-09,2019-04-10,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2581]Admin/User Profile Management (Password Change)",2019-04-08,2019-04-08,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[2580]Admin/User Profile Management (Password Change)",2019-04-08,2019-04-08,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2558]Dashboard design with Menu design",2019-04-05,2019-04-06,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[2557]Dashboard design with Menu design",2019-04-05,2019-04-06,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2455]Integration of Login Module",2019-04-03,2019-04-04,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[2454]Integration of Login Module",2019-04-03,2019-04-04,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2435]Database design and Login page designing",2019-03-29,2019-04-02,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[2434]Database design and Login page designing",2019-03-29,2019-04-02,Completed
+"Jitendra kumar jena","(1) Lalit Kumar Barik","[2331]Analysis of Maintenance Module with coordination with Maintenance team.",2019-03-27,2019-03-29,Completed
+"Jitendra kumar jena","(1) Prabhat pani","[2330]Analysis of Project Module with coordination with project team.",2019-03-27,2019-03-29,Completed
+"Jitendra kumar jena","(1) Jyoti Priya","[627]Kindly provide the employee lists if somebody missed from accessing the 'Task module'. ",2019-02-02,2019-02-09,Completed
+"Jitendra kumar jena","(1) Anil Kumar Samantray","[164]Kindly give me the list of All existing employee name with number.",2018-12-08,2018-12-10,Completed
+"Jitendra kumar jena","(1) Manas Kumar Das","[155]Kindly prepare list of the employee who having webmail with Fullname",2018-12-08,2018-12-08,Completed
+"Jitendra kumar jena","(1) Manas Kumar Das","[130]Give the list of all active employees name with designation, contact and email id.",2018-12-06,2018-12-06,Completed
+"Jitendra kumar jena","(1) Ipsita Mishra","[75]Give me the list of the ex-employee list from 'task to' list.",2018-12-03,2018-12-03,Completed

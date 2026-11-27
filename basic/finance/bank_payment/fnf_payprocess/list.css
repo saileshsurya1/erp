@@ -1,0 +1,182 @@
+.table-responsive {
+    max-height: calc(100vh - 150px);
+    overflow-x: auto;
+    overflow-y: auto;
+    width: 100%;
+    position: relative;
+  }
+
+  .table-responsive::-webkit-scrollbar {
+    height: 8px;
+    background: #f1f1f1;
+  }
+
+  .table-responsive::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+  }
+
+  .table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #555;
+  }
+
+  .table-responsive::-webkit-scrollbar:vertical {
+    width: 0;
+  }
+
+  .table-responsive thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: #e1e0e0;
+  }
+
+  #listing_tab {
+    width: 100%;
+    table-layout: auto;
+  }
+
+  /* .table td,
+  .table th {
+    white-space: nowrap;
+  } */
+
+  @media (max-width: 768px) {
+    #listing_tab {
+      display: table;
+    }
+
+    #listing_tab th,
+    #listing_tab td {
+      display: table-cell;
+      white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .table-responsive {
+      overflow-x: auto;
+    }
+  }
+
+  .side {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .toggles {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    background: #efefef;
+    min-width: 200px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    right: 0;
+    box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.1);
+    max-height: 287px;
+    overflow: auto;
+  }
+
+  .table_column_filter {
+    right: 0;
+    padding: 0;
+    box-shadow: unset;
+    border: unset;
+    top: 60px;
+    position: absolute;
+    z-index: 9999;
+    display: none;
+  }
+
+  .table_column_filter.open {
+    display: block;
+  }
+
+  .side {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  th#act {
+    width: 7%;
+  }
+
+  /****************animation list*/
+  #listing_tab tbody tr {
+    transition: background 0.3s ease, transform 0.2s ease;
+  }
+
+  #listing_tab tbody tr:hover {
+    background: #f0f8ff;
+    transform: translateY(-2px);
+  }
+
+  .table td .btn {
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  .table td .btn:hover {
+    transform: scale(1.1);
+  }
+  .textb{
+    color: blue;
+    font-weight: bold;
+    
+  }
+
+
+  /**********************modal ****************************/
+
+.card-body {
+    padding: 20px;
+}
+
+.card-body .row {
+    margin-bottom: 15px;
+}
+
+.card-body label {
+    color: black;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.modal-value {
+    font-weight: 500;
+    color: #222;
+}
+
+.payment-section-title {
+    background: #f1f3f5;
+    padding: 10px 15px;
+    margin: 0;
+    font-weight: bold;
+    color: #333;
+    border-left: 4px solid #6c757d;
+    border-radius: 4px;
+}
+
+.card-header {
+    background: #f1f3f5 !important;
+    color: green !important;
+    padding: 10px 15px;
+    border-bottom: 1px solid #ddd;
+}
+
+.card-header h5 {
+    font-weight: bold;
+    margin: 0;
+}
+.info-box{
+  color:green;
+  font-size: 15px;
+}
+.modal-value{
+  color:#555;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+
+   

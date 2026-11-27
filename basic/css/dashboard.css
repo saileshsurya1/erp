@@ -1,0 +1,150 @@
+@import url("https://fonts.googleapis.com/css2?family=Cabin:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&amp;family=Kalam:wght@300;400;700&amp;family=Prompt:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&amp;display=swap");
+:root {
+    --heading-font: "Prompt", sans-serif;
+    --sub-font: "Cabin", sans-serif;
+    --cursive-font: "Kalam", cursive;
+    --font-72: 72px;
+    --font-52: 52px;
+    --font-48: 48px;
+    --font-44: 44px;
+    --font-40: 40px;
+    --font-36: 36px;
+    --font-32: 32px;
+    --font-28: 28px;
+    --font-24: 24px;
+    --font-20: 20px;
+    --font-18: 18px;
+    --font-16: 16px;
+    --font-14: 14px;
+    --font-12: 12px;
+    --font-10: 10px;
+    --weight-100: 100;
+    --weight-200: 200;
+    --weight-300: 300;
+    --weight-400: 400;
+    --weight-500: 500;
+    --weight-600: 600;
+    --weight-700: 700;
+    --weight-800: 800;
+    --weight-900: 900;
+    --color-0099: #0099ffe8;
+    --text-shadow1: 0px 3px 6px #6461617a;
+    --th-border: 1px solid #ddd;
+    --th-padding: 10px;
+    --bg-purple: #7460ee;
+    --bg-danger: #F55753;
+    --chart-height: 300px;
+    --chart-max-height: 319px;
+}
+
+#example > tbody > tr > td {
+    padding: var(--th-padding);
+}
+
+.bg-purple {
+    background-color: var(--bg-purple);
+}
+.bg-danger {
+    background-color: var(--bg-danger);
+}
+.bg-success {
+    background-color: #10CFBD;
+}
+.bg-blue {
+    background-color: #48B0F7;
+}
+.h3-text {
+    font-weight: var(--weight-600);
+    color: var(--color-0099);
+    text-shadow: var(--text-shadow1);
+}
+.ptext {
+    font-weight: var(--weight-700);
+    font-size: var(--font-14);
+}
+.small-box {
+    border-radius: 10px;
+    position: relative;
+    display: block;
+    margin-bottom: 20px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, .1);
+    -webkit-box-shadow: 0 5px 20px rgba(0, 0, 0, .21);
+}
+.small-box > .inner {
+    padding: 10px;
+}
+.small-box > .small-box-footer {
+    position: relative;
+    text-align: right;
+    padding: 3px 10px;
+    color: #fff;
+    color: rgba(255, 255, 255, .8);
+    display: block;
+    z-index: 10;
+    background: rgba(0, 0, 0, .1);
+    text-decoration: none;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+}
+.small-box > .small-box-footer:hover {
+    color: #fff;
+    background: rgba(0, 0, 0, .15);
+}
+.small-box h3 {
+    font-size: var(--font-36);
+    font-weight: var(--weight-700);
+    margin: 0 0 10px;
+    white-space: nowrap;
+    padding: 0;
+    font-family: var(--heading-font);
+}
+.small-box p {
+    font-size: var(--font-16);
+}
+.small-box p > small {
+    display: block;
+    color: #f9f9f9;
+    font-size: var(--font-14);
+    margin-top: 5px;
+}
+.small-box h3, .small-box p {
+    z-index: 5;
+    color: #fff;
+}
+.small-box .icon {
+    -webkit-transition: all .3s linear;
+    -o-transition: all .3s linear;
+    transition: all .3s linear;
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    z-index: 0;
+    font-size: var(--font-72);
+    color: rgba(0, 0, 0, .15);
+}
+.small-box:hover {
+    text-decoration: none;
+    color: #f9f9f9;
+}
+.small-box:hover .icon {
+    font-size: 78px;
+}
+#flot-pie-chart {
+    height: var(--chart-height);
+}
+#flot-pienew {
+    display: block;
+    max-height: var(--chart-max-height); 
+}
+
+@media (max-width: 767px) {
+    .small-box {
+        text-align: center;
+    }
+    .small-box .icon {
+        display: none;
+    }
+    .small-box p {
+        font-size: var(--font-16);
+    }
+}

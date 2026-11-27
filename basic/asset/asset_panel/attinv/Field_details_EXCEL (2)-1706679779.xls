@@ -1,0 +1,20 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><meta http-equiv="content-type" content="application/vnd.ms-excel; charset=UTF-8"><head><!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Sheet0</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]--></head><body><table><tr><td>Slno</td><td>Sub Type</td><td>Created On </td><td>Created By</td><td>Status</td><td>Pending with</td><td>Operation</td></tr><tr><td>1</td><td>COMPUTER</td><td>2024-01-29 01:57:21</td><td>Sibun Kumar Prusty</td><td><b style="color:Orange">Request Raised</b></td><td><span style="color:Red"><b>Pending With Manoranjan Prusti, Manoranjan Prusti</b></span></td><td><a href="asset_field_creation_edit.php?id=7&amp;rid=81">
+                                                    <button type="button" class="btn btn-xs mb-1 mr-1"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                                                </a><a href="asset_field_dtls_view.php?id=7">
+                                                <button type="button" class="btn btn-success btn-xs mb-1"><i class="fa-solid fa-eye"></i> View</button>
+                                            </a>
+                                            </td></tr><tr><td>2</td><td>FURNITURE &amp; FIXTURES</td><td>2024-01-29 07:12:46</td><td>Sibun Kumar Prusty</td><td><b style="color:green">Approved</b></td><td><span style="color:Green"><b>Approved By Soumya Mohapatra</b></span></td><td><a href="asset_field_dtls_view.php?id=8">
+                                                <button type="button" class="btn btn-success btn-xs mb-1"><i class="fa-solid fa-eye"></i> View</button>
+                                            </a>
+                                            </td></tr><tr><td>3</td><td>ELECTRICALS</td><td>2024-01-29 07:18:27</td><td>Sibun Kumar Prusty</td><td><b style="color:green">Reject</b></td><td><span style="color:Green"><b>Reject By Soumya Mohapatra</b></span></td><td><a href="asset_field_dtls_view.php?id=9">
+                                                <button type="button" class="btn btn-success btn-xs mb-1"><i class="fa-solid fa-eye"></i> View</button>
+                                            </a>
+                                            </td></tr><tr><td>4</td><td>VEHICLE</td><td>2024-01-29 02:36:43</td><td>Sibun Kumar Prusty</td><td><b style="color:green">Reject</b></td><td><span style="color:Green"><b>Reject By Manoranjan Prusti</b></span></td><td><a href="asset_field_dtls_view.php?id=6">
+                                                <button type="button" class="btn btn-success btn-xs mb-1"><i class="fa-solid fa-eye"></i> View</button>
+                                            </a>
+                                            </td></tr><tr><td>5</td><td>LAND &amp; BUILDING</td><td>2024-01-29 01:52:32</td><td>Sibun Kumar Prusty</td><td><b style="color:Orange">Request Raised</b></td><td><span style="color:Red"><b>Pending With Manoranjan Prusti, Manoranjan Prusti</b></span></td><td><a href="asset_field_creation_edit.php?id=17&amp;rid=80">
+                                                    <button type="button" class="btn btn-xs mb-1 mr-1"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                                                </a><a href="asset_field_dtls_view.php?id=17">
+                                                <button type="button" class="btn btn-success btn-xs mb-1"><i class="fa-solid fa-eye"></i> View</button>
+                                            </a>
+                                            </td></tr></table></body></html>

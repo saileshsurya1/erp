@@ -1,0 +1,24 @@
+// Admin Page List(s)
+ 
+mngemp.php
+chkusername.php
+mngproject.php
+addproject.php
+  
+============================  
+  
+// Super Admin Page
+
+wreport.php
+addemp.php
+mngemp.php
+vwemp.php
+alltask.php
+
+
+//server page (look n verify details carefully)
+menu.php
+authSadmin.php
+index.php
+
+=============================

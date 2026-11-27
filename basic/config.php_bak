@@ -1,0 +1,18 @@
+<?php	
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+
+	
+	define('DB_HOST', 'localhost');
+    define('DB_USER', 'devtesterpco_erpsurya');
+    define('DB_PASSWORD', 'm[SGpp?}}8i(');
+    define('DB_DATABASE', 'devtesterpco_erp');
+    define('SITE_URL',"https://".$_SERVER['HTTP_HOST']);
+	
+	//Connect to mysql server
+	$con = mysqli_connect(DB_HOST, DB_USER, DB_PASSWORD, DB_DATABASE);
+	
+	if(!$con) { die('Failed to connect to server: ' . mysqli_connect_error()); }
+	
+?>

@@ -1,0 +1,1096 @@
+<?php require_once('../../auth.php'); ?>
+<?php require_once('../../config.php'); ?>
+<?php
+if (isset($_POST['sbmtrtrqst'])) {
+  $prj_type = $_POST['prj_type'];
+  $last_id_qry = mysqli_query($con, "SELECT `req_no_rr` FROM `pur_rate_request` WHERE `status`='1' order by `id` DESC limit 1");
+  $count = mysqli_num_rows($last_id_qry);
+  if ($count >= 1) {
+    $get_last_id = mysqli_fetch_object($last_id_qry);
+    $req_auto_id = $get_last_id->req_no_rr;
+    $get_last = explode("/", $req_auto_id);
+    $inc_id = $get_last[1] + 1;
+  } else {
+    $inc_id = '1';
+  }
+  $req_no_rr = 'RR/' . $inc_id;
+  $req_dte_rr = $_POST['req_dte_rr'];
+  $req_rr_by_id = $_SESSION['ERP_SESS_ID'];
+  $prj_id = $_POST['prj_id'];
+  $sub_prjct = mysqli_real_escape_string($con, $_POST['sub_prjct']);
+  $mtrls = mysqli_real_escape_string($con, $_POST['mtrls']);
+  $supplier = mysqli_real_escape_string($con, $_POST['supplier']);
+  $location = mysqli_real_escape_string($con, $_POST['location']);
+  $sum_ttl_amnt = mysqli_real_escape_string($con, $_POST['sum_ttl_amnt']);
+  $ttl_gst_amnt = mysqli_real_escape_string($con, $_POST['ttl_gst_amnt']);
+  $final_amount = mysqli_real_escape_string($con, $_POST['final_amount']);
+  $transrport = mysqli_real_escape_string($con, $_POST['transrport']);
+  $pay_terms = mysqli_real_escape_string($con, $_POST['pay_terms']);
+  $dlvry_schdle = mysqli_real_escape_string($con, $_POST['dlvry_schdle']);
+  $others = mysqli_real_escape_string($con, $_POST['others']);
+  $r_stg = mysqli_query($con, "SELECT * FROM `mstr_rate_rqst_type` WHERE `id` ='$prj_type' ");
+  $r_ftch = mysqli_fetch_object($r_stg);
+  $cnt = mysqli_num_rows($r_stg);
+  if ($cnt >= 1) {
+    $no_of_stgs = $r_ftch->no_of_stages;
+  } else {
+    $no_of_stgs   = '';
+  }
+  //echo $no_of_stgs;
+  $current_stage = 'Raised';
+  $next_stage = 'Stage 1';
+  $created_on = date('Y-m-d H:i:s');
+  $unique_id = date('Ymdhis');
+  $sql = mysqli_query($con, "INSERT INTO `pur_rate_request`(`prj_type`,`req_no_rr`, `req_dte_rr`, `req_rr_by_id`, `prj_id`, `sub_prjct`, `mtrls`, `supplier`, `location`, `sum_ttl_amnt`, `ttl_gst_amnt`, `final_amount`, `transrport`, `pay_terms`, `dlvry_schdle`, `others`,`no_of_stgs`,`current_stage`,`next_stage`,`created_on`, `unique_id`, `status`) VALUES ('$prj_type','$req_no_rr', '$req_dte_rr', '$req_rr_by_id', '$prj_id', '$sub_prjct', '$mtrls', '$supplier', '$location', '$sum_ttl_amnt', '$ttl_gst_amnt', '$final_amount', '$transrport', '$pay_terms', '$dlvry_schdle', '$others','$no_of_stgs','$current_stage','$next_stage' ,'$created_on', '$unique_id', '1')");
+  if ($sql) {
+    $cnt = count($_POST['material_id']);
+    for ($i = 0; $i < $cnt; $i++) {
+      $material_id = $_POST['material_id'][$i];
+      $specfn = mysqli_real_escape_string($con, $_POST['specfn'][$i]);
+      $uom = mysqli_real_escape_string($con, $_POST['uom'][$i]);
+      $qty = mysqli_real_escape_string($con, $_POST['qty'][$i]);
+      $rate = mysqli_real_escape_string($con, $_POST['rate'][$i]);
+      $amnt = mysqli_real_escape_string($con, $_POST['amnt'][$i]);
+      $gst = mysqli_real_escape_string($con, $_POST['gst'][$i]);
+      $gst_amnt = mysqli_real_escape_string($con, $_POST['gst_amnt'][$i]);
+      $ttl_amnt = mysqli_real_escape_string($con, $_POST['ttl_amnt'][$i]);
+      $lpp_amnt = mysqli_real_escape_string($con, $_POST['lpp_amnt'][$i]);
+      $ins_qry = mysqli_query($con, "INSERT INTO `pur_rate_request_materials`(`material_id`, `specfn`, `uom`, `qty`, `rate`, `amnt`, `gst`, `gst_amnt`, `ttl_amnt`,`lpp_amnt` ,`unique_id`, `status`) VALUES ('$material_id', '$specfn', '$uom', '$qty', '$rate', '$amnt', '$gst', '$gst_amnt', '$ttl_amnt','$lpp_amnt', '$unique_id', '1')");
+    }
+  }
+  if ($sql) {
+    include_once('rate_rqst_tlgrm_ntfcn.php');
+    $msg = "Rate Request Added Successfully.";
+  }
+}
+?>
+<?php
+if (isset($_POST['upsbmtrtrqst'])) {
+  $id = $_GET['id'];
+  $sub_prjct = mysqli_real_escape_string($con, $_POST['sub_prjct']);
+  $mtrls = mysqli_real_escape_string($con, $_POST['mtrls']);
+  $supplier = mysqli_real_escape_string($con, $_POST['supplier']);
+  $location = mysqli_real_escape_string($con, $_POST['location']);
+  $sum_ttl_amnt = mysqli_real_escape_string($con, $_POST['sum_ttl_amnt']);
+  $ttl_gst_amnt = mysqli_real_escape_string($con, $_POST['ttl_gst_amnt']);
+  $final_amount = mysqli_real_escape_string($con, $_POST['final_amount']);
+  $transrport = mysqli_real_escape_string($con, $_POST['transrport']);
+  $pay_terms = mysqli_real_escape_string($con, $_POST['pay_terms']);
+  $dlvry_schdle = mysqli_real_escape_string($con, $_POST['dlvry_schdle']);
+  $others = mysqli_real_escape_string($con, $_POST['others']);
+  $upsql = mysqli_query($con, "UPDATE `pur_rate_request` SET `sub_prjct`='$sub_prjct',`mtrls`='$mtrls',`supplier`='$supplier',`location`='$location',`sum_ttl_amnt`='$sum_ttl_amnt',`ttl_gst_amnt`='$ttl_gst_amnt',`final_amount`='$final_amount',`transrport`='$transrport',`pay_terms`='$pay_terms',`dlvry_schdle`='$dlvry_schdle',`others`='$others' WHERE `id`=" . $id);
+  $result = mysqli_query($con, "SELECT * FROM `pur_rate_request` WHERE `status`='1' AND `current_stage` = 'Revised' AND `cncl_flag`= '0' AND `id` = '$id' GROUP BY `req_no_rr` ORDER BY `id` DESC");
+  if (mysqli_num_rows($result) > 0) {
+    $upsql1 = mysqli_query($con, "UPDATE `pur_rate_request` SET `current_stage`='Raised',`next_stage`='Stage 1' WHERE `id`=" . $id);
+  }
+  if ($upsql) {
+    $deleteqry1 = mysqli_query($con, "DELETE from `pur_rate_request_materials` where `unique_id`='$_POST[unique_id]'");
+    $cnt = count($_POST['material_id']);
+    for ($i = 0; $i < $cnt; $i++) {
+      $unique_id = $_POST['unique_id'];
+      $material_id = $_POST['material_id'][$i];
+      $specfn = mysqli_real_escape_string($con, $_POST['specfn'][$i]);
+      $uom = mysqli_real_escape_string($con, $_POST['uom'][$i]);
+      $qty = mysqli_real_escape_string($con, $_POST['qty'][$i]);
+      $rate = mysqli_real_escape_string($con, $_POST['rate'][$i]);
+      $amnt = mysqli_real_escape_string($con, $_POST['amnt'][$i]);
+      $gst = mysqli_real_escape_string($con, $_POST['gst'][$i]);
+      $gst_amnt = mysqli_real_escape_string($con, $_POST['gst_amnt'][$i]);
+      $ttl_amnt = mysqli_real_escape_string($con, $_POST['ttl_amnt'][$i]);
+      $lpp_amnt = mysqli_real_escape_string($con, $_POST['lpp_amnt'][$i]);
+      $ins_qry = mysqli_query($con, "INSERT INTO `pur_rate_request_materials`(`material_id`, `specfn`, `uom`, `qty`, `rate`, `amnt`, `gst`, `gst_amnt`, `ttl_amnt`,`lpp_amnt` ,`unique_id`, `status`) VALUES ('$material_id', '$specfn', '$uom', '$qty', '$rate', '$amnt', '$gst', '$gst_amnt', '$ttl_amnt','$lpp_amnt', '$unique_id', '1')");
+    }
+  }
+  if ($upsql) {
+    $msg = "Rate Request Updated Successfully.";
+  }
+}
+?>
+<?php
+if (isset($_GET['id'])) {
+  $id = $_GET['id'];
+  $ftqry = mysqli_query($con, "SELECT x.*,y.`pname`,z.`fullname`,w.`spname` FROM `pur_rate_request` x,`prj_project`y,`mstr_emp` z, `prj_subproject` w WHERE x.`prj_id`=y.`id` AND x.`sub_prjct`=w.`id` AND x.`req_rr_by_id`=z.`id` AND x.`id`=" . $id);
+  $result = mysqli_fetch_object($ftqry);
+}
+?>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><?php if (isset($_GET['id'])) {
+            echo "Update Details :";
+          } else {
+            echo "Rate Request :";
+          } ?> : Suryam Group</title>
+  <!-- Bootstrap Core CSS -->
+  <link href="../../css/bootstrap.min.css" rel="stylesheet">
+  <!-- MetisMenu CSS -->
+  <link href="../../css/metisMenu.min.css" rel="stylesheet">
+  <!-- Timeline CSS -->
+  <link href="../../css/timeline.css" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link href="../../css/startmin.css" rel="stylesheet">
+  <!-- Morris Charts CSS -->
+  <link href="../../css/morris.css" rel="stylesheet">
+  <!-- Custom Fonts -->
+  <link href="../../css/font-awesome.min.css" rel="stylesheet" type="text/css">
+  <!-- jQuery -->
+  <script src="../../js/jquery.min.js"></script>
+  <!-- Bootstrap Core JavaScript -->
+  <script src="../../js/bootstrap.min.js"></script>
+  <link rel="shortcut icon" href="images/favicon.png" />
+  <!-- DATETIMEPICKER CDNs -->
+  <script src="https://cdn.jsdelivr.net/momentjs/2.14.1/moment.min.js"></script>
+  <!-- <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script> -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/js/bootstrap-datetimepicker.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/css/bootstrap-datetimepicker.min.css">
+  <!-- DATETIMEPICKER CDNs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/js/standalone/selectize.min.js" integrity="sha256-+C0A5Ilqmu4QcSPxrlGpaZxJ04VjsRjKu+G82kl5UJk=" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/css/selectize.bootstrap3.min.css" integrity="sha256-ze/OEYGcFbPRmvCnrSeKbRTtjG4vGLHXgOqsyLFTRjg=" crossorigin="anonymous" />
+  <link rel="shortcut icon" href="images/favicon.png" />
+  
+      <!-- -->
+      <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+      <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+      <!-- -->
+  <!--Clock-->
+  <script src="../../js/clock.js" type="text/javascript"></script>
+  <!--//Clock-->
+  <script>
+    $(document).ready(function() {
+      startclock();
+    })
+  </script>
+  <script type="text/javascript">
+    if (window.history.replaceState) {
+      history.replaceState(null, null, window.location.href);
+    }
+  </script>
+  <script type="text/javascript">
+    //serach option in select box
+    /*$(document).ready(function () {
+      $("#prj_id,#material_id").selectize({
+          sortField: 'text'
+      });
+  });*/
+  </script>
+  <script>
+    $(document).ready(function() {
+      var x = 2;
+      var y = 2;
+      var z = 2;
+      $("#add_mtrl").click(function(e) {
+        var prjtype = $('#prj_type').val();
+        var prj = $("#prj_id").val();
+        $.ajax({
+          url: "get_mtrls_rr.php",
+          data: {
+            p_id: prj,
+            ptype: prjtype
+          },
+          type: 'POST',
+          success: function(response) {
+            var resp = $.trim(response);
+            $("#material_id" + y).html(resp);
+            $("#material_id" + y).selectize({
+              sortField: 'text'
+            });
+            y++;
+          }
+        });
+        $('#nw_tbl > tbody:last-child').append(
+          '<tr>' // need to change closing tag to an opening `<tr>` tag.
+          +
+          '<td> <select name="material_id[]" id="material_id' + x + '" data-id="' + x + '" class="form-control"><option value="">--Select--</option></select></td>' +
+          ' <td> <input type="text" name="specfn[]" id="specfn" placeholder="Specification" autocomplete="off" class="form-control" value=""></td>' +
+          '<td> <input type="text" name="uom[]" id="uom' + x + '" placeholder="UOM" data-id="' + x + '" autocomplete="off" readonly class="form-control" value=""></td>' +
+          '<td> <input type="text" name="qty[]" id="qty" placeholder="QTY" autocomplete="off" onchange="(function(el){el.value=parseFloat(el.value).toFixed(2);})(this)" required="" class="form-control" value="" onkeyup="return getValues();"></td>' +
+          '<td> <input type="text" name="rate[]" id="rate" placeholder="Rate" autocomplete="off" onchange="(function(el){el.value=parseFloat(el.value).toFixed(2);})(this)" required="" class="form-control" value="" onkeyup="return getValues();"></td>' +
+          '<td> <input type="text" name="amnt[]" id="amnt" placeholder="Amount" autocomplete="off" readonly class="form-control amnt" value="" onkeyup="return getValues();"></td>' +
+          '<td> <select name="gst[]" id="gst" class="form-control" onchange="return getValues();" style="width: 75px;" required=""><option value="">--Select--</option><option value="0">0</option><option value="5">5</option><option value="12">12</option><option value="18">18</option> <option value="28">28</option> </select></td>' +
+          '<td> <input type="text" name="gst_amnt[]" id="gst_amnt" placeholder="GST Amount" autocomplete="off" readonly class="form-control gst_amnt" value=""></td>' +
+          '<td> <input type="text" name="ttl_amnt[]" id="ttl_amnt" placeholder="Total Amount" autocomplete="off" readonly class="form-control ttl_amnt" value=""></td>' +
+          '<td> <input type="text" name="lpp_amnt[]" id="lpp_amnt' + x + '" placeholder="LPP Amount" data-id="' + x + '" autocomplete="off" readonly class="form-control" value="" readonly=""></td>' +
+          '<td> <button type="button" class="btn btn-danger btn-xs" id="rmv"><strong>X</strong></button></td>' +
+          '</tr>');
+        x++;
+        $("#material_id" + z).change(function() {
+          var dataId = $(this).attr("data-id");
+          var mtrl = $("#material_id" + dataId).val();
+          //alert(mtrl);
+          $.ajax({
+            url: "get_mtrls_rr.php",
+            data: {
+              mtrl_id: mtrl
+            },
+            type: 'POST',
+            success: function(response) {
+              var resp = $.trim(response);
+              $("#uom" + dataId).val(resp);
+            }
+          });
+        });
+        $("#material_id" + z).change(function() {
+          //alert("HELLO");
+          var data_Id = $(this).attr("data-id");
+          var mtrl_l = $("#material_id" + data_Id).val();
+          // alert(data_Id);
+          $.ajax({
+            url: "get_lpp_rr.php",
+            data: {
+              mtrl_id_lpp: mtrl_l
+            },
+            type: 'POST',
+            success: function(response) {
+              var resp = $.trim(response);
+              $("#lpp_amnt" + data_Id).val(resp);
+            }
+          });
+        });
+        z++;
+      });
+      $("#nw_tbl").on("click", "#rmv", function() {
+        $(this).closest("tr").remove();
+        // for calculation removal part
+        var cal_sum = 0;
+        var cal_gst = 0;
+        var cal_grss = 0;
+        $(".amnt").each(function() {
+          cal_sum += +$(this).val();
+        });
+        $(".gst_amnt").each(function() {
+          cal_gst += +$(this).val();
+        });
+        $(".ttl_amnt").each(function() {
+          cal_grss += +$(this).val();
+        });
+        $(".sum_ttl_amnt").val(cal_sum.toFixed(2));
+        $(".ttl_gst_amnt").val(cal_gst.toFixed(2));
+        $(".final_amount").val(cal_grss.toFixed(2));
+        // end
+      });
+    });
+  </script>
+  <script>
+    $(document).ready(function() {
+      $("#prj_type").change(function() {
+        $('#lpp_amnt').val('');
+        $('#uom').val('');
+        var prjtype = $(this).val();
+        if (prjtype != "") {
+          $.ajax({
+            url: "get_mtrls_rr.php",
+            data: {
+              p_type: prjtype
+            },
+            type: 'POST',
+            success: function(response) {
+              var resp = $.trim(response);
+              $("#prj_id").html(resp);
+              $("#prjID").val(prjtype);
+              $('#material_id').closest('tr').nextAll('tr').remove();
+              $('#material_id').selectize()[0].selectize.destroy();
+              $('#material_id').html('');
+            }
+          });
+        }
+      });
+      $("#prj_id").change(function() {
+        $('#lpp_amnt').val('');
+        $('#uom').val('');
+        var prj = $(this).val();
+        var prjtype = $(this).val();
+        if (prjtype != "") {
+          $.ajax({
+            url: "get_mtrls_rr.php",
+            data: {
+              prj_type: prjtype,
+              prj: prj
+            },
+            type: 'POST',
+            success: function(response) {
+              var resp = $.trim(response);
+              $("#sub_prjct").html(resp);
+              $("#prjID").val(prjtype);
+              $('#material_id').closest('tr').nextAll('tr').remove();
+              $('#material_id').selectize()[0].selectize.destroy();
+              $('#material_id').html('');
+            }
+          });
+        }
+      });
+      
+      $("#prj_id").change(function() {
+        $('#lpp_amnt').val('');
+        $('#uom').val('');
+        var prjid = $(this).val();
+        var prjtype = $('#prj_type').val();
+        if (prjid != "") {
+          $.ajax({
+            url: "get_mtrls_rr.php",
+            data: {
+              prjid: prjid,
+              prptype: prjtype
+            },
+            type: 'POST',
+            success: function(response) {
+              var resp = $.trim(response);
+              $("#pr_number").html(resp);
+              $('#material_id').closest('tr').nextAll('tr').remove();
+              $('#material_id').selectize()[0].selectize.destroy();
+              $('#material_id').html('');
+            }
+          });
+        }
+      });
+      $("#sub_prjct").change(function() {
+        $('#lpp_amnt').val('');
+        $('#uom').val('');
+        $('#material_id').closest('tr').nextAll('tr').remove();
+        $('#material_id').selectize()[0].selectize.destroy();
+        $('#material_id').html('');
+        //alert("HELLO");
+        var prj = $('#prj_id').val();
+        var prjtype = $('#prj_type').val();
+        var subprj = $(this).val();
+        if (prj != "") {
+          $.ajax({
+            url: "get_mtrls_rr.php",
+            data: {
+              p_id: prj,
+              ptype: prjtype,
+              subprj :subprj
+            },
+            type: 'POST',
+            success: function(response) {
+              var resp = $.trim(response);
+              console.log(resp);
+              $("#material_id").html(resp);
+              //$("#material_id").addOption(resp);
+              $("#material_id").selectize({
+                sortField: 'text'
+              });
+            }
+          });
+        }
+      });
+      
+      $("#pr_number").change(function() {
+        $('#lpp_amnt').val('');
+        $('#uom').val('');
+        $('#material_id').closest('tr').nextAll('tr').remove();
+        $('#material_id').selectize()[0].selectize.destroy();
+        $('#material_id').html('');
+        //alert("HELLO");
+        var prj = $('#prj_id').val();
+        var prjtype = $('#prj_type').val();
+        var prno = $(this).val();
+        if (prj != "") {
+          $.ajax({
+            url: "get_mtrls_rr.php",
+            data: {
+              prp_id: prj,
+              prptype: prjtype,
+              prno :prno
+            },
+            type: 'POST',
+            success: function(response) {
+              var resp = $.trim(response);
+              $("#material_id").html(resp);
+              //$("#material_id").addOption(resp);
+              $("#material_id").selectize({
+                sortField: 'text'
+              });
+            }
+          });
+        }
+      });
+      
+      $('#sub_prjct').select2({
+                 placeholder: "Select Sub project",
+                 minimumInputLength: 1,
+                 required: "Please select your starting point."
+             });
+    });
+  </script>
+  <script>
+    $(document).ready(function() {
+      $("#material_id").change(function() {
+        //alert("HELLO");
+        var mtrl = $(this).val();
+        var prjtype = $('#prj_type').val();
+        if (mtrl != "") {
+          $.ajax({
+            url: "get_mtrls_rr.php",
+            data: {
+              mtrl_id: mtrl,
+              ptype: prjtype
+            },
+            type: 'POST',
+            success: function(response) {
+              var resp = $.trim(response);
+              $("#uom").val(resp);
+            }
+          });
+        }
+      });
+    });
+  </script>
+  <script>
+    $(document).ready(function() {
+      $("#material_id").change(function() {
+        //alert("HELLO");
+        var mtrl_l = $(this).val();
+        if (mtrl_l != "") {
+          $.ajax({
+            url: "get_lpp_rr.php",
+            data: {
+              mtrl_id_lpp: mtrl_l
+            },
+            type: 'POST',
+            success: function(response) {
+              var resp = $.trim(response);
+              $("#lpp_amnt").val(resp);
+            }
+          });
+        }
+      });
+    });
+  </script>
+  <script>
+    $(document).ready(function() {
+      $("#currency_id").change(function() {
+        var currency = $("#currency_id").val();
+        if (currency == 'INR') {
+          $(".currency").html('<i class="fa fa-rupee"></i>');
+        } else if (currency == 'USD') {
+          $(".currency").html('<i class="fa fa-usd"></i>');
+        } else if (currency == 'EURO') {
+          $(".currency").html('<i class="fa fa-euro"></i>');
+        } else if (currency == 'GBP') {
+          $(".currency").html('<i class="fa fa-gbp"></i>');
+        } else if (currency == 'CNY') {
+          $(".currency").html('<i class="fa fa-cny"></i>');
+        } else if (currency == '') {
+          $(".currency").html('<i class="fa fa-rupee"></i>');
+        }
+      });
+      $("#sbmtrtrqst").click(function() {
+        var prj_id = $("#prj_id").val();
+        var mtrls = $("#mtrls").val();
+        var supplier = $("#supplier").val();
+        var location = $("#location").val();
+        if (prj_id == '') {
+          $('#prj_id-selectized').css("border", "2px solid #ec1313");
+          alert("Select Project.");
+          $('#prj_id-selectized').focus();
+          return false;
+        } else if (mtrls == '') {
+          $('#prj_id').css("border", "1px solid #D3D3D3");
+          $('#mtrls').css("border", "2px solid #ec1313");
+          alert("Enter Materials.");
+          $('#mtrls').focus();
+          return false;
+        } else if (supplier == '') {
+          $('#prj_id,#mtrls').css("border", "1px solid #D3D3D3");
+          $('#supplier').css("border", "2px solid #ec1313");
+          alert("Enter Supplier Name.");
+          $('#supplier').focus();
+          return false;
+        } else if (location == '') {
+          $('#prj_id,#mtrls,#supplier').css("border", "1px solid #D3D3D3");
+          $('#location').css("border", "2px solid #ec1313");
+          alert("Enter Location.");
+          $('#location').focus();
+          return false;
+        } else {
+          return true;
+        }
+      })
+    })
+  </script>
+  <script>
+    function SUPLReq() {
+      var reqSupl = $("input[name=supl_ex]:checked").val();
+      if (reqSupl == '1') {
+        $("#location").attr('readonly', 'readonly');
+      } else {
+        $("#location").removeAttr('readonly');
+      }
+    }
+    
+    function material() {
+      // alert('hh');
+      var reqtype = $("input[name=material_type]:checked").val();
+      if (reqtype == '1') {
+        $("#subproject").show();
+        $("#prdetails").hide();
+      } else {
+        $("#prdetails").show();
+        $("#subproject").hide();
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <div id="wrapper">
+    <!-- Navigation -->
+    <nav class="navbar navbar-inverse navbar-fixed-top" role="navigation" style="background-color: #2e5f77;">
+      <?php require_once('../../header.php'); // include Header Portion 
+      ?>
+      <?php require_once('../../menu.php'); // include Menu Portion 
+      ?>
+    </nav>
+    <div id="page-wrapper">
+      <div class="row">
+        <div class="col-lg-12">
+          <h4 class="page-header"><?php if (isset($_GET['id'])) {
+                                    echo "Update Details :";
+                                  } else {
+                                    echo "Rate Request :";
+                                  } ?></h4>
+          <span style="font-size:10px; color: #c23611;">* Kindly don't refresh the page while submitting the form.</span>
+        </div>
+        <!-- /.col-lg-12 -->
+      </div>
+      <!-- /.row -->
+      <div class="row">
+        <!-- Body Starts Here -->
+        <!-- <span style="float:right;">
+          <button onClick='javascript:location.href="mytask.php"' class="btn btn-warning btn-xs" style="font-weight: bold;">MY TASK</button>
+        </span> -->
+        <span style="float:right;">
+          <button onclick="history.back()" class="btn btn-warning btn-xs" style="font-weight: bold;">Back to List</button>
+        </span>
+        <?php
+        if (isset($msg)) {
+          echo "<b style=color:green;>" . $msg . "</b>";
+          echo "<br>";
+        }
+        ?>
+        <form name="form" method="post" class="forms-sample">
+          <fieldset>
+            <legend>
+              <h5><b>Details:</b></h5>
+            </legend>
+            <div class="col-lg-12">
+              <?php
+              $last_id_qry = mysqli_query($con, "SELECT `req_no_rr` FROM `pur_rate_request` WHERE `status`='1' order by `req_no_rr` DESC limit 1;");
+              $count = mysqli_num_rows($last_id_qry);
+              if ($count >= 1) {
+                $get_last_id = mysqli_fetch_object($last_id_qry);
+                $req_auto_id = $get_last_id->req_no_rr;
+                $get_last = explode("/", $req_auto_id);
+                $inc_id = $get_last[1] + 1;
+              } else {
+                $inc_id = '1';
+              }
+              $req_no = 'RR/' . $inc_id;
+              ?>
+              <div class="col-lg-3">
+                <div class="form-group">
+                  <label for="req_no_rr">REQ No.</label>
+                  <input type="text" name="req_no_rr" id="req_no_rr" placeholder="REQ No." readonly="" autocomplete="off" class="form-control" value="<?php if (isset($_GET['id'])) {
+                                                                                                                                                        echo $result->req_no_rr;
+                                                                                                                                                      } else {
+                                                                                                                                                        echo $req_no;
+                                                                                                                                                      } ?>">
+                </div>
+              </div>
+              <div class="col-lg-3">
+                <div class="form-group">
+                  <label for="req_dte_rr">Date</label>
+                  <input type="text" name="req_dte_rr" id="req_dte_rr" placeholder="Date" readonly="" autocomplete="off" class="form-control" value="<?php if (isset($_GET['id'])) {
+                                                                                                                                                        echo $result->req_dte_rr;
+                                                                                                                                                      } else {
+                                                                                                                                                        echo date('Y-m-d');
+                                                                                                                                                      } ?>">
+                </div>
+              </div>
+              <?php $rfqby = $_SESSION['ERP_SESS_FULLNAME']; ?>
+              <div class="col-lg-3">
+                <div class="form-group">
+                  <label for="ltr_ctg_nm">REQ By :</label>
+                  <input type="text" class="form-control" name="rfq_by_rr" id="rfq_by_rr" value="<?php echo $rfqby; ?>" readonly>
+                </div>
+              </div>
+              <div class="col-lg-3">
+                <div class="form-group">
+                  <label for="prj_type">Project Type</label>
+                  <select name="prj_type" class="form-control" id="prj_type" required="">
+                    <?php
+                    if (isset($_GET['id'])) { ?>
+                      <script>
+                        $("#prj_type").css("pointer-events", "none");
+                      </script>
+                    <?php } ?>
+                    <?php if (isset($_GET['id'])) {
+                      $typ_t = mysqli_query($con, "SELECT prj_type as nw_id from mstr_rate_rqst_type WHERE id=" . $result->prj_type);
+                      //echo "SELECT prj_type as nw_id from mstr_rate_rqst_type WHERE id=".$result->prj_type;
+                      $typ_ftch = mysqli_fetch_object($typ_t);
+                      echo '<option value="' . $result->prj_type . '">' . $typ_ftch->nw_id . '</option>';
+                    } ?>
+                    <option value="">--Select--</option>
+                    <?php $typ = "SELECT * from mstr_rate_rqst_type WHERE status= '1' ";
+                    $typqry = mysqli_query($con, $typ);
+                    while ($typftch = mysqli_fetch_object($typqry)) { ?>
+                    <?php echo "<option value='" . $typftch->id . "'>" . $typftch->prj_type . "</option>";
+                    } ?>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-12"> <!-- for binding purpose -->
+              <b>
+                <p style="color: darkred;" id="allocation"></p>
+              </b>
+            </div>
+            <div class="col-lg-12">
+              <div class="col-lg-4">
+                <div class="form-group">
+                  <label for="prj_id">Project Name</label>
+                  <select name="prj_id" id="prj_id" class="form-control">
+                    <?php
+                    if (isset($_GET['id'])) {
+                      echo "<option value='" . $result->prj_id . "'>" . $result->pname . "</option>";
+                    }
+                    if (!isset($_GET['id'])) { ?>
+                      <option value="">Select Project Name</option>
+                    <?php
+                    } ?>
+                  </select>
+                </div>
+              </div>
+              <div class="col-lg-2">
+                <label>&nbsp;</label>
+                <fieldset class="form-group">
+                  <div class="form-check-inline">
+                    <label class="form-check-label">
+                      <input type="radio" class="form-check-input" name="material_type" value="1" onClick="material();"> General
+                    </label>
+                  </div>
+                  <div class="form-check-inline">
+                    <label class="form-check-label">
+                      <input type="radio" class="form-check-input" name="material_type" value="0" onClick="material();"> PR Wise
+                    </label>
+                  </div>
+                </fieldset>
+              </div>
+              <div class="col-lg-4" style="display:none;" id="subproject">
+                <div class="form-group">
+                  <label for="sub_prjct">Sub Project</label>
+                  <select name="sub_prjct[]" id="sub_prjct" class="form-control js-example-basic-multiple sub_prjct" multiple="multiple">
+                    <?php
+                    if (isset($_GET['id'])) {
+                      echo "<option value='" . $result->sub_prjct . "'>" . $result->spname . "</option>";
+                    }
+                    if (!isset($_GET['id'])) { ?>
+                      <option value="">Select Sub Project Name</option>
+                    <?php
+                    } ?>
+                  </select>
+                </div>
+              </div>
+              <div class="col-lg-4" style="display:none;" id="prdetails">
+                <div class="form-group">
+                  <label for="prdetails">PR Number</label>
+                  <select name="pr_number" id="pr_number" class="form-control ">
+                  <!-- <select class="js-example-basic-multiple form-control hi_rpname" name="hi_rpname[]" multiple="multiple" id="hi_rpname1" required> -->
+                    <?php
+                    if (!isset($_GET['id'])) { ?>
+                      <option value="">Select PR Number</option>
+                    <?php
+                    } ?>
+                  </select>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="form-group">
+                  <label for="mtrls">Materials</label>
+                  <input type="text" name="mtrls" id="mtrls" placeholder="Materials" autocomplete="off" class="form-control" value="<?php if (isset($_GET['id'])) {
+                                                                                                                                      echo $result->mtrls;
+                                                                                                                                    } ?>">
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-12">
+              <div class="col-lg-3">
+                <div class="form-group">
+                  <label for="">Currency</label>
+                  <select name="currency_id" id="currency_id" class="form-control" required>
+                    <option value="">--Select--</option>
+                    <option value="INR">Indian Rupee (INR)</option>
+                    <option value="USD">US Dollar (USD)</option>
+                    <option value="EURO">Euro (Euro)</option>
+                    <option value="GBP">British Pound (GBP)</option>
+                    <option value="CNY">Chinese Yuan Renminbi (CNY)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-lg-3">
+                <label>Supplier</label>
+                <fieldset class="form-group">
+                  <div class="form-check-inline">
+                    <label class="form-check-label">
+                      <input type="radio" class="form-check-input" name="supl_ex" value="1" onClick="SUPLReq();"> Exist
+                    </label>
+                  </div>
+                  <div class="form-check-inline">
+                    <label class="form-check-label">
+                      <input type="radio" class="form-check-input" name="supl_ex" value="0" onClick="SUPLReq();"> New
+                    </label>
+                  </div>
+                </fieldset>
+              </div>
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label for="supplier">Supplier Name</label>
+                  <input type="text" name="supplier" id="supplier" placeholder="Supplier Name" autocomplete="off" class="form-control" value="<?php if (isset($_GET['id'])) {
+                                                                                                                                                echo $result->supplier;
+                                                                                                                                              } ?>">
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-12">
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label for="location">Location</label>
+                  <textarea name="location" id="location" placeholder="Location" autocomplete="off" class="form-control"><?php if (isset($_GET['id'])) {
+                                                                                                                            echo $result->location;
+                                                                                                                          } ?></textarea>
+                </div>
+              </div>
+            </div>
+            <?php if (isset($_GET['id'])) { ?>
+              <input type="hidden" name="unique_id" id="unique_id" value="<?php echo $result->unique_id; ?>">
+            <?php } ?>
+            <table class="table table-bordered table-hover table-responsive" style="border: 2px solid grey;" id="nw_tbl">
+              <thead>
+                <tr>
+                  <th>Materials</th>
+                  <th>Spec</th>
+                  <th>UOM</th>
+                  <th>QTY</th>
+                  <th>Rate</th>
+                  <th>Amount</th>
+                  <th>GST %</th>
+                  <th>GST Amount</th>
+                  <th>Total Amount</th>
+                  <th>LPP Amount</th>
+                  <th>Operation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <?php if (!isset($_GET['id'])) { ?>
+                  <tr>
+                    <td> <select name="material_id[]" id="material_id" class="form-control">
+                        <option value="">--Select--</option>
+                      </select></td>
+                    <td> <input type="text" name="specfn[]" id="specfn" placeholder="Specification" autocomplete="off" class="form-control" value=""></td>
+                    <td> <input type="text" name="uom[]" id="uom" placeholder="UOM" autocomplete="off" readonly class="form-control" value=""></td>
+                    <td> <input type="text" name="qty[]" id="qty" placeholder="QTY" autocomplete="off" required="" onchange="(function(el){el.value=parseFloat(el.value).toFixed(2);})(this)" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');" class="form-control" value="" onkeyup="return getValues();"></td>
+                    <td>
+                      <div class="input-group"><span class="input-group-addon currency"><i class="fa fa-rupee"></i></span><input type="text" name="rate[]" id="rate" placeholder="Rate" autocomplete="off" required="" class="form-control" value="" onchange="(function(el){el.value=parseFloat(el.value).toFixed(2);})(this)" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');" onkeyup="return getValues();"></div>
+                    </td>
+                    <td>
+                      <div class="input-group"><span class="input-group-addon currency"><i class="fa fa-rupee"></i></span><input type="text" name="amnt[]" id="amnt" placeholder="Amount" autocomplete="off" readonly class="form-control amnt" value="" onkeyup="return getValues();"></div>
+                    </td>
+                    <td> <select name="gst[]" id="gst" class="form-control" onchange="return getValues();" style="width: 75px;" required="">
+                        <option value="">--Select--</option>
+                        <option value="0">0</option>
+                        <option value="5">5</option>
+                        <option value="12">12</option>
+                        <option value="18">18</option>
+                        <option value="28">28</option>
+                      </select></td>
+                    <td>
+                      <div class="input-group"><span class="input-group-addon currency"><i class="fa fa-rupee"></i></span><input type="text" name="gst_amnt[]" id="gst_amnt" placeholder="GST Amount" autocomplete="off" readonly class="form-control gst_amnt" value=""></div>
+                    </td>
+                    <td>
+                      <div class="input-group"><span class="input-group-addon currency"><i class="fa fa-rupee"></i></span><input type="text" name="ttl_amnt[]" id="ttl_amnt" placeholder="Total Amount" autocomplete="off" readonly class="form-control ttl_amnt" value=""></div>
+                    </td>
+                    <td> <input type="text" name="lpp_amnt[]" id="lpp_amnt" placeholder="LPP Amount" autocomplete="off" readonly class="form-control" value="" readonly=""></td>
+                    <td> <button type="button" class="btn btn-primary btn-xs" id="add_mtrl"><strong>+</strong></button></td>
+                  </tr>
+                <?php } ?>
+                <?php if (isset($_GET['id'])) {
+                  $sql_fetchs = mysqli_query($con, "SELECT x.*,y.`material_name` FROM `pur_rate_request_materials` x,`prj_material` y WHERE x.`material_id`=y.`id` AND x.`unique_id`=" . $result->unique_id);
+                  $k = 1;
+                  $i = 550;
+                  // $fetchs = mysqli_fetch_object($sql_fetchs);
+                  while ($fetch = mysqli_fetch_object($sql_fetchs)) { ?>
+                    <tr>
+                      <td> <select name="material_id[]" id="material_id<?php echo $i; ?>" class="form-control">
+                          <?php echo "<option value='" . $fetch->material_id . "'>" . $fetch->material_name . "</option>"; ?>
+                          <option value="">--Select--</option>
+                          <?php
+                          $project_ref_id = $result->prj_id;
+                          $sqll = "SELECT  DISTINCT(z.`material_name`)as `mtrl_nm`,z.`id`  FROM `prj_order` x,`prj_material_info` y,`prj_material` z WHERE x.`project_name`='$project_ref_id' AND x.`id` =y.`project_id` AND y.`material_name` = z.`id`";
+                          $ress = mysqli_query($con, $sqll);
+                          while ($row = mysqli_fetch_object($ress)) {
+                            echo "<option value='" . $row->id . "'>" . $row->mtrl_nm . "</option>";
+                          }
+                          ?>
+                        </select></td>
+                      <td> <input type="text" name="specfn[]" id="specfn<?php echo $i; ?>" placeholder="Specification" autocomplete="off" class="form-control" value="<?php echo $fetch->specfn; ?>"></td>
+                      <td> <input type="text" name="uom[]" id="uom<?php echo $i; ?>" placeholder="UOM" autocomplete="off" readonly class="form-control" value="<?php echo $fetch->uom; ?>"></td>
+                      <td> <input type="text" name="qty[]" id="qty<?php echo $i; ?>" placeholder="QTY" autocomplete="off" required="" class="form-control" value="<?php echo $fetch->qty; ?>" onkeyup="return getValues();"></td>
+                      <td>
+                        <div class="input-group"><span class="input-group-addon currency"><i class="fa fa-rupee"></i></span><input type="text" name="rate[]" id="rate<?php echo $i; ?>" placeholder="Rate" autocomplete="off" required="" class="form-control" value="<?php echo $fetch->rate; ?>" onkeyup="return getValues();"></div>
+                      </td>
+                      <td>
+                        <div class="input-group"><span class="input-group-addon currency"><i class="fa fa-rupee"></i></span><input type="text" name="amnt[]" id="amnt<?php echo $i; ?>" placeholder="Amount" autocomplete="off" readonly class="form-control amnt" value="<?php echo $fetch->amnt; ?>" onkeyup="return getValues();"></div>
+                      </td>
+                      <td> <select name="gst[]" id="gst<?php echo $i; ?>" class="form-control" onchange="return getValues();" style="width: 75px;" required="">
+                          <?php echo "<option value='" . $fetch->gst . "'>" . $fetch->gst . "</option>"; ?>
+                          <option value="">--Select--</option>
+                          <option value="0">0</option>
+                          <option value="5">5</option>
+                          <option value="12">12</option>
+                          <option value="18">18</option>
+                          <option value="28">28</option>
+                        </select></td>
+                      <td>
+                        <div class="input-group"><span class="input-group-addon currency"><i class="fa fa-rupee"></i></span><input type="text" name="gst_amnt[]" id="gst_amnt<?php echo $i; ?>" placeholder="GST Amount" autocomplete="off" readonly class="form-control gst_amnt" value="<?php echo $fetch->gst_amnt; ?>"></div>
+                      </td>
+                      <td>
+                        <div class="input-group"><span class="input-group-addon currency"><i class="fa fa-rupee"></i></span><input type="text" name="ttl_amnt[]" id="ttl_amnt<?php echo $i; ?>" placeholder="Total Amount" autocomplete="off" readonly class="form-control ttl_amnt" value="<?php echo $fetch->ttl_amnt; ?>"></div>
+                      </td>
+                      <td> <input type="text" name="lpp_amnt[]" id="lpp_amnt<?php echo $i; ?>" placeholder="LPP Amount" autocomplete="off" readonly class="form-control" value="<?php echo $fetch->lpp_amnt; ?>" readonly=""></td>
+                      <td><?php if ($k > 1) { ?>
+                          <button type="button" class="btn btn-danger btn-xs" id="rmv"><strong>X</strong></button>
+                        <?php } else { ?>
+                          <button type="button" class="btn btn-primary btn-xs" id="add_mtrl"><strong>+</strong></button>
+                        <?php } ?>
+                      </td>
+                    </tr>
+                    <script>
+                      $(document).ready(function() {
+                        $("#material_id<?php echo $i; ?>").change(function() { //alert("HELLO");
+                          var mtrl = $(this).val();
+                          if (mtrl != "") {
+                            $.ajax({
+                              url: "get_mtrls_rr.php",
+                              data: {
+                                mtrl_id: mtrl
+                              },
+                              type: 'POST',
+                              success: function(response) {
+                                var resp = $.trim(response);
+                                $("#uom<?php echo $i; ?>").val(resp);
+                              }
+                            });
+                          }
+                        });
+                      });
+                    </script>
+                    <script>
+                      $(document).ready(function() {
+                        $("#material_id<?php echo $i; ?>").change(function() {
+                          //alert("HELLO");
+                          var mtrl_l = $(this).val();
+                          if (mtrl_l != "") {
+                            $.ajax({
+                              url: "get_lpp_rr.php",
+                              data: {
+                                mtrl_id_lpp: mtrl_l
+                              },
+                              type: 'POST',
+                              success: function(response) {
+                                var resp = $.trim(response);
+                                $("#lpp_amnt<?php echo $i; ?>").val(resp);
+                              }
+                            });
+                          }
+                        });
+                      });
+                    </script>
+                <?php $k++;
+                    $i++;
+                  }
+                } ?>
+              </tbody>
+            </table>
+            <script>
+              function getValues() {
+                var gst = 0;
+                var obj = document.getElementsByTagName("*");
+                for (var i = 0; i < obj.length; i++) {
+                  if (obj[i].name == "qty[]") {
+                    var qty = obj[i].value;
+                  }
+                  if (obj[i].name == "rate[]") {
+                    var rate = obj[i].value;
+                  }
+                  if (obj[i].name == "gst[]") {
+                    var gst = obj[i].value;
+                  }
+                  if (obj[i].name == "amnt[]") {
+                    if (qty > 0 && rate > 0) {
+                      obj[i].value = (qty * rate).toFixed(2);
+                      var amount = obj[i].value;
+                    } else {
+                      obj[i].value = 0;
+                    }
+                  }
+                  if (obj[i].name == "gst_amnt[]") {
+                    if (amount > 0 && gst > 0) {
+                      obj[i].value = (amount * gst / 100).toFixed(2);
+                      var amount_g = obj[i].value;
+                    } else {
+                      obj[i].value = 0;
+                    }
+                  }
+                  if (obj[i].name == "ttl_amnt[]") {
+                    if (rate > 0 && amount_g > 0 && gst > 0) {
+                      obj[i].value = (parseFloat(amount) + parseFloat(amount_g));
+                      // var amount_g = obj[i].value;
+                    } else if (rate > 0 && gst == 0) {
+                      obj[i].value = amount;
+                    } else {
+                      obj[i].value = 0;
+                    }
+                  }
+                }
+              }
+            </script>
+            <div class="col-lg-12" style="margin-top: 50px;">
+              <div class="col-lg-4">
+                <div class="form-group">
+                  <label for="sum_ttl_amnt">Sum Total Amount</label>
+                  <div class="input-group"><span class="input-group-addon currency"><i class="fa fa-rupee"></i></span><input type="text" name="sum_ttl_amnt" id="sum_ttl_amnt" placeholder="Sum Total Amount" readonly="" autocomplete="off" class="form-control sum_ttl_amnt" value="<?php if (isset($_GET['id'])) {
+                                                                                                                                                                                                                                                                                        echo $result->sum_ttl_amnt;
+                                                                                                                                                                                                                                                                                      } ?>"></div>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="form-group">
+                  <label for="ttl_gst_amnt">Total GST Amount</label>
+                  <div class="input-group"><span class="input-group-addon currency"><i class="fa fa-rupee"></i></span><input type="text" name="ttl_gst_amnt" id="ttl_gst_amnt" placeholder="Total GST Amount" readonly="" autocomplete="off" class="form-control ttl_gst_amnt" value="<?php if (isset($_GET['id'])) {
+                                                                                                                                                                                                                                                                                        echo $result->ttl_gst_amnt;
+                                                                                                                                                                                                                                                                                      } ?>"></div>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="form-group">
+                  <label for="final_amount">Final Amount</label>
+                  <div class="input-group"><span class="input-group-addon currency"><i class="fa fa-rupee"></i></span><input type="text" name="final_amount" id="final_amount" placeholder="Final Amount" readonly="" autocomplete="off" class="form-control final_amount" value="<?php if (isset($_GET['id'])) {
+                                                                                                                                                                                                                                                                                    echo $result->final_amount;
+                                                                                                                                                                                                                                                                                  } ?>"></div>
+                </div>
+              </div>
+            </div>
+            <script>
+              $(document).on("keyup", "input[type='text']", function() { //input type added due to multiple field key up......
+                var cal_sum = 0;
+                var cal_gst = 0;
+                var cal_grss = 0;
+                $(".amnt").each(function() {
+                  cal_sum += +$(this).val();
+                });
+                $(".gst_amnt").each(function() {
+                  cal_gst += +$(this).val();
+                });
+                $(".ttl_amnt").each(function() {
+                  cal_grss += +$(this).val();
+                });
+                if (cal_grss > 100000) {
+                  alert('Rate Request amount is not more than 1 Lakh');
+                  $("#sbmtrtrqst").attr('disabled', 'disabled');
+                } else {
+                  $("#sbmtrtrqst").removeAttr('disabled');
+                }
+                $(".sum_ttl_amnt").val(cal_sum.toFixed(2));
+                $(".ttl_gst_amnt").val(cal_gst.toFixed(2));
+                $(".final_amount").val(cal_grss.toFixed(2));
+              });
+            </script>
+            <script>
+              $(document).on("change", "select", function() {
+                var cal_gst = 0;
+                var cal_grss = 0;
+                $(".gst_amnt").each(function() {
+                  cal_gst += +$(this).val();
+                });
+                $(".ttl_amnt").each(function() {
+                  cal_grss += +$(this).val();
+                });
+                if (cal_grss > 100000) {
+                  alert('Rate Request amount is not more than 1 Lakh');
+                  $("#sbmtrtrqst").attr('disabled', 'disabled');
+                } else {
+                  $("#sbmtrtrqst").removeAttr('disabled');
+                }
+                $(".ttl_gst_amnt").val(cal_gst.toFixed(2));
+                $(".final_amount").val(cal_grss.toFixed(2));
+              });
+            </script>
+            <div class="col-lg-12">
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label for="transrport">Transportation</label>
+                  <input type="text" name="transrport" id="transrport" placeholder="Transportation" autocomplete="off" class="form-control " value="<?php if (isset($_GET['id'])) {
+                                                                                                                                                      echo $result->transrport;
+                                                                                                                                                    } ?>">
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label for="pay_terms">Pay Terms</label>
+                  <input type="text" name="pay_terms" id="pay_terms" placeholder="Pay Terms" autocomplete="off" class="form-control " value="<?php if (isset($_GET['id'])) {
+                                                                                                                                                echo $result->pay_terms;
+                                                                                                                                              } ?>">
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-12">
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label for="dlvry_schdle">Delivery Schedule</label>
+                  <input type="text" name="dlvry_schdle" id="dlvry_schdle" placeholder="Delivery Schedule" autocomplete="off" class="form-control " value="<?php if (isset($_GET['id'])) {
+                                                                                                                                                              echo $result->dlvry_schdle;
+                                                                                                                                                            } ?>">
+                </div>
+              </div>
+              <div class="col-lg-6">
+                <div class="form-group">
+                  <label for="others">Others</label>
+                  <input type="text" name="others" id="others" placeholder="Others" autocomplete="off" class="form-control " value="<?php if (isset($_GET['id'])) {
+                                                                                                                                      echo $result->others;
+                                                                                                                                    } ?>">
+                </div>
+              </div>
+            </div>
+          </fieldset>
+          <div class="col-lg-12">
+            <input type="submit" name="<?php if (isset($_GET['id'])) {
+                                          echo "upsbmtrtrqst";
+                                        } else {
+                                          echo "sbmtrtrqst";
+                                        } ?>" id="sbmtrtrqst" value="<?php if (isset($_GET['id'])) {
+                                                                                                                                                echo "UPDATE";
+                                                                                                                                              } else {
+                                                                                                                                                echo "ADD";
+                                                                                                                                              } ?>" class="btn btn-success mr-2" style="float:right;">
+          </div>
+        </form>
+        <p style="padding-top:20px;">&nbsp;</p>
+        <!-- //Body Ends Here -->
+      </div>
+      <!-- /.row -->
+    </div>
+    <!-- /#page-wrapper -->
+    <?php require_once('../../footer.php'); ?>
+  </div>
+  <!-- /#wrapper -->
+  <!-- Metis Menu Plugin JavaScript -->
+  <script src="../../js/metisMenu.min.js"></script>
+  <!-- Custom Theme JavaScript -->
+  <script src="../../js/startmin.js"></script>
+</body>
+
+</html>

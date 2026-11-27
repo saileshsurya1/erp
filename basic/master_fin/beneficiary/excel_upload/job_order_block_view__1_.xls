@@ -1,0 +1,211 @@
+
+ <style>
+    table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+    th {
+        background-color: #1a7f94; /* Default th style, overridden by specific classes */
+    }
+    body {
+        font-family: Arial, sans-serif;
+        font-size: 10pt;
+        color: #333;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+    th, td {
+        padding: 8px;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    .history-table thead th {
+        background-color: #bce8f1; /* Deep blue-gray for history table */
+        font-weight: bold;
+    }
+    tr:nth-child(even) td {
+        background-color: #f9f9f9;
+    }
+    .section-title {
+        background-color: #005f73;
+        color: #ffffff;
+        font-weight: bold;
+        font-size: 12pt;
+        padding: 8px;
+        margin-bottom: 10px;
+    }
+    .basic-details {
+        margin-bottom: 20px;
+    }
+    .basic-details table {
+        border: none;
+    }
+    .basic-details td {
+        border: none;
+        padding: 5px;
+        vertical-align: top;
+    }
+    .basic-details .label {
+        font-weight: bold;
+        display: inline-block;
+        width: 120px;
+    }
+    .text-warning2 {
+        color: #8a3a26;
+    }
+    .text-center {
+        text-align: center;
+    }
+    .trail_data {
+      background-color: #A9D08E;
+    }
+</style>
+<table border="1">
+  <thead>
+    <tr>
+      <td colspan="10"><h2 align="center">JO Block Details EXCEL</h2></td>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td colspan="10">
+        <table>
+          <tr>
+            <td colspan="10" class="section-title">Basic Details</td>
+          </tr>
+          <tr>
+              <td colspan="5"><strong>J.O. Date:</strong> 11-09-2025</td>
+              <td colspan="5"><strong>J.O. No:</strong> 261</td>
+          </tr>
+          <tr>
+              <td colspan="5"><strong>J.O. EXP Date:</strong> 18-09-2025</td>
+              <td colspan="5"><strong>Jr Dt:</strong> 11-09-2025</td>
+          </tr>
+          <tr>
+              <td colspan="5"><strong>Jr No:</strong> 476</td>
+              <td colspan="5"><strong>Block Type:</strong> MANUAL</td>
+          </tr>
+          <tr>
+              <td colspan="5"><strong>Job Type:</strong> Job Order without Rate</td>
+              <td colspan="5"><strong>Vendor Name:</strong> MAA ENTERPRISES</td>
+          </tr>
+          <tr>
+              <td colspan="5"><strong>Project:</strong> Office Expense</td>
+              <td colspan="5"><strong>Sub Project:</strong> Bhubaneswar Office</td>
+          </tr>
+          <tr>
+              <td colspan="5"><strong>Organisation:</strong> Suryam International Private Limited</td>
+              <td colspan="5"><strong>Remark:</strong> pokkkkkkkkkkkkkkkk</td>
+          </tr>
+          <tr>
+              <td colspan="5"><strong>Processed By:</strong> Sushanta ku Mohapatra(IT,SGC/000074,Dy. Manager)</td>
+              <td colspan="5"><strong>Created On:</strong> 05-11-2025 10:39:44</td>
+          </tr>
+        </table>
+        <table border="1" style="border-collapse: collapse; font-family: Arial;" class="main-table">
+          <tr>
+            <td colspan="10" class="section-title">JO History</td>
+          </tr>
+          <thead>
+            <tr>
+              <th>SL No</th>
+              <th>JO No</th>
+              <th>Remark</th>
+              <th>Block Type</th>
+              <th>Request Type</th>
+              <th>Expire Date</th>
+              <th>Work Duration</th>
+              <th>Created By</th>
+              <th>Status</th>
+              <th>Created On</th>
+            </tr>
+          </thead>
+          <tbody>
+                            <tr class="trail_data">
+                  <td>1</td>
+                  <td>261</td>
+                  <td>pokkkkkkkkkkkkkkkk</td>
+                  <td>MANUAL</td>
+                  <td>BLOCK</td>
+                  <td>N/A</td>
+                  <td>N/A</td>
+                  <td>Sushanta ku Mohapatra(IT,SGC/000074,Dy. Manager)</td>
+                  <td><span class="badgepending" style="">Approved</span></td>
+                  <td>05-11-2025 10:39:44</td>
+              </tr>
+              <tr id="history_row">
+                <td colspan="10" style="text-align: center; padding: 0;">
+                  <table border="1" style="border-collapse: collapse; font-family: Arial; margin: 0 auto; width: 90%;" class="history-table">
+                              <thead>
+                                <tr>
+                                  <th>Sl.NO</th>
+                                  <th>Status</th>
+                                  <th>Action By</th>
+                                  <th>Date</th>
+                                  <th>Message</th>
+                                  <th>IP Address</th>
+                                </tr>
+                              </thead><tr>
+                            <td>1</td>
+                            <td class='text-warning2 fw-bolder'>final stage</td>
+                            <td>Sushanta ku Mohapatra(IT,SGC/000074,Dy. Manager)</td>
+                            <td>05-11-2025 10:40:21</td>
+                            <td>ok</td>
+                            <td>125.22.105.132</td>
+                            </tr><tr>
+                            <td>2</td>
+                            <td class='text-warning2 fw-bolder'>Raised</td>
+                            <td>Sushanta ku Mohapatra(IT,SGC/000074,Dy. Manager)</td>
+                            <td>05-11-2025 10:39:44</td>
+                            <td>pokkkkkkkkkkkkkkkk</td>
+                            <td>125.22.105.132</td>
+                            </tr></tbody></table></div>                </td>
+              </tr>
+
+                        </tbody>
+        </table>
+        <table border="1" style="border-collapse: collapse; font-family: Arial;">
+          <tr>
+            <td colspan="10" class="section-title">Approver Action Message</td>
+          </tr>
+          <thead>
+              <tr>
+                <th style="width: 73px;">Sl.NO</th>
+                <th>Status</th>
+                <th>Action By</th>
+                <th>Date</th>
+                <th>Message</th>
+                <th>IP Address</th>
+              </tr>
+          </thead>
+          <tbody>
+                        <tr>
+              <td>1</td>
+              <td class="text-warning2 fw-bolder">
+              final stage              </td>
+              <td>
+              Sushanta ku Mohapatra(IT,SGC/000074,Dy. Manager)              </td>
+              <td>05-11-2025 10:40:21 </td>
+              <td>ok</td>
+              <td>125.22.105.132</td>
+            </tr>
+                        <tr>
+              <td>2</td>
+              <td class="text-warning2 fw-bolder">
+              Raised              </td>
+              <td>
+              Sushanta ku Mohapatra(IT,SGC/000074,Dy. Manager)              </td>
+              <td>05-11-2025 10:39:44 </td>
+              <td>pokkkkkkkkkkkkkkkk</td>
+              <td>125.22.105.132</td>
+            </tr>
+                        </tbody>
+        </table>
+      </td>
+    </tr>
+  </tbody>
+</table>

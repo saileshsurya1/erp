@@ -1,0 +1,2 @@
+
+SELECT x.*,y.*,m.fullname FROM pur_vendor_assessment x LEFT JOIN pur_vendor_assessments_info y ON x.id = y.main_assess_id  JOIN mstr_emp m ON m.id = x.created_by WHERE x.created_by = '74' AND x.`created_on` BETWEEN 'null' AND 'null' AND x.`incorporation_date` LIKE '%null%' ORDER BY x.`created_on` DESC

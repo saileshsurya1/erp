@@ -1,0 +1,487 @@
+" "
+" ",,Employee,Overall," Ledger "
+" "
+" Organisation","Surya Infrastructure"
+" "
+" Dated From  ",2022-07-01," to ",2022-07-15
+" "
+"Sl No.","Employees Name","Employees Code","Opening Balance",Debit,Credit,Balance
+1,"A.Santhosh ",NA,0,0,0,0
+2,"Abhay Kumar Bharti ",NA,0,0,0,0
+3,"Abhijeet paul",1112,0,0,0,0
+4,"Abhijit Das",NA,0,0,0,0
+5,"Abhijit gogoi",1132,0,0,0,0
+6,"Abhisek Kumar",1141,0,0,0,0
+7,"Abhisek Mohanty",1041,0,0,0,0
+8,"Abhishek Kumar Singh",1174,0,0,0,0
+9,"Abhishek M",NA,0,0,0,0
+10,"Abu saleh",1131,0,0,0,0
+11,"Ajay Bhatia",NA,0,0,0,0
+12,"Ajaya  Kumar",NA,0,0,0,0
+13,"Ajaya Sahani",1085,0,0,0,0
+14,"Ajeet Kumar Singh",1079,0,0,0,0
+15,"Ajeet kumar( cmc)",1171,0,0,0,0
+16,"Ajit Kumar",NA,0,0,0,0
+17,"Ajit Kumar kusulia",NA,0,0,0,0
+18,"Ajit Kumar Sharma",NA,0,0,0,0
+19,"Akash kumar",NA,0,0,0,0
+20,"Akash mohanty",1176,0,0,0,0
+21,"AKHIL C THOMAS",NA,0,0,0,0
+22,"Akhilesh Kumar Singh",NA,0,0,0,0
+23,"Akshil kumar Pradhan",1178,0,0,0,0
+24,"Akshya Kumar Singh",NA,0,0,0,0
+25,"Alok Kumar",NA,0,0,0,0
+26,"Altaf raja",NA,0,0,0,0
+27,"Aman kumar",NA,0,0,0,0
+28,"Amar mishra",NA,0,0,0,0
+29,"Ambikesh kumar",NA,0,0,0,0
+30,"Amit Abhijit Samal",NA,0,0,0,0
+31,"Amit Baral",1055,0,0,0,0
+32,"AMIT MISHRA",NA,0,0,0,0
+33,"Amit Mohapatra",NA,0,0,0,0
+34,"Amit Samal",NA,0,0,0,0
+35,"Anamika Yadav",NA,0,0,0,0
+36,"Anand kumar pal",NA,0,0,0,0
+37,"Anand Raj Vivek",NA,0,0,0,0
+38,"Anandmohan Singh",NA,0,0,0,0
+39,"Aneesh Raju",NA,0,0,0,0
+40,"Anil Kumar Samantray",1009,0,0,0,0
+41,"Anita Dash",NA,0,0,0,0
+42,"Anjanee kumar singh",NA,0,0,0,0
+43,"Ankan Das",NA,0,0,0,0
+44,"Ankit kumar",NA,0,0,0,0
+45,"Ankit kumar choudhary",1120,0,0,0,0
+46,"Ankit Kumar Sahoo",NA,0,0,0,0
+47,"Ankita Behera",NA,0,0,0,0
+48,"Anshu Anand",NA,0,0,0,0
+49,"Anubhab Rath",NA,0,0,0,0
+50,"Anudas. H",NA,0,0,0,0
+51,"Anup kumar singh",NA,0,0,0,0
+52,"Anup singh",NA,0,0,0,0
+53,"Anuttama Satapathy",1015,0,0,0,0
+54,"Arabinda Praharaj",1053,0,0,0,0
+55,"ARJIT DAS",NA,0,0,0,0
+56,"Arpit Pattanaik",NA,0,0,0,0
+57,"Arpita Beck",NA,0,0,0,0
+58,"Arun chandran ",NA,0,0,0,0
+59,"Arun indeever",1105,0,0,0,0
+60,"Arun Mathew",NA,0,0,0,0
+61,"Arvind Kumar Dubey",NA,0,0,0,0
+62,"Arvinda kumar singh",1068,0,0,0,0
+63,"Ashish Krishna Prasad ",NA,0,0,0,0
+64,"Ashish Kumar Choudhary",NA,0,0,0,0
+65,"Ashish Kumar Patra",NA,0,0,0,0
+66,"Ashish Kumar Poddar",NA,0,0,0,0
+67,"Ashish kumar singh",1064,0,0,0,0
+68,"Ashok Chandra Sahoo",NA,0,0,0,0
+69,"Ashutosh Kumar Singh",NA,0,0,0,0
+70,"Ashutosh Nayak",NA,0,0,0,0
+71,"Asish Choudhury",NA,0,0,0,0
+72,"Atul Dubey",NA,0,0,0,0
+73,"Aurobinda Mohanty",1004,0,0,0,0
+74,"Aurobinda Sahoo",NA,0,0,0,0
+75,"Avinash Kumar Nayak",NA,0,0,0,0
+76,"Avinash kumar singh",NA,0,0,0,0
+77,"Azad Kumar",NA,0,0,0,0
+78,"B. Anketswar",1033,0,0,0,0
+79,"Babita Singh",NA,0,0,0,0
+80,"Baikuntha Prusty",NA,0,0,0,0
+81,"Balbir Dubey",NA,0,0,0,0
+82,"Balvinder singh",NA,0,0,0,0
+83,"Banita Kumari Swain",NA,0,0,0,0
+84,"Banti Singh",NA,0,0,0,0
+85,"Basant Singh",NA,0,0,0,0
+86,Benjamin,1142,0,0,0,0
+87,"Bhanu Chakraborty",NA,0,0,0,0
+88,"Bhanu Pratap Singh",NA,0,0,0,0
+89,"Bhanupratap raj",1124,0,0,0,0
+90,"Bharat Adars Mohanty",NA,0,0,0,0
+91,"Bibhudas Behera",1011,0,0,0,0
+92,"Bidit Mohanty",NA,0,0,0,0
+93,"Bighnesh Kumar Sahoo",NA,0,0,0,0
+94,"Bijan Kumar Patra",NA,0,0,0,0
+95,"Bijay behera",1111,0,0,0,0
+96,"BIJITH C.B",NA,0,0,0,0
+97,"Bikash Kumar Sah",NA,0,0,0,0
+98,"Bikash Mohapatra",1158,0,0,0,0
+99,"Bikash Yadav",1168,0,0,0,0
+100,"Bikram kumar shyanti",1049,0,0,0,0
+101,"BIKRAM ROUT",NA,0,0,0,0
+102,"Bimlesh Kumar Singh",NA,0,0,0,0
+103,"bipin varghese",NA,0,0,0,0
+104,"Bishnu shankar pandey",1147,0,0,0,0
+105,"Bishnujyoti Behera",NA,0,0,0,0
+106,"Biswajit pati",1082,0,0,0,0
+107,"Brahma Nanda Behera",NA,0,0,0,0
+108,"Bruttisundar Giri",1162,0,0,0,0
+109,"Bunty Das",NA,0,0,0,0
+110,"Chanchal Kumar Mishra",NA,0,0,0,0
+111,"Chandan Kumar",NA,0,0,0,0
+112,"Chandan Kumar Jha",NA,0,0,0,0
+113,"ChittaRanjan Prusty",1028,0,0,0,0
+114,"Chuleswar Rohidas",NA,0,0,0,0
+115,"Dasarathi Pradhan",NA,0,0,0,0
+116,"Debajyoti Gupta",1134,0,0,0,0
+117,"Debalina Panigrahi",NA,0,0,0,0
+118,"Debashish Singh ",NA,0,0,0,0
+119,"Debidutta Mohanty",1153,0,0,0,0
+120,"Deenabandhu Dakua",NA,0,0,0,0
+121,"Deepak Kumar Harijan",NA,0,0,0,0
+122,"Deepak kumar Mishra",NA,0,0,0,0
+123,"Deepak Rajput",1054,0,0,0,0
+124,"Deepanshu Mehra",NA,0,0,0,0
+125,"DEEPIKA BISWAL",NA,0,0,0,0
+126,"Devalli Paswan",NA,0,0,0,0
+127,"Devsingh rathore",1114,0,0,0,0
+128,"Dhannanjay kumar paswan",NA,0,0,0,0
+129,"Dharmendra Kumar",1172,0,0,0,0
+130,"Dharmendra Kumar Chaudhary",NA,0,0,0,0
+131,"Dherraj Gautam",1126,0,0,0,0
+132,"Dilip Kumar Tripura",NA,0,0,0,0
+133,"Dillip Kumar Nathasharma",1144,0,0,0,0
+134,"Dillip prajapati",NA,0,0,0,0
+135,"Dipti Ranjan Kar",1157,0,0,0,0
+136,"divakar kumar",NA,0,0,0,0
+137,"Diwakar paswan",NA,0,0,0,0
+138,"Diwakar Singh",NA,0,0,0,0
+139,"Dyumatsen Das",NA,0,0,0,0
+140,"Gayatri Gochhayat",NA,0,0,0,0
+141,"Gopal Kumar Chaudhary",NA,0,0,0,0
+142,"Gopalji Mishra",NA,0,0,0,0
+143,"Gourav Kumar",NA,0,0,0,0
+144,"Gyanaranjan Sahu ",NA,0,0,0,0
+145,"Habib aktar",1130,0,0,0,0
+146,"Hari Ram Singh",1127,0,0,0,0
+147,"Hariom Sampad",NA,0,0,0,0
+148,Hrangrovung,NA,0,0,0,0
+149,"Ipsita Mishra",1012,0,0,0,0
+150,"JANMEJAYA GIRI",NA,0,0,0,0
+151,"Jayanta ku jena",1089,0,0,0,0
+152,"Jayanti Dasgupta ",NA,0,0,0,0
+153,"Jems Parida",1003,0,0,0,0
+154,"Jiten Kumar Das",1088,0,0,0,0
+155,"Jitendra kumar jena",1006,0,0,0,0
+156,"John Thangaliansiama",NA,0,0,0,0
+157,"Josica Jhawar",NA,0,0,0,0
+158,"Joy Das",NA,0,0,0,0
+159,"Jyoti ranjan nayak",1129,0,0,0,0
+160,"JyotiRani Panda",NA,0,0,0,0
+161,"Jyotiranjan Das",NA,0,0,0,0
+162,"jyotsnamayee nayak",NA,0,0,0,0
+163,"Kailash das",1125,0,0,0,0
+164,"Kailash kumar",1172,0,0,0,0
+165,"Kalpana Devi",NA,0,0,0,0
+166,"Kalyani priyadarsini",NA,0,0,0,0
+167,"Kamal kishor singh",1146,0,0,0,0
+168,"Kamlesh K Singh",NA,0,0,0,0
+169,"Kanhaiya Kumar Mishra",NA,0,0,0,0
+170,"Kanhia ram",NA,0,0,0,0
+171,"Kanhu charana behera",1084,0,0,0,0
+172,"Kapil Muni Singh",NA,0,0,0,0
+173,"Kartik Patari",NA,0,0,0,0
+174,"Keshav kumar",NA,0,0,0,0
+175,"Khitish Kumar Khuntia",NA,0,0,0,0
+176,"Kishan kumar Routray",NA,0,0,0,0
+177,"Kisore kumar borgohain",NA,0,0,0,0
+178,"Krishna singh",1076,0,0,0,0
+179,"Krushna Chandra Sahoo",NA,0,0,0,0
+180,"Kuldeep Kumar",NA,0,0,0,0
+181,"Kundan Kumar",1167,0,0,0,0
+182,"Kundan Kumar",NA,0,0,0,0
+183,Lalbiakhlua,NA,0,0,0,0
+184,"Lav kumar",NA,0,0,0,0
+185,"Lavkesh kumar",NA,0,0,0,0
+186,"Lokenath Das",NA,0,0,0,0
+187,"Lokesh Kumar",NA,0,0,0,0
+188,"M. Jahangir",NA,0,0,0,0
+189,"Madhuraja Kalita",NA,0,0,0,0
+190,"Mahachandra kumar rai",1119,0,0,0,0
+191,Mahipal,NA,0,0,0,0
+192,"Majit Shil Sharma",NA,0,0,0,0
+193,Malsawmhlua,NA,0,0,0,0
+194,"Manabjyoti Das",NA,0,0,0,0
+195,"Manas bisoi",1039,0,0,0,0
+196,"Manas ranjan dash",1109,0,0,0,0
+197,"Manas ranjan jena",1099,0,0,0,0
+198,"Manish Bharti",NA,0,0,0,0
+199,"Manish kumar",1122,0,0,0,0
+200,"Manish Shaw",NA,0,0,0,0
+201,"Manjit Pattanaik",1154,0,0,0,0
+202,"Manjit Sharma",NA,0,0,0,0
+203,"Manoj Kumar Ojha",NA,0,0,0,0
+204,"Manoj narayan sahoo",NA,0,0,0,0
+205,"MANOJ PRAJAPATI",NA,0,0,0,0
+206,"Manoj verma",NA,0,0,0,0
+207,"Manoranjan Prusti",1037,0,0,0,0
+208,"Mantu kumar",NA,0,0,0,0
+209,"Mausam Kumar Gupta",NA,0,0,0,0
+210,"MD Assif",1098,0,0,0,0
+211,"Mirakle Puhan",NA,0,0,0,0
+212,"Mithilesh kumar shrivas",1048,0,0,0,0
+213,"Mithilesh tiwari",1074,0,0,0,0
+214,"Mithun Tiwari",NA,0,0,0,0
+215,"Mohit Kumar",NA,0,0,0,0
+216,"Monali Mishra",NA,0,0,0,0
+217,"Monu kumar singh",NA,0,0,0,0
+218,"Mukesh Mukul",NA,0,0,0,0
+219,"Mukesh Pradhan",NA,0,0,0,0
+220,"Munendar singh",1090,0,0,0,0
+221,"Munna Kumar",1101,0,0,0,0
+222,"Munna kumar singh",1070,0,0,0,0
+223,"N.ashish kumar",1108,0,0,0,0
+224,"N.Binod Kumar",NA,0,0,0,0
+225,"Nagmani Singh",NA,0,0,0,0
+226,"Nakul chenda",NA,0,0,0,0
+227,"Nandan kr. Yadav",1078,0,0,0,0
+228,"Narayan barik",1081,0,0,0,0
+229,"Narayan kumar",1075,0,0,0,0
+230,"Narendra singh",1069,0,0,0,0
+231,"Naresh Kumar",1163,0,0,0,0
+232,"Naresh samantaray",1086,0,0,0,0
+233,"ND Ashish",NA,0,0,0,0
+234,"Neeraj Kumar",NA,0,0,0,0
+235,"Neeraj kumar singh",1058,0,0,0,0
+236,"Nikhil Gogia",1056,0,0,0,0
+237,"Nilesh kumar nalin",1115,0,0,0,0
+238,"Nimish Nishant",NA,0,0,0,0
+239,"Niraj Singh",NA,0,0,0,0
+240,"Nirmal Kumar Rajak",1165,0,0,0,0
+241,"Nisha Sain",NA,0,0,0,0
+242,"Nishant Kumar",NA,0,0,0,0
+243,"Nitish singh",1066,0,0,0,0
+244,"Nityanand singh",NA,0,0,0,0
+245,"Omprakash Choudhury",1145,0,0,0,0
+246,"Omprakash Das",NA,0,0,0,0
+247,"Omprakash Tanty",1161,0,0,0,0
+248,Others,NA,0,0,0,0
+249,"Pabitra Kumar Sethi",1169,0,0,0,0
+250,"Pankaj kumar",1062,0,0,0,0
+251,"Pankaj kumar singh",1057,0,0,0,0
+252,"Parateek kumar nigam",NA,0,0,0,0
+253,"Paresh kumar Samantray",1000,0,0,0,0
+254,"Paritosh Das",1133,0,0,0,0
+255,"Paritosh Kumar",NA,0,0,0,0
+256,"Paritosh Panda",NA,0,0,0,0
+257,"Parvesh panday",NA,0,0,0,0
+258,"Pawan Kumar Singh",1034,0,0,0,0
+259,"Pintu kumar singh",1061,0,0,0,0
+260,Poonam,NA,0,0,0,0
+261,"Prabir Kumar Parida",NA,0,0,0,0
+262,"PRABODHA KUMAR DASH",NA,0,0,0,0
+263,"Pradeep kumar singh",NA,0,0,0,0
+264,"Pradhumn Rajput",NA,0,0,0,0
+265,"Pragyanshree Das",NA,0,0,0,0
+266,"Prahlad Kumar",NA,0,0,0,0
+267,"PRAJNANANDA MISHRA",NA,0,0,0,0
+268,"Prakash Kumar Thakur",NA,0,0,0,0
+269,"Pramod kumar mallick",1045,0,0,0,0
+270,"Pranaya Kumar Beura",NA,0,0,0,0
+271,"Prangya Priyadarsini Panda ",NA,0,0,0,0
+272,"Pratikshya Mohanty",1160,0,0,0,0
+273,"Praveen Kumar",NA,0,0,0,0
+274,"Prayash Ranjan Panda",1156,0,0,0,0
+275,"Prem kumar",1093,0,0,0,0
+276,"Prem pandey",1138,0,0,0,0
+277,"Prem singh",NA,0,0,0,0
+278,"Premnath mahto",NA,0,0,0,0
+279,"Prince Kumar",NA,0,0,0,0
+280,"Prince Kumar",NA,0,0,0,0
+281,"Prince singh",NA,0,0,0,0
+282,"Pritiranjan Naik",NA,0,0,0,0
+283,"Priyam Mishra",NA,0,0,0,0
+284,"Puja Verma",NA,0,0,0,0
+285,"Puspalata Behera",NA,0,0,0,0
+286,"R Lalchhanhima",NA,0,0,0,0
+287,"R Zorinpuia",NA,0,0,0,0
+288,"Rabi Sankar Mohanty",1155,0,0,0,0
+289,"Rabi tripathy",NA,0,0,0,0
+290,"Rabindra Kumar Singh",1175,0,0,0,0
+291,"Rahul  singh",1071,0,0,0,0
+292,"RAHUL DAS",NA,0,0,0,0
+293,"Rahul Kumar Mahato",NA,0,0,0,0
+294,"Rahul kumar singh",1065,0,0,0,0
+295,"Rahul phukan",1113,0,0,0,0
+296,"Rahul ranjan",NA,0,0,0,0
+297,"Rai bahadur raja",NA,0,0,0,0
+298,"Raj Pal",1139,0,0,0,0
+299,"Rajdeep Kalita",1135,0,0,0,0
+300,"Rajeev Kushwaha",NA,0,0,0,0
+301,Rajesh,NA,0,0,0,0
+302,"Rajesh jena",NA,0,0,0,0
+303,"Rajesh kr dey",1050,0,0,0,0
+304,"Rajesh Kumar Sahoo",NA,0,0,0,0
+305,"Rajesh tiwary",1092,0,0,0,0
+306,"Rajiv ranjan",1140,0,0,0,0
+307,"Rajnish Kumar",NA,0,0,0,0
+308,"Rajpal Rajput",NA,0,0,0,0
+309,"RAKESH KUMAR BISWAL",NA,0,0,0,0
+310,"Rakhi kumari",NA,0,0,0,0
+311,"Ram Bichar Singh",NA,0,0,0,0
+312,"Ramanand kumar",1118,0,0,0,0
+313,"Ramashish maurya",1103,0,0,0,0
+314,"Ramchandra kumar",NA,0,0,0,0
+315,"Ramgoolab rout",NA,0,0,0,0
+316,"Ramjeevan Das",NA,0,0,0,0
+317,"Ranjan kumar singh",1060,0,0,0,0
+318,"Ranjan Kumar Singh",1169,0,0,0,0
+319,"Ranjan Singh",NA,0,0,0,0
+320,"RANJEET KUMAR RANA",NA,0,0,0,0
+321,"Ranjeet kuswahal",1102,0,0,0,0
+322,"Ranjib Kumar Jena",NA,0,0,0,0
+323,"Ranjit khushwa",NA,0,0,0,0
+324,"Ranjit kumar singh",1072,0,0,0,0
+325,"Rashesh Patnaik",1036,0,0,0,0
+326,"RASHMIRANJAN SASENI",NA,0,0,0,0
+327,"Rasmi Ranjan Jena",NA,0,0,0,0
+328,"RAUSHAN Kumar Singh",NA,0,0,0,0
+329,"Ravi Shankar Singh",NA,0,0,0,0
+330,"Ravinder choudhari",NA,0,0,0,0
+331,"Ravindra Kumar jha",NA,0,0,0,0
+332,"Ravindra Kumar Singh",NA,0,0,0,0
+333,"Ravisankar tiwary",NA,0,0,0,0
+334,"Raybahadur raja",NA,0,0,0,0
+335,"Rejisha A",NA,0,0,0,0
+336,"Rimjhim Sharma",NA,0,0,0,0
+337,"Rishikesh kumar chanchal",NA,0,0,0,0
+338,"Rita Behera",1017,0,0,0,0
+339,"Rohit Mallik",1010,0,0,0,0
+340,"Rohit Raj",NA,0,0,0,0
+341,"Roshan kumar",NA,0,0,0,0
+342,"Roshan kumar",1106,0,0,0,0
+343,"S Imran Uddin",NA,0,0,0,0
+344,S.Vivekanand,1170,0,0,0,0
+345,"Sachala Mishra",1016,0,0,0,0
+346,"Sadhu Charan Mohapatra",NA,0,0,0,0
+347,"Sagar Ranjan Sahoo",NA,0,0,0,0
+348,"Saket Singh",NA,0,0,0,0
+349,"Samarendra Sangram Singh",1018,0,0,0,0
+350,"Samaya Mohanty",1014,0,0,0,0
+351,"Sambhu Ravidas",NA,0,0,0,0
+352,"Sambit Kumar Swain",2222,0,0,0,0
+353,"Samir kumar",NA,0,0,0,0
+354,"Sandeep ku. Singh",NA,0,0,0,0
+355,"Sandeep Kumar Dash",NA,0,0,0,0
+356,"Sandeep Kumar Jena",NA,0,0,0,0
+357,"Sandeep Mohapatra",NA,0,0,0,0
+358,"Sandeep Nair",NA,0,0,0,0
+359,"sandip das",NA,0,0,0,0
+360,"Sangeeta Sahoo",1013,0,0,0,0
+361,"Sangram Panda",1177,0,0,0,0
+362,"Sanjay Nunia",NA,0,0,0,0
+363,"Sanjay paswan",1094,0,0,0,0
+364,"Sanjeet kumar",NA,0,0,0,0
+365,"Sanjeev Kumar",1100,0,0,0,0
+366,"Sankar Sethi ",NA,0,0,0,0
+367,"Santanu Kumar Panda",NA,0,0,0,0
+368,"Sasmita Pradhan",NA,0,0,0,0
+369,"Saswat Mishra",NA,0,0,0,0
+370,"Satish kumar",1059,0,0,0,0
+371,"Saurabh Kumar paswan ",NA,0,0,0,0
+372,"SHANKAR MAHATO",NA,0,0,0,0
+373,"Shanu Kumar",1087,0,0,0,0
+374,"Sheetal Senapati",1151,0,0,0,0
+375,Shivam,NA,0,0,0,0
+376,"Shivam Kumar",NA,0,0,0,0
+377,"Shivam Singh",NA,0,0,0,0
+378,"Shivmol Chandra Pandey",NA,0,0,0,0
+379,"Shivsankar mandal",1123,0,0,0,0
+380,"Shubham kumar sharma ",NA,0,0,0,0
+381,"Shubham Pattanaik",NA,0,0,0,0
+382,"Shyam sundar",1170,0,0,0,0
+383,"Shyam sundar singh",1077,0,0,0,0
+384,"Sibun Kumar Prusty",1023,0,0,0,0
+385,"Sisir kanta bhuyan",1149,0,0,0,0
+386,"Sisir Kumar Parida",1008,0,0,0,0
+387,"Smaranika Padhi",NA,0,0,0,0
+388,"Smita Mishra",1159,0,0,0,0
+389,"Smruti Prakash Rout",1152,0,0,0,0
+390,"Snehasis Mohanty",NA,0,0,0,0
+391,"SNIGDHA MAHARANA",NA,0,0,0,0
+392,"Snigdha Surachita Tripathy",NA,0,0,0,0
+393,"Somya ranjan prusty",NA,0,0,0,0
+394,"Soubhagya Ranjan Sutar",NA,0,0,0,0
+395,"SOUDAMINI MOHAPATRA",NA,0,0,0,0
+396,"Soumya Mohapatra",NA,0,0,0,0
+397,"Soumya ranjan prusty",1096,0,0,0,0
+398,"Soumya Ranjan Sahoo",1171,0,0,0,0
+399,"SOUMYA RANJAN SAHOO ",NA,0,0,0,0
+400,"Soumyajit jena",NA,0,0,0,0
+401,"Soumyakanta Bal",NA,0,0,0,0
+402,"Sourav das",NA,0,0,0,0
+403,"Sourav Giri",NA,0,0,0,0
+404,"Sourav Kumar Bag",NA,0,0,0,0
+405,"Sourav Singh",NA,0,0,0,0
+406,"SOVIND PASWAN",NA,0,0,0,0
+407,"Sradha Suman Behera",NA,0,0,0,0
+408,"Srestha chakraborty",NA,0,0,0,0
+409,"Srimanta Mandal",1031,0,0,0,0
+410,"Subham Behera",NA,0,0,0,0
+411,"SUBHAM KUMAR ",NA,0,0,0,0
+412,"Subham Pattanaik",NA,0,0,0,0
+413,"Subham Samaddar",1051,0,0,0,0
+414,"Subhankar Tripathy ",NA,0,0,0,0
+415,"Subhashree Nayak",NA,0,0,0,0
+416,"Subhasis swain",NA,0,0,0,0
+417,"Subhrajit Pradhan",NA,0,0,0,0
+418,"Subiraj S.",NA,0,0,0,0
+419,"Suchismita Mishra",NA,0,0,0,0
+420,"Sudhir kumar",1104,0,0,0,0
+421,"Sujata Jena",1005,0,0,0,0
+422,"Sujata Pradhan",1150,0,0,0,0
+423,"Suman Kumar Nayak",NA,0,0,0,0
+424,"Suman Maji",NA,0,0,0,0
+425,"Sumit kumar",1035,0,0,0,0
+426,"sumit singh",NA,0,0,0,0
+427,"Suneel Paswan",NA,0,0,0,0
+428,"Sunil ku sahoo",1110,0,0,0,0
+429,"Sunil Singh",1128,0,0,0,0
+430,"Suryakanta samantaray",NA,0,0,0,0
+431,"Susant paikray",1116,0,0,0,0
+432,"Susant swain",NA,0,0,0,0
+433,"Sushant samantaray",1080,0,0,0,0
+434,"Sushanta ku Mohapatra",1020,0,0,0,0
+435,"Sushil kumar",1117,0,0,0,0
+436,"Sushree Sangita Sahoo",NA,0,0,0,0
+437,"Suvendhu Patel",NA,0,0,0,0
+438,"Suvransu S Panigrahy",1002,0,0,0,0
+439,"SwapnaSarit Mohapatra ",NA,0,0,0,0
+440,"Sweta Jena",NA,0,0,0,0
+441,"Tanuja Kumari Sahu",1030,0,0,0,0
+442,"Tapan Biswal",NA,0,0,0,0
+443,"Tapas Kumar Behera ",NA,0,0,0,0
+444,"Tapas Kumar Parida",NA,0,0,0,0
+445,"Tapash kumar",NA,0,0,0,0
+446,"Tarun Aneja",1164,0,0,0,0
+447,"TBC Lalremruata",NA,0,0,0,0
+448,"Tirupati sahani",1107,0,0,0,0
+449,"Titan Kumar Nayak",1151,0,0,0,0
+450,"Truptirani Behera",NA,0,0,0,0
+451,"Tuntun kumar singh",1063,0,0,0,0
+452,"Tushar Kumar Patra",NA,0,0,0,0
+453,"Uday Raj",NA,0,0,0,0
+454,"Udaya golary",1083,0,0,0,0
+455,"Udaya pratap singh",1121,0,0,0,0
+456,"Ujjwal kumar mishra",1091,0,0,0,0
+457,Umakant,NA,0,0,0,0
+458,"Umesh chandra rout",1038,0,0,0,0
+459,"Umesh kumar sharma",NA,0,0,0,0
+460,"Umesh Majhi",NA,0,0,0,0
+461,"Upendra kumar",NA,0,0,0,0
+462,"Uttam Kumar Mishra",1021,0,0,0,0
+463,V.PURUSOTTAM.RAO,NA,0,0,0,0
+464,"Vijay Batra",1032,0,0,0,0
+465,"Vijay kumar pal",NA,0,0,0,0
+466,"Vijay singh",1148,0,0,0,0
+467,"Vikash kumar gupta",NA,0,0,0,0
+468,"Vikash Kumar Harijan",NA,0,0,0,0
+469,"VIKASH KUMAR SINGH",NA,0,0,0,0
+470,"Vikash kumar thakur",1137,0,0,0,0
+471,"Vikash kumar yadav",1097,0,0,0,0
+472,"Vimal varma",NA,0,0,0,0
+473,"Vishal Kumar",NA,0,0,0,0
+474,"Vishal kumar yadav",1095,0,0,0,0
+475,"Vishal Shaw",1143,0,0,0,0
+476,"Vishnu Kumar M ",NA,0,0,0,0
+477,"Vishwajeet Kumar",1022,0,0,0,0
+478,"Vivek Kumar",1061,0,0,0,0
+,,,"Total = ",0,0,0

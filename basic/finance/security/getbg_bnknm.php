@@ -1,0 +1,128 @@
+<?php include("../../config.php"); ?>
+<?php
+  $tdatel= date('Y-m-d');
+  $slt_loansanction_all=array();
+  $slt_loansanction_all["loansanction_all"]=array();
+
+  $loansanction = mysqli_query($con, "SELECT * FROM fin_loan_sanction WHERE org_id='".$_POST['orgid']."' AND sanc_id='".$_POST['sanction_id']."' AND finaldd_status = '1' ORDER BY id DESC LIMIT 1");
+
+  if($loansanction->num_rows > 0)
+  {
+    while($res_loansanction= mysqli_fetch_object($loansanction))
+    {
+
+      if($res_loansanction->fin_inst_type=='NBFC/Others')
+      {
+        $nbfcqr = mysqli_query($con, "SELECT * FROM `fin_nbfc` WHERE `id`=".$res_loansanction->bank_nbfc_id." AND `status`='1'");
+        $gtnbfc = mysqli_fetch_object($nbfcqr);
+        $institutename= $gtnbfc->nbfcname;
+      }
+
+      if($res_loansanction->fin_inst_type=='Bank')
+      {
+        $bnknameqry=mysqli_query($con,"SELECT * FROM `fin_bankname` WHERE `id`=".$res_loansanction->bank_nbfc_id);
+        $getbnkname = mysqli_fetch_object($bnknameqry);
+        $institutename= $getbnkname->bankname;
+      }
+
+      /*primary limit of BG
+        ********************/
+      $BG_limit = mysqli_query($con, "SELECT * FROM `fin_loan_type` WHERE `loan_sanc_id`='".$res_loansanction->id."' AND  `loan_type`='BG' ");
+      $result_BG_limit = mysqli_fetch_object($BG_limit);
+
+      /*used limit of BG
+        *****************/
+      $used_BG_limit = mysqli_query($con, "SELECT SUM(`bg_amnt`) AS used_BG_limit FROM `fin_bgdtls` WHERE `status` IN ('2', '3', '5') AND `orgnstion`='".$_POST['orgid']."' AND  `sanction_name`='".$_POST['sanction_id']."' ORDER BY `id` DESC");
+      $result_used_BG_limit = mysqli_fetch_object($used_BG_limit);
+
+      if ( $result_used_BG_limit->used_BG_limit =='' ) 
+      {
+        $result_used_BG_limit->used_BG_limit = 0;
+      }
+
+
+      /*processed limit of BG
+        *********************/
+      $processed_limit = mysqli_query($con, "SELECT SUM(`bg_amnt`) AS processed_limit FROM `fin_bgdtls` WHERE  `status` IN ('0', '1', '8', '9') AND `orgnstion`='".$_POST['orgid']."' AND  `sanction_name`='".$_POST['sanction_id']."' ORDER BY `id` DESC");
+      $result_processed_limit = mysqli_fetch_object($processed_limit);
+
+      if ( $result_processed_limit->processed_limit =='' ) 
+      {
+        $result_processed_limit->processed_limit = 0;
+      }
+
+
+      /*Available limit of BG
+        *********************/
+
+        /*get used BGLC limit from fin_lce
+        ----------------------------------*/
+
+      $used_BGLC_entrylimit = mysqli_query($con, "SELECT SUM(x.`amnt`) AS used_bg_lc_amnt, y.fin_lclimit_id 
+                                                  FROM `fin_lce` AS x 
+                                                  LEFT JOIN `lclimitentry_type` AS y ON (x.issuebank = y.fin_lclimit_id AND x.limits_type=y.limits)
+                                                  WHERE x.`limits_type`='BG' AND x.status='1' AND x.aprv_status IN ('2') AND  y.sanc_id_name='".$_POST['sanction_id']."' ");
+      $res_used_BGLC_entrylimit = mysqli_fetch_object($used_BGLC_entrylimit);
+      
+      if ( $res_used_BGLC_entrylimit->used_bg_lc_amnt!='' ) 
+      {
+        $used_BGLC=$res_used_BGLC_entrylimit->used_bg_lc_amnt;
+      }
+      else
+      {
+        $used_BGLC=0;
+      }
+
+
+      $process_BGLC_limit = mysqli_query($con, "SELECT SUM(x.`amnt`) AS process_BG_amnt, y.fin_lclimit_id 
+                                              FROM `fin_lce` AS x 
+                                              LEFT JOIN `lclimitentry_type` AS y ON (x.issuebank = y.fin_lclimit_id AND x.limits_type=y.limits)
+                                              WHERE x.`limits_type`='BG' AND x.status='1' AND x.aprv_status IN ('0','1','3','4') AND  y.sanc_id_name='".$_POST['sanction_id']."' "); //0=raise, 1=1st approve, 3&4=recheck
+      $res_process_BGLC_limit = mysqli_fetch_object($process_BGLC_limit);
+
+      if ( $res_process_BGLC_limit->process_BG_amnt!='' ) 
+      {
+        $process_BGLC=$res_process_BGLC_limit->process_BG_amnt;
+      }
+      else
+      {
+        $process_BGLC=0;
+      }
+
+
+      $available_limit= $result_BG_limit->loan_limit-($result_used_BG_limit->used_BG_limit + $used_BGLC + $result_processed_limit->processed_limit + $process_BGLC);
+
+      if ( $available_limit=='' ) 
+      {
+        $available_limit = 0;
+      }
+
+
+      $sta_loansanction=array(
+        "ID" => $res_loansanction->id,
+        "sanc_name" => $res_loansanction->sanc_id,
+        "institute_type" => $institutename,
+        "sanc_date" => date("d-m-Y", strtotime($res_loansanction->do_sanc)),
+        "total_limit" => $result_BG_limit->loan_limit,
+        "available_limit" => $available_limit,
+        "all_used_limit" => $result_used_BG_limit->used_BG_limit,
+        "processed_limit" => $result_processed_limit->processed_limit,
+        "process_BGLC" => $process_BGLC,
+        "used_BGLC" => $used_BGLC,
+        "nody" =>"1"
+      );
+      array_push($slt_loansanction_all["loansanction_all"], $sta_loansanction);
+
+    }
+  }
+  else
+  {
+    $sta_loansanction=array(  
+      "nody" =>"0"
+    );
+    array_push($slt_loansanction_all["loansanction_all"], $sta_loansanction);
+  }
+  echo json_encode($slt_loansanction_all);
+
+?>
+

@@ -1,0 +1,22 @@
+<?php
+header("Access-Control-Allow-Origin: *");
+header("Content-Type: application/json; charset=UTF-8");
+header("Access-Control-Allow-Methods: GET");
+header("Access-Control-Max-Age: 3600");
+header("Access-Control-Allow-Headers: Content-Type, Access-Control-Allow-Headers, Authorization, X-Requested-With");
+ 
+include_once '../../config.php';
+
+ 
+$sql = "SELECT * from prj_inventory WHERE status = '1'"; 
+$res = $con -> query($sql);
+$resultset = $res -> fetch_all(MYSQLI_ASSOC);
+
+$result['status'] = "200";
+$result['message'] = "Credential Matched.";
+$result['resultset'] = $resultset;
+
+ 
+echo json_encode($result);
+
+?>

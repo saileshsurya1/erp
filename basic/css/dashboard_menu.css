@@ -1,0 +1,178 @@
+#wrapper{ overflow: hidden;
+ }
+
+.bx-menu {
+    display: none;
+    padding: 13px 0;
+    text-align: right;
+    width: 34px;
+}
+.menu-close-wrapper {
+    margin-left: 0px!important;
+}
+@media (min-width: 768px)
+#page-wrapper {
+    position: inherit;
+    margin-left: 0px !important;
+    padding: 50px 30px 0 30px;
+    border-left: 1px solid #e7e7e7;
+    background-color: #f4f6f9;
+}
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    /* min-width: 0; */
+    word-wrap: break-word;
+    background-color: #fff;
+    background-clip: border-box;
+    border: 1px solid rgba(0, 0, 0, 0.125);
+    border-radius: 0.25rem;
+}
+.cbody ul {
+    padding-left: 0px;
+    list-style-type: none;
+    margin-bottom: 0;
+    height: auto!important;
+}
+.cbody ul li {
+    position: relative!important;
+    top:0!important;
+}
+.file-sidebar .btn {
+    display: flex;
+    align-items: center;
+    padding: 8px 20px;
+    font-weight: 400;
+/*    color: #fff;*/
+    font-size: 14px;
+}
+.file-sidebar .btn-subchilde {
+    display: flex;
+    align-items: center;
+    padding: 8px 3px 8px 41px;
+    font-weight: 400;
+    font-size: 14px;
+    background-color: #5845a53d !important;
+    border-color: rgba(83, 70, 134, 0.06) !important;
+}
+.btn-primarys {
+    background-color: #534686 !important;
+    border-color: #534686 !important;
+}
+.cbody ul li i {
+    /* width: 16px; */
+/*    vertical-align: middle;*/
+    margin-right: 8px;
+}
+.file-sidebar ul li + li {
+    margin-top: 8px;
+}
+.btn-lightt {
+    background-color: rgba(83, 70, 134, 0.06) !important;
+    border-color: rgba(83, 70, 134, 0.06) !important;
+}
+.btn-light {
+    color: #000 !important;
+}
+.subchilde-bg{
+    background-color: #ebe5fbd4;
+}
+
+.comments-title h3 {
+    position: relative;
+}
+.comments-title h3:before {
+    content: "";
+    position: absolute;
+    top: 100%;
+    width: 7%;
+    left: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(130deg,#ff7a18,#af002d 41.07%,#319197 76.05%);
+}
+.text-white {
+    color: #fff !important;
+}
+/*.cbody ul li:hover {
+    background: #efefef;
+    cursor: pointer;
+}*/
+.textsd{
+  text-shadow: -2px 2px 2px #00000038;
+}
+/*Deenabandhu*/
+.sub-child {
+    margin-left: 20px;
+}
+.sub-child .btn {
+    border: 1px dashed #cdc7c7;
+    background: #fbfbfb;
+}
+.sub-child .btn a{
+    transition: transform 250ms;
+}
+.sub-child .btn:hover a{
+    transform: translateX(10px);
+}
+/*End Deenabandhu*/
+
+/*-------------scrollbar button------------*/
+/*ul.docListWindow {
+    height: 240px;
+    overflow: hidden;
+    overflow-y: scroll;
+}
+.docListWindow{
+    -webkit-transition: all 0.5s ease-in-out;
+}
+ul.docListWindow::-webkit-scrollbar {
+    width: 3px;
+    height: 3px;
+    border-radius: 50px !important;
+}
+
+ul.docListWindow::-webkit-scrollbar-track {
+    background: #534686;
+}
+ul.docListWindow::-webkit-scrollbar-thumb {
+    background: #f5f4f8; 
+}*/
+/*----------------------end scrollbar button-----------*/
+/*Deenabandhu*/
+.file-sidebar .btn-lightt a{
+    transition: transform 250ms;
+}
+.file-sidebar .btn-lightt:hover a{
+    transform: translateX(10px);
+}
+/*End Deenabandhu*/
+/*button 16-05-2023*/
+
+.btn.btn-pill {
+    border-radius: 15px;
+    padding: 10px 30px;
+    font-weight: 600;    
+   minwidth: 15em;
+    color: #333;
+  border: 1px solid #333;
+  box-shadow: 0 5px 10px 2px rgba(88, 103, 221, 0.19) !important;
+}
+.btn.btn-pill.btn-primary, .btn.btn-pill.active{
+    background-color: #534686 !important;
+    border-color: #534686 !important;
+    color: #fff;
+}
+.btn.btn-pill:focus{
+    border: none;
+}/*button-Hover effect*/ .btn-dashboard-hover{    border:1px solid #534686;    color:#534686;    position: relative;    transition: all .5s ease-in-out;    z-index: 2;    overflow: hidden;    transition: all .5s ease-in-out    }.btn.btn-pill.btn-dashboard-hover:before{    content: "";    background-color: #534686;    display: inline-block;    width:300px;    height: 300px;    position: absolute;    top:0;    left:200px;    z-index: -1;    transition:all .5s ease-in-out}.btn.btn-pill.btn-dashboard-hover:after{    content: "";    background-color: #534686;    display: inline-block;    width:300px;    height: 300px;    position: absolute;    top:0;    left:-302px;    z-index: -1;    transition:all .5s ease-in-out}.btn-dashboard-hover:hover{color:#FFF}.btn-dashboard-hover:hover:after{   transform: translate(101px,0)}.btn-dashboard-hover:hover:before{    transform: translate(-101px,0)}
+
+.file-sidebar .btn {
+  display: flex;
+  align-items: center;
+  padding: 8px 8px;
+  font-weight: 400;
+  font-size: 13px;
+  overflow: hidden;
+}

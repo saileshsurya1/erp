@@ -1,0 +1,216 @@
+<?php include("../../config.php"); ?>
+<?php 
+if(isset($_POST['fdid']) && $_POST['parameter']=="FD" ){
+    $fdnumb= $_POST['fdid'];
+    //$selctfdtl= mysqli_query($con, "SELECT `fd_amt`,`remaingfd_amt` FROM `fin_fddtls` WHERE `id`='$fdnumb'");
+    $selctfdtl= mysqli_query($con, "SELECT * FROM `fin_fddtls` WHERE `id`='$fdnumb'");
+    $fetchfdamt = mysqli_fetch_object($selctfdtl);
+    //echo $fetchfdamt->fd_amt .'#'. $fetchfdamt->remaingfd_amt;
+    echo json_encode(array("fd_amt"=>$fetchfdamt->fd_amt,"remaingfd_amt"=>$fetchfdamt->remaingfd_amt,"fd_banknm"=>$fetchfdamt->fd_banknm,"fdexpr_date"=>$fetchfdamt->fdexpr_date,"bank_ifsc"=>$fetchfdamt->bank_ifsc,"fd_attach"=>$fetchfdamt->fd_attch));
+
+}
+if(isset($_POST['bgid']) && $_POST['parameter']=="BG" ){
+    $bgid = $_POST['bgid'];
+    $selctfdtl= mysqli_query($con, "SELECT * FROM `fin_bgdtls` WHERE `id`='$bgid'");
+    $fetchfdamt = mysqli_fetch_object($selctfdtl);
+    echo json_encode(array("bg_amnt"=>$fetchfdamt->bg_amnt,"bgexpr_dt"=>$fetchfdamt->bgexpr_dt,"bg_bnknm"=>$fetchfdamt->bg_bnknm,"bgdoc_no"=>$fetchfdamt->bgdoc_no,"bg_attch"=>$fetchfdamt->bg_attch));
+}
+if(isset($_POST['ddid']) && $_POST['parameter']=="DD" ){
+    $ddid = $_POST['ddid'];
+    $selctfdtl= mysqli_query($con, "SELECT * FROM `fin_ddtls` WHERE `id`='$ddid'");
+    $fetchfdamt = mysqli_fetch_object($selctfdtl);
+    echo json_encode(array("amtdd_emd"=>$fetchfdamt->dd_amt,"ddexpr_date"=>$fetchfdamt->ddexpr_date,"dd_banknm"=>$fetchfdamt->dd_banknm,"dd_attch"=>$fetchfdamt->dd_attch));
+}
+if(isset($_POST['tenderno'])){
+    $tenderid =  $_POST['tenderno'];
+    $getdprt = mysqli_query($con, "SELECT x.*, y.fullname, z.sname FROM `tend_searching` x, `mstr_emp` y, `tend_state` z WHERE x.`searchby`=y.`id` AND x.`state`=z.`id` AND x.`status`='1' AND x.`id`='$tenderid'");
+    $getnmdprt = mysqli_fetch_object($getdprt);
+    $dprtid = $getnmdprt->dprtmnt;
+    $stateis = mysqli_query($con, "SELECT `id` FROM `prj_state` WHERE `sname`='$getnmdprt->sname'");
+    $statedet = mysqli_fetch_object($stateis);
+    $stateid = $statedet->id;
+    $getdpr = mysqli_query($con, "SELECT `department` FROM `tend_department` WHERE `id`='$dprtid'");
+    $getnmdprts = mysqli_fetch_object($getdpr);
+    $department = $getnmdprts->department;
+    $statename = $getnmdprt->sname;
+    echo json_encode(array("state"=>$statename,"stateid"=>$stateid,"department"=>$department,"departmentid"=>$dprtid));
+}
+if(isset($_POST['cpbgtenderno']) && ($_POST['action'] == "cpbgtender")){
+    $tenderid =  $_POST['cpbgtenderno'];
+    $getdprt = mysqli_query($con, "SELECT x.*, y.fullname, z.sname FROM `tend_searching` x, `mstr_emp` y, `tend_state` z WHERE x.`searchby`=y.`id` AND x.`state`=z.`id` AND x.`status`='1' AND x.`id`='$tenderid'");
+    $getnmdprt = mysqli_fetch_object($getdprt);
+    $dprtid = $getnmdprt->dprtmnt;
+    $stateis = mysqli_query($con, "SELECT `id` FROM `prj_state` WHERE `sname`='$getnmdprt->sname'");
+    $statedet = mysqli_fetch_object($stateis);
+    $stateid = $statedet->id;
+    $getdpr = mysqli_query($con, "SELECT `department` FROM `tend_department` WHERE `id`='$dprtid'");
+    $getnmdprts = mysqli_fetch_object($getdpr);
+    $department = $getnmdprts->department;
+    $statename = $getnmdprt->sname;
+    $getorg = mysqli_query($con, "SELECT `bidcmpny` FROM `tend_techbid` WHERE `srch_id`='$tenderid'");
+    $getorgdtls = mysqli_fetch_object($getorg);
+    if(!empty($count_com)){
+        $bidcompany = $getorgdtls->bidcmpny;
+        $sqlforg = mysqli_query($con, "SELECT * FROM `prj_organisation` WHERE `id`='$bidcompany'");
+        $getsqlforg = mysqli_fetch_object($sqlforg);
+        $organisation = $getsqlforg->organisation;
+    }else{
+        $organisation = 1;
+    }
+    echo json_encode(array("state"=>$statename,"stateid"=>$stateid,"department"=>$department,"departmentid"=>$dprtid,"organisation"=>$organisation));
+}
+if(isset($_POST['spbgtenderno']) && ($_POST['action'] == "spbgtender")){
+    $tenderid =  $_POST['spbgtenderno'];
+    $getdprt = mysqli_query($con, "SELECT x.*, y.fullname, z.sname FROM `tend_searching` x, `mstr_emp` y, `tend_state` z WHERE x.`searchby`=y.`id` AND x.`state`=z.`id` AND x.`status`='1' AND x.`id`='$tenderid'");
+    $getnmdprt = mysqli_fetch_object($getdprt);
+    $dprtid = $getnmdprt->dprtmnt;
+    $stateis = mysqli_query($con, "SELECT `id` FROM `prj_state` WHERE `sname`='$getnmdprt->sname'");
+    $statedet = mysqli_fetch_object($stateis);
+    $stateid = $statedet->id;
+    $getdpr = mysqli_query($con, "SELECT `department` FROM `tend_department` WHERE `id`='$dprtid'");
+    $getnmdprts = mysqli_fetch_object($getdpr);
+    $department = $getnmdprts->department;
+    $statename = $getnmdprt->sname;
+    $getorg = mysqli_query($con, "SELECT `bidcmpny` FROM `tend_techbid` WHERE `srch_id`='$tenderid'");
+    $getorgdtls = mysqli_fetch_object($getorg);
+    $count_com = mysqli_num_rows($getorg);  
+    if(!empty($count_com)){
+        $bidcompany = $getorgdtls->bidcmpny;
+        $sqlforg = mysqli_query($con, "SELECT * FROM `prj_organisation` WHERE `id`='$bidcompany'");
+        $getsqlforg = mysqli_fetch_object($sqlforg);
+        $organisation = $getsqlforg->organisation;
+    }else{
+        $organisation = 1;
+    }
+    echo json_encode(array("state"=>$statename,"stateid"=>$stateid,"department"=>$department,"departmentid"=>$dprtid,"organisation"=>$organisation));
+}
+if(isset($_POST['apstenderno']) && ($_POST['action'] == "apstender")){
+    $tenderid =  $_POST['apstenderno'];
+    $getdprt = mysqli_query($con, "SELECT x.*, y.fullname, z.sname FROM `tend_searching` x, `mstr_emp` y, `tend_state` z WHERE x.`searchby`=y.`id` AND x.`state`=z.`id` AND x.`status`='1' AND x.`id`='$tenderid'");
+    $getnmdprt = mysqli_fetch_object($getdprt);
+    $dprtid = $getnmdprt->dprtmnt;
+    $stateis = mysqli_query($con, "SELECT `id` FROM `prj_state` WHERE `sname`='$getnmdprt->sname'");
+    $statedet = mysqli_fetch_object($stateis);
+    $stateid = $statedet->id;
+    $getdpr = mysqli_query($con, "SELECT `department` FROM `tend_department` WHERE `id`='$dprtid'");
+    $getnmdprts = mysqli_fetch_object($getdpr);
+    $department = $getnmdprts->department;
+    $statename = $getnmdprt->sname;
+    $getorg = mysqli_query($con, "SELECT `bidcmpny` FROM `tend_techbid` WHERE `srch_id`='$tenderid'");
+    $getorgdtls = mysqli_fetch_object($getorg);
+    if(!empty($count_com)){
+        $bidcompany = $getorgdtls->bidcmpny;
+        $sqlforg = mysqli_query($con, "SELECT * FROM `prj_organisation` WHERE `id`='$bidcompany'");
+        $getsqlforg = mysqli_fetch_object($sqlforg);
+        $organisation = $getsqlforg->organisation;
+    }else{
+        $organisation = 1;
+    }
+    echo json_encode(array("state"=>$statename,"stateid"=>$stateid,"department"=>$department,"departmentid"=>$dprtid,"organisation"=>$organisation));
+}
+if(isset($_POST['parameter']) && ($_POST['parameter'] == "deleteaction")){
+    $sql = "DELETE FROM fin_emdapndtls WHERE id =".$_POST['val'];
+    if (mysqli_query($con, $sql)) {
+      echo 1;
+    } else {
+      echo 2;
+    }
+}
+if(isset($_POST['parameter']) && ($_POST['parameter'] == "deletecpbgaction")){
+    $sql = "DELETE FROM fin_cpbgapndtls WHERE id =".$_POST['val'];
+    if (mysqli_query($con, $sql)) {
+      echo 1;
+    } else {
+      echo 2;
+    }
+}
+if(isset($_POST['parameter']) && ($_POST['parameter'] == "deleteapsaction")){
+    $sql = "DELETE FROM fin_apsapndtls WHERE id =".$_POST['val'];
+    if (mysqli_query($con, $sql)) {
+      echo 1;
+    } else {
+      echo 2;
+    }
+}
+if(isset($_POST['parameter']) && ($_POST['parameter'] == "deletebgaction")){
+    $slct = mysqli_query($con, "SELECT `bg_id` FROM `fin_bgapndtls` WHERE `id`='".$_POST['val']."'");
+    $rmnvl = mysqli_fetch_object($slct);
+    $bgid = $rmnvl->bg_id;
+    $slctqrmn = mysqli_query($con, "SELECT `totl_amnt` FROM `fin_bgdtls` WHERE `id`='".$bgid."'");
+    $cntfdr = mysqli_num_rows($slctqrmn);
+    $rmnvl = mysqli_fetch_object($slctqrmn);
+    $totl_amnt = $rmnvl->totl_amnt;
+    if($cntfdr == 1){
+        $totlamnt = $totl_amnt - $_POST['amt'];
+        $sql = "DELETE FROM `fin_bgapndtls` WHERE id =".$_POST['val'];
+        $value = $_POST['val'];
+        $updtfde= mysqli_query($con, "UPDATE `fin_bgdtls` SET `totl_amnt`='$totlamnt' WHERE `id`='$value'");
+        echo 1;
+    }else {
+      echo 2;
+    }
+}
+if(isset($_POST['parameter']) && ($_POST['parameter'] == "deleteemdaction")){
+        $sql = "DELETE FROM `fin_loan_sanc_collateral` WHERE id =".$_POST['val'];
+        if (mysqli_query($con, $sql)) {
+            if($_POST['type'] == 'FD'){
+                $slctfdd = mysqli_query($con, "SELECT `fdusd_amt`,`remaingfd_amt` FROM `fin_fddtls` WHERE `id`='".$_POST['typeid']."'");
+                $rmnvalue = mysqli_fetch_object($slctfdd);
+                $usedamut = $rmnvalue->fdusd_amt;
+                $usedamount = $usedamut - $_POST['amt'];
+                $rmamount = $rmnvalue->remaingfd_amt + $_POST['amt'];
+                $typeid = $_POST['typeid'];
+                $updtfd = mysqli_query($con, "UPDATE `fin_fddtls` SET `fdusd_amt`='$usedamount',`remaingfd_amt`='$rmamount' WHERE `id`='$typeid'");
+                echo 1;
+            }elseif($_POST['type'] == 'BG'){
+                $updtfd = mysqli_query($con, "UPDATE `fin_bgdtls` SET `status`='2' WHERE `id`='$typeid'");
+                echo 1;
+            }
+        } else {
+          echo 2;
+        }
+}
+if(isset($_POST['deletetypes']) && ($_POST['deletetypes'] == "deletetypes")){
+    $_POST['val'];
+    $_POST['type'];
+    if ($_POST['type'] == "CC") {
+       $sql = "DELETE FROM fin_loan_type_cc WHERE id =".$_POST['val'];
+    }
+    if ($_POST['type'] == "CCLC") {
+       $sql = "DELETE FROM fin_loan_type_cc_lc WHERE id =".$_POST['val'];
+    }
+    if ($_POST['type'] == "BG") {
+       $sql = "DELETE FROM fin_loan_type_bg WHERE id =".$_POST['val'];
+    }
+    if ($_POST['type'] == "BGLC") {
+       $sql = "DELETE FROM fin_loan_type_bg_lc WHERE id =".$_POST['val'];
+    }
+    if ($_POST['type'] == "LC") {
+       $sql = "DELETE FROM fin_loan_type_lc WHERE id =".$_POST['val'];
+    }
+    if ($_POST['type'] == "WCDL") {
+       $sql = "DELETE FROM fin_loan_type_wcdl WHERE id =".$_POST['val'];
+    }
+    if ($_POST['type'] == "WCDLLC") {
+       $sql = "DELETE FROM fin_loan_type_wcdl_lc WHERE id =".$_POST['val'];
+    }
+    if ($_POST['type'] == "OD") {
+       $sql = "DELETE FROM fin_loan_type_od WHERE id =".$_POST['val'];
+    }
+    if ($_POST['type'] == "DLOD") {
+       $sql = "DELETE FROM fin_loan_type_dlod WHERE id =".$_POST['val'];
+    }
+    if ($_POST['type'] == "TC") {
+       $sql = "DELETE FROM fin_loan_sanc_tc WHERE id =".$_POST['val'];
+    }
+    if ($_POST['type'] == "ECLGS") {
+       $sql = "DELETE FROM fin_loan_type_eclgs WHERE id =".$_POST['val'];
+    }
+    
+    if (mysqli_query($con, $sql)) {
+      echo 1;
+    } else {
+      echo 2;
+    }
+}
+?>

@@ -1,0 +1,68 @@
+<?php require_once('../../config.php');
+
+require_once('../checkauth.php');   //Auth key check exist or not
+
+$response=array();
+
+$response1=array();
+
+ ?>
+
+<?php 
+
+if(isset($_POST['project_id']) && isset($_POST['subproject_id']) && isset($_POST['district_id']) && isset($_POST['block_id'])){
+
+	 $project_id = $_POST['project_id'];
+     $subproject_id = $_POST['subproject_id'];
+     $district_id = $_POST['district_id'];
+     $block = $_POST['block_id'];
+
+   $result = mysqli_query($con, "SELECT DISTINCT z.* FROM `prj_order` x, `prj_order_add` y, `prj_gpanchayat` z, `prj_order_details` a WHERE x.`project_name` = '$project_id' AND x.`unique_id` = a.`unique_id` AND a.`sp_name` = '$subproject_id' AND a.`unique_id` = y.`unique_id` AND y.`did` = '$district_id' AND y.`bid` = '$block' AND y.`gid` = z.`id` ");
+
+	if(mysqli_num_rows($result) > 0) 
+
+	{
+
+		 while($data = mysqli_fetch_assoc($result))
+
+			{
+
+			array_push($response,$data);
+
+		    }
+
+
+		    $response1['status']='success';
+
+		    $response1['gp_list']=$response;
+
+	}else{
+
+		$response1['status'] = 'failed';
+
+		$response1['message'] = 'Gram Panchayat  not found';
+	}
+
+}else{
+
+
+$sql_res = mysqli_query($con,"SELECT id,gpname FROM `prj_gpanchayat` where status='1' ");
+			
+
+                           while ($block = mysqli_fetch_object($sql_res)) {
+
+								array_push($response,$block);
+
+                               }
+
+                              $response1['status']='success';
+
+							 $response1['gp_list']=$response;
+
+
+	}
+					
+
+ echo json_encode($response1);
+
+?>

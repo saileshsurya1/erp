@@ -1,0 +1,3 @@
+Transaction Date,Payment Request No.,Account No.,Transaction Type,Transaction Amount,Payee Name,Description,Reference
+27-04-2020,PR-2,789324064651,Credit,4500,John Doe,Cheque deposit,Ref-1900
+28-04-2020,PR-3,168250734405,Debit,3250,Smith,Electronic purchase,Ref-2134

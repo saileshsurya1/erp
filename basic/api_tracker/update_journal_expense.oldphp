@@ -1,0 +1,127 @@
+<?php
+	//Include database connection details
+	require_once('../config.php');
+
+	require_once('checkauth.php');   //Auth key check exist or not
+	$response=array();
+	$id = $_POST['id'];
+	$enteredby = $_POST['user_id'];	  
+	  
+	$projectnm = mysqli_real_escape_string($con, $_POST['projectnm']);
+	$subproject =mysqli_real_escape_string($con, $_POST['subproject']);
+	$bmsnm =mysqli_real_escape_string($con, $_POST['bmsnm']);
+	$amount=mysqli_real_escape_string($con, $_POST['amount']); 
+	$total_amount=mysqli_real_escape_string($con, $_POST['amount']);
+	$total_amount = explode(",",$total_amount); 
+	$total_amnt = 0;
+	foreach($total_amount as $amnt){
+	$total_amnt = $total_amnt+$amnt;
+	}
+	$dt =mysqli_real_escape_string($con , $_POST['dt']);
+	$dt =date('Y-m-d',strtotime($dt));
+	
+	 
+	$mssg = mysqli_real_escape_string($con , $_POST['mssg']);
+	$shtno = mysqli_real_escape_string($con , $_POST['shtno']);
+	$org = mysqli_real_escape_string($con , $_POST['org']);   
+	 //mssg  shtno  org
+	 
+	$datamove=mysqli_query($con,"UPDATE exp_journal_entry SET `dt`='$dt', `project` = '$projectnm', `subproject` = '$subproject ', `billing_milestone` = '$bmsnm' ,`total_amount` = '$total_amnt', organisation='$org' , shtno='$shtno' , msg='$mssg' WHERE `id`='$id'");
+
+	$sqlmove=mysqli_query($con,"SELECT * FROM exp_journal_entry WHERE `id`='$id' and status='1'"); 
+    //  $sqlquery=mysqli_query($con,$sqlmove);
+    $expenseid=mysqli_fetch_object($sqlmove);
+    
+
+    /*$delquery=mysqli_query($con,"DELETE FROM `exp_journal_expenditure` WHERE `journal_id`='$expenseid->id'");  
+    $appendentry=mysqli_query($con,"DELETE FROM `exp_journal_expenditure_orginal` WHERE `journal_id`='$expenseid->id'");
+	
+	if($delquery)
+      {
+		$expresdt=mysqli_real_escape_string($con, $_POST['expresdt']);
+		 $expres =mysqli_real_escape_string($con, $_POST['expres']);
+		 $amount=mysqli_real_escape_string($con, $_POST['amount']); 
+		 $expresdt = explode(",",$expresdt);
+		 $expres = explode(",",$expres);
+		 $amount = explode(",",$amount);
+		 $total = count($_FILES['base64_string']['name']);
+        for( $i=0 ; $i < $total ; $i++ ) {     
+          $expresdts=$expresdt[$i];
+			$express =$expres[$i];
+			$amounts=$amount[$i]; 
+          
+
+          
+            $base64_string = $_FILES['base64_string']['name'][$i];
+			$tmpFilePath = $_FILES['base64_string']['tmp_name'][$i];
+			 $photo = date('dmYHis').'-'.$base64_string;
+			 
+			
+			 
+			$new_file_name=str_replace(" ","",$photo);
+			//rename ($photo, $new_file_name); 
+			$new_file_name=str_replace('%', '', $new_file_name) ;
+			$new_file_name=str_replace('+', '-', $new_file_name) ;
+			$output_file='../expense/panel/uploads/exp_journal/'.$new_file_name;
+			
+			
+			 
+			  move_uploaded_file($tmpFilePath, $output_file);
+			 //file_put_contents($output_file, base64_decode($base64_string));
+			 
+			 
+            $appendentry=mysqli_query($con,"INSERT INTO exp_journal_expenditure(`journal_id`,`amount`,`expense_reasons`,`expense_reasons_subgroup`,`attachment`) VALUES ('$expenseid->id','$amounts','$express','$expresdts','$new_file_name')");
+			$appendentry=mysqli_query($con,"INSERT INTO exp_journal_expenditure_orginal(`journal_id`,`amount`,`expense_reasons`,`expense_reasons_subgroup`,`attachment`,`created_by`) VALUES ('$expenseid->id','$amounts','$express','$expresdts','$new_file_name','$enteredby')");
+          
+        
+         
+     
+    }*/
+	if($datamove)
+      {	
+		$expresdt=mysqli_real_escape_string($con, $_POST['expresdt']);
+		 $expres =mysqli_real_escape_string($con, $_POST['expres']);
+		 $amount=mysqli_real_escape_string($con, $_POST['amount']); 
+		 $expresdt = explode(",",$expresdt);
+		 $expres = explode(",",$expres);
+		 $amount = explode(",",$amount);		
+		 $i=0; $j=0;
+	$delquery=mysqli_query($con,"SELECT * FROM `exp_journal_expenditure` WHERE `journal_id`='$expenseid->id'");
+    while($appendentry = mysqli_fetch_object($delquery)){
+		
+		
+		$expresdts=$expresdt[$i];
+			$express =$expres[$i];
+			$amounts=$amount[$i]; 
+		
+		
+		$appendentry=mysqli_query($con,"UPDATE exp_journal_expenditure SET `amount` = ".$amounts.", `expense_reasons` = ".$express.", `expense_reasons_subgroup` = ".$expresdts."  WHERE id= ".$appendentry->id); 
+		//$appendentry=mysqli_query($con,"UPDATE exp_journal_expenditure_orginal SET `journal_id` = ".$expenseid->id.", `amount` = ".$amounts.", `expense_reasons` = ".$express.",`expense_reasons_subgroup` = ".$expresdts." WHERE id= ".$appendentry->id);
+		$i++;
+		
+	}
+	$delquery1=mysqli_query($con,"SELECT * FROM `exp_journal_expenditure_orginal` WHERE `journal_id`='$expenseid->id'");
+	while($appendentry1 = mysqli_fetch_object($delquery1)){
+		
+		$expresdts=$expresdt[$j];
+			$express =$expres[$j];
+			$amounts=$amount[$j]; 
+		
+		
+		//$appendentry=mysqli_query($con,"UPDATE exp_journal_expenditure SET `journal_id` = ".$expenseid->id.", `amount` = ".$amounts.", `expense_reasons` = ".$express.", `expense_reasons_subgroup` = ".$expresdts."  WHERE id= ".$appendentry->id); 
+		$appendentry1=mysqli_query($con,"UPDATE exp_journal_expenditure_orginal SET `amount` = ".$amounts.", `expense_reasons` = ".$express.",`expense_reasons_subgroup` = ".$expresdts." WHERE id= ".$appendentry1->id);
+		$j++;
+		
+	}
+
+		$response['status'] = 'success';
+			$response['message'] = "Journal expense updated with Reference Number $expenseid->ref_no";
+		   
+		}else{
+		   
+		   $response['status'] = 'failed';
+		  $response['message'] = 'Payment request failed Successfully';
+		}
+
+echo  json_encode($response);
+?>

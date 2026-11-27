@@ -1,0 +1,31 @@
+Sl_no,Name,Project,Sub_Project,lavel,State,Dist,Block,Gp,Village,Habite,Assign_date,No_of_Flowup
+1,JARRY,"OREDA DUAL PUMP - NSIC","Sonepur 1HP Pump",BDO,Assam,Baksa,,,,,"2022-09-02 11:52:44",10
+1,SUBHO,"OREDA DUAL PUMP - NSIC","Sonepur 1HP Pump",BDO,Bihar,Aurangabad,Aurangabad,,,,"2022-09-02 14:33:23",0
+1,RAJ,"OREDA DUAL PUMP - NSIC","Sonepur 1HP Pump",COLLECTER,Kerala,Kollam,KUNDARA,KUNDARA,,,"2022-09-02 15:05:02",0
+1,SUDIP,"OREDA DUAL PUMP - NSIC","Sonepur 1HP Pump",XYZ,Goa,"North Goa",,,,,"2022-09-02 15:20:18",0
+1,SUDIP,"TREDA Tripura","TREDA 0.5HP PUMP- 62",XYZ,Goa,"North Goa",,,,,"2022-09-15 10:13:49",2
+1,JARRY,"TREDA Tripura","TREDA 0.5HP PUMP- 62",BDO,Assam,Baksa,,,,,"2022-09-15 10:30:14",0
+1,"LATEST TEST","OREDA DUAL PUMP - NSIC","Bhanjanagar 1hp Pump",XYZ,Assam,Others,,,,,"2022-09-23 18:17:21",2
+1,"SOUBHAGYA DASH","OREDA DUAL PUMP - NSIC","Bhanjanagar 1hp Pump",TELECALLER,Odisha,Others,,,,,"2022-09-23 18:51:14",0
+1,"B DAS","OREDA DUAL PUMP - NSIC","Angul 1hp Pump",GT,Odisha,Nuapada,,,,,"2022-09-24 13:24:36",7
+1,"LATEST TEST","OREDA DUAL PUMP - NSIC","Angul 1hp Pump",XYZ,Assam,Others,,,,,"2022-09-24 14:35:47",1
+1,TRYR,"OREDA DUAL PUMP - NSIC","Angul 1hp Pump",COLLECTER,"Madhya Pradesh",Others,,,,,"2022-09-24 14:36:36",0
+1,JARRY,"OREDA DUAL PUMP - NSIC","Angul 1hp Pump",BDO,Assam,Baksa,,,,,"2022-09-24 14:37:28",0
+1,RDTYTY,"OREDA DUAL PUMP - NSIC","Angul 1hp Pump",HEALTHMINISTER,Bihar,Others,,,,,"2022-09-24 14:41:38",0
+1,SUDIP_S,"OREDA DUAL PUMP - NSIC","Angul 1hp Pump",XYZ,Goa,"North Goa",,,,,"2022-09-24 14:42:16",0
+1,TOM,"OREDA DUAL PUMP - NSIC","Angul 1hp Pump",BDO,Kerala,Kollam,ELAMPAL,EZHUKONE,EZHUKONE,,"2022-09-24 14:43:31",0
+1,RAJ,"OREDA DUAL PUMP - NSIC","Angul 1hp Pump",COLLECTER,Kerala,Kollam,KUNDARA,KUNDARA,,,"2022-09-24 14:58:35",0
+1,"TEST TELE CALLER 2","OREDA DUAL PUMP - NSIC","Angul 1hp Pump",SAMEAR,Odisha,Cuttack,narasinghpur,,,,"2022-09-24 14:59:29",0
+1,SUBHO,"OREDA DUAL PUMP - NSIC","Angul 1hp Pump",BDO,Bihar,Aurangabad,Aurangabad,,,,"2022-09-24 15:00:51",0
+1,"B DAS","OREDA DUAL PUMP - NSIC","Angul 1hp Pump",GT,Odisha,Nuapada,,sarugaan,Mituani,,"2022-09-24 15:01:49",0
+1,"LATEST TEST","OREDA DUAL PUMP - NSIC","Nuapada 5hp Pump (New Project)",XYZ,Assam,Others,,,,,"2022-09-24 17:51:00",1
+1,TOM,"OREDA DUAL PUMP - NSIC","Malkangiri 1HP Pump",BDO,Kerala,Kollam,ELAMPAL,EZHUKONE,EZHUKONE,,"2022-09-26 12:41:42",3
+1,"TEST TELE CALLER 2","Solar Rooftop Grid","IREL 3KW",SAMEAR,Odisha,Cuttack,narasinghpur,,,,"2022-09-30 11:54:57",1
+1,RAJ,"Solar Rooftop Grid","IREL 3KW",COLLECTER,Kerala,Kollam,KUNDARA,KUNDARA,,,"2022-09-30 12:24:44",1
+1,"SRADHA  SWARUP PATNAIK","OREDA DUAL PUMP - NSIC","Bhanjanagar 1hp Pump",MYINDIA,Odisha,Balasore,Khaira,Sarugaan,Mituani,soumya,"2022-10-10 11:44:59",2
+1,SUBHO,"OREDA DUAL PUMP - NSIC","Bhanjanagar 1hp Pump",DM,"Arunachal Pradesh","Kurung Kumey",,,,,"2022-10-11 15:25:12",1
+1,"ARBINDA DAS","PHE DIVISION ASSAM","Assam 2hp Pump",XYZ,Odisha,Balasore,Khaira,Sarugaan,Mituani,"Pratima Mohapatra","2022-10-14 11:48:43",3
+1,"ABHIJEET MOHANTY","PHE DIVISION ASSAM","Assam 2hp Pump",MASTER,Odisha,KENDRAPADA,,,,,"2022-10-14 11:49:19",2
+1,"TESTING T ELE CALLER 1","PHE DIVISION ASSAM","Assam 2hp Pump",CXZ,Odisha,Balasore,khaira,sarugaan,Mituani,"soumya mohapatra","2022-10-14 11:51:47",0
+1,"DEBASMITA DAS","PHE DIVISION ASSAM","Assam 1hp Pump",MASTER,Goa,"North Goa",TEST,TEST1,TEST2,TEST3,"2022-10-28 14:43:40",2
+1,"TOM JARRY","OREDA DUAL PUMP - NSIC","Angul 1hp Pump",COLLECTER,"West Bengal",Jhargram,,,,,"2022-10-31 13:47:25",0

@@ -1,0 +1,22 @@
+<?php
+   require_once('../../config.php');    
+    function checkpaymentcount($con,$sessionid,$status){
+        $apprvdcount = mysqli_query($con, "SELECT * from `exp_journal_entry`  where `entered_by`='$sessionid' AND `status`='1' AND `finl_aprvl`= '".$status."'");
+        $apprvcount = mysqli_num_rows($apprvdcount);
+        return $apprvcount;        
+    }
+    
+    function countAllRecords($con, $sessionid, $status) {
+        $countQuery = mysqli_query($con, "SELECT COUNT(*) as total FROM `exp_journal_entry` WHERE `status` = '1' AND `entered_by` = '$sessionid'");
+        $countData = mysqli_fetch_assoc($countQuery);
+        $count = $countData['total'];
+        return $count;
+    }
+    function countPendingRecords($con, $sessionid, $status) {
+        $countQuery = mysqli_query($con, "SELECT COUNT(*) as total FROM `exp_journal_entry` WHERE `status`='1' AND `entered_by`='$sessionid' AND `finl_aprvl`='0'");
+        
+        $countData = mysqli_fetch_assoc($countQuery);
+        $count = $countData['total'];
+        return $count;
+    }
+?>

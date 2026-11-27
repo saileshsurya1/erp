@@ -1,0 +1,757 @@
+<?php
+    require_once('../../../../auth.php'); 
+    require_once('../../../../config.php');
+    require_once '../../../../new_header.php'; 
+    include_once('../../../../approvalmatrixfunction.php');
+    include_once('bu_crd_lmt_count_function.php');
+?>
+
+<?php
+    $sessionid = $_SESSION['ERP_SESS_ID'];
+?>
+
+<title>All Request : Suryam Group</title>
+<link href="<?php echo SITE_URL; ?>/basic/letter/panel/common_css/common_css.css" rel="stylesheet">
+<style>
+    #alltab .table-responsive {
+        overflow-x: auto !important;
+    }
+
+    #pro_id thead {
+        position: sticky;
+        top: 0px;
+        z-index: 999;
+        background: #f9f9f9;
+    }
+    
+    @media (min-width: 320px) and (max-width: 767px) {
+        #pro_id thead {
+            position: sticky;
+            top: 0px;
+            z-index: 999;
+            background: #f9f9f9;
+        }
+    }
+
+    #tab_head {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+</style>
+
+<div id="page-wrapper">
+    <section class="top-sec" id="pageContent" style="display: block;">
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 pt-1">
+                <h4 class="alert-success p-3 fw-bolder text-center">BU Credit Limit All Request</h4>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 mt-1">
+                <div class="panel tabbed-panel panel-info">
+                    <div class="panel-heading clearfix p-0">
+                        <div class="col-lg-6 col-md-4 col-sm-6 col-xs-12 pull-left px-2 ">
+                            <ul class="nav nav-tabs">
+                                <?php
+                                    if (!(isset($_GET['all_req_type'])) && $_GET['all_req_type'] == ""){
+                                    $atv = 'active';
+                                    }else $atv = "";
+                                    if ((isset($_GET['all_req_type'])) && $_GET['all_req_type'] == "pending") {
+                                    $pntv = 'active';
+                                    }else $pntv = "";
+                                    if ((isset($_GET['all_req_type'])) && $_GET['all_req_type'] == "approved") {
+                                    $aptv = 'active';
+                                    }else $aptv = "";
+                                    if ((isset($_GET['all_req_type'])) && $_GET['all_req_type'] == "recheck") {
+                                    $rctv = 'active';
+                                    }else $rctv = "";
+                                    if ((isset($_GET['all_req_type'])) && $_GET['all_req_type'] == "hold") {
+                                    $hltv = 'active';
+                                    }else $hltv = "";
+                                    if ((isset($_GET['all_req_type'])) && $_GET['all_req_type'] == "rejected") {
+                                    $rjtv = 'active';
+                                    } else $rjtv = "";
+                                ?>
+                                <li class="<?php echo  $atv; ?>"><a href="all_request.php" onclick="tabfunction('10')">All <span class="badge"><?php echo $count = allRequest($con, "all"); ?></span></a></li>
+                                <li class="<?php echo  $pntv; ?>"><a href="all_request.php?all_req_type=pending" onclick="tabfunction('10')">Pending <span class="badge"><?php echo $count = allRequest($con, "pending"); ?></span></a></li>
+                                <li class="<?php echo  $aptv; ?>"><a href="all_request.php?all_req_type=approved" onclick="tabfunction('10')">Approved <span class="badge"><?php echo $count = allRequest($con, "approved"); ?></span></a></li>
+                                <li class="<?php echo  $rctv; ?>"><a href="all_request.php?all_req_type=recheck" onclick="tabfunction('10')">Recheck <span class="badge"><?php echo $count = allRequest($con, "recheck"); ?></span></a></li>
+                                <li class="<?php echo  $hltv; ?>"><a href="all_request.php?all_req_type=hold" onclick="tabfunction('10')">Hold <span class="badge"><?php echo $count = allRequest($con, "hold"); ?></span></a></li>
+                                <li class="<?php echo $rjtv; ?>"><a href="all_request.php?all_req_type=rejected" onclick="tabfunction('0')">Rejected <span class="badge"><?php echo allRequest($con, "rejected"); ?></span></a></li>
+                            </ul>
+                        </div>
+                        <input type="hidden" name="all_req" id="all_req" value="<?php echo $_GET['all_req'] ?>">
+                        <div class=" col-lg-4 col-md-4 col-sm-6 col-xs-12 panel-title pull-right p-0">
+                            <div class="list_icon text-right mt-1" id="currentstatus">
+                                <a onclick="downloadfile(1)" class="btn btn-social-icon" data-toggle="tooltip" data-placement="top" title="Download Excel"><i class="fa-sharp fa-solid fa-file-excel fa-lg" style="color: #28c76f;"></i></a>
+                                <a class="btn btn-social-icon" data-toggle="tooltip" data-placement="top" title="Download PDF" onclick="downloadfile(2);" target="_blank"><i class="fa-solid fa-file-pdf" style="color: #c12f2f;"></i></a>
+                                <a onclick="downloadfile(3)" class="btn btn-social-icon" data-toggle="tooltip" data-placement="top" title="Download Excel with all field"><i class="fa-sharp fa-solid fa-file-excel fa-lg" style="color: #28c76f;"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-body p-0">
+                        <div class="tab-content">
+                            <div class="tab-pane fade active in" id="alltab">
+                                <div id="listing_reqtab">
+                                    <div class="panel-heading">
+                                        <div class="row">
+                                            <div class="form-row">
+                                                <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12">
+                                                    <div class="form-group">
+                                                        <input type="date" name="from_date" id="from_date" class="form-control" placeholder="From Date"   onChange="load_data('', 0)" onkeydown="return false"/>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12">
+                                                    <div class="form-group">
+                                                        <input type="date" name="to_date" id="to_date" class="form-control" placeholder="To Date" onChange="load_data('', 0)" onkeydown="return false;" onpaste="return false;"/>
+                                                    </div>  
+                                                </div>
+                                                <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12">
+                                                    <div class="form-group mb-1">
+                                                        <select name="req_no" id="req_no" class="form-control select2" onChange="load_data('', 0)">
+                                                            <option class="w3-opacity" value=""> ---Select Request Number--- </option>
+                                                            <?php
+                                                            $result = mysqli_query($con, "SELECT `req_no` FROM `invt_bu_crdlmt`");
+                                                            while ($fetch = mysqli_fetch_object($result)) {
+                                                                echo '<option value="' . $fetch->req_no . '">' . $fetch->req_no . '</option>';
+                                                            }
+                                                            ?>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12">
+                                                    <div class="form-group">
+                                                        <select name="bu" id="bu" class="form-control select2" onChange="load_data('', 0)">
+                                                            <option class="w3-opacity" value=""> ---Select BU Name--- </option>
+                                                            <?php
+                                                                $result = mysqli_query($con, "SELECT y.id AS req_id, y.unit_name AS bu_name FROM `module_bsns_unit` y WHERE y.status = '1'");
+                                                                while ($fetch = mysqli_fetch_object($result)) {
+                                                                    echo '<option value="' . $fetch->req_id . '">' . $fetch->bu_name . '</option>';
+                                                                }
+                                                            ?>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12">
+                                                    <div class="form-group">
+                                                        <select name="req_prsn" id="req_prsn" class="form-control select2" onChange="load_data('', 0)">
+                                                            <option class="w3-opacity" value=""> ---Select Created By--- </option>
+                                                            <?php
+                                                                $query = "SELECT x.ref_id, x.position, x.employee_id, y.id, y.fullname AS name, y.status, d.dept_name FROM hr_employee_service_register x JOIN mstr_emp y ON x.emp_name = y.id JOIN hr_department d ON x.department_id = d.id WHERE x.ref_id = 0 UNION SELECT x.ref_id, x.position, x.employee_id, y.id, y.fullname AS name, y.status, d.dept_name FROM hr_employee_service_register x JOIN mstr_emp y ON y.mstr_ref_id = x.ref_id JOIN hr_department d ON x.department_id = d.id WHERE x.ref_id <> 0 ORDER BY id ASC";
+                                                                $result = mysqli_query($con, $query);
+                                                                while ($fetch = mysqli_fetch_object($result)) {
+                                                                    $details = $fetch->name;
+                                                                    if (!empty($fetch->dept_name) && !empty($fetch->position) && !empty($fetch->employee_id)) {
+                                                                        $details .= ' (' . $fetch->dept_name . ', ' . $fetch->position . ', ' . $fetch->employee_id . ')';
+                                                                    }
+                                                                    if ($fetch->status == '0') {
+                                                                        $details .= ' (Resigned)';
+                                                                    }
+                                                            ?>
+                                                                <option value="<?=$fetch->id?>"><?=$details?></option>
+                                                            <?php } ?>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12">
+                                                    <div class="form-group mb-1">
+                                                        <select name="status" id="status" class="form-control select2" onchange="load_data('', 0)">
+                                                            <option value="">All Status</option>
+                                                            <option value="0,2">Pending</option>
+                                                            <option value="1">Approved</option>
+                                                            <option value="3">Recheck</option>
+                                                            <option value="4">Hold</option>
+                                                            <option value="6">Rejected</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12">
+                                                    <div class="form-group input-group">
+                                                        <input type="text" name="altbsurch" id="altbsurch" onkeyup="load_data()" placeholder="Search.." class="form-control">
+                                                        <span class="input-group-btn">
+                                                            <button class="btn btn-default" type="button"><i class="fa-duotone fa-magnifying-glass"></i></button>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12">
+                                                    <div class="num_rows">
+                                                        <!--Show Numbers Of Rows -->
+                                                        <select class="form-control select2" name="state" id="maxRows" onChange="load_data()">
+                                                            <option value="10" >10</option>
+                                                            <option value="25" >25</option>
+                                                            <option value="50" >50</option>
+                                                            <option value="100">100</option>
+                                                            <option value="200" >200</option>
+                                                            <option value="5000">Show ALL Rows</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-8 col-md-2 col-sm-4 col-xs-12">
+                                                    <div class="pull-right form-group">
+                                                        <a class="btn btn-bitbucket mr-2 pull-left" onClick="window.location.reload();"><i class="fa-duotone fa-arrows-rotate"></i></a>
+                                                        <span class="pull-left table_filtericon" style="width: fit-content; margin-left: auto; display: block;" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                            <i class="fa fa-filter btn btn-success form-control" aria-hidden="true"></i>
+                                                        </span>
+                                                        <div class="table_column_filter">
+                                                            <div class="toggles">
+                                                                <label>
+                                                                    <input type="checkbox" value="all">
+                                                                    <span>All</span>
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="table-responsive" id="tab_head">
+                                        <table class="table table-striped table-bordered table-hover" id='pro_id'>
+                                            <thead>
+                                                <tr class="bg-dark">
+                                                    <th class="text-center" >Sl No.</th>
+                                                    <th class="text-center" id="req_no">Request Number</th>
+                                                    <th class="text-center" id="bu_name">BU Name</th>
+                                                    <th class="text-center" id="crt_prsn">Created By</th>
+                                                    <th class="text-center" id="crt_on">Created On</th>
+                                                    <th class="text-center" id="status">Status</th>
+                                                    <th class="text-center" id="status">Pending With</th>
+                                                    <th class="text-center" id="status">Stage Remark</th>
+                                                    <th class="text-center">Operation</th>
+                                                </tr>
+                                            </thead>
+                                            <?php
+                                                $result1 = "SELECT x.*, y.fullname, b.unit_name FROM invt_bu_crdlmt x INNER JOIN mstr_emp y ON x.created_by = y.id INNER JOIN module_bsns_unit b ON x.bu_name = b.id";
+                                                if(isset($_GET['all_req_type']) && $_GET['all_req_type'] == 'pending'){
+                                                    $result1 .= " WHERE x.status IN(0,2)";
+                                                }
+                                                else if($_GET['all_req_type'] == 'approved'){
+                                                    $result1 .= " WHERE x.status = 1";
+                                                }
+                                                else if($_GET['all_req_type'] == 'recheck'){
+                                                    $result1 .= " WHERE x.status = 3";
+                                                }
+                                                else if($_GET['all_req_type'] == 'hold'){
+                                                    $result1 .= " WHERE x.status = 4";
+                                                }
+                                                else if($_GET['all_req_type'] == 'rejected'){
+                                                    $result1 .= " WHERE x.status = 6";
+                                                }else{
+                                                    $result1;
+                                                }
+                                            ?>
+                                            <tbody> 
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <br>
+                                    <div id="rows_count"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<?php require_once('../../../../new_footer.php'); ?>
+
+<script>
+  $(function () {
+    $('[data-toggle="tooltip"]').tooltip()
+  });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const fromDate = document.getElementById("from_date");
+        const toDate = document.getElementById("to_date");
+        const today = new Date().toISOString().split('T')[0];
+        fromDate.max = today;
+        toDate.max = today;
+
+        fromDate.addEventListener("change", function() {
+            const fromVal = fromDate.value;
+            if (fromVal) {
+                toDate.min = fromVal;
+                if (toDate.value && toDate.value < fromVal) toDate.value = fromVal;
+            } else {
+                toDate.removeAttribute("min");
+            }
+        });
+
+        toDate.addEventListener("change", function() {
+            const toVal = toDate.value;
+            if (toVal) {
+                fromDate.max = toVal > today ? today : toVal;
+                if (fromDate.value && fromDate.value > toVal) fromDate.value = toVal;
+            } else {
+                fromDate.max = today;
+            }
+        });
+    });
+</script>
+
+<script>
+    $(document).ready(function(){
+       
+        //GET ALL COLUMN NAMES
+        let th = $('#pro_id th').map(function (){
+            return $(this).text();
+        }).get();
+        // APPEND COLUMN NAMES TO FILTER
+        $('.table_column_filter .toggles').append(
+           $.map(th, function (ele) {
+               return `<label>
+                           <input type="checkbox" value="${ele}">
+                           <span>${ele}</span>
+                       </label>`;
+           }).join('')
+        );
+        // CHECK ALL CHECKBOXES WHEN PAGE LOAD
+        $('.table_column_filter .toggles :checkbox').prop('checked', true);
+        let $form = $('.table_column_filter .toggles :checkbox');
+        function toggleColumn(event){
+            let value = event.target.value;
+            let status = event.target.checked;
+            // SHOW OR HIDE COLUMN ACCORDING TO CHECKBOX CHECKED OR NOT
+            if (value == 'all'){
+                if (status){
+                    $('#pro_id td, #pro_id th').show();
+                    $('.table_column_filter .toggles :checkbox').prop('checked', true);
+                }else{
+                    $('#pro_id td, #pro_id th').hide();
+                    $('.table_column_filter .toggles :checkbox').prop('checked', false);
+                }
+                $('#pro_id td, #pro_id th').toggle(status);
+            }else {
+                $('#pro_id td:nth-child(' + (th.indexOf(value) + 1) + '), #pro_id th:nth-child(' + (th.indexOf(value) + 1) + ')').toggle();
+            }
+        }
+        $form.on('change', toggleColumn);
+    });
+    $(".table_filtericon").click("on", function(){
+        $(".table_column_filter").toggleClass("open");
+    });
+    var menuItems = document.querySelectorAll('.nav.nav-tabs li');
+    menuItems.forEach(function (menuItem){
+        menuItem.addEventListener('click', function () {
+            // Remove the 'active' class from all menu items
+            menuItems.forEach(function (item) {
+                item.classList.remove('active');
+            });
+            // Add the 'active' class to the clicked menu item
+            this.classList.add('active');
+        });
+    });
+</script>
+
+<script>
+    //Ajax Page Call Functions 
+    //Required data to Send
+    function load_data(current, start){
+        var limit = $('#maxRows').val();
+        $('#pro_id td, #pro_id th').show();
+        $('.table_column_filter .toggles :checkbox').prop('checked', true);
+
+        var pgNm = "invt_all_bu_crdlmt";
+        if(start != ""){
+            var start = "<?php echo $_SESSION['pgNumIABCL']; ?>";
+        } 
+        var query = <?php echo json_encode($result1); ?>;
+        var matrlMyreqType = "<?php echo isset($_GET['all_req_type']) ? $_GET['all_req_type'] : ''; ?>";
+        var ltr_tab = (matrlMyreqType === 'pending') ? 'pending' :
+                        (matrlMyreqType === 'approved') ? 'approved' :
+                        (matrlMyreqType === 'recheck') ? 'recheck' :
+                        (matrlMyreqType === 'hold') ? 'hold' :
+                        (matrlMyreqType === 'rejected') ? 'rejected' :
+                        (matrlMyreqType === '') ? 'allrequst' :
+                        'other';
+        var fdt = $('#from_date').val();
+        var tdt = $('#to_date').val();
+        var req_no = $('#req_no').val();
+        var bu = $('#bu').val();
+        var req_prsn = $('#req_prsn').val();
+        var status = $('#status').val();
+        var altbsurch = $('#altbsurch').val();
+        if(fdt != '' && tdt != '') {
+            query += " AND CAST(x.created_on AS date) >= '" + fdt + "' AND CAST(x.created_on AS date) <= '" + tdt + "'";
+        } else if(fdt != '') {
+            var today = new Date().toISOString().slice(0, 10);
+            query += " AND CAST(x.created_on AS date) >= '" + fdt + "' AND CAST(x.created_on AS date) <= '" + today + "'";
+        } else if(tdt != '') {
+            query += " AND CAST(x.created_on AS date) <= '" + tdt + "'";
+        }
+        if(req_no != '') {
+            query += " AND x.req_no = '" + req_no + "'";
+        }
+        if(bu != '') {
+            query += " AND x.bu_name = '" + bu + "'";
+        }
+        if(req_prsn != '') {
+            query += " AND x.created_by = '" + req_prsn + "'";
+        }
+        if (status != '') {
+            if (status == "all") {
+                query += " AND 1=1";
+            } else if (status.indexOf(',') !== -1) {
+                // for values like "0,2" or "1,11"
+                query += " AND x.status IN (" + status + ")";
+            } else {
+                // for single values
+                query += " AND x.status = '" + status + "'";
+            }
+        }
+        if (altbsurch != '') {
+            var possibleFormats = [
+                'D/M/YYYY', 'D-M-YYYY', 'DD/MM/YYYY', 'DD-MM-YYYY',
+                'YYYY-MM-DD', 'YYYY/MM/DD',
+                'D/M/YYYY HH:mm', 'D-M-YYYY HH:mm', 'YYYY-MM-DD HH:mm',
+                'D/M/YYYY HH:mm:ss', 'D-M-YYYY HH:mm:ss', 'YYYY-MM-DD HH:mm:ss', 'HH:mm:ss'
+            ];
+            var isDate = false;
+            for (var i = 0; i < possibleFormats.length; i++) {
+                var date = moment(altbsurch, possibleFormats[i], true);
+                if (date.isValid()) {
+                    if (altbsurch.includes(':') && altbsurch.includes('-')) {
+                        var formattedDateTime = date.format('YYYY-MM-DD HH:mm:ss');
+                        query += " AND x.created_on = '" + formattedDateTime + "'";
+                    } else if (altbsurch.includes(':')) {
+                        var formattedTime = date.format('HH:mm:ss');
+                        query += " AND SUBSTRING(x.created_on, 12, 8) = '" + formattedTime + "'";
+                    } else {
+                        var formattedDate = date.format('YYYY-MM-DD');
+                        query += " AND DATE(x.created_on) = '" + formattedDate + "'";
+                    }
+                    isDate = true;
+                    break;
+                }
+            }
+
+            if (!isDate) {
+                var dayMatch = altbsurch.match(/^([0-2]?[0-9]|3[0-1])$/);
+                var monthMatch = altbsurch.match(/^(0?[1-9]|1[0-2])$/);
+                var yearMatch = altbsurch.match(/^(19|20)\d{2}$/);
+
+                if (yearMatch) {
+                    query += " AND YEAR(x.created_on) = '" + altbsurch + "'";
+                    isDate = true;
+                } else if (monthMatch) {
+                    query += " AND MONTH(x.created_on) = '" + parseInt(altbsurch) + "'";
+                    isDate = true;
+                } else if (dayMatch) {
+                    query += " AND DAY(x.created_on) = '" + parseInt(altbsurch) + "'";
+                    isDate = true;
+                }
+            }
+
+            if (!isDate) {
+                query += " AND (b.unit_name LIKE '%" + altbsurch + "%' " +
+                            "OR x.req_no LIKE '%" + altbsurch + "%' " +
+                            "OR y.fullname LIKE '%" + altbsurch + "%')";
+            }
+        }
+        var ascsortfield, descsortfield, sortby, field = '';
+        ascsortfield = $(".asc").attr('id');
+        descsortfield = $(".desc").attr('id');
+        if(ascsortfield){
+            sortby = " ASC";
+            field = ascsortfield;
+        }else if(descsortfield){
+            sortby =  " DESC";
+            field = descsortfield;
+        } else {
+            sortby = " ORDER BY x.created_on DESC";
+        }
+        if(field == 'req_no'){
+            query += " ORDER BY x.id";
+        }
+        if(field == 'bu_name'){
+            query += " ORDER BY b.unit_name";
+        }
+        if(field == 'crt_prsn'){
+            query += " ORDER BY y.fullname";
+        }
+        if(field == 'crt_on'){
+            query += " ORDER BY x.created_on";
+        }
+        if(field == 'status'){
+            query += " ORDER BY x.status";
+        }
+        query += sortby;
+        console.log(query);
+        $.ajax({
+            url: "get_all_request.php",
+            method: "POST",                   
+            data: {query: query, page: current, limit: limit, pageName: pgNm, start: start, ltr_tab: ltr_tab},                    
+            beforeSend: function() {
+                $('tbody').html('<div id="preloader-background"><div id="circle-loader" style="position: fixed; left:0; right:0; margin:0 auto;"></div><svg id="centre-logo" width="0.833in" height="0.931in"><image x="0px" y="0px" width="70px" height="70px"  xlink:href="<?php echo SITE_URL; ?>/basic/settings/images/logo2.png" /></svg></div>');
+            },                  
+            success: function(data) {
+                var obj = jQuery.parseJSON(data);         
+               // console.log(obj['tbl']);
+                $('tbody').html(obj['tbl']);
+                $('#modals_container').html(obj['modals']);
+                $('#rows_count').html(obj['pgHtml']);
+            }
+        })
+
+    }
+
+    //Get The Page No.
+    function navPage(current){
+        $('li.page-item').removeClass('active');
+        $("li.page-item").find("[data-page_number='" + current + "']").parent().addClass('active');
+        load_data(current);
+    }
+
+    $(document).ready(function(){
+        load_data(); 
+        $('#pro_id th[id]').addClass('sorting');            
+    });
+    
+    //For Sorting Code
+    $('#pro_id th[id]').on("click", function(){                 
+        if ($(this).hasClass("desc")){
+            $('#pro_id th').removeClass('desc');
+            $('#pro_id th').removeClass('asc');
+            $(this).addClass('asc');
+        } else{
+            $('#pro_id th').removeClass('desc');
+            $('#pro_id th').removeClass('asc');
+            $(this).addClass('desc'); 
+        }
+        load_data();                                                                                                                                   
+    });
+</script>
+
+<script>
+    //For Downloading Files(Excel, All Excel and PDF)
+    var module_dtls = '';
+    var matrlMyreqType = "<?php echo isset($_GET['all_req_type']) ? $_GET['all_req_type'] : ''; ?>";
+    var ltr_tab = (matrlMyreqType === 'pending') ? 'pending' :
+                    (matrlMyreqType === 'approved') ? 'approved' :
+                    (matrlMyreqType === 'recheck') ? 'recheck' :
+                    (matrlMyreqType === 'hold') ? 'hold' :
+                    (matrlMyreqType === 'rejected') ? 'rejected' :
+                    (matrlMyreqType === '') ? 'allrequst' :
+                    'other';
+    if(ltr_tab == 'pending'){
+        module_dtls = "master/inventory/credit_limit/bu_credit_limit/all_request.php?all_req_type=pending";
+    }
+    else if(ltr_tab == 'approved'){
+        module_dtls = "master/inventory/credit_limit/bu_credit_limit/all_request.php?all_req_type=approved";
+    }
+    else if(ltr_tab == 'recheck'){
+        module_dtls = "master/inventory/credit_limit/bu_credit_limit/all_request.php?all_req_type=recheck";
+    }
+    else if(ltr_tab == 'hold'){
+        module_dtls = "master/inventory/credit_limit/bu_credit_limit/all_request.php?all_req_type=hold";
+    }
+    else if(ltr_tab == 'rejected'){
+        module_dtls = "master/inventory/credit_limit/bu_credit_limit/all_request.php?all_req_type=rejected";
+    }
+    else if(ltr_tab == 'allrequst'){
+        module_dtls = "master/inventory/credit_limit/bu_credit_limit/all_request.php";
+    }
+    var module = "Master Data";
+    var sub_module = "Inventory";
+    var sub_sub_module = "Credit Limit";
+    var sub_sub_module2 = "BU Credit Limit/All Request"; 
+    var sts_dtls = "Download Excel/PDF";
+    //var module_dtls = "project/panel/matrl_myreq.php";
+    var sessionid = "<?php echo $sessionid; ?>";
+    var ip_address = "<?php echo $_SERVER['REMOTE_ADDR']; ?>";
+    function downloadfile(val) {
+        var query = "<?php echo $result1;?>";
+        var matrlMyreqType = "<?php echo isset($_GET['all_req_type']) ? $_GET['all_req_type'] : ''; ?>";
+        var ltr_tab = (matrlMyreqType === 'pending') ? 'pending' :
+                        (matrlMyreqType === 'approved') ? 'approved' :
+                        (matrlMyreqType === 'recheck') ? 'recheck' :
+                        (matrlMyreqType === 'hold') ? 'hold' :
+                        (matrlMyreqType === 'rejected') ? 'rejected' :
+                        (matrlMyreqType === '') ? 'allrequst' :
+                        'other';
+        var fdt = $('#from_date').val();
+        var tdt = $('#to_date').val();
+        var req_no = $('#req_no').val();
+        var bu = $('#bu').val();
+        var req_prsn = $('#req_prsn').val();
+        var status = $('#status').val();
+        var altbsurch = $('#altbsurch').val();
+        if(fdt != '' && tdt != '') {
+            query += " AND CAST(x.created_on AS date) >= '" + fdt + "' AND CAST(x.created_on AS date) <= '" + tdt + "'";
+        } else if(fdt != '') {
+            var today = new Date().toISOString().slice(0, 10);
+            query += " AND CAST(x.created_on AS date) >= '" + fdt + "' AND CAST(x.created_on AS date) <= '" + today + "'";
+        } else if(tdt != '') {
+            query += " AND CAST(x.created_on AS date) <= '" + tdt + "'";
+        }
+        if(req_no != '') {
+            query += " AND x.req_no = '" + req_no + "'";
+        }
+        if(bu != '') {
+            query += " AND x.bu_name = '" + bu + "'";
+        }
+        if(req_prsn != '') {
+            query += " AND x.created_by = '" + req_prsn + "'";
+        }
+        if (status != '') {
+            if (status == "all") {
+                query += " AND 1=1";
+            } else if (status.indexOf(',') !== -1) {
+                // for values like "0,2" or "1,11"
+                query += " AND x.status IN (" + status + ")";
+            } else {
+                // for single values
+                query += " AND x.status = '" + status + "'";
+            }
+        }
+        if (altbsurch != '') {
+            var possibleFormats = [
+                'D/M/YYYY', 'D-M-YYYY', 'DD/MM/YYYY', 'DD-MM-YYYY',
+                'YYYY-MM-DD', 'YYYY/MM/DD',
+                'D/M/YYYY HH:mm', 'D-M-YYYY HH:mm', 'YYYY-MM-DD HH:mm',
+                'D/M/YYYY HH:mm:ss', 'D-M-YYYY HH:mm:ss', 'YYYY-MM-DD HH:mm:ss', 'HH:mm:ss'
+            ];
+            var isDate = false;
+            for (var i = 0; i < possibleFormats.length; i++) {
+                var date = moment(altbsurch, possibleFormats[i], true);
+                if (date.isValid()) {
+                    if (altbsurch.includes(':') && altbsurch.includes('-')) {
+                        var formattedDateTime = date.format('YYYY-MM-DD HH:mm:ss');
+                        query += " AND x.created_on = '" + formattedDateTime + "'";
+                    } else if (altbsurch.includes(':')) {
+                        var formattedTime = date.format('HH:mm:ss');
+                        query += " AND SUBSTRING(x.created_on, 12, 8) = '" + formattedTime + "'";
+                    } else {
+                        var formattedDate = date.format('YYYY-MM-DD');
+                        query += " AND DATE(x.created_on) = '" + formattedDate + "'";
+                    }
+                    isDate = true;
+                    break;
+                }
+            }
+
+            if (!isDate) {
+                var dayMatch = altbsurch.match(/^([0-2]?[0-9]|3[0-1])$/);
+                var monthMatch = altbsurch.match(/^(0?[1-9]|1[0-2])$/);
+                var yearMatch = altbsurch.match(/^(19|20)\d{2}$/);
+
+                if (yearMatch) {
+                    query += " AND YEAR(x.created_on) = '" + altbsurch + "'";
+                    isDate = true;
+                } else if (monthMatch) {
+                    query += " AND MONTH(x.created_on) = '" + parseInt(altbsurch) + "'";
+                    isDate = true;
+                } else if (dayMatch) {
+                    query += " AND DAY(x.created_on) = '" + parseInt(altbsurch) + "'";
+                    isDate = true;
+                }
+            }
+
+            if (!isDate) {
+                query += " AND (b.unit_name LIKE '%" + altbsurch + "%' " +
+                            "OR x.req_no LIKE '%" + altbsurch + "%' " +
+                            "OR y.fullname LIKE '%" + altbsurch + "%')";
+            }
+        }
+        var ascsortfield, descsortfield, sortby, field = '';
+        ascsortfield = $(".asc").attr('id');
+        descsortfield = $(".desc").attr('id');
+        if(ascsortfield){
+            sortby = " ASC";
+            field = ascsortfield;
+        }else if(descsortfield){
+            sortby =  " DESC";
+            field = descsortfield;
+        } else {
+            sortby = " ORDER BY x.created_on DESC";
+        }
+        if(field == 'req_no'){
+            query += " ORDER BY x.id";
+        }
+        if(field == 'bu_name'){
+            query += " ORDER BY b.unit_name";
+        }
+        if(field == 'crt_prsn'){
+            query += " ORDER BY y.fullname";
+        }
+        if(field == 'crt_on'){
+            query += " ORDER BY x.created_on";
+        }
+        if(field == 'status'){
+            query += " ORDER BY x.status";
+        }
+        query += sortby;
+        if (val == 1){
+            $.ajax({
+                url: "download_bu_crdlmt_excel.php",
+                method: "POST",
+                data: {
+                    query: query
+                },
+                success: function(data) {
+                    var blob = new Blob([data], {
+                        type: 'text/csv'
+                    });
+                    var link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download = 'BU Credit Limit All Request Excel.csv';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+            })
+            allActivity('Excel Data');
+        }else if(val == 3){
+            $.ajax({
+                url: "download_bu_crdlmt_excel_all.php",
+                method: "POST",
+                data: {
+                    query: query
+                },
+                success: function(data) {
+                    var blob = new Blob([data], {
+                        type: 'text/csv'
+                    });
+                    var link = document.createElement('a');
+                    link.href = window.URL.createObjectURL(blob);
+                    link.download = 'BU Credit Limit All Request All Excel.csv';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }
+            })
+            allActivity('All Excel Data');
+        }else if(val == 2){
+            value = 2;
+            window.location.href = 'download_bu_crdlmt_pdf.php?query=' + encodeURIComponent(query)  + '&value=' + encodeURIComponent(value);
+            allActivity('PDF Data');
+        }
+    }
+    function allActivity(action) {
+        $.ajax({
+            url: '<?php echo SITE_URL; ?>/basic/erp_reports/all_activity/all_activity_ajax.php',
+            method: 'POST',
+            data: {
+                module: module,
+                sub_module: sub_module,
+                sub_sub_module: sub_sub_module,
+                sub_sub_module2: sub_sub_module2,
+                sts_dtls: action,
+                module_dtls: module_dtls,
+                ip_address: ip_address,
+                sessionid: sessionid
+            },
+            success: function(response) {
+                console.log('All Activity:', response);
+            },
+            error: function(xhr, status, error) {
+                console.error('Error in All Activity AJAX request:', error);
+            }
+        });
+    }
+</script>

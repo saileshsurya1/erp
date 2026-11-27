@@ -1,0 +1,32 @@
+[01-Jul-2026 07:49:44 Europe/Berlin] manufacturing_debtor_details.php: File started executing
+[01-Jul-2026 07:49:44 Europe/Berlin] manufacturing_debtor_details.php: auth.php included
+[01-Jul-2026 07:49:44 Europe/Berlin] manufacturing_debtor_details.php: config.php included
+[01-Jul-2026 07:49:46 Europe/Berlin] Error [8]: Trying to get property 'in_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 357
+[01-Jul-2026 07:49:46 Europe/Berlin] Error [8]: Trying to get property 'in_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 357
+[01-Jul-2026 07:49:46 Europe/Berlin] Error [8]: Trying to get property 'in_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 358
+[01-Jul-2026 07:49:46 Europe/Berlin] Error [8]: Trying to get property 'in_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 358
+[01-Jul-2026 07:49:46 Europe/Berlin] Error [8]: Trying to get property 'in_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 359
+[01-Jul-2026 07:49:46 Europe/Berlin] Error [8]: Trying to get property 'in_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 362
+[01-Jul-2026 07:49:46 Europe/Berlin] Error [8]: Trying to get property 'out_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 363
+[01-Jul-2026 07:49:46 Europe/Berlin] Error [8]: Trying to get property 'out_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 363
+[01-Jul-2026 07:49:46 Europe/Berlin] Error [8]: Trying to get property 'out_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 364
+[01-Jul-2026 07:49:46 Europe/Berlin] Error [8]: Trying to get property 'out_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 364
+[01-Jul-2026 07:49:47 Europe/Berlin] manufacturing_debtor_details.php: new_header.php included
+[01-Jul-2026 07:49:47 Europe/Berlin] manufacturing_debtor_details.php: manufacturing_debtor_calculation_ajax.php included
+[01-Jul-2026 07:49:47 Europe/Berlin] manufacturing_debtor_details.php: All includes completed successfully
+[01-Jul-2026 07:50:11 Europe/Berlin] manufacturing_debtor_details.php: File started executing
+[01-Jul-2026 07:50:11 Europe/Berlin] manufacturing_debtor_details.php: auth.php included
+[01-Jul-2026 07:50:11 Europe/Berlin] manufacturing_debtor_details.php: config.php included
+[01-Jul-2026 07:50:13 Europe/Berlin] Error [8]: Trying to get property 'in_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 357
+[01-Jul-2026 07:50:13 Europe/Berlin] Error [8]: Trying to get property 'in_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 357
+[01-Jul-2026 07:50:13 Europe/Berlin] Error [8]: Trying to get property 'in_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 358
+[01-Jul-2026 07:50:13 Europe/Berlin] Error [8]: Trying to get property 'in_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 358
+[01-Jul-2026 07:50:13 Europe/Berlin] Error [8]: Trying to get property 'in_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 359
+[01-Jul-2026 07:50:13 Europe/Berlin] Error [8]: Trying to get property 'in_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 362
+[01-Jul-2026 07:50:13 Europe/Berlin] Error [8]: Trying to get property 'out_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 363
+[01-Jul-2026 07:50:13 Europe/Berlin] Error [8]: Trying to get property 'out_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 363
+[01-Jul-2026 07:50:13 Europe/Berlin] Error [8]: Trying to get property 'out_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 364
+[01-Jul-2026 07:50:13 Europe/Berlin] Error [8]: Trying to get property 'out_app_status' of non-object in D:\xampp\htdocs\erp\basic\new_header.php on line 364
+[01-Jul-2026 07:50:13 Europe/Berlin] manufacturing_debtor_details.php: new_header.php included
+[01-Jul-2026 07:50:13 Europe/Berlin] manufacturing_debtor_details.php: manufacturing_debtor_calculation_ajax.php included
+[01-Jul-2026 07:50:13 Europe/Berlin] manufacturing_debtor_details.php: All includes completed successfully

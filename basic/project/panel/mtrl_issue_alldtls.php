@@ -1,0 +1,466 @@
+<?php require_once('../../auth.php'); ?>
+
+ <!-- ../authadmin.php Set This Page For Only Admin Accessible --> 
+
+<?php require_once('../../config.php'); ?>
+
+
+
+<?php
+
+if(isset($_GET['rid'])) // Delete query
+
+{
+
+$id = $_GET['rid'];
+
+$del = "DELETE FROM `prj_mtrl_issue` WHERE `id`=".$id;
+
+$delsql = mysqli_query($con , $del);
+
+
+
+if($delsql) { $delmsg="Record Deleted Successfully."; }
+
+}
+
+?>
+
+
+
+
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+    <head>
+
+        <meta charset="utf-8">
+
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+       
+
+
+
+        <title>View Material All Issue  Details: Suryam Group</title>
+
+
+
+        <!-- Bootstrap Core CSS -->
+
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+
+
+
+        <!-- MetisMenu CSS -->
+
+        <link href="../../css/metisMenu.min.css" rel="stylesheet">
+
+
+
+        <!-- Timeline CSS -->
+
+        <link href="../../css/timeline.css" rel="stylesheet">
+
+
+
+        
+
+
+
+        <!-- Morris Charts CSS -->
+
+        <link href="../../css/morris.css" rel="stylesheet">
+
+
+
+        <!-- Custom Fonts -->
+
+        <link href="../../css/font-awesome.min.css" rel="stylesheet" type="text/css">
+
+
+
+        <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+
+        <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+
+        <!--[if lt IE 9]>
+
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+
+        <script src="https://oss.maxcdn.com/libs/respond.../js/1.4.2/respond.min.js"></script>
+
+        <![endif]-->
+
+    
+
+     <!-- jQuery -->
+
+        <script src="../../js/jquery.min.js"></script>
+
+        <!-- Bootstrap Core JavaScript -->
+
+        <script src="../../js/bootstrap.min.js"></script>
+
+    
+
+    <link rel="shortcut icon" href="images/favicon.png" />
+
+        <!--Clock-->
+
+        <script src="../../js/clock.js" type="text/javascript"></script>
+
+        <!--//Clock-->
+
+
+
+        <!-- Data tables-->
+
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.21/css/jquery.dataTables.min.css">
+
+<script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.21/js/jquery.dataTables.min.js"></script>
+
+<!-- // -->
+
+      <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/2.1.8/css/dataTables.dataTables.css">
+      <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/buttons/3.2.0/css/buttons.dataTables.css">
+
+
+
+<!-- Custom CSS -->
+
+        <link href="../../css/startmin.css" rel="stylesheet">
+
+        <script>
+
+          $(document).ready(function() { 
+
+            startclock ();
+
+          })
+
+        </script>
+
+
+
+<script src="https://cdn.datatables.net/2.1.8/js/dataTables.js"></script>
+  <script src="https://cdn.datatables.net/buttons/3.2.0/js/dataTables.buttons.js"></script>
+  <script src="https://cdn.datatables.net/buttons/3.2.0/js/buttons.dataTables.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+  <script src="https://cdn.datatables.net/buttons/3.2.0/js/buttons.print.min.js"></script>
+  <script src="https://cdn.datatables.net/buttons/3.2.0/js/buttons.html5.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+        <script>
+    $(document).ready(function() { 
+              
+      $('#proid').DataTable( {
+        dom: 'Bfrtip',
+        buttons: [
+          {
+            extend: 'collection',
+            text: 'Export',
+            buttons: [
+              'copy',
+              'excel',
+              'csv',
+              'pdf',
+              'print'
+            ]
+          }         
+        ]
+      });
+    })
+  </script>
+
+    </head>
+
+    <body>
+
+
+
+        <div id="wrapper">
+
+            <!-- Navigation -->
+
+            <nav class="navbar navbar-inverse navbar-fixed-top" role="navigation" style="background-color: #2e5f77;">
+
+               
+
+         <?php require_once('../../header.php'); // include Header Portion ?>
+
+               
+
+         <?php require_once('../../menu.php'); // include Menu Portion ?>
+
+              
+
+            </nav>
+
+
+
+            <div id="page-wrapper">
+
+        <div class="row">
+
+                    <div class="col-lg-12">
+
+                        <h4 class="page-header">MATERIAL ALL ISSUE DETAILS</h4>
+
+                    </div>
+
+                    <!-- /.col-lg-12 -->
+
+                </div>
+
+         
+
+                <!-- /.row -->
+
+                <div class="row">
+
+                <!-- Body Starts Here -->    
+
+      <?php if(isset($delmsg)) { echo "<i style=color:#D71313;>".$delmsg."</i>"; } ?>   
+
+          <div class="col-lg-12">
+
+                <div class="panel panel-default">
+
+                    <div class="panel-heading">
+
+                        <span>
+
+                            <!-- <button onclick="javascript:location.href='material_issue.php'" class="btn btn-success btn-xs" style="font-weight: bold;">MATERIAL ISSUE</button> -->
+
+                            <!-- <a href="dpr_check.php" class="btn btn-success btn-xs">ADD DAILY REPORT</a> --> 
+
+
+
+                            <!-- <a href="vw_material_issue.php" class="btn btn-info btn-xs"><b>Material Request Details</b></a> --> 
+                             <a href="matrl_alllissue.php" class="btn btn-info btn-xs"><b>Issue Pendings</b></a>  
+                            <a href="vw_material_issue_allcomplete.php" class="btn btn-primary btn-xs"><b>Issue Closed</b></a> 
+                            <a href="mtrl_issue_alldtls.php" class="btn btn-default btn-md active"><b>Material Issue Details</b></a>
+                            <a href="mtrl_accep_alldtls.php" class="btn btn-warning btn-xs"><b>Material Acceptance Details</b></a>
+
+                        </span>
+
+        
+
+                        <span style="float:right;">
+
+                        <!-- <form name='search' method='get'>
+
+                          <input type='text' name='search_by' placeholder='Search Name' autocomplete='off' style="width:95px;" required>
+
+                          <input type='submit' value='Search' class="btn btn-success btn-xs">
+
+                        </form> -->
+
+                        </span> 
+
+                    </div>
+
+                    <!-- /.panel-heading -->
+
+                    <div class="panel-body">
+
+                        <div class="table-responsive">
+
+                            <table class="table table-striped" id="proid">
+
+                                <thead> 
+
+                                  <tr> 
+
+                                       <th>Sl. No</th>
+
+                                        <th>MIN No</th>
+
+                                        <th>Date</th>
+
+                                        <th>Project Name</th>
+
+                                        <th>Sub Project</th>
+
+                                        <th>Vendor</th>
+
+                                        <th>Godown</th>
+
+                                        <th>Status</th>
+
+                                        <th>Operations</th>  
+
+                                  </tr> 
+
+                                </thead> 
+
+                                <tbody>
+
+
+
+
+
+<?php
+
+
+
+        $test = "SELECT x.`id`, x.`min_no`,x.`created_on`, y.`pname`,z.`spname`, e.`vendor_name`, f.`inventory_name` ,x.`first_stage_aprrove` FROM `prj_mtrl_issue` x, `prj_project` y, `prj_subproject` z, `prj_vendor` e, `prj_inventory` f WHERE x.`prj_id` = y.`id` AND x.`sp_id` = z.`id` AND x.`vndr_nm` = e.`id` AND x.`godown` = f.`id` ORDER BY x.`created_on` DESC";
+
+        $result = mysqli_query($con,$test);
+
+    
+
+          
+
+   
+
+    $i=1; 
+
+    while($fetchp=mysqli_fetch_object($result))
+
+    {
+
+?>
+
+  <tr> 
+
+    <td><?php echo $i; ?></td> 
+
+    <td><?php echo $fetchp->min_no; ?></td>
+
+    <td><?php echo $fetchp->created_on; ?></td>
+
+    <td><?php echo $fetchp->pname; ?></td>
+
+    <td><?php echo $fetchp->spname; ?></td>
+
+    <td><?php echo $fetchp->vendor_name; ?></td>
+
+    <td><?php echo $fetchp->inventory_name; ?></td>
+
+     <td><?php 
+
+       if($fetchp->first_stage_aprrove == '1'){
+
+                  echo "<b style='color:green;'>Approved</b>";
+
+                }
+
+                  if($fetchp->first_stage_aprrove == '2'){
+
+                  echo "<b style='color:orange;'>Recheck</b>";
+
+                }
+
+                if($fetchp->first_stage_aprrove == '0'){
+
+                  echo "<b style='color:orange;'>Pending</b>";
+
+                }
+
+                 
+
+                if($fetchp->first_stage_aprrove == '3'){
+
+                  echo "<b style='color:red;'>Rejected </b>";
+
+                } 
+
+     ?></td>
+
+    
+
+    <td nowrap>
+
+        <a href="vw_mtrl_issue.php?id=<?php echo $fetchp->id; ?>" style="text-decoration:none;" class="btn btn-primary btn-xs">
+
+            <b>View</b>
+
+        </a>
+
+      <!-- <a href="edit_receipt.php?id=<?php //echo $fetchp->id; ?>" style="text-decoration:none;" class="btn btn-warning btn-xs"><b>Edit</b></a> -->
+
+      <!-- <a href="vw_material_issue.php?rid=<?php echo $i; ?>" style="text-decoration:none;" class="btn btn-danger btn-xs" onClick="return confirm('Are you sure to Delete?');"><b>Delete</b></a> -->
+
+    </td>
+
+  </tr> 
+
+<?php $i++; } ?>
+
+<?php // Error Message For Record Not Found.
+
+  if(isset($Error_message))
+
+    {
+
+  echo "<tr align='center'><td colspan='11'> $Error_message </td></tr>";
+
+    }
+
+?>
+
+                                        </tbody>
+
+                                    </table>
+
+
+
+                                </div>
+
+                                <!-- /.table-responsive -->
+
+                            </div>
+
+                            <!-- /.panel-body -->
+
+                        </div>
+
+                        <!-- /.panel -->
+
+                    </div>              
+
+         <!-- //Body Ends Here -->      
+
+                </div>
+
+                <!-- /.row -->
+
+            </div>
+
+            <!-- /#page-wrapper -->
+
+        <center> <?php require_once('../../footer.php'); ?> </center>
+
+        </div>
+
+        <!-- /#wrapper -->
+
+
+
+       
+
+
+
+        <!-- Metis Menu Plugin JavaScript -->
+
+        <script src="../../js/metisMenu.min.js"></script>
+
+
+
+        <!-- Custom Theme JavaScript -->
+
+        <script src="../../js/startmin.js"></script>
+
+
+
+    </body>
+
+</html>
+

@@ -1,0 +1,225 @@
+<?php
+error_reporting(0);
+ require_once('../auth.php'); ?>
+<?php require_once('../config.php'); ?>
+<?php
+if (isset($_POST['smtprint_treport']))
+{
+        $cond='';
+	    $from_date=$_GET['from_date'];
+        $to_date=$_GET['to_date'];
+       
+        $sid=$_GET['product_category'];
+         $search='&product_category='.$sid;
+     
+      
+      if($from_date!='' and $to_date!=''){
+        $cond.="AND y.valid_upto between '$from_date' and '$to_date'";
+        $search.='&from_date='.$from_date.'&to_date='.$to_date;
+      }
+      if(isset($_GET['p_name'])) {
+         $p_name=$_GET['p_name'];
+      if($p_name!=''){
+        $cond.="AND x.model_name like '%$p_name%'";
+        $search.='&p_name='.$p_name;
+      }
+      }
+?>
+<!DOCTYPE html>
+
+<html lang="en">
+
+    <head>
+
+        <meta charset="utf-8">
+
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+
+       
+
+        <title>Expiry pricelist MIS : Suryam Group</title>
+
+
+
+        <!-- Bootstrap Core CSS -->
+
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+
+
+
+        <!-- MetisMenu CSS -->
+
+        <link href="../../css/metisMenu.min.css" rel="stylesheet">
+
+
+
+        <!-- Timeline CSS -->
+
+        <link href="../../css/timeline.css" rel="stylesheet">
+
+
+
+        <!-- Custom CSS -->
+
+        <link href="../../css/startmin.css" rel="stylesheet">
+
+
+
+        <!-- Morris Charts CSS -->
+
+        <link href="../../css/morris.css" rel="stylesheet">
+
+
+
+        <!-- Custom Fonts -->
+
+        <link href="../../css/font-awesome.min.css" rel="stylesheet" type="text/css">
+
+
+
+        <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+
+        <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+
+        <!--[if lt IE 9]>
+
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+
+        <script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script>
+
+        <![endif]-->
+
+        
+
+         <!-- jQuery -->
+
+        <script src="../../js/jquery.min.js"></script>
+
+        <!-- Bootstrap Core JavaScript -->
+
+        <script src="../../js/bootstrap.min.js"></script>
+
+        
+
+        <link rel="shortcut icon" href="images/favicon.png" />
+
+
+
+        <style>
+
+            label{
+
+                text-align: center;
+
+            }
+
+            .glyphicon{
+
+                line-height: 0 !important;
+
+            }
+
+        </style>
+
+        
+
+<!-- DATETIMEPICKER CDNs -->
+
+    <script src="https://cdn.jsdelivr.net/momentjs/2.14.1/moment.min.js"></script>
+
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/js/bootstrap-datetimepicker.min.js"></script>
+
+     
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datetimepicker/4.17.37/css/bootstrap-datetimepicker.min.css">
+
+<!-- DATETIMEPICKER CDNs -->
+
+        
+
+<!--Clock-->
+
+<script src="../../js/clock.js" type="text/javascript"></script>
+
+<!--//Clock-->
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.24.0/moment.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment-duration-format/2.3.2/moment-duration-format.js"></script>
+</head>
+<body onload="window.print();">
+    <div class="panel-body">
+
+         <div class="table-responsive">
+
+            <table class="table table-striped">
+
+                <thead> 
+
+                    <tr> 
+                        <th>#</th>
+                        <th>Approved Date</th>
+                        <th>Material</th>
+                        <th>Specification</th>
+                        <th>Uom</th>
+                         <th>Valid Upto</th>
+                        <th>Min rate</th>
+                        <th>Max rate</th>
+                        <th>LP Min</th>
+                        <th>LP Max</th>
+                       
+                      </tr> 
+
+                </thead>
+
+                <tbody>
+
+<?php
+ 
+   $i=1;
+
+           $sql="SELECT x.model_name,x.id as pid,y.*,z.attachment,z.approved_date FROM `crmwtp_product_details` x,crmwtp_price_list_details y,crmwtp_price_list z WHERE z.`category_id` = '$sid' and x.id=y.material_id and y.price_request_id=z.id and z.request_status='3' and z.status='1' $cond order by y.id desc "; 
+            $result=mysqli_query($con,$sql);
+            $i=1;
+             while($fetch=mysqli_fetch_object($result))
+                          {
+                          
+?>
+                <tr> 
+                      <td><?php echo $i; ?>
+                      <input type="hidden" name="product_id[]" value="<?php echo $fetch->id; ?>" class="form-control">
+                        
+                      </td>
+                       <td><?php echo $fetch->approved_date; ?></td> 
+                      <td><?php echo $fetch->model_name; ?></td>
+                      <td><?php echo $fetch->specification; ?>
+                        
+                      </td>
+                      <td><?php echo $fetch->uom; ?></td> 
+                      <td><?php echo $fetch->valid_upto; ?></td> 
+                      <td><?php echo $fetch->min_rate; ?></td> 
+                      <td><?php echo $fetch->max_rate; ?></td> 
+                      <td><?php echo @$fetch->lp_min; ?></td> 
+                      <td><?php echo @$fetch->lp_max; ?></td> 
+                  </tr> 
+            <?php
+             $i++; } ?>
+            </tbody>
+           
+
+         </table>
+     </div>
+ </div>
+ </body>
+
+</html>
+<?php
+
+}
+?>

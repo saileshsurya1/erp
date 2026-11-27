@@ -1,0 +1,90 @@
+/* ================= FNF CONTAINER ================= */
+.fnf-container {
+    border: 2px solid #28a745;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+    background-color: #f9f9f9;
+}
+
+/* ================= HEADER ================= */
+.fnf-header {
+    font-weight: bold;
+    color: #155724;
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+}
+
+/* ================= SECTION TITLE ================= */
+.fnf-section-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #155724;
+    margin-bottom: 15px;
+    border-left: 4px solid #28a745;
+    padding-left: 10px;
+}
+
+/* ================= LABELS ================= */
+.fnf-container label {
+    font-weight: 600;
+    color: #555;
+}
+
+/* ================= READONLY INPUT ================= */
+.fnf-container .form-control[readonly] {
+    background-color: #eee;
+    cursor: not-allowed;
+}
+
+/* ================= FINAL AMOUNT ================= */
+.final_amount {
+    color: #006400;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+.final_amount_cell {
+    text-align: center;
+}
+
+/* ================= TABLE STYLING ================= */
+.settlement-table th {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.settlement-table td {
+    vertical-align: middle;
+}
+
+.table-heading {
+    font-weight: bold;
+}
+/* =================cr form style ================= */
+
+ .patty-cash-container {
+        border: 2px solid #28a745;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+        background-color: #f9f9f9;
+    }
+    .patty-header {
+        font-weight: bold;
+        color: #155724;
+        text-transform: uppercase;
+        text-align: center;
+        margin-bottom: 25px;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 10px;
+    }
+    .patty-cash-container label {
+        color: #555;
+        font-weight: 600;
+    }
+    /* Style for required asterisks */
+    .text-danger { color: red; }

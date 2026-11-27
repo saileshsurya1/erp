@@ -1,0 +1,635 @@
+<?php
+require_once('../../auth.php');
+require_once('../../config.php');
+require_once('../../new_header.php');
+include_once('../../approvalmatrixfunction.php');
+?>
+
+<script src="//cdn.rawgit.com/rainabba/jquery-table2excel/1.1.0/dist/jquery.table2excel.min.js"></script>
+<style type="text/css">
+    .toggles {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        background: #efefef;
+        min-width: 200px;
+        padding: 10px 20px;
+        border-radius: 10px;
+        right: 0;
+        box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.1);
+    }
+
+    .table_column_filter {
+        right: 0;
+        padding: 0;
+        box-shadow: unset;
+        border: unset;
+        top: 60px;
+        position: absolute;
+        z-index: 9999;
+        display: none;
+    }
+
+    .table_column_filter.open {
+        display: block;
+    }
+
+    #listing_tableID th.actv,
+    #listing_tableID td.actv {
+        display: table-cell;
+    }
+
+    /**.table_column_filter */
+    .table_column_filter .toggles input {
+        margin: 0;
+        margin-right: 10px;
+    }
+
+    .table_column_filter .toggles span {
+        font-size: 12px;
+    }
+
+    /*Deenabandhu*/
+    .dropdown-filter-dropdown {
+        position: relative;
+        display: inline-block;
+    }
+
+    .dropdown-filter-icon:hover {
+        cursor: pointer;
+    }
+
+    .checkbox-container {
+        max-height: 400px;
+        overflow-y: scroll;
+    }
+
+    .dropdown-filter-content {
+        display: none;
+        position: absolute;
+        background-color: #f9f9f9;
+        min-width: 160px;
+        box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+        z-index: 1;
+        padding-bottom: 5px;
+        padding-top: 5px;
+        padding-right: 5px;
+        padding-left: 5px;
+        top: 26px;
+    }
+
+    .dropdown-filter-content div {
+        margin-top: 5px;
+        margin-left: 5px;
+        margin-right: 5px;
+        margin-bottom: 5px;
+    }
+
+    .dropdown-filter-content div.dropdown-filter-search {
+        margin-bottom: 10px;
+        margin-top: 10px;
+    }
+
+    .dropdown-filter-content div.dropdown-filter-sort {
+        padding-top: 5px;
+        padding-bottom: 5px;
+    }
+
+    .dropdown-filter-content div.dropdown-filter-sort:hover {
+        background-color: #e1e5e7;
+        cursor: pointer;
+    }
+
+    .dropdown-filter-content div.dropdown-filter-sort span {
+        margin-right: 5px;
+        margin-left: 5px;
+        margin-top: 5px;
+        margin-bottom: 5px;
+        color: #000000;
+    }
+
+    .pagination>li {
+        float: left;
+        list-style-type: none;
+        cursor: pointer;
+    }
+
+    @media (min-width: 320px) and (max-width: 480px) {
+        #listing_tableID thead {
+            position: sticky;
+            top: 0px;
+            z-index: 999;
+            background: #f9f9f9;
+        }
+
+        .top-sec {
+            margin-top: 30%;
+        }
+    }
+
+    .side {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    th#act {
+        width: 7%;
+    }
+</style>
+<title>Buffer Days Details: Suryam Group</title>
+<div id="page-wrapper">
+    <section class="top-sec" id="pageContent">
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                <h4 class="alert-success p-3 fw-bolder text-center position-relative">Manage Buffer Days</h4>
+            </div>
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                <div class="panel tabbed-panel panel-info">
+                    <div class="panel-heading clearfix p-0">
+                        <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 px-2">
+
+                            <a href="manage_restriction_buffer_days.php" class="btn btn-primary btn-xs fw-bolder">Add Buffer Days</a>
+
+                        </div>
+                        <div class=" col-lg-4 col-md-4 col-sm-12 col-xs-12 ">
+                            <div class="list_icon text-right mr-1">
+                                <a class="btn btn-social-icon" data-toggle="tooltip" data-placement="top" title="Download PDF" onclick="downloadpdf()"><i class="fa-solid fa-file-pdf" style="color: #c12f2f;"></i></a>
+                                <a class="btn btn-social-icon" data-toggle="tooltip" data-placement="top" title="Download Excel with all field" onclick="downloadexcel_all_selected()"><i class="fa-sharp fa-solid fa-file-excel fa-lg" style="color: #28c76f;"></i></a>
+                                <a class="btn btn-social-icon" data-toggle="tooltip" data-placement="top" title="Download Excel" onclick="downloadexcel_selected()"><i class="fa-sharp fa-solid fa-file-excel fa-lg" style="color: #28c76f;"></i></a>
+
+                            </div>
+                        </div>
+                    </div>
+                    <!--...... table.... -->
+                    <div class="panel-body p-0">
+                        <div class="tab-content">
+                            <div class="panel-heading">
+                                <div class="row">
+                                    <form class="" name="search" method="get" action="">
+                                        <div class="form-row">
+
+                                            <!-------- UNIQUE ID ----------->
+                                            <div class="col-lg-2 col-md-4 col-sm-6 col-xs-12">
+                                                <div class="form-group mb-1">
+                                                    <select name="uniq" id="uniq" class="form-control select2" onchange="load_data('',0)">
+                                                        <option value="">--Unique Id--</option>
+                                                        <?php
+                                                        $result = mysqli_query($con, "SELECT unique_id FROM master_testrestriction_buffer_date ORDER BY id DESC");
+
+                                                        while ($fetch = mysqli_fetch_object($result)) {
+                                                            echo '<option value="' . $fetch->unique_id . '">' . $fetch->unique_id . '</option>';
+                                                        }
+                                                        ?>
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <!-------  created_by -------->
+                                            <div class="col-lg-2 col-md-4 col-sm-6 col-xs-12">
+                                                <div class="form-group mb-1">
+                                                    <select name="created_by" id="created_by" class="form-control select2" onchange="load_data()">
+                                                        <option value=''>--Created By--</option>
+                                                        <?php
+                                                        $sql1 = "SELECT * FROM `mstr_emp` x WHERE x.`status`='1' ORDER BY x.`fullname` ASC";
+                                                        $res1 = mysqli_query($con, $sql1);
+
+                                                        while ($row1 = mysqli_fetch_object($res1)) {
+
+                                                            $fetch = $row1->id;
+                                                            $name = getAllemployeedetails($con, $fetch);
+
+                                                            echo "<option value='" . $row1->id . "'>" . $name . "</option>";
+                                                        }
+                                                        ?>
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <!-- Created On -->
+                                            <div class="col-lg-2 col-md-4 col-sm-6 col-xs-12">
+                                                <div class="form-group mb-1">
+                                                    <input type="text" name="create_on" id="create_on" placeholder="Created On" class="form-control" onkeyup="load_data('',0)">
+                                                </div>
+                                            </div>
+
+                                            <div class="col-lg-2 col-md-4 col-sm-3 col-xs-12">
+                                                <div class="input-group mb-1 custom-search-form">
+                                                    <input type="text" id="search_input_all" placeholder="Search.." class="form-control" onkeyup="load_data('', 0);" autocomplete="off">
+                                                    <span class="input-group-btn">
+                                                        <button class="btn btn-primary" type="button">
+                                                            <i class="fa fa-search"></i>
+                                                        </button>
+                                                    </span>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-lg-1 col-md-4 col-sm-3 col-xs-12">
+                                                <div class="num_rows mb-1">
+                                                    <!--Show Numbers Of Rows -->
+                                                    <select class="form-control " name="state" id="maxRows" onChange="load_data()">
+                                                        <option value="10">10</option>
+                                                        <option value="25">25</option>
+                                                        <option value="50">50</option>
+                                                        <option value="100">100</option>
+                                                        <option value="200">200</option>
+                                                        <option value="5000">Show ALL Rows</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <div class="col-lg-1 col-md-4 col-sm-3 col-xs-12">
+                                                <div class="pull-right">
+                                                    <a class="btn btn-bitbucket mr-2 pull-left" onClick="window.location.reload();"><i class="fa-duotone fa-arrows-rotate"></i></a>
+                                                    <span class="pull-left table_filtericon" style="width: fit-content; margin-left: auto; display: block;" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                        <i class="fa fa-filter btn btn-success form-control" aria-hidden="true"></i>
+                                                    </span>
+                                                    <div class="table_column_filter">
+                                                        <div class="toggles">
+                                                            <label>
+                                                                <input type="checkbox" value="all">
+                                                                <span>All</span>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="panel-body p-0" id="resultDetails">
+                                <div class="tab-content">
+                                    <div class="tab-pane fade active in" id="tab-info-1">
+                                        <div class="table-responsive">
+                                            <table class="table table-striped table-bordered table-hover w-100" id="listing_tableID">
+                                                <thead class="bg-dark">
+                                                    <tr>
+                                                        <th id="id" class="text-center sorting">SL.NO</th>
+                                                        <th id="uni_id" class="text-center sorting">UNIQUE ID</th>
+                                                        <th id="createby" class="text-center sorting">CREATED BY</th>
+                                                        <th id="createdon" class="text-center sorting">CREATED DATE</th>
+                                                        <th id="operation" class="text-center sorting">OPERATION</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="all_data">
+                                                    <?php
+                                                    $res = "SELECT x.*, mp.fullname FROM master_testrestriction_buffer_date x LEFT JOIN mstr_emp mp ON x.created_by = mp.id WHERE x.status = '1'";
+                                                    ?>
+                                                </tbody>
+                                            </table>
+                                            <div id="rows_count"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<!-- /#page-wrapper -->
+<?php require_once('../../new_footer.php'); ?>
+
+<script>
+    //tooltip mouseover PDF / xsl
+    $(function() {
+        $('[data-toggle="tooltip"]').tooltip()
+    });
+    // Table column filter dynamic 
+    $(document).ready(function() {
+        //GET ALL COLUMN NAMES
+        let th = $('#listing_tableID th').map(function() {
+            return $(this).text();
+        }).get();
+        // APPEND COLUMN NAMES TO FILTER
+        $('.table_column_filter .toggles').append(
+            $.map(th, function(ele) {
+                return `<label>
+                            <input type="checkbox" value="${ele}">
+                            <span>${ele}</span>
+                        </label>`;
+            }).join('')
+        );
+        // CHECK ALL CHECKBOXES WHEN PAGE LOAD
+        $('.table_column_filter .toggles :checkbox').prop('checked', true);
+
+        let $form = $('.table_column_filter .toggles :checkbox');
+
+        function toggleColumn(event) {
+            let value = event.target.value;
+            let status = event.target.checked;
+            // SHOW OR HIDE COLUMN ACCORDING TO CHECKBOX CHECKED OR NOT
+            if (value == 'all') {
+                if (status) {
+                    $('#listing_tableID td, #listing_tableID th').show();
+                    $('.table_column_filter .toggles :checkbox').prop('checked', true);
+                } else {
+                    $('#listing_tableID td, #listing_tableID th').hide();
+                    $('.table_column_filter .toggles :checkbox').prop('checked', false);
+                }
+                $('#listing_tableID td, #listing_tableID th').toggle(status);
+            } else {
+                $('#listing_tableID td:nth-child(' + (th.indexOf(value) + 1) + '), #listing_tableID th:nth-child(' + (th.indexOf(value) + 1) + ')').toggle();
+            }
+        }
+        $form.on('change', toggleColumn);
+    });
+
+    $(".table_filtericon").click("on", function() {
+        $(".table_column_filter").toggleClass("open");
+    });
+
+    function convertDateFormat(inputDate) {
+        return inputDate ? moment(inputDate, 'DD-MM-YYYY HH:mm:ss').format('YYYY-MM-DD HH:mm:ss') : '';
+    }
+</script>
+
+<script>
+    function load_data(current, start) {
+        $('#listing_tableID td, #listing_tableID th').show();
+        $('.table_column_filter .toggles :checkbox').prop('checked', true);
+
+        var query = "<?php echo $res; ?>";
+        if (start != "") {
+            var start = "<?php echo $_SESSION['pgNum']; ?>";
+        }
+        var unique = $('#uniq').val();
+        var created_by = $('#created_by').val();
+        var create_on = convertDateFormat($("#create_on").val());
+        var search_input_all = $('#search_input_all').val().trim();
+
+        if (unique) {
+            query += " AND x.unique_id = '" + unique + "' ";
+        }
+        if (created_by) {
+            query += " AND x.created_by = '" + created_by + "' ";
+        }
+        if (create_on) {
+            query += " AND x.created_on = '" + create_on + "' ";
+        }
+
+        if (search_input_all !== '') {
+            var is_date = false;
+            var dateFormats = ['DD/MM/YYYY', 'DD-MM-YYYY', 'YYYY/MM/DD', 'YYYY-MM-DD', 'DD-MM-YYYY HH:mm:ss'];
+
+            for (var i = 0; i < dateFormats.length; i++) {
+                var format = dateFormats[i];
+                var date = moment(search_input_all, format, true);
+
+                if (date.isValid()) {
+                    if (format === 'DD-MM-YYYY HH:mm:ss') {
+                        // Full datetime match
+                        var formattedDateTime = date.format('YYYY-MM-DD HH:mm:ss');
+                        query += " AND (x.created_on = '" + formattedDateTime + "')";
+                    } else {
+                        // Only date match
+                        var formattedDate = date.format('YYYY-MM-DD');
+                        query += " AND (DATE(x.created_on) = '" + formattedDate + "')";
+                    }
+                    is_date = true;
+                    break;
+                }
+            }
+
+            if (!is_date) {
+                query += " AND (x.unique_id LIKE '%" + search_input_all + "%' || mp.fullname LIKE '%" + search_input_all + "%' || x.created_on LIKE '%" + search_input_all + "%')";
+            }
+        }
+
+        var limit = $('#maxRows').val();
+        var pgNo = current;
+
+        var ascsortfield, descsortfield, sortby, field = '';
+        ascsortfield = $(".asc").attr('id');
+        descsortfield = $(".desc").attr('id');
+
+        if (ascsortfield) {
+            sortby = " ASC";
+            field = ascsortfield;
+        } else if (descsortfield) {
+            sortby = " DESC";
+            field = descsortfield;
+        } else {
+            sortby = " ORDER BY x.`id` DESC";
+        }
+        if (field == 'uni_id') {
+            query += " ORDER BY x.`unique_id`";
+        }
+        if (field == 'createby') {
+            query += " ORDER BY x.`created_by`";
+        }
+        if (field == 'createdon') {
+            query += " ORDER BY x.`created_on`";
+        }
+        if (field == 'operation' || field == 'id') {
+            query += " ORDER BY x.`id`";
+        }
+
+        query += sortby;
+        console.log(query);
+        $.ajax({
+            url: "buffer_day_pagination.php",
+            method: "POST",
+            data: {
+                query: query,
+                page: pgNo,
+                limit: limit,
+                pageName: 'list_data',
+                start: start
+            },
+            beforeSend: function() {
+                $('tbody').html('<div id="preloader-background"><div id="circle-loader" style="position: fixed; left:0; right:0; margin:0 auto;"></div><svg id="centre-logo" width="0.833in" height="0.931in"><image  x="0px" y="0px" width="70px" height="70px"  xlink:href="<?php echo SITE_URL; ?>/basic/settings/images/logo2.png" /></svg></div>');
+            },
+            success: function(data) {
+                // console.log(data);
+                // return false;
+                var obj = jQuery.parseJSON(data);
+                $('#all_data').html(obj['tbl']);
+                $('#modal').html(obj['tbl1']);
+                $('#rows_count').html(obj['pgHtml']);
+                // Convert count to number
+            }
+        })
+    }
+
+    function navPage(current) {
+        $('li.page-item').removeClass('active');
+        $("li.page-item").find("[data-page_number='" + current + "']").parent().addClass('active');
+        load_data(current);
+    }
+
+    $(document).ready(function() {
+        load_data(1, '', true); // allow auto reload ONLY on first page load
+        $('#listing_tableID th').addClass('sorting');
+    });
+
+    $('#listing_tableID th').on("click", function() {
+        if ($(this).hasClass("desc")) {
+            $('#listing_tableID th').removeClass('desc');
+            $('#listing_tableID th').removeClass('asc');
+            $(this).addClass('asc');
+
+        } else {
+            $('#listing_tableID th').removeClass('desc');
+            $('#listing_tableID th').removeClass('asc');
+            $(this).addClass('desc');
+        }
+        load_data();
+    });
+</script>
+
+<!-- ADD ACTIVITY FUNCTION -->
+<script>
+    var module = "Master Data";
+    var sub_module = "General";
+    var sub_sub_module = "Buffer Days";
+    var sub_sub_module2 = "Restriction Test Buffer Days";
+    var sts_dtls = "Download Excel/PDF";
+    var module_dtls = "master_fin/buffer_days/restriction_buffer_days_list.php";
+    var sessionid = "<?php echo $_SESSION['ERP_SESS_ID']; ?>";
+    var ip_address = "<?php echo $_SERVER['REMOTE_ADDR']; ?>";
+
+    function downloadexcel_selected() {
+        var form = document.createElement("form");
+        form.method = "POST";
+        form.action = "<?php echo SITE_URL; ?>/basic/master_fin/buffer_days/download_bufferdays_list_view_excel.php";
+        form.target = "_blank";
+
+        var query = "<?php echo isset($res) ? addslashes($res) : ''; ?>";
+
+        var fields = {
+            start: "<?php echo isset($_SESSION['pgNum']) ? $_SESSION['pgNum'] : ''; ?>",
+            create_on: convertDateFormat($("#create_on").val() || ""),
+            unique: $('#uniq').val() || "",
+            created_by: $('#created_by').val() || "",
+            limit: $('#maxRows').val() || "",
+            search_input_all: $('#search_input_all').val().trim() || "",
+            query: query,
+            mode: "exceldata"
+        };
+
+        for (var key in fields) {
+            if (fields.hasOwnProperty(key)) {
+                var input = document.createElement("input");
+                input.type = "hidden";
+                input.name = key;
+                input.value = fields[key];
+                form.appendChild(input);
+            }
+        }
+
+        document.body.appendChild(form);
+        form.submit();
+        document.body.removeChild(form);
+        allActivity('Excel Data');
+    }
+
+    function downloadexcel_all_selected() {
+        // Create form dynamically
+        var form = document.createElement("form");
+        form.method = "POST";
+        form.action = "<?php echo SITE_URL; ?>/basic/master_fin/buffer_days/download_bufferdays_list_excelall.php";
+        form.target = "_blank"; // open in new tab
+
+        var query = "<?php echo isset($res) ? addslashes($res) : ''; ?>";
+
+        var fields = {
+            start: "<?php echo isset($_SESSION['pgNum']) ? $_SESSION['pgNum'] : ''; ?>",
+            fromDate: convertDateFormat($("#from_date").val() || ""),
+            toDate: convertDateFormat($("#to_date").val() || ""),
+            unique: $('#uniq').val() || "",
+            module: $('#module').val() || "",
+            rest_titl: $('#rest_titl').val() || "",
+            organisation: $('#organisation').val() || "",
+            project: $('#project').val() || "",
+            subproject: $('#subproject').val() || "",
+            created_by: $('#created_by').val() || "",
+            status: $('#status').val() || "",
+            // lo_type: $('#lo_type').val() || "",
+            limit: $('#maxRows').val() || "",
+            // pgNo: current || "",
+            tab_ID: $('#lo_type').val() || "",
+            search_input_all: $('#search_input_all').val().trim() || "",
+            query: query
+        };
+
+        // Append fields as hidden inputs
+        for (var key in fields) {
+            if (fields.hasOwnProperty(key)) {
+                var input = document.createElement("input");
+                input.type = "hidden";
+                input.name = key;
+                input.value = fields[key];
+                form.appendChild(input);
+            }
+        }
+
+        document.body.appendChild(form);
+        form.submit();
+        document.body.removeChild(form);
+        allActivity('Excel Data');
+    }
+
+    function downloadpdf() {
+        // Create form dynamically
+        var form = document.createElement("form");
+        form.method = "POST";
+        form.action = "<?php echo SITE_URL; ?>/basic/master_fin/buffer_days/download_bufferdays_list_view_pdf.php";
+        form.target = "_blank"; // open in new tab
+
+        var query = "<?php echo isset($res) ? addslashes($res) : ''; ?>";
+
+        var fields = {
+            start: "<?php echo isset($_SESSION['pgNum']) ? $_SESSION['pgNum'] : ''; ?>",
+            create_on: convertDateFormat($("#create_on").val() || ""),
+            unique: $('#uniq').val() || "",
+            created_by: $('#created_by').val() || "",
+            limit: $('#maxRows').val() || "",
+            search_input_all: $('#search_input_all').val().trim() || "",
+            query: query,
+            mode: "listdata"
+        };
+
+
+        for (var key in fields) {
+            if (fields.hasOwnProperty(key)) {
+                var input = document.createElement("input");
+                input.type = "hidden";
+                input.name = key;
+                input.value = fields[key];
+                form.appendChild(input);
+            }
+        }
+
+        document.body.appendChild(form);
+        form.submit();
+        document.body.removeChild(form);
+        allActivity('PDF Data');
+    }
+
+    // AJAX function to all activity
+    function allActivity(action) {
+        $.ajax({
+            url: '<?php echo SITE_URL; ?>/basic/erp_reports/all_activity/all_activity_ajax.php',
+            method: 'POST',
+            data: {
+                module: module,
+                sub_module: sub_module,
+                sub_sub_module: sub_sub_module,
+                sub_sub_module2: sub_sub_module2,
+                sts_dtls: action,
+                module_dtls: module_dtls,
+                ip_address: ip_address,
+                sessionid: sessionid
+            },
+            success: function(response) {
+                console.log('All Activity:', response);
+            },
+            error: function(xhr, status, error) {
+                console.error('Error in All Activity AJAX request:', error);
+            }
+        });
+    }
+</script>

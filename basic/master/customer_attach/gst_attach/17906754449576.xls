@@ -1,0 +1,102 @@
+<!--Basic Details-->
+<table border="1">
+    <thead class="bg-dark">
+        <tr>
+            <th colspan='6' class="text-center">DISCOUNT DETAILS</th>
+        </tr>
+        <tr>
+            <th colspan='6' class="text-center">Basic</th>
+        </tr>
+        <tr>
+            <th>Request No.</th>
+            <th>Organisation</th>
+            <th>Financer</th>
+            <th>Created By</th>
+            <th>Created On</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>DISCREQ00348</td>
+            <td>Suryam International Private Limited</td>
+            <td>RXIL</td>
+            <td>Sushanta ku Mohapatra</td>
+            <td>28-09-2026 14:54:57</td>
+            <td>
+                <b><span style="color: #ff9600;">Raised</span></b>            </td>
+        </tr>
+    </tbody>
+</table>
+
+<table border="1" class="table table-striped table-bordered table-hover">
+    <thead class="bg-dark">
+        <tr>
+            <th colspan="5">Project Wise Amount Details (As per the Creation Time)</th>
+        </tr>
+        <tr>
+            <th>Project Value</th>
+            <th>Project Credit Limit Amount</th>
+            <th>Project Debit/Credit Amount</th>
+            <th>Project Total In-process Amount</th>
+            <th>Project Balance</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>0.00</td>
+            <td>0.00</td>
+            <td>0.00</td>
+            <td>0.00</td>
+            <td>56,565.00</td>
+        </tr>
+    </tbody>
+</table>
+
+<!--Limit Details-->
+<table border="1" class="table table-striped table-bordered table-hover">
+    <thead class="bg-dark">
+        <tr>
+            <th colspan='6'>Limit Details</th>
+        </tr>
+        <tr>
+            <th style="width: 53px;">Limit</th>
+            <th>Limit Used</th>
+            <th>Limit In Process</th>
+            <th>Limit Available</th>
+            <th>Request Amount</th>
+            <th>Credit Days</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>300,000</td>
+            <td>502</td>
+            <td>497</td>
+            <td>299,001</td>
+            <td>30.00</td>
+            <td>46</td>
+        </tr>
+    </tbody>
+</table>
+
+<!--Invoice Details-->
+<table border="1">
+    <thead class="bg-dark">
+        <tr>
+            <th colspan='6'>Invoice Details</th>
+        </tr>
+        <tr>
+            <th>Sl No</th>
+            <th>Invoice Type</th>
+            <th>Invoice Name</th>
+            <th>Invoice No</th>
+            <th>Amount</th>
+            <th>Inprocess Amount</th>
+            <th>Paid Amount</th>
+            <th>Available Amount</th>
+            <th>Request Invoice Amount</th>
+        </tr>
+    </thead>
+    <tbody>
+        ddfdf

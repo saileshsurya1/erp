@@ -1,0 +1,104 @@
+
+   .active{
+      background: white;
+   }
+   .toggles {
+   display: flex;
+   flex-direction: column;
+   position: absolute;
+   background: #efefef;
+   min-width: 200px;
+   padding: 10px 20px;
+   border-radius: 10px;
+   right: 0;
+   box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.1);
+   }
+   .table_column_filter{
+   right: 0;
+   padding: 0;
+   box-shadow: unset;
+   border: unset;
+   top: 60px;
+   position: absolute;
+   z-index: 9999;
+   display: none;
+   }
+   .table_column_filter.open{
+   display:block;
+   }
+   #listing_tableID th.actv,
+   #listing_tableID td.actv {
+   display: table-cell;
+   }
+   /**.table_column_filter */
+   .table_column_filter .toggles input {
+   margin: 0;
+   margin-right: 10px;
+   }
+   .table_column_filter .toggles span {
+   font-size: 12px;
+   }
+   /*Deenabandhu*/
+   .dropdown-filter-dropdown {
+   position:relative;
+   display:inline-block;
+   }
+   .dropdown-filter-icon:hover {
+   cursor:pointer;
+   }
+   .checkbox-container {
+   max-height: 400px;
+   overflow-y: scroll;
+   }
+   .dropdown-filter-content {
+   display: none;
+   position: absolute;
+   background-color: #f9f9f9;
+   min-width: 160px;
+   box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+   z-index: 1;
+   padding-bottom:5px;
+   padding-top:5px;
+   padding-right:5px;
+   padding-left:5px;
+   top: 26px;
+   }
+   .dropdown-filter-content div {
+   margin-top:5px;
+   margin-left:5px;
+   margin-right:5px;
+   margin-bottom:5px;
+   }
+   .dropdown-filter-content div.dropdown-filter-search {
+   margin-bottom:10px;
+   margin-top:10px;
+   }
+   .dropdown-filter-content div.dropdown-filter-sort {
+   padding-top:5px;
+   padding-bottom:5px;
+   }
+   .dropdown-filter-content div.dropdown-filter-sort:hover {
+   background-color:#e1e5e7;
+   cursor:pointer;
+   }
+   .dropdown-filter-content div.dropdown-filter-sort span {
+   margin-right:5px;
+   margin-left:5px;
+   margin-top:5px;
+   margin-bottom:5px;
+   color:#000000;
+   }
+   .pagination > li {
+   float:left;
+   list-style-type: none;
+   cursor: pointer;
+   }
+   @media (min-width: 320px) and (max-width: 767px){
+   #listing_tableID thead{
+   position: sticky;
+   top: 0px;
+   z-index: 999;
+   background: #f9f9f9;
+   }
+   }
+   

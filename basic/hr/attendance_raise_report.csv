@@ -1,0 +1,4 @@
+"SL. NO","Employee id","Employee Name",Location,Department,Fstlt,"2nd late","3rd late","4TH late","1st early","2nd early","3rd early","4th early",Present,Absent,"Off Days",OD,Total,FL,HL,AP,AB,"LV Blnc",LA,AO,"Leave CB","Present Days"
+1,204,"Shyam Sundar",Chhattisgarh,Maintenance,0,0,0,0,0,0,0,0,0,26,0,0,26,0,0,0,26,11.5,0,0,11.5,0
+2,208,"Habib Aktar",Chhattisgarh,Project,0,0,0,0,0,0,0,0,3,23,4,0,30,5,0,7,23,46.5,5,0,41.5,12
+3,715,"Rajiv Kumar Dash",Chhattisgarh,Project,0,0,0,0,0,0,0,0,19,7,3,0,29,3,0,22,7,0,0,0,0,22

@@ -1,0 +1,239 @@
+<?php require_once('../../auth.php'); ?>
+ <!-- ../authadmin.php Set This Page For Only Admin Accessible --> 
+<?php require_once('../../config.php'); ?>
+
+<?php
+if(isset($_GET['rid'])) // Delete query
+{
+$id = $_GET['rid'];
+$del = "DELETE FROM `prj_mtrl_issue` WHERE `id`=".$id;
+$delsql = mysqli_query($con , $del);
+
+if($delsql) { $delmsg="Record Deleted Successfully."; }
+}
+?>
+
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+       
+
+        <title>View Material Issue Details: Suryam Group</title>
+
+        <!-- Bootstrap Core CSS -->
+        <link href="../../css/bootstrap.min.css" rel="stylesheet">
+
+        <!-- MetisMenu CSS -->
+        <link href="../../css/metisMenu.min.css" rel="stylesheet">
+
+        <!-- Timeline CSS -->
+        <link href="../../css/timeline.css" rel="stylesheet">
+
+        
+
+        <!-- Morris Charts CSS -->
+        <link href="../../css/morris.css" rel="stylesheet">
+
+        <!-- Custom Fonts -->
+        <link href="../../css/font-awesome.min.css" rel="stylesheet" type="text/css">
+
+        <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+        <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+        <!--[if lt IE 9]>
+        <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+        <script src="https://oss.maxcdn.com/libs/respond.../js/1.4.2/respond.min.js"></script>
+        <![endif]-->
+    
+     <!-- jQuery -->
+        <script src="../../js/jquery.min.js"></script>
+        <!-- Bootstrap Core JavaScript -->
+        <script src="../../js/bootstrap.min.js"></script>
+    
+    <link rel="shortcut icon" href="images/favicon.png" />
+        <!--Clock-->
+        <script src="../../js/clock.js" type="text/javascript"></script>
+        <!--//Clock-->
+
+        <!-- Data tables-->
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.21/css/jquery.dataTables.min.css">
+<script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.21/js/jquery.dataTables.min.js"></script>
+<!-- // -->
+
+<!-- Custom CSS -->
+        <link href="../../css/startmin.css" rel="stylesheet">
+        <script>
+          $(document).ready(function() { 
+            startclock ();
+          })
+        </script>
+
+        <script>
+          $(document).ready(function() { 
+            startclock ();
+            $('#proid').DataTable();
+          })
+        </script>
+    </head>
+    <body>
+
+        <div id="wrapper">
+            <!-- Navigation -->
+            <nav class="navbar navbar-inverse navbar-fixed-top" role="navigation" style="background-color: #2e5f77;">
+               
+         <?php require_once('../../header.php'); // include Header Portion ?>
+               
+         <?php require_once('../../menu.php'); // include Menu Portion ?>
+              
+            </nav>
+
+            <div id="page-wrapper">
+        <div class="row">
+                    <div class="col-lg-12">
+                        <h4 class="page-header">MATERIAL REQUEST DETAILS</h4>
+                    </div>
+                    <!-- /.col-lg-12 -->
+                </div>
+         
+                <!-- /.row -->
+                <div class="row">
+                <!-- Body Starts Here -->    
+      <?php if(isset($delmsg)) { echo "<i style=color:#D71313;>".$delmsg."</i>"; } ?>   
+          <div class="col-lg-12">
+                        <div class="panel panel-default">
+                            <div class="panel-heading">
+                                <span> 
+
+                                    <a href="vw_material_issue.php" class="btn btn-default btn-md active"><b>Material Request Details</b></a>  
+                                    <a href="mtrl_issue_dtls.php" class="btn btn-info btn-xs"><b>Material Issue Details</b></a>
+                                </span>
+                
+                                <span style="float:right;">
+                                <!-- <form name='search' method='get'>
+                                  <input type='text' name='search_by' placeholder='Search Name' autocomplete='off' style="width:95px;" required>
+                                  <input type='submit' value='Search' class="btn btn-success btn-xs">
+                                </form> -->
+                                </span> 
+                            </div>
+                            <!-- /.panel-heading -->
+                            <div class="panel-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped" id="proid">
+                                        <thead> 
+                                          <tr> 
+                                               <th>Sl. No</th>
+                                                <th>Req No</th>
+                                                <th>Req Date</th>
+                                                <th>Project Name</th>
+                                                <th>Sub Project</th>
+                                                <th>Billing Milestone</th>
+                                                <th>Requested By</th>
+                                                <th>Vendor</th>
+                                                <th>Godown</th>
+                                                <th>Status</th>
+                                                <th>Operations</th>  
+                                          </tr> 
+                                        </thead> 
+                                        <tbody>
+
+
+<?php
+
+    $payreqID = array("1","2","215","216","219","74"); // Setting Up the user id's who gonna access this.
+    if (in_array($_SESSION['ERP_SESS_ID'], $payreqID))  {
+
+        $test = "SELECT x.`id`, x.`req_no`,x.`date_req`, y.`pname`,z.`spname`, c.`sub_bms`, d.`fullname`, e.`vendor_name`, f.`inventory_name` FROM `prj_material_rqst` x, `prj_project` y, `prj_subproject` z, `prj_sub_bms` c, `mstr_emp` d, `prj_vendor` e, `prj_inventory` f WHERE x.`prj_id` = y.`id` AND x.`bms` = c.`id` AND x.`sp_id` = z.`id` AND x.`req_by` = d.`id` AND x.`vndr_id` = e.`id` AND x.`godown` = f.`id` ORDER BY x.`created_on`";
+        $result = mysqli_query($con,$test);
+    }else{
+
+    $pms = $_SESSION['ERP_SESS_ID']; //216
+
+    $test = "SELECT x.`id`, x.`req_no`,x.`date_req`, y.`pname`,z.`spname`, c.`sub_bms`, d.`fullname`, e.`vendor_name`, f.`inventory_name` FROM `prj_material_rqst` x, `prj_project` y, `prj_subproject` z, `prj_sub_bms` c, `mstr_emp` d, `prj_vendor` e, `prj_inventory` f WHERE x.`prj_id` = y.`id` AND x.`bms` = c.`id` AND x.`sp_id` = z.`id` AND x.`req_by` = d.`id` AND x.`vndr_id` = e.`id` AND x.`godown` = f.`id` AND f.`godown_incharge` = '$pms' ORDER BY x.`created_on`";
+    $result = mysqli_query($con,$test); 
+    }
+          
+   
+    $i=1; 
+    while($fetchp=mysqli_fetch_object($result))
+    {
+?>
+  <tr> 
+    <td><?php echo $i; ?></td> 
+    <td><?php echo $fetchp->req_no; ?></td>
+    <td><?php echo $fetchp->date_req; ?></td>
+    <td><?php echo $fetchp->pname; ?></td>
+    <td><?php echo $fetchp->spname; ?></td>
+    <td><?php echo $fetchp->sub_bms; ?></td>
+    <td><?php echo $fetchp->fullname; ?></td>
+    <td><?php echo $fetchp->vendor_name; ?></td>
+    <td><?php echo $fetchp->inventory_name; ?></td>
+    <td>
+        <?php
+            $reqt = mysqli_query($con,"SELECT SUM(y.`reqd_qty`) as req_total FROM `prj_material_rqst` x, `prj_mtrl_all_rqst` y WHERE x.`req_no` = $fetchp->req_no AND x.`unique_id` = y.`unique_id` ");
+            $freqt = mysqli_fetch_object($reqt);
+            $smt = $freqt->req_total;
+
+            $isst = mysqli_query($con,"SELECT SUM(issued_qty) as ist FROM prj_mtrl_issue_details WHERE reqno = $fetchp->req_no ");
+            $fisst = mysqli_fetch_object($isst);
+            $imt = $fisst->ist;
+
+            if($smt == $imt){
+                echo "<b style='color:green'>Completed</b>";
+            } else{
+                echo "<b style='color:red'>Pending</b>";
+            }
+        ?>
+    </td>
+    
+    <td nowrap>
+        <a href="vw_mtrl_rqst.php?id=<?php echo $fetchp->id; ?>" style="text-decoration:none;" class="btn btn-primary btn-xs">
+            <b>View</b>
+        </a>
+      <!-- <a href="edit_receipt.php?id=<?php //echo $fetchp->id; ?>" style="text-decoration:none;" class="btn btn-warning btn-xs"><b>Edit</b></a> -->
+      <!-- <a href="vw_material_issue.php?rid=<?php echo $i; ?>" style="text-decoration:none;" class="btn btn-danger btn-xs" onClick="return confirm('Are you sure to Delete?');"><b>Delete</b></a> -->
+      <?php if($smt != $imt){ ?>
+        <a href="material_issue.php?req_id=<?php echo $fetchp->id; ?>" style="text-decoration:none;" class="btn btn-success btn-xs">
+            <b>Material Issue</b>
+        </a>
+      <?php } ?>
+    </td>
+  </tr> 
+<?php $i++; } ?>
+<?php // Error Message For Record Not Found.
+  if(isset($Error_message))
+    {
+  echo "<tr align='center'><td colspan='11'> $Error_message </td></tr>";
+    }
+?>
+                                        </tbody>
+                                    </table>
+
+                                </div>
+                                <!-- /.table-responsive -->
+                            </div>
+                            <!-- /.panel-body -->
+                        </div>
+                        <!-- /.panel -->
+                    </div>              
+         <!-- //Body Ends Here -->      
+                </div>
+                <!-- /.row -->
+            </div>
+            <!-- /#page-wrapper -->
+        <center> <?php require_once('../../footer.php'); ?> </center>
+        </div>
+        <!-- /#wrapper -->
+
+       
+
+        <!-- Metis Menu Plugin JavaScript -->
+        <script src="../../js/metisMenu.min.js"></script>
+
+        <!-- Custom Theme JavaScript -->
+        <script src="../../js/startmin.js"></script>
+
+    </body>
+</html>

@@ -1,0 +1,654 @@
+<?php 
+      require_once('../auth.php');
+      require_once('../config.php');
+      include_once('../approvalmatrixfunction.php');
+      require_once('../new_header.php');
+ ?>
+ <?php
+  //FOR COUNTING.....
+     $so_type = isset($_GET['so_type']) ? $_GET['so_type'] : 'all';
+
+     $all= mysqli_query($con, "SELECT x.*,z.`fullname`,c.`companynm`,o.`organisation` FROM `crmwtp_po_details` x,`mstr_emp` z, `fin_customers` c,`prj_organisation` o WHERE x.`created_by`=z.`id` AND c.`id`=x.`customer` AND o.`id`=x.`organisation`");
+     $approve= mysqli_query($con, "SELECT x.*,z.`fullname`,c.`companynm`,o.`organisation` FROM `crmwtp_po_details` x,`mstr_emp` z, `fin_customers` c,`prj_organisation` o WHERE x.`created_by`=z.`id` AND c.`id`=x.`customer` AND o.`id`=x.`organisation` AND x.`po_status`='1'");
+     $pending= mysqli_query($con, "SELECT x.*,z.`fullname`,c.`companynm`,o.`organisation` FROM `crmwtp_po_details` x,`mstr_emp` z, `fin_customers` c,`prj_organisation` o WHERE x.`created_by`=z.`id` AND c.`id`=x.`customer`AND o.`id`=x.`organisation` AND x.`po_status` IN ( '0','2')");
+     $hold= mysqli_query($con, "SELECT x.*,z.`fullname`,c.`companynm`,o.`organisation` FROM `crmwtp_po_details` x,`mstr_emp` z, `fin_customers` c,`prj_organisation` o WHERE x.`created_by`=z.`id` AND c.`id`=x.`customer` AND o.`id`=x.`organisation` AND x.`po_status`='4'");
+     $recheck= mysqli_query($con, "SELECT x.*,z.`fullname`,c.`companynm`,o.`organisation` FROM `crmwtp_po_details` x,`mstr_emp` z, `fin_customers` c,`prj_organisation` o WHERE x.`created_by`=z.`id` AND c.`id`=x.`customer` AND o.`id`=x.`organisation` AND x.`po_status`='3'");
+     $reject= mysqli_query($con, "SELECT x.*,z.`fullname`,c.`companynm`,o.`organisation` FROM `crmwtp_po_details` x,`mstr_emp` z, `fin_customers` c,`prj_organisation` o WHERE x.`created_by`=z.`id` AND c.`id`=x.`customer` AND o.`id`=x.`organisation` AND x.`po_status`='6'");
+
+     $tot_all = mysqli_num_rows($all);
+     $tot_approve = mysqli_num_rows($approve);
+     $tot_pending = mysqli_num_rows($pending);
+     $tot_hold = mysqli_num_rows($hold);
+     $tot_recheck = mysqli_num_rows($recheck);
+     $tot_reject = mysqli_num_rows($reject);
+  ?>
+
+ <script src="//cdn.rawgit.com/rainabba/jquery-table2excel/1.1.0/dist/jquery.table2excel.min.js"></script>
+   <style type="text/css">
+      .toggles {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      background: #efefef;
+      min-width: 200px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      right: 0;
+      box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.1);
+      }
+      .table_column_filter{
+      right: 0;
+      padding: 0;
+      box-shadow: unset;
+      border: unset;
+      top: 60px;
+      position: absolute;
+      z-index: 9999;
+      display: none;
+      }
+      .table_column_filter.open{
+      display:block;
+      }
+      #listing_tableID th.actv,
+      #listing_tableID td.actv {
+      display: table-cell;
+      }
+      /**.table_column_filter */
+      .table_column_filter .toggles input {
+      margin: 0;
+      margin-right: 10px;
+      }
+      .table_column_filter .toggles span {
+      font-size: 12px;
+      }
+      /*Deenabandhu*/
+      .dropdown-filter-dropdown {
+      position:relative;
+      display:inline-block;
+      }
+      .dropdown-filter-icon:hover {
+      cursor:pointer;
+      }
+      .checkbox-container {
+      max-height: 400px;
+      overflow-y: scroll;
+      }
+      .dropdown-filter-content {
+      display: none;
+      position: absolute;
+      background-color: #f9f9f9;
+      min-width: 160px;
+      box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+      z-index: 1;
+      padding-bottom:5px;
+      padding-top:5px;
+      padding-right:5px;
+      padding-left:5px;
+      top: 26px;
+      }
+      .dropdown-filter-content div {
+      margin-top:5px;
+      margin-left:5px;
+      margin-right:5px;
+      margin-bottom:5px;
+      }
+      .dropdown-filter-content div.dropdown-filter-search {
+      margin-bottom:10px;
+      margin-top:10px;
+      }
+      .dropdown-filter-content div.dropdown-filter-sort {
+      padding-top:5px;
+      padding-bottom:5px;
+      }
+      .dropdown-filter-content div.dropdown-filter-sort:hover {
+      background-color:#e1e5e7;
+      cursor:pointer;
+      }
+      .dropdown-filter-content div.dropdown-filter-sort span {
+      margin-right:5px;
+      margin-left:5px;
+      margin-top:5px;
+      margin-bottom:5px;
+      color:#000000;
+      }
+      .pagination > li {
+      float:left;
+      list-style-type: none;
+      cursor: pointer;
+      }
+     @media (min-width: 320px) and (max-width: 480px){
+      #listing_tableID thead{
+      position: sticky;
+      top: 0px;
+      z-index: 999;
+      background: #f9f9f9;
+      }
+       .top-sec {
+            margin-top: 30%;
+        }
+      }
+      .side {
+        display: flex; 
+        justify-content: flex-end;
+      }
+      th#act {
+          width: 7%;
+      }
+   </style>
+   <div id="page-wrapper">
+      <section class="top-sec" id="pageContent">
+         <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+              <h4 class="alert-success my-1 p-1 text-center">All SO list</h4>
+            </div>
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+               <div class="panel tabbed-panel panel-info">
+                  <div class="panel-heading clearfix p-0">
+                     <div class="col-lg-8 col-md-8 col-sm-12 col-xs-12 px-2">
+                        <ul class="nav nav-tabs" id="tab">
+                          <li class="<?php echo ($so_type == 'all') ? 'active' : ''; ?>">
+                              <a href="add_so_details.php?so_type=all" aria-expanded="true">All <span class="badge"><?php echo $tot_all; ?></span></a>
+                          </li>
+                           <li class="<?php echo ($so_type == 'all_approve') ? 'active' : ''; ?>">
+                              <a href="add_so_details.php?so_type=all_approve" aria-expanded="true">Approved<span class="badge"><?php echo $tot_approve; ?></span></a>
+                          </li>
+                          <li class="<?php echo ($so_type == 'all_pending') ? 'active' : ''; ?>">
+                              <a href="add_so_details.php?so_type=all_pending" aria-expanded="true">Pending <span class="badge"><?php echo $tot_pending; ?></span></a>
+                          </li>
+                          <li class="<?php echo ($so_type == 'all_hold') ? 'active' : ''; ?>">
+                              <a href="add_so_details.php?so_type=all_hold" aria-expanded="false">Hold <span class="badge"><?php echo $tot_hold; ?></span></a>
+                          </li>
+                          <li class="<?php echo ($so_type == 'all_recheck') ? 'active' : ''; ?>">
+                              <a href="add_so_details.php?so_type=all_recheck" aria-expanded="true">Recheck <span class="badge"><?php echo $tot_recheck; ?></span></a>
+                          </li>
+                           <li class="<?php echo ($so_type == 'all_reject') ? 'active' : ''; ?>">
+                              <a href="add_so_details.php?so_type=all_reject" aria-expanded="true">Reject<span class="badge"><?php echo $tot_reject; ?></span></a>
+                          </li>
+                        </ul>
+                     </div>
+                     <div class=" col-lg-4 col-md-4 col-sm-6 col-xs-12 ">
+                        <div class="list_icon text-right mr-1">
+                           <input type="hidden" name="so_type" id="so_type" value="<?php echo $_GET['so_type']?>">
+                            <a class="btn btn-social-icon" data-toggle="tooltip" data-placement="top" title="Download PDF" onclick="downloadpdf()"><i class="fa-solid fa-file-pdf" style="color: #c12f2f;"></i></a>
+                           <a class="btn btn-social-icon" data-toggle="tooltip" data-placement="top" title="Download Excel with all field" onclick="downloadexcel_selected()" ><i class="fa-sharp fa-solid fa-file-excel fa-lg" style="color: #28c76f;" ></i></a>
+                           <a class="btn btn-social-icon" id="excelbtn" data-toggle="tooltip" data-placement="top" title="Download Excel" ><i class="fa-sharp fa-solid fa-file-excel fa-lg" style="color: #28c76f;"></i></a>
+                        </div>
+                     </div>
+                  </div>
+                  <!--...... table.... --> 
+                  <div class="panel-body p-0">
+                     <div class="tab-content">
+                           <div class="panel-heading">
+                              <div class="row">
+                                 <form class="" name="search" method="get" action="">
+                                    <div class="form-row">
+                                       <div class="col-lg-2 col-md-4 col-sm-6 col-xs-12">
+                                          <div class="form-group mb-1">
+                                             <div class="input-group date">
+                                                <input type="text" name="from_date" class="form-control " id="from_date" value="" placeholder="From Date" onblur="load_data('',0)">                    
+                                                 <span class="input-group-addon"><i class="fa-duotone fa-calendar-days" style="--fa-primary-color: #0a0a0a; --fa-secondary-color: #030303;"></i></span>
+                                             </div>
+                                          </div>
+                                       </div>
+                                       <div class="col-lg-2 col-md-4 col-sm-6 col-xs-12">
+                                          <div class="form-group mb-1">
+                                             <div class="input-group date">
+                                                <input type="text" name="to_date" class="form-control" id="to_date" value="" placeholder="To Date" onblur="load_data('',0)">
+                                                <span class="input-group-addon"><i class="fa-duotone fa-calendar-days" style="--fa-primary-color: #0a0a0a; --fa-secondary-color: #030303;"></i></span>
+                                                </span>
+                                             </div>
+                                          </div>
+                                       </div>
+                                       <div class="col-lg-2 col-md-4 col-sm-6 col-xs-12">
+                                          <div class="form-group mb-1">
+                                             <select name="p_name" id="p_name" required class="form-control select2" onchange="load_data()">
+                                                <option value=''>---Processed By---</option>
+                                                <?php
+                                                $sql1 = "SELECT * FROM `mstr_emp` x WHERE x.`status`='1' ORDER BY x.`fullname` ASC";
+                                                $res1 = mysqli_query($con, $sql1);
+
+                                                while ($row1 = mysqli_fetch_object($res1)) {
+                                                    echo "<option value='" . $row1->id . "'>" . $row1->fullname . "</option>";
+                                                }
+                                                ?>
+                                            </select> 
+                                          </div>
+                                       </div>
+                                       <div class="col-lg-2 col-md-4 col-sm-6 col-xs-12">
+                                          <div class="form-group mb-1">
+                                            <select name="c_name" id="c_name" required class="form-control select2" onchange="load_data()">
+                                                <option value=''>---Customer---</option>
+                                                <?php
+                                                $sql1 = "SELECT x.* FROM `fin_customers` x,crmwtp_po_details y  where x.`status`='1' and x.cust_status='1' and x.id=y.customer group by y.customer order by x.`companynm` ASC";
+                                                $res1 = mysqli_query($con, $sql1);
+
+                                                while ($row1 = mysqli_fetch_object($res1)) {
+                                                    echo "<option value='" . $row1->id . "'>" . $row1->companynm . "</option>";
+                                                }
+                                                ?>
+                                            </select>     
+                                          </div>
+                                       </div>
+                                       <div class="col-lg-2 col-md-4 col-sm-6 col-xs-12">
+                                          <div class="form-group mb-1">
+                                             <select name="o_name" id="o_name" required class="form-control select2" onchange="load_data()">
+                                                <option value=''>---Organisation---</option>
+                                                <?php
+                                                $sql1 = "SELECT id,organisation FROM `prj_organisation`";
+                                                $res1 = mysqli_query($con, $sql1);
+
+                                                while ($row1 = mysqli_fetch_object($res1)) {
+                                                    echo "<option value='" . $row1->id . "'>" . $row1->organisation . "</option>";
+                                                }
+                                                ?>
+                                            </select>  
+                                          </div>
+                                       </div>
+                                       <div class="col-lg-2 col-md-4 col-sm-6 col-xs-12">
+                                          <div class="form-group mb-1">
+                                             <select name="p_name" id="so_no" required class="form-control select2" onchange="load_data()">
+                                                <option value=''>---SO_No---</option>
+                                                <?php
+                                                $sql1 = "SELECT ref_id FROM `crmwtp_po_details`";
+                                                $res1 = mysqli_query($con, $sql1);
+
+                                                while ($row1 = mysqli_fetch_object($res1)) {
+                                                    echo "<option value='" . $row1->ref_id . "'>" . $row1->ref_id . "</option>";
+                                                }
+                                                ?>
+                                            </select>  
+                                          </div>
+                                       </div>
+                                       <div class="col-lg-2 col-md-4 col-sm-6 col-xs-12">
+                                          <div class="form-group mb-1">
+                                            <select name="status" class="form-control select2"  id="status" onchange="load_data()">
+                                              <option value=''>---STATUS---</option>
+                                              <option value="'0','2'">Pending</option>
+                                              <option value='1'>Approved</option>
+                                              <option value='3'>Recheck</option>
+                                              <option value='4'>Hold</option>
+                                              <option value='6'>Cancel</option>
+                                            </select>
+                                          </div>
+                                       </div>
+                                        <div class="col-lg-2 col-md-4 col-sm-3 col-xs-6">
+                                          <div class="input-group mb-1 custom-search-form">
+                                            <input type="text" id="search_input_all" placeholder="Search.." class="form-control" onkeyup="load_data('', 0);">
+                                            <span class="input-group-btn">
+                                              <button class="btn btn-primary" type="button">
+                                                  <i class="fa fa-search"></i>
+                                              </button>
+                                            </span>
+                                          </div>
+                                       </div>
+                                       <div class="col-lg-2 col-md-2 col-sm-3 col-xs-6">
+                                          <div class="num_rows mb-1">
+                                             <!--Show Numbers Of Rows -->
+                                             <select class="form-control " name="state" id="maxRows" onChange="load_data()">
+                                                <option value="10">10</option>
+                                                <option value="25">25</option>
+                                                <option value="50">50</option>
+                                                <option value="100">100</option>
+                                                <option value="200">200</option>
+                                                <option value="5000">Show ALL Rows</option>
+                                             </select>
+                                          </div>
+                                       </div>
+                                       <div class="col-lg-6 col-md-12 col-sm-12 col-xs-12">
+                                          <div class="pull-right">
+                                             <a class="btn btn-bitbucket mr-2 pull-left" onClick="window.location.reload();"><i class="fa-duotone fa-arrows-rotate"></i></a>
+                                             <span class="pull-left table_filtericon" style="width: fit-content; margin-left: auto; display: block;"  data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                             <i class="fa fa-filter btn btn-success form-control" aria-hidden="true"></i>
+                                             </span>
+                                             <div class="table_column_filter">
+                                                <div class="toggles">
+                                                   <label>
+                                                   <input type="checkbox" value="all" >
+                                                   <span>All</span>
+                                                   </label>
+                                                </div>
+                                             </div>
+                                          </div>
+                                       </div>
+                                    </div>
+                                 </form>
+                              </div>
+                           </div>
+                           <div class="panel-body p-0" id="resultDetails">
+                              <div class="tab-content">
+                                 <div class="tab-pane fade active in" id="tab-info-1">
+                                    <div class="table-responsive">
+                                       <table class="table table-striped table-bordered table-hover w-100" id="listing_tableID">
+                                          <thead class="bg-dark">
+                                             <tr>
+                                              <th id="id" class="sorting">SN</th>
+                                              <th id="S_n" class="text-center sorting">SO NO</th>
+                                              <th id="p_by" class="text-center sorting">Processed By</th>
+                                              <th id="C_u" class="text-center sorting">Customer</th>
+                                              <th id="O_g" class="text-center sorting">Organisation</th>
+                                              <th id="S_a" class="text-center sorting">SO Amount</th>
+                                              <th id="sta" class="text-center sorting">Status</th>
+                                              <th id="C_on" class="text-center sorting">Created on</th>
+                                              <th id="stg" class="text-center sorting">Stage</th>
+                                              <th id="act" class="text-center sorting">Action</th>
+                                           </tr>
+                                          </thead>
+                                          <tbody id="all_data">
+                                            <?php 
+
+                                             if (isset($_GET['so_type']) && $_GET['so_type'] == 'all_approve') {
+
+                                                   $res= "SELECT x.*,z.`fullname`,c.`companynm`,o.`organisation` FROM `crmwtp_po_details` x,`mstr_emp` z, `fin_customers` c,`prj_organisation` o WHERE x.`created_by`=z.`id` AND c.`id`=x.`customer` AND o.`id`=x.`organisation` AND x.`po_status`='1'";
+
+                                                 } elseif ($_GET['so_type'] == 'all_pending') {
+                                                     $res= "SELECT x.*,z.`fullname`,c.`companynm`,o.`organisation` FROM `crmwtp_po_details` x,`mstr_emp` z, `fin_customers` c,`prj_organisation` o WHERE x.`created_by`=z.`id` AND c.`id`=x.`customer`AND o.`id`=x.`organisation` AND x.`po_status` IN ( '0','2')";
+                                                 }elseif ($_GET['so_type'] == 'all_hold') {
+                                                      $res = "SELECT x.*,z.`fullname`,c.`companynm`,o.`organisation` FROM `crmwtp_po_details` x,`mstr_emp` z, `fin_customers` c,`prj_organisation` o WHERE x.`created_by`=z.`id` AND c.`id`=x.`customer`AND o.`id`=x.`organisation` AND x.`po_status`='4'";
+                                                 }elseif ($_GET['so_type'] == 'all_recheck') {
+                                                      $res= "SELECT x.*,z.`fullname`,c.`companynm`,o.`organisation` FROM `crmwtp_po_details` x,`mstr_emp` z, `fin_customers` c,`prj_organisation` o WHERE x.`created_by`=z.`id` AND c.`id`=x.`customer`AND o.`id`=x.`organisation`AND x.`po_status`='3'";
+                                                 }elseif ($_GET['so_type'] == 'all_reject') {
+                                                      $res= "SELECT x.*,z.`fullname`,c.`companynm`,o.`organisation` FROM `crmwtp_po_details` x,`mstr_emp` z, `fin_customers` c,`prj_organisation` o WHERE x.`created_by`=z.`id` AND c.`id`=x.`customer`AND o.`id`=x.`organisation` AND x.`po_status`='6'";
+                                                 }else{
+                                                     $res= "SELECT x.*,z.`fullname`,c.`companynm`,o.`organisation` FROM `crmwtp_po_details` x,`mstr_emp` z, `fin_customers` c,`prj_organisation` o WHERE x.`created_by`=z.`id` AND c.`id`=x.`customer` AND o.`id`=x.`organisation`";   
+                                                 }
+                                            ?> 
+                                          </tbody>
+                                       </table>
+                                       <div id="rows_count"></div>
+                                    </div>
+                                 </div>
+                                
+                              </div>
+                           </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </div>
+      </section>
+   </div>
+   <!-- /#page-wrapper -->
+ <?php require_once('../new_footer.php'); ?>
+   <script>
+              //tooltip mouseover PDF / xsl
+              $(function () {
+                 $('[data-toggle="tooltip"]').tooltip()
+              });
+              // Table column filter dynamic 
+              $(document).ready(function () {
+                //GET ALL COLUMN NAMES
+                let th = $('#listing_tableID th').map(function () {
+                    return $(this).text();
+                }).get();
+                // APPEND COLUMN NAMES TO FILTER
+                $('.table_column_filter .toggles').append(
+                    $.map(th, function (ele) {
+                        return `<label>
+                                    <input type="checkbox" value="${ele}">
+                                    <span>${ele}</span>
+                                </label>`;
+                    }).join('')
+                );
+                // CHECK ALL CHECKBOXES WHEN PAGE LOAD
+                $('.table_column_filter .toggles :checkbox').prop('checked', true);
+              
+                let $form = $('.table_column_filter .toggles :checkbox');
+                function toggleColumn(event) {
+                  let value = event.target.value;
+                  let status = event.target.checked;
+                  // SHOW OR HIDE COLUMN ACCORDING TO CHECKBOX CHECKED OR NOT
+                  if (value == 'all') {
+                    if (status){
+                      $('#listing_tableID td, #listing_tableID th').show();
+                      $('.table_column_filter .toggles :checkbox').prop('checked', true);
+                    } else {
+                      $('#listing_tableID td, #listing_tableID th').hide();
+                      $('.table_column_filter .toggles :checkbox').prop('checked', false);
+                    }
+                    $('#listing_tableID td, #listing_tableID th').toggle(status);
+                  } else {
+                    $('#listing_tableID td:nth-child(' + (th.indexOf(value) + 1) + '), #listing_tableID th:nth-child(' + (th.indexOf(value) + 1) + ')').toggle();
+                  }
+                }
+                $form.on('change', toggleColumn);
+              });
+              
+              $(".table_filtericon").click("on", function(){
+                  $(".table_column_filter").toggleClass("open");
+              });
+              $(document).on('click',function(e){
+                  // $(".table_column_filter").removeClass("open");
+              });     
+  </script>
+   <script type="text/javascript">
+
+       $('#excelbtn').click(function(){
+                    $("#listing_tableID").table2excel({
+                        exclude: ".oprtn",
+                        name: "Data",
+                        filename: "SO_details_excel",
+                    });
+                });
+
+      function downloadexcel_selected() {
+            var search_input_all = $('#search_input_all').val().trim();
+            var query = "<?php echo $res; ?>";
+            var so_type  = $('#so_type').val();
+            var Date1 = $("#from_date").val();
+            var fromDate = convertDateFormat(Date1);
+            var Date2 = $("#to_date").val();
+            var toDate = convertDateFormat(Date2);
+            var c_name = $('#c_name').val();
+            var Processed_by = $('#p_name').val();
+            var o_name = $('#o_name').val();
+            var so_no = $('#so_no').val();
+            var status=$('#status').val();
+           //alert(so_type);
+            window.location.replace("<?php echo SITE_URL; ?>/basic/crmwtp/add-so-details_execel.php?so_type=" + so_type+ "&fromDate=" + fromDate + "&toDate=" + toDate + "&c_name=" + c_name + "&Processed_by=" + Processed_by + "&o_name=" + o_name + "&so_no=" + so_no+ "&status=" + status+ "&query=" + query+"&search_input_all=" + search_input_all);
+      }
+
+      function downloadpdf() {
+        var search_input_all = $('#search_input_all').val().trim();
+        var query = "<?php echo $res; ?>";
+        var so_type = $('#so_type').val();
+        var Date1 = $("#from_date").val();
+        var fromDate = convertDateFormat(Date1);
+        var Date2 = $("#to_date").val();
+        var toDate = convertDateFormat(Date2);
+        var c_name = $('#c_name').val();
+        var Processed_by = $('#p_name').val();
+        var o_name = $('#o_name').val();
+        var so_no = $('#so_no').val();
+        var status=$('#status').val();
+        window.location.replace("<?php echo SITE_URL; ?>/basic/crmwtp/add_so_details_pdf.php?so_type=" + so_type+ "&fromDate=" + fromDate + "&toDate=" + toDate + "&c_name=" + c_name + "&Processed_by=" + Processed_by + "&o_name=" + o_name + "&so_no=" + so_no + "&status=" + status+ "&query=" + query +"&search_input_all=" + search_input_all);
+      }
+     
+     $('.date').datetimepicker({
+          allowInputToggle: true,
+          showClose: true,
+          showClear: true,
+          showTodayButton: true,
+          format:'DD/MM/YYYY',
+          icons: {
+           time:'fa-sharp fa-solid fa-alarm-clock',
+           date:'fa-duotone fa-trash-can',
+           up:'fa fa-chevron-up',
+           down:'fa fa-chevron-down',
+           previous:'fa fa-chevron-left',
+           next:'fa fa-chevron-right',
+           today:'fa fa-chevron-up',
+           clear:'fa fa-trash',
+           close:'fa fa-close'
+         },
+      });
+
+      function convertDateFormat(inputDate) {
+          var dateArray = inputDate.split('/');
+          var formattedDate = new Date(dateArray[2], dateArray[1] - 1, dateArray[0]);
+          if (isNaN(formattedDate.getTime())) {
+             return '';
+          }
+          var year = formattedDate.getFullYear();
+          var month = String(formattedDate.getMonth() + 1).padStart(2, '0'); // Months are 0-indexed
+          var day = String(formattedDate.getDate()).padStart(2, '0');
+          var result = year + '-' + month + '-' + day;
+          return result;
+        }
+   </script>
+   
+  <script>
+       function load_data(current, start) {
+        // alert('fghj');
+        $('#listing_tableID td, #listing_tableID th').show();
+        $('.table_column_filter .toggles :checkbox').prop('checked', true);
+
+        var query = "<?php echo $res; ?>";
+        var Date1 = $("#from_date").val();
+        var fromDate = convertDateFormat(Date1);
+        var Date2 = $("#to_date").val();
+        var toDate = convertDateFormat(Date2);
+        var c_name = $('#c_name').val();
+        var Processed_by = $('#p_name').val();
+        var o_name = $('#o_name').val();
+        var so_no = $('#so_no').val();
+        var status=$('#status').val();
+        var pg_type = $('#so_type').val();
+        var search_input_all = $('#search_input_all').val().trim();
+
+        if (fromDate != '' && toDate != '') {
+            query += " AND DATE(x.created_at) BETWEEN '" + fromDate + "' AND '" + toDate + "' ";
+        }
+        if (Processed_by != '') {
+            query += " AND x.created_by ='" + Processed_by + "' ";
+        }
+        if (c_name != '') {
+            query += " AND x.customer ='" + c_name + "' ";
+        }
+        if (o_name != '') {
+            query += " AND x.organisation ='" + o_name + "' ";
+        }
+         if (so_no != '') {
+            query += " AND x.ref_id ='" + so_no + "' ";
+        }
+         if (status != '') {
+            query += " AND x.`po_status` IN ("+ status +") ";
+        }
+        if (search_input_all != '') {
+            var possible_formats = ['DD/MM/YYYY', 'DD-MM-YYYY', 'YYYY/MM/DD','YYYY-MM-DD'];
+            var is_date = false;
+            for (var i = 0; i < possible_formats.length; i++) {
+                var format = possible_formats[i];
+                var date = moment(search_input_all, format, true);
+                if (date.isValid()) {
+                    var search_input_all1 = date.format('YYYY-MM-DD');
+                    query += " AND DATE(x.created_at) = '" + search_input_all1 + "'";
+                    is_date = true;
+                    break;
+                }
+            }
+            if (!is_date) {
+                query += " AND (c.companynm LIKE '%" + search_input_all + "%' || x.po_amount LIKE '%" + search_input_all + "%' || o.organisation LIKE '%" + search_input_all + "%' || x.id LIKE '%" + search_input_all + "%' || x.ref_id LIKE '%" + search_input_all + "%'|| z.`fullname` LIKE '%" + search_input_all + "%')";
+            }
+        }
+
+        var limit = $('#maxRows').val();
+        var pgNo = current;
+        var tab_ID = $("#so_type").val();
+
+        var ascsortfield, ascsortfield, sortby, field = '';
+               ascsortfield = $(".asc").attr('id');
+               descsortfield = $(".desc").attr('id');
+              
+               if(ascsortfield){
+                sortby = " ASC";
+                field = ascsortfield;
+               } else if(descsortfield){
+                sortby =  " DESC";
+                field = descsortfield;                        
+               } else{
+                 sortby = " ORDER BY x.`id` DESC";
+               }
+
+               if(field=='id' || field=='act'){
+                  query += " ORDER BY x.`id`";
+               }
+               if(field=='S_n'){
+                query += " ORDER BY x.`ref_id`";
+               }
+               if(field=='p_by'){
+                  query += " ORDER BY x.`created_by`";
+               } 
+               if(field=='C_u'){
+                query += " ORDER BY x.`customer`";
+               }
+               if(field=='O_g'){
+                query += " ORDER BY x.`organisation`";
+               }
+               if(field=='S_a'){
+                  query += " ORDER BY x.`po_amount`";
+               }
+               if(field=='C_on'){
+                  query += " ORDER BY x.`created_at`";
+               }
+               
+               if(field=='sta'){
+                  query += " ORDER BY x.`po_status`";
+               }
+               if(field=='stg'){
+                  query += " ORDER BY x.`stage`";
+               }
+              
+
+        query += sortby;
+
+                $.ajax({
+                    url:"get_table_pagination.php",
+                    method:"POST",                   
+                    data:{query:query,page:pgNo,limit:limit,pageName:'so_details',tab_ID:tab_ID,start:start,pg_type:pg_type},
+                    beforeSend: function() {
+                        $('tbody').html('<div id="preloader-background"><div id="circle-loader" style="position: fixed; left:0; right:0; margin:0 auto;"></div><svg id="centre-logo" width="0.833in" height="0.931in"><image  x="0px" y="0px" width="70px" height="70px"  xlink:href="<?php echo SITE_URL; ?>/basic/settings/images/logo2.png" /></svg></div>');
+                    },                    
+                    success:function(data)
+                    {
+                        //console.log(data);
+                        var obj = jQuery.parseJSON(data);
+                        $('#all_data').html(obj['tbl']);
+                        $('#rows_count').html(obj['pgHtml']);
+                    }
+                })
+            }
+            
+            function navPage(current){
+              $('li.page-item').removeClass('active');              
+              $("li.page-item").find("[data-page_number='" + current + "']").parent().addClass('active');
+              load_data(current);
+         } 
+        $(document).ready(function(){
+            load_data(); 
+            $('#listing_tableID th').addClass('sorting'); 
+        });   
+        $('#listing_tableID th').on("click", function(){                 
+                if ($(this).hasClass("desc")){
+                   $('#listing_tableID th').removeClass('desc');
+                   $('#listing_tableID th').removeClass('asc');
+                    $(this).addClass('asc');
+                    
+                } else{
+                    $('#listing_tableID th').removeClass('desc');
+                    $('#listing_tableID th').removeClass('asc');
+                    $(this).addClass('desc');
+
+                   
+                }
+                load_data(); 
+            });      
+  </script>
+
+   
+   
+
+
+
+
+
+

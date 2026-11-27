@@ -1,0 +1,46 @@
+"SL. NO","Employee id","Employee Name",Location,Department,Fstlt,"2nd late","3rd late","4TH late","1st early","2nd early","3rd early","4th early",Present,Absent,"Off Days",OD,Total,FL,HL,AP,AB,"LV Blnc",LA,AO,OT,"Leave CB","Present Days"
+1,648,"Raju Chakraborty ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,27,2,5,0,34,0,0,32,2,11.5,0,0,0,11.5,31
+2,653,"Santanu Kumar Panda","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,25,4,5,0,34,1,0,30,4,12,1,0,28,11,31
+3,659,"Arun Patra","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,25,4,5,0,34,1,0,30,4,3.5,1,0,28,2.5,31
+4,661,"Santosh Kumar Lenka","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,10,17,5,0,32,9,0,15,17,13.5,9,0,0,4.5,24
+5,703,"Narayan Lenka ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,23.5,4,5,0,32.5,1,0,28.5,4,12.5,1,0,40,11.5,29.5
+6,704,"Rudra Prakash Jena","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,26,3,5,0,34,0,0,31,3,6,0,0,48,6,31
+7,707,"Alok Kumar Bhoi","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,19,7,5,0,31,0,0,24,7,2,0,0,12,2,24
+8,718,"Susanta Kumar Sahoo","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,26,3,5,0,34,0,0,31,3,20,0,0,60,20,31
+9,719,"Gopinath Sahu ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,21,7,5,0,33,3,0,26,7,1.5,1.5,0,12,0,27.5
+10,720,"Sunil Kumar Biswal ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,26,4,5,0,35,0,0,31,4,31.5,0,0,60,31.5,31
+11,721,"Bibeka Sahoo","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,26,3,5,0,34,0,0,31,3,3,0,0,12,3,31
+12,722,"Ashok Sahoo","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,26,3,5,0,34,0,0,31,3,7.5,0,0,60,7.5,31
+13,734,"Biswajit Jena","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,1,25,3,0,29,0,0,4,25,12.5,0,0,0,12.5,4
+14,739,"Jacky Behera ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,22.5,4,5,0,31.5,1,0.5,27.5,4,2,1.5,0,32,0.5,29
+15,779,"Alok Behera ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,24.5,4,5,0,33.5,1,0.5,29.5,4,9,1.5,0,44,7.5,31
+16,780,"Biswajit Bagha ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,25,5,5,0,35,1,0,30,5,13.5,1,0,44,12.5,31
+17,788,"Suryapratap Mallick","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,25,4,5,0,34,1,0,30,4,7,1,0,0,6,31
+18,803,"Ramashankar Singh","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,26,3,5,0,34,0,0,31,3,7.5,0,0,0,7.5,31
+19,814,"Yasabanta Padhy","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,20,8,5,0,33,4,0,25,8,7.5,4,0,36,3.5,29
+20,819,"Sibaprasad Sathua ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,25,4,5,0,34,1,0,30,4,1.5,1,0,44,0.5,31
+21,856,"Jyoti Prakash Sahu ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,25,5,5,0,35,1,0,30,5,17.5,1,0,4,16.5,31
+22,860,"SATYAJEET PANIGRAHI ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,21,8,5,0,34,2,0,26,8,7.5,2,0,0,5.5,28
+23,861,"Kaibalya Prasad Ojha ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,24,5,5,0,34,1,0,29,5,9.5,1,0,4,8.5,30
+24,873,"Barendra Mallick ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,21,5,5,0,31,3,0,26,5,4.5,3,0,0,1.5,29
+25,912,"Kanhu Charan Sahu","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,23.5,5,5,0,33.5,1,0,28.5,5,1.5,1,0,0,0.5,29.5
+26,918,"Smruti Ranjan Rout ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,19,11,5,0,35,0,0,24,11,1.5,0,0,0,1.5,24
+27,958,"BHABESH PRADHAN","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,25,4,5,0,34,1,0,30,4,7,1,0,0,6,31
+28,959,"Sourav Sukla ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,25,4,5,0,34,1,0,30,4,6,1,0,4,5,31
+29,960,"Debasis Tripathy ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,17,9,5,0,31,3,0,22,9,6,3,0,0,3,25
+30,964,"LICHUNA DAS","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,24,5,5,0,34,0,0,29,5,5.5,0,0,52,5.5,29
+31,976,"Aakash Bhusan Rath ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,24,5,5,0,34,2,0,29,5,6,2,0,8,4,31
+32,977,"Rajneesh Pandey","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,26,4,5,0,35,0,0,31,4,5,0,0,58,5,31
+33,978,"Sidhanta Mohapatra ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,26,4,5,0,35,0,0,31,4,5,0,0,56,5,31
+34,980,"Biswa Ranjan Behera","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,23,6,5,0,34,2,0,28,6,5,1,0,4,4,29
+35,981,"Pranendu Pradhan","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,22,6,5,0,33,0,0,27,6,5,0,0,4,5,27
+36,985,"Vikash Kumar Yadav","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,25,4,5,0,34,1,0,30,4,5.5,1,0,4,4.5,31
+37,986,"Santosh Kumar Sahoo ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,25,4,5,0,34,0,0,30,4,4.5,0,0,56,4.5,30
+38,988,"Manas Nayak","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,9,18,3,0,30,0,0,12,18,4.5,0,0,0,4.5,12
+39,991,"Gyanranajan Rout ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,30,0,5,0,35,0,0,35,0,4.5,0,0,0,4.5,31
+40,993,"OMPRAKASH SAHOO","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,13,14,5,0,32,0,0,18,14,0,0,0,0,0,18
+41,995,"Raj Ariyan Pradhan ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,22.5,6,5,0,33.5,0,0,27.5,6,0,0,0,0,0,27.5
+42,1020,"Ashutosh Nanda ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,21,8,5,0,34,0,0,26,8,0,0,0,36,0,26
+43,1021,"Ajay Biswas ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,23,5,5,0,33,0,0,28,5,0,0,0,36,0,28
+44,1022,"Sumanta Biswas ","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,22,7,5,0,34,0,0,27,7,0,0,0,40,0,27
+45,1024,"Nayan Pramanik","Bhubaneswar Factory",Manufacturing,0,0,0,0,0,0,0,0,22,7,5,0,34,0,0,27,7,0,0,0,20,0,27

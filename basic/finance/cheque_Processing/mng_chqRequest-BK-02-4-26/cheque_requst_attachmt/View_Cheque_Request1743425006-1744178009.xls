@@ -1,0 +1,107 @@
+
+    <h2><b><center>Cheque Request Details</center></b></h2></td>
+    <table border="1" cellpadding="5" cellspacing="5" style="border-collapse: collapse;font-family: Arial;" width="100%">
+            
+        <tr>
+            <td colspan="4"><span style=" font-weight: 600;">Date </span>: 25-11-2024</td>
+            <td colspan="4"><span style=" font-weight: 600;">Cheque Reference Number</span>: CHQREQ-625</td>
+            <td colspan="4" class="bordn"><span style=" font-weight: 600;">Entered By : </span>Swadhin Sanket Panigrahi </td>
+        </tr>
+        <tr>
+            <td colspan="4"><span style=" font-weight: 600;">Purpose</span> : SUPPLY</td>
+            <td colspan="4"><span style=" font-weight: 600;">Other Purpose </span>: </td>
+            <td colspan="4"><span style=" font-weight: 600;">Party</span>: ACC LIMITED</td>
+        </tr>
+        <tr>
+            <td colspan="4"><span style=" font-weight: 600;">Organisation</span>: organisation</td>
+            <td colspan="4"><span style=" font-weight: 600;">Amount </span>: <b>332760.00</b><b style="color:red;">(Three Lakh 
+
+               Thirty Two 
+
+               Thousands Seven Hundred 
+
+                 Sixty  
+
+                Rupees  Only)</b></td>
+            <td colspan="4"><span style=" font-weight: 600;">Number of Cheques</span>: 1</td>
+        </tr>
+        <tr>
+            <td colspan="4"><span style=" font-weight: 600;">Cheque Type</span>: PDC Cheque</td>
+            <td colspan="4"><span style=" font-weight: 600;">Department</span>: Manufacturing</td>
+            <td colspan="4"><span style=" font-weight: 600;">Cheque Description</span>: Sir, Kindly approve the PDC cheque request of Rs. 3,32,760/-to ACC LIMITED for the supply of RMC M25 to Bhubaneswar Factory, due on 26-12-2024. As per Bill Meet no-MFG24-25/74 Dated 21-11-2024, Sl no.: 569.</td>
+        </tr>
+                <tr>
+            <td colspan="4"><span style="font-weight: 600;">Attachment</span>:</td>
+            <td colspan="4">
+                                    <a href="http://localhost/erp/basic/finance/cheque_Processing/mng_chqRequest/cheque_requst_attachmt/photo_2024-11-25_18-04-07-1732538070.jpg" 
+                    target="_blank">
+                        photo_2024-11-25_18-04-07-1732538070.jpg                    </a>
+                            </td>
+            <td colspan="4"></td>
+        </tr>
+                    <tr>
+                <td colspan="12">
+                    <table border="1" cellpadding="2" cellspacing="2" width="100%" style="border-collapse: collapse;font-family: Arial;">
+                        <thead>
+                            <tr><th colspan="12">Project And Po Deatils</th></tr>
+                            <tr class="bg-dark">
+                                <th colspan="2">Sl.NO</th>
+                                <th colspan="3">Project</th>
+                                <th colspan="3">Sub Project</th>
+                                <th colspan="2">PO Number</th>
+                                <th colspan="2">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                                                                <tr>
+                                        <td colspan="2">1</td>
+                                        <td colspan="3">BHUBANESWAR FACTORY</td>
+                                        <td colspan="3"></td>
+                                        <td colspan="2">C/4764</td>
+                                        <td colspan="2">332760.00</td>
+                                    </tr>
+                                                                
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+                        <tr>
+                <td colspan="12">
+                    <table border="1" cellpadding="2" cellspacing="2" width="100%" style="border-collapse: collapse;font-family: Arial;">
+                        <thead>
+                            <tr><th colspan="12">Approval Taril</th></tr>
+                            <tr class="bg-dark">
+                                <th colspan="2">Sl.NO</th>
+                                <th colspan="2">Status</th>
+                                <th colspan="2">Action By</th>
+                                <th colspan="2">Date and Time</th>
+                                <th colspan="2">Message</th>
+                                <th colspan="2">IP Address</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                                                            <tr>
+                                    <td colspan="2">1</td>
+                                    <td colspan="2"><b style='color:green;'>Released</b></td>
+                                    <td colspan="2">Rohit Mallik</td>
+                                    <td colspan="2">27-11-2024 12:00:00 AM</td>
+                                    <td colspan="2">OK </td>
+                                    <td colspan="2">Not Available</td>
+                                </tr>
+                                                                <tr>
+                                    <td colspan="2">2</td>
+                                    <td colspan="2"><b style='color:#337ab7;'>Approved</b></td>
+                                    <td colspan="2">Kamlesh K Singh</td>
+                                    <td colspan="2">26-11-2024 12:00:00 AM</td>
+                                    <td colspan="2">Ok Ok </td>
+                                    <td colspan="2">Not Available</td>
+                                </tr>
+                                                        </tbody>
+                    </table>
+                </td>
+            </tr>
+                </table>
+        
+     
+
+             

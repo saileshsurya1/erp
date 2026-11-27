@@ -1,0 +1,57 @@
+        Database tables for item details,field details,stock entry,stock assignment,manage assignment
+        =============================================================================================
+1. menu         : item details
+   page         : listing.php
+   linked pages : item_creation,item_pend.php,item_approved.php,item_rejected.php
+   fetch tables : aset_item_creation,fin_grouping_subtype,asset_approval_matrix
+
+a) page          : item_creation.php(add asset)
+   insert tables : aset_item_creation,asset_category
+   fetch tables  : prj_material(for item name drpdwn))
+                   fin_grouping_subtype(for subtype drpdwn)
+
+b) page         : item_pend.php(pending tab),item_approved.php(approved tab), item_rejected.php(reject tab)
+   fetch tables : aset_item_creation,fin_grouping_subtype,asset_approval_matrix
+
+2. menu         : field details
+   page         : view.php
+   linked pages : feild_entry.php,field_entry_pending.php,field_entry_approved.php,viewpg_feild_entry.php
+   fetch tables : aset_feild_entry,fin_grouping_subtype
+
+a) page          : feild_entry.php(add field)
+   linked pages  : feil_entry1.php,add_field.php,field_entry2.php
+   fetch tables  : fin_grouping_subtype(for subtype drpdwn)
+                   aset_feild_entry,asset_approval_matrix
+
+b) page         : viewpg_feild_entry.php(for view)
+   fetch tables : aset_feild_entry(for last table of this page),fin_grouping_subtype,asset_approval_matrix
+
+3. menu         : stock entry
+   page         : stock_view.php
+  linkedpages:asset_pending_list.php,asset_pending_admin_list.php,asset_approved_list.php,asset_rejected_list.php,admin_asset_list.php,stock_entry.php,vw_stock_report.php(view),print.php,download.php	
+   fetch tables : aset_stock_entry,vw_aset_stock_assaignment,aset_item_creation,aset_stock_entry_vechile,aset_stock_entry_maintain
+
+a) page         : vw_stock_report.php(view)
+   fetch tables : aset_item_creation,fin_grouping_subtype,aset_stock_entry,asset_approval_matrix,aset_stock_entry_vechile,aset_stock_entry_maintain,aset_feild_entry,aset_stock_entry_oth
+er
+   
+b) page          : stock_entry.php(add stock entry)
+   linked pages  : subtype.php,consumable.php,asset_type.php,add_category.php
+   insert tables : aset_stock_entry,aset_stock_entry_vechile,aset_update_ins,aset_stock_entry_maintain,aset_stock_entry_other
+   fetch tables  : prj_organisation(organisation drpdwn),aset_item_creation(item name drpdwn),aset_stock_entry
+
+
+4. menu         : stock assignment
+   page         : aset_assaignment_listing.php
+   linked pages : aset_stock_assaign_detail.php(view),manage_assaignment.php(manage assignment),get_aprv_sts.php(for searching)
+   fetch tables : aset_stock_entry,vw_aset_stock_assaignment
+
+
+5. menu         : manage assignment
+   page         : manage_assaignment.php
+   linked pages : aset_stock_assaign_detail.php(view),manage_assaignment.php(manage assignment),get_aprv_sts.php(for searching)
+   fetch tables : aset_stock_entry,vw_aset_stock_assaignment
+   insert tables: aset_stock_assaignment,aset_km_reading
+
+ 
+                 

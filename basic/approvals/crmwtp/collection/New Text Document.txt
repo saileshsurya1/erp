@@ -1,0 +1,43 @@
+ else if(aprvtyp == 'collctn_pending'){
+        $.ajax({
+          data:{'types':aprvtyp},
+          type:'post',
+          url:"<?php echo SITE_URL; ?>/basic/approvals/crmwtp/collection/collection_pending_list.php",
+          success:function(result) {
+            var res = $.trim(result);
+            $("#aprvSection").html(res);
+          }
+        });
+
+
+
+
+
+
+
+ function collctn($con){
+
+  $sessionid = $_SESSION['ERP_SESS_ID'];
+  $maintable = "crmwtp_collection_list";
+  $histrytable = "crmwtp_collection_list_history";
+  $status = "finance_status";
+  $stage = "stage";
+  $created_by = "created_by";
+  $url = "crmwtp/collection/pending_collection.php?lo_type=pending";
+  $menuid = getMenuById($con, $url);
+  $pending_count = gettotal_pendingcount($con, $maintable, $status, $stage, $menuid, '', $created_by, $histrytable);
+
+  if ($pending_count[0] > 0) {
+      $pcount = $pending_count[0];
+  } else {
+      $pcount = 0;
+  }
+   $result_Hold = mysqli_query($con, "SELECT x.*,z.`fullname`,c.`companynm`,f.`factory_name` FROM `crmwtp_collection_list` x,`mstr_emp` z,fin_customers c,crmwtp_factory f WHERE x.`created_by`=z.`id` AND c.`id`=x.`customer_id` AND x.`factory`=f.`id` AND x.`status`='1' AND x.`finance_status`='4' AND x.`approved_by_id` = '$sessionid'");
+    $total_Hold = mysqli_num_rows($result_Hold);
+
+
+   $total=$pcount+$total_Hold;
+
+   return $total;
+
+  }

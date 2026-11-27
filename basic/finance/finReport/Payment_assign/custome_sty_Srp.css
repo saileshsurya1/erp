@@ -1,0 +1,250 @@
+/* Sreedhar Custome New design style
+Created : 10-01-2024
+link : Tranport Invoice, Tranport Invoice processing */
+.blurred {
+    filter: blur(5px);
+    /* Blur the content */
+    pointer-events: none;
+    /* Disable all clicks */
+    opacity: 0.5;
+    /* Reduce opacity to 50% */
+}
+
+.toggles {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    background: #efefef;
+    min-width: 200px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    right: 0;
+    box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.1);
+}
+
+.table>tbody>tr>td,
+.table>tbody>tr>th,
+.table>tfoot>tr>td,
+.table>tfoot>tr>th,
+.table>thead>tr>td,
+.table>thead>tr>th {
+    vertical-align: middle;
+
+}
+
+table td {
+    text-align: center;
+    vertical-align: middle;
+}
+
+.table_column_filter {
+    right: 0;
+    padding: 0;
+    box-shadow: unset;
+    border: unset;
+    top: 32px;
+    position: absolute;
+    z-index: 9999;
+    display: none;
+}
+
+.table_column_filter.open {
+    display: block;
+}
+
+#listing_tableID th.actv,
+#listing_tableID td.actv {
+    display: table-cell;
+}
+
+/**.table_column_filter */
+.table_column_filter .toggles input {
+    margin: 0;
+    margin-right: 10px;
+}
+
+.table_column_filter .toggles span {
+    font-size: 12px;
+}
+
+/*Deenabandhu*/
+.dropdown-filter-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-filter-icon:hover {
+    cursor: pointer;
+}
+
+.checkbox-container {
+    max-height: 400px;
+    overflow-y: scroll;
+}
+
+
+.dropdown-filter-content {
+    display: none;
+    position: absolute;
+    background-color: #f9f9f9;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+    padding: 5px;
+    top: 26px;
+    opacity: 0;
+    /* Initially hidden */
+    transition: opacity 0.3s ease;
+    /* Add transition */
+}
+
+.dropdown-filter-content.show {
+    display: block;
+    opacity: 1;
+    /* Fade in */
+}
+
+.dropdown-filter-content div {
+    margin-top: 5px;
+    margin-left: 5px;
+    margin-right: 5px;
+    margin-bottom: 5px;
+}
+
+.dropdown-filter-content div.dropdown-filter-search {
+    margin-bottom: 10px;
+    margin-top: 10px;
+}
+
+.dropdown-filter-content div.dropdown-filter-sort {
+    padding-top: 5px;
+    padding-bottom: 5px;
+}
+
+.dropdown-filter-content div.dropdown-filter-sort:hover {
+    background-color: #e1e5e7;
+    cursor: pointer;
+}
+
+.dropdown-filter-content div.dropdown-filter-sort span {
+    margin-right: 5px;
+    margin-left: 5px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+    color: #000000;
+}
+
+.pagination>li {
+    float: left;
+    list-style-type: none;
+    cursor: pointer;
+}
+
+@media (min-width: 320px) and (max-width: 767px) {
+    #listing_tableID thead {
+        position: sticky;
+        top: 0px;
+        z-index: 999;
+        background: #f9f9f9;
+    }
+}
+
+
+div[tabindex="0"][aria-labelledby][role="region"] {
+    overflow: auto;
+    max-height: 540px;
+}
+
+/* Sreedhar Cutomize code */
+.rchkstyles {
+    --bg-clr: #ffbe93;
+    --font-clr-white-rglr: #a74402;
+    --width: 100;
+    vertical-align: middle;
+}
+
+.penstyles {
+    --bg-clr: #fbb10f3d;
+    --font-clr-white-rglr: #cf8e09;
+    --width: 100;
+    vertical-align: middle;
+}
+
+.initialstyle {
+    --bg-clr: #e7e7ff;
+    --font-clr-white-rglr: #696cff;
+    --width: 100;
+}
+
+.canstyle {
+    --bg-clr: #f5c0cd;
+    --font-clr-white-rglr: #ed063ed6;
+    --width: 100;
+    vertical-align: middle;
+}
+
+.appstyle {
+    --bg-clr: #4ee1043d;
+    --font-clr-white-rglr: #419f0f;
+    --width: 100;
+    vertical-align: middle;
+}
+
+.hldstyles {
+    --bg-clr: #a09a1a9c;
+    --font-clr-white-rglr: #5b6118;
+    --width: 100;
+    vertical-align: middle;
+}
+
+.notststyles {
+    --bg-clr: #0f91fb3d;
+    --font-clr-white-rglr: #053967;
+    --width: 100;
+    vertical-align: middle;
+}
+
+/* stsdetails style */
+.rchksdatasts {
+    font-weight: bold;
+    color: #a74402;
+    vertical-align: middle;
+}
+
+.pensdatasts {
+    color: #cf8e09;
+    font-weight: bold;
+    vertical-align: middle;
+}
+
+.initialdatasts {
+    font-weight: bold;
+    color: #696cff;
+    vertical-align: middle;
+
+}
+
+.candatasts {
+    font-weight: bold;
+    color: #ed063ed6;
+    vertical-align: middle;
+
+}
+
+.appdatasts {
+    font-weight: bold;
+    color: #419f0f;
+    vertical-align: middle;
+}
+
+.hldsdatasts {
+    font-weight: bold;
+    color: #82530d;
+    vertical-align: middle;
+}
+
+.notsdatasts {
+    font-weight: bold;
+    color: #053967;
+    vertical-align: middle;
+}

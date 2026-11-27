@@ -1,0 +1,530 @@
+<?php
+require_once('../../auth.php');
+require_once('../../config.php');
+require_once('../../approvalmatrixfunction.php');
+require_once('../../new_header.php');
+$sessionid  = $_SESSION['ERP_SESS_ID'];
+
+// ========================================
+// Pending Count
+// ========================================
+$table             = 'fin_beneficiary_virtual_accuntdtls'; //main table name
+$field             = 'apvl_status'; //main table status name
+$field2            = 'stage_no'; //main stage number name
+$url               = "master_fin/virtual_account_addition/pending_virtual_account.php";
+$menuid            =  getMenuById($con, $url); //menu id
+$sub_prjvar        = 'subprj_id'; //sub project
+$crt_empid         = 'created_by'; //created by
+$historytable      = 'fin_beneficiary_virtual_accunt_apvl'; //history table
+$typefield         = '';
+$typevalue         = '';
+$dtlstable         = $historytable; // history table name
+$dtlsrefidcol      = 'benficary_acunt_id'; // history table parent id
+$dtlsapprovercol   = 'aprvl_id'; //approver id column name
+$dtlsstatuscol     = 'act_status'; // status column name from history table
+$tblid             = 'id'; // primary key name of main table
+$amntfield         = ''; //amount column name in main table
+$stageColNmHistory = 'aprvl_stage'; //history table stage column name
+$org               = 'org_id'; //organissation
+$group_id_name     = 'group_id'; //group id column name in history table
+$pending = gettotal_pendingcount($con, $table, $field, $field2, $menuid, $sub_prjvar, $crt_empid, $historytable, $typefield, $typevalue, $dtlstable, $dtlsrefidcol, $dtlsapprovercol, $dtlsstatuscol, $tblid, $amntfield, $stageColNmHistory, $org, $group_id_name);
+$pendingcount = $pending[0];
+
+// ====================================
+// Hold Recheck Count
+// ====================================
+$status_list_query = mysqli_query($con, "SELECT COUNT(CASE WHEN x.apvl_status = '4' and z.act_status='4' THEN x.id END) AS hold_rows,
+        COUNT(CASE WHEN x.apvl_status = '3' and z.act_status='3' THEN x.id END) AS recheck_rows FROM fin_beneficiary_virtual_accuntdtls x inner join fin_beneficiary_virtual_accunt_apvl z on (x.id = z.benficary_acunt_id AND x.stage_no = z.aprvl_stage) WHERE z.aprvl_id = '$sessionid'");
+$status_list_result = mysqli_fetch_object($status_list_query);
+
+// ========================================
+// Tab
+// ========================================
+$tab = $_POST['tab'] ?? 'pending';
+?>
+<title>Pending Virtual Account Approval : Suryam Group</title>
+<link rel="stylesheet" href="styles.css">
+<div id="page-wrapper">
+    <section class="top-sec">
+        <div class="row">
+            <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 mt-1">
+                <div class="panel tabbed-panel panel-info">
+                    <div class="panel-heading clearfix p-0">
+                        <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 pull-left px-2">
+                            <ul class="nav nav-tabs">
+                                <li class="<?= ($tab == 'pending') ? 'active' : '' ?>">
+                                    <a href="javascript:void(0)" onclick="tabType('pending')">
+                                        Pending <span class="badge"><?= $pendingcount; ?></span>
+                                    </a>
+                                </li>
+                                <li class="<?= ($tab == 'hold') ? 'active' : '' ?>">
+                                    <a href="javascript:void(0)" onclick="tabType('hold')">
+                                        Hold <span class="badge"><?= $status_list_result->hold_rows; ?></span>
+                                    </a>
+                                </li>
+                                <li class="<?= ($tab == 'recheck') ? 'active' : '' ?>">
+                                    <a href="javascript:void(0)" onclick="tabType('recheck')">
+                                        Recheck <span class="badge"><?= $status_list_result->recheck_rows; ?></span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-lg-4 col-md-3 col-sm-6 col-xs-12">
+                            <h4 class="fw-bolder m-0 pt-1 text-center">Pending Virtual Account Approval</h4>
+                            <div class="marquee">
+                                <p class="mb-0 text-danger">Pending Virtual Account Approval</p>
+                            </div>
+                        </div>
+                        <div class=" col-lg-4 col-md-4 col-sm-12 col-xs-12 panel-title pull-right p-0">
+                            <div class="list_icon text-right mr-1">
+                                <a onclick="downloadpdf()" class="btn btn-social-icon" data-toggle="tooltip" data-placement="top"
+                                    title="Download PDF"><i class="fa-solid fa-file-pdf"
+                                        style="color: #c12f2f;"></i></a>
+                                <a onclick="downloadexcel_all()" class="btn btn-social-icon" data-toggle="tooltip"
+                                    data-placement="top" title="Download All Excel"><i
+                                        class="fa-sharp fa-solid fa-file-excel fa-lg" style="color: #28c76f;"></i></a>
+                                <a onclick="downloadexcel()" class="btn btn-social-icon" data-toggle="tooltip"
+                                    data-placement="top" title="Download Excel"><i
+                                        class="fa-sharp fa-solid fa-file-excel fa-lg" style="color: #28c76f;"></i></a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="panel-body p-2">
+                        <div class="tab-content p-0">
+                            <div class="tab-pane fade active in" id="listing_reqtab">
+                                <div class="panel-heading p-1">
+                                    <div class="row">
+                                        <form class="" name="search" method="get" action="">
+                                            <div class="form-row">
+                                                <div class="col-lg-2 col-md-4 col-sm-6 col-xs-6">
+                                                    <div class="form-group mb-1">
+                                                        <input type="date" name="from_date" class="form-control fields"
+                                                            id="from_date" title="From Date"
+                                                            onChange="load_data('', 0)" onkeydown="return false"
+                                                            onpaste="return false">
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-4 col-sm-6 col-xs-6">
+                                                    <div class="form-group mb-1">
+                                                        <input type="date" name="to_date" class="form-control fields"
+                                                            id="to_date" title="To Date" onChange="load_data('', 0)" onkeydown="return false"
+                                                            onpaste="return false">
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-4 col-sm-6 col-xs-6">
+                                                    <div class="form-group mb-1">
+                                                        <select id="requestNo" class="form-control select2 fields"
+                                                            onChange="load_data('', 0)">
+                                                            <option value="">Select Request No</option>
+                                                            <?php
+                                                            $reqno_query = mysqli_query($con, "SELECT req_no FROM `fin_beneficiary_virtual_accuntdtls` ORDER BY id ASC");
+                                                            while ($row = mysqli_fetch_object($reqno_query)) {
+                                                                echo "<option value='" . $row->req_no . "'>" . $row->req_no . "</option>";
+                                                            }
+                                                            ?>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-4 col-sm-6 col-xs-6">
+                                                    <div class="form-group mb-1">
+                                                        <select id="subtype" class="form-control select2 fields"
+                                                            onChange="load_data('', 0)">
+                                                            <option value="">Select SubType</option>
+                                                            <?php
+                                                            $type_query = mysqli_query($con, "SELECT DISTINCT x.subtype,f.subtypenm FROM `fin_beneficiary_virtual_accuntdtls` x JOIN fin_grouping_subtype f on f.id = x.subtype ORDER BY f.subtypenm ASC");
+                                                            while ($row = mysqli_fetch_object($type_query)) {
+                                                                echo "<option value='" . $row->type . "'>" . $row->subtypenm . "</option>";
+                                                            }
+                                                            ?>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-4 col-sm-6 col-xs-6">
+                                                    <div class="form-group mb-1">
+                                                        <select id="benenm" class="form-control select2 fields"
+                                                            onChange="load_data('', 0)">
+                                                            <option value="">Select Beneficiary Name</option>
+                                                            <?php
+                                                            $subtypeBene_query = mysqli_query($con, "SELECT DISTINCT beneficiary_nm FROM `fin_beneficiary_virtual_accuntdtls` ORDER BY beneficiary_nm ASC");
+                                                            while ($row = mysqli_fetch_object($subtypeBene_query)) {
+                                                                if (!empty($row->beneficiary_nm)) {
+                                                                    echo "<option value='" . htmlspecialchars($row->beneficiary_nm) . "'>" . htmlspecialchars($row->beneficiary_nm) . "</option>";
+                                                                }
+                                                            }
+                                                            ?>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-4 col-sm-6 col-xs-6">
+                                                    <div class="form-group mb-1">
+                                                        <select id="bnknm" class="form-control select2 fields"
+                                                            onChange="load_data('', 0)">
+                                                            <option value="">Select Bank Name</option>
+                                                            <?php
+                                                            $banknm_query = mysqli_query($con, "SELECT DISTINCT x.banknm,y.bankname FROM `fin_beneficiary_virtual_accuntdtls` x JOIN fin_bankname y on y.id = x.banknm ORDER BY y.bankname");
+                                                            while ($row = mysqli_fetch_object($banknm_query)) {
+                                                                if (!empty($row->bankname)) {
+                                                                    echo "<option value='" . $row->banknm . "'>" . $row->bankname . "</option>";
+                                                                }
+                                                            }
+                                                            ?>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-4 col-sm-6 col-xs-6">
+                                                    <div class="form-group mb-1">
+                                                        <select id="acuntNum" class="form-control select2 fields"
+                                                            onChange="load_data('', 0)">
+                                                            <option value="">Select Account Number</option>
+                                                            <?php
+                                                            $accunt_query = mysqli_query($con, "SELECT DISTINCT x.accuntNo_id,y.accnum as account_no FROM  `fin_beneficiary_virtual_accuntdtls` x JOIN fin_bank y on y.id = x.accuntNo_id ORDER BY account_no");
+                                                            while ($row = mysqli_fetch_object($accunt_query)) {
+                                                                if (!empty($row->account_no)) {
+                                                                    echo "<option value='" . $row->accuntNo_id . "'>" . $row->account_no . "</option>";
+                                                                }
+                                                            }
+                                                            ?>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-4 col-sm-6 col-xs-6">
+                                                    <div class="form-group mb-1">
+                                                        <select id="finacuntNum" class="form-control select2 fields"
+                                                            onChange="load_data('', 0)">
+                                                            <option value="">Select Finance Account Number</option>
+                                                            <?php
+                                                            $finaccunt_query = mysqli_query($con, "SELECT DISTINCT y.accntnum as fin_account_no FROM `fin_beneficiary_virtual_accuntdtls` x JOIN fin_bankaccount y on y.bnkname = x.accuntNo_id ORDER BY fin_account_no");
+                                                            while ($row = mysqli_fetch_object($finaccunt_query)) {
+                                                                if (!empty($row->fin_account_no)) {
+                                                                    echo "<option value='" . $row->fin_account_no . "'>" . $row->fin_account_no . "</option>";
+                                                                }
+                                                            }
+                                                            ?>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-4 col-sm-6 col-xs-6">
+                                                    <div class="form-group mb-1">
+                                                        <select id="branchnm" class="form-control select2 fields" onChange="load_data('', 0)">
+                                                            <option value="">Select Branch Name</option>
+                                                            <?php
+                                                            $branchnm_query = mysqli_query($con, "SELECT DISTINCT y.branch as branch_name FROM `fin_beneficiary_virtual_accuntdtls` x JOIN fin_bank y on y.id = x.accuntNo_id ORDER BY branch_name");
+                                                            while ($row = mysqli_fetch_object($branchnm_query)) {
+                                                                if (!empty($row->branch_name)) {
+                                                                    echo "<option value='" . $row->branch_name . "'>" . $row->branch_name . "</option>";
+                                                                }
+                                                            }
+                                                            ?>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-4 col-sm-6 col-xs-6">
+                                                    <div class="form-group mb-1">
+                                                        <select id="ifsc" class="form-control select2 fields"
+                                                            onChange="load_data('', 0)">
+                                                            <option value="">Select IFSC Code</option>
+                                                            <?php
+                                                            $ifsc_query = mysqli_query($con, "SELECT DISTINCT y.ifsc FROM `fin_beneficiary_virtual_accuntdtls` x JOIN fin_bank y on y.id = x.accuntNo_id ORDER BY ifsc");
+
+                                                            while ($row = mysqli_fetch_object($ifsc_query)) {
+                                                                if (!empty($row->ifsc)) {
+                                                                    echo "<option value='" . $row->ifsc . "'>" . $row->ifsc . "</option>";
+                                                                }
+                                                            }
+                                                            ?>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-4 col-sm-6 col-xs-6">
+                                                    <div class="form-group mb-1">
+                                                        <select id="virtual_accunt" class="form-control select2 fields"
+                                                            onChange="load_data('', 0)">
+                                                            <option value="">Select Virtual Account Number</option>
+                                                            <?php
+                                                            $accuntNo_query = mysqli_query($con, "SELECT DISTINCT account_no FROM `fin_beneficiary_virtual_accuntdtls` ORDER BY account_no");
+                                                            while ($row = mysqli_fetch_object($accuntNo_query)) {
+                                                                echo "<option value='" . $row->account_no . "'>" . $row->account_no . "</option>";
+                                                            }
+                                                            ?>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-4 col-sm-6 col-xs-6">
+                                                    <div class="form-group mb-1">
+                                                        <select id="blkImport" class="form-control select2 fields" onChange="load_data('', 0)">
+                                                            <option value="">Select Bulk Import</option>
+                                                            <option value='0'>No</option>
+                                                            <option value='1'>Yes</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-4 col-sm-6 col-xs-6">
+                                                    <div class="form-group mb-1">
+                                                        <select id="created_by" class="form-control select2 fields"
+                                                            onChange="load_data('', 0)">
+                                                            <option value="">Select Created By</option>
+                                                            <?php
+                                                            $reqno_query = mysqli_query($con, "SELECT DISTINCT created_by FROM `fin_beneficiary_virtual_accuntdtls`");
+                                                            while ($row = mysqli_fetch_object($reqno_query)) {
+                                                                echo "<option value='" . $row->created_by . "'>" . getAllemployeedetails($con, $row->created_by) . "</option>";
+                                                            }
+                                                            ?>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-2 col-md-4 col-sm-6 col-xs-6">
+                                                    <div class="form-group input-group mb-1">
+                                                        <input type="text" id="search" placeholder="Search.." class="form-control fields" onblur="load_data()">
+                                                        <span class="input-group-btn">
+                                                            <a class="btn btn-primary"><i
+                                                                    class="fa-solid fa-magnifying-glass"></i>
+                                                            </a>
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-1 col-md-6 col-sm-6 col-xs-6">
+                                                    <div class="Form-group mb-1">
+                                                        <select class="form-control fields" id="maxRows" name="maxRows" onchange="load_data()">
+                                                            <option value="10" <?= ($_SESSION['pg_virtual_account_addition_approval'] == '10') ? 'selected' : '' ?>>10</option>
+                                                            <option value="25" <?= ($_SESSION['pg_virtual_account_addition_approval'] == '25') ? 'selected' : '' ?>>25</option>
+                                                            <option value="50" <?= ($_SESSION['pg_virtual_account_addition_approval'] == '50') ? 'selected' : '' ?>>50</option>
+                                                            <option value="100" <?= ($_SESSION['pg_virtual_account_addition_approval'] == '100') ? 'selected' : '' ?>>100</option>
+                                                            <option value="200" <?= ($_SESSION['pg_virtual_account_addition_approval'] == '200') ? 'selected' : '' ?>>200</option>
+                                                            <option value="5000" <?= ($_SESSION['pg_virtual_account_addition_approval'] == '5000') ? 'selected' : '' ?>>Show ALL Rows</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                <div class="col-lg-1 col-md-6 col-sm-6 col-xs-6">
+                                                    <div class="pull-right">
+                                                        <a class="btn btn-bitbucket mr-2 pull-left" id="reset"><i
+                                                                class="fa-duotone fa-arrows-rotate"></i></a>
+                                                        <span class="pull-left table_filtericon"
+                                                            style="width: fit-content; margin-left: auto; display: block;"
+                                                            data-toggle="dropdown" aria-haspopup="true"
+                                                            aria-expanded="false">
+                                                            <i class="fa fa-filter btn btn-success form-control"
+                                                                aria-hidden="true"></i>
+                                                        </span>
+                                                        <div class="table_column_filter">
+                                                            <div class="toggles">
+                                                                <label>
+                                                                    <input type="checkbox" value="all">
+                                                                    <span>All</span>
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="panel-body p-1">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped table-bordered table-hover w-100"
+                                            id="listing_tableID1">
+                                            <thead class="bg-dark">
+                                                <tr>
+                                                    <th class="text-center sorting" id="sl_no">Sl No.</th>
+                                                    <th class="text-center sorting" id="req_no">Request No</th>
+                                                    <th class="text-center sorting" id="subType">SubType</th>
+                                                    <th class="text-center sorting" id="bene_nm">Beneficiary Name</th>
+                                                    <th class="text-center sorting" id="bnk_nm">Bank Name</th>
+                                                    <th class="text-center sorting" id="acunt_num">Account Number</th>
+                                                    <th class="text-center sorting" id="fbAcunt_num">Finance Account Number</th>
+                                                    <th class="text-center sorting" id="brnhch_nm">Branch Name</th>
+                                                    <th class="text-center sorting" id="ifsc">IFSC Code</th>
+                                                    <th class="text-center sorting" id="prfx">Prefix</th>
+                                                    <th class="text-center sorting" id="vacunt_num">Virtual Account Number</th>
+                                                    <th class="text-center sorting" id="blk_imprt">Bulk Import</th>
+                                                    <th class="text-center sorting" id="fullname">Created By</th>
+                                                    <th class="text-center sorting" id="crtd_on">Created On</th>
+                                                    <th class="text-center sorting" id="stus">Status</th>
+                                                    <th class="text-center sorting" id="stus_dtls">Status Details</th>
+                                                    <th class="text-center sorting" id="stg_mrk">Stage Remark</th>
+                                                    <th class="text-center sorting" id="oprtns">Operations</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <?php
+                                                $query = "SELECT x.id, x.req_no, y.subtypenm AS subtype_name, x.beneficiary_nm, y.lnkwith as lnkwith, x.beneficiary_id as beneficiary_id, z.accnum AS finbnk_accunt, z.branch AS finbnk_brnch, z.ifsc AS finbnk_ifsc, a.accntnum AS finbnkacunt_num, x.account_no, b.bankname AS bank_name, m.fullname AS created_by_name, x.creation_on, x.created_by, x.stage_no, x.apvl_status, x.org_id, x.prj_id, x.subprj_id, x.import_type, p.prefix as prefix FROM fin_beneficiary_virtual_accuntdtls x LEFT JOIN fin_grouping_subtype y  ON y.id = x.subtype LEFT JOIN fin_bank z  ON z.id = x.accuntNo_id LEFT JOIN fin_bankaccount a ON a.id = (SELECT id FROM fin_bankaccount WHERE bnkname = z.id LIMIT 1) LEFT JOIN fin_bankname b ON b.id = x.banknm LEFT JOIN mstr_emp m ON m.id = x.created_by LEFT JOIN fin_beneficiary_virtual_prefixdtls p ON p.bankid = x.banknm AND p.accuntno_id = x.accuntNo_id AND p.status = 1";
+                                                $queries = [
+                                                    'pending' => " WHERE x.apvl_status IN ('0', '2')",
+                                                    'hold'    => " INNER JOIN fin_beneficiary_virtual_accunt_apvl h ON (x.id = h.benficary_acunt_id AND x.stage_no = h.aprvl_stage) WHERE x.apvl_status = '4' AND h.act_status = '4' AND h.aprvl_id = '$sessionid'",
+                                                    'recheck' => " INNER JOIN fin_beneficiary_virtual_accunt_apvl h ON (x.id = h.benficary_acunt_id AND x.stage_no = h.aprvl_stage) WHERE x.apvl_status = '3' AND h.act_status = '3' AND h.aprvl_id = '$sessionid'"
+                                                ];
+                                                if (isset($queries[$tab])) {
+                                                    $query .= $queries[$tab];
+                                                }
+                                                ?>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <div id="rows_count"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<?php require_once('../../new_footer.php'); ?>
+<!-- Filtration -->
+<script>
+    // All Activity
+    var sub_sub_module2 = "Pending Virtual Account Addition";
+    var module_dtls = "master_fin/virtual_account_addition/pending_virtual_account.php";
+    var sessionid = "<?= $_SESSION['ERP_SESS_ID']; ?>";
+    var ip_address = "<?= $_SERVER['REMOTE_ADDR']; ?>";
+    var activity_url = "<?php echo SITE_URL; ?>/basic/erp_reports/all_activity/all_activity_ajax.php";
+
+    $(document).ready(function() {
+        $(".fields").each(function() {
+            const id = $(this).attr('id');
+            const tab = '<?= ($tab == '') ? 'pending' : $tab; ?>';
+            const key = 'pending_virtual_account_addition_' + tab + '_' + id;
+            const storedVal = sessionStorage.getItem(key);
+            if (storedVal) {
+                if ($(this).hasClass('select2')) {
+                    $(this).val(storedVal).trigger('change');
+                } else {
+                    $(this).val(storedVal);
+                }
+            }
+        });
+        var tab = '<?= ($tab == '') ? 'pending' : $tab; ?>';
+        var page_current = 'pending_virtual_account_addition_' + tab;
+        var currentPage = sessionStorage.getItem(page_current) || 0;
+        load_data(currentPage, 0);
+
+
+        $('#from_date').on('change', function() {
+            $('#to_date').attr('min', $(this).val());
+        });
+        $('#to_date').on('change', function() {
+            $('#from_date').attr('max', $(this).val());
+        });
+        $(".fields").on('change keyup', function() {
+            const id = $(this).attr('id');
+            const val = $(this).val();
+            const tab = '<?= ($tab == '') ? 'pending' : $tab; ?>';
+            const key = 'pending_virtual_account_addition_' + tab + '_' + id;
+
+            if (val !== '') {
+                sessionStorage.setItem(key, val);
+            } else {
+                sessionStorage.removeItem(key);
+            }
+        });
+    });
+</script>
+<!-- Load Data -->
+<script src="<?php echo SITE_URL; ?>/basic/master_fin/virtual_account_addition/Common_JS/function.js"></script>
+<script>
+    // Global Query 
+    var globalQuery = '';
+    var pageName = 'Pending_Virtual_Account_Addition';
+    var tab = '';
+
+    function load_data(current, start) {
+        tab = '<?= ($tab == '') ? 'pending' : $tab; ?>';
+        var page_current = 'pending_virtual_account_addition_' + tab;
+        sessionStorage.setItem(page_current, current);
+        var limit = $('#maxRows').val();
+        var query = "<?php echo $query; ?>";
+
+        var from_date = $('#from_date').val();
+        var to_date = $('#to_date').val();
+        var req_no = $('#requestNo').val();
+        var subtype = $('#subtype').val();
+        var benenm = $('#benenm').val();
+        var bnknm = $('#bnknm').val();
+        var acuntNum = $('#acuntNum').val();
+        var finacuntNum = $('#finacuntNum').val();
+        var branchnm = $('#branchnm').val();
+        var ifsc = $('#ifsc').val();
+        var virtual_accunt = $('#virtual_accunt').val();
+        var blkImport = $('#blkImport').val();
+        var created_by = $('#created_by').val();
+        var search = $('#search').val().trim();
+
+        query += addFilter('x.req_no', req_no);
+        query += addFilter('x.subtype', subtype);
+        query += addFilter('x.beneficiary_nm', benenm);
+        query += addFilter('x.banknm', bnknm);
+        query += addFilter('x.accuntNo_id', acuntNum);
+        query += addFilter('a.accntnum', finacuntNum);
+        query += addFilter('z.branch', branchnm);
+        query += addFilter('z.ifsc', ifsc);
+        query += addFilter('x.account_no', virtual_accunt);
+        query += addFilter('x.import_type', blkImport);
+        query += addFilter('x.created_by', created_by);
+
+        if (search !== '') {
+
+            const bulkSearch = bulkSearching(search);
+            const isYesNo = ['yes', 'no'].includes(search.toLowerCase());
+
+            query += ` AND (x.req_no LIKE '%${search}%' OR y.subtypenm LIKE '%${search}%' OR x.beneficiary_nm LIKE '%${search}%' OR x.account_no LIKE '%${search}%' OR z.accnum LIKE '%${search}%' OR z.ifsc LIKE '%${search}%'  OR z.branch LIKE '%${search}%' OR a.accntnum LIKE '%${search}%' OR b.bankname LIKE '%${search}%' ${isYesNo ? ` OR x.import_type = ${bulkSearch}` : ''} OR m.fullname LIKE '%${search}%' OR DATE_FORMAT(x.creation_on, '%d-%m-%Y %H:%i:%s') LIKE '%${search}%' OR DATE_FORMAT(x.creation_on, '%d-%m-%Y') LIKE '%${search}%')`;
+        }
+
+        var ascsortfield, ascsortfield, sortby, field = '';
+        ascsortfield = $(".asc").attr('id');
+        descsortfield = $(".desc").attr('id');
+
+        if (ascsortfield) {
+            sortby = " ASC";
+            field = ascsortfield;
+        } else if (descsortfield) {
+            sortby = " DESC";
+            field = descsortfield;
+        } else {
+            sortby = " ORDER BY x.`id` DESC";
+        }
+        if (field) {
+            query += sorting(field);
+        }
+
+        query += sortby;
+        globalQuery = query;
+        // console.log(query)
+        $.ajax({
+            url: "<?php echo SITE_URL; ?>/basic/master_fin/virtual_account_addition/get_approval_virtual_account.php",
+            method: "POST",
+            data: {
+                query: query,
+                page: current,
+                limit: limit,
+                pageName: pageName,
+                start: start,
+                tab: tab
+            },
+            beforeSend: function() {
+                $('tbody').html(
+                    '<div id="preloader-background"><div id="circle-loader" style="position: fixed; left:0; right:0; margin:0 auto;"></div><svg id="centre-logo" width="0.833in" height="0.931in"><image  x="0px" y="0px" width="70px" height="70px"  xlink:href="<?php echo SITE_URL; ?>/basic/settings/images/logo2.png" /></svg></div>'
+                );
+            },
+            success: function(data) {
+                var obj = jQuery.parseJSON(data);
+
+                if ((typeof obj === 'object' && obj.status == 'session_expired') || (typeof obj === 'string' && obj.indexOf('"status":"session_expired"') !== -1)) {
+                    window.location.href = '<?php echo SITE_URL; ?>/index.php?msg=3';
+                    return;
+                }
+
+                $('tbody').html(obj['tbl']);
+                $('#rows_count').html(obj['pgHtml']);
+                applyColumnVisibility();
+            }
+        })
+    }
+
+    const excel_url = "<?php echo SITE_URL; ?>/basic/master_fin/virtual_account_addition/virtual_account_excel.php";
+    const excel_name = 'pending_virtual_account_addition' + '_excel_' + Date.now() + '.csv';
+    const allExcel_name = 'pending_virtual_account_addition' + '_allexcel_' + Date.now() + '.csv';
+    const pdf_url = "<?php echo SITE_URL; ?>/basic/master_fin/virtual_account_addition/virtual_account_pdf.php";
+</script>
+<script src="<?php echo SITE_URL; ?>/basic/master_fin/virtual_account_addition/Common_JS/filter.js"></script>

@@ -1,0 +1,292 @@
+<?php require_once('../../../config.php');
+include('../../../approvalmatrixfunction.php');
+?>
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script>
+    $(document).ready(function() {
+        $('.select2').select2();
+    });
+</script>
+<?php
+    if(isset($_GET['prid'])) // Fetch query 
+      {
+        $prid = $_GET['prid'];
+        $fthtrns = mysqli_query($con,"SELECT * FROM `fin_payment_request_withdraw` WHERE `payreq_id`='$prid'");
+        $witdrow = mysqli_fetch_object($fthtrns);
+        $fetchqry = mysqli_query($con,"SELECT organisation_id,project_id,sub_prj FROM `fin_all_pay_request` WHERE `pay_request_id`='$prid'");
+        $orgrow = mysqli_fetch_object($fetchqry);
+      }
+    ?>
+    <div class="row mt-2">
+    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+       <h4 style="text-decoration: underline;color: #37909e;" class="fw-bolder text-center">Withdraw Payment Details</h4>
+    </div>
+
+    <div class="form-row">
+      <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
+        <div class="form-group">
+          <label for="orgnstn">Organisation <span style="color:red">*</span></label>
+          <select class="form-control select2" name="orgnstn" id="orgnstn">
+            <option value="">--- Select Organisation ---</option>
+            <?php
+              if (isset($_GET['prid']) && isset($orgrow->organisation_id)) {
+                $orgid = mysqli_real_escape_string($con, $orgrow->organisation_id);
+                $gtorgnm = mysqli_query($con, "SELECT `id`, `organisation` FROM `prj_organisation` WHERE `id`='$orgid' LIMIT 1");
+
+                if ($fthorgnm = mysqli_fetch_object($gtorgnm)) {
+                  echo "<option value='".$fthorgnm->id."' selected>".$fthorgnm->organisation."</option>";
+                }
+              }
+              $orgqr = mysqli_query($con, "SELECT `id`, `organisation` FROM `prj_organisation` WHERE `status`='1' AND `id`!='$orgid' ORDER BY `organisation` ASC");
+              while ($fthorg = mysqli_fetch_object($orgqr)) {
+                echo "<option value='".$fthorg->id."'>".$fthorg->organisation."</option>";
+              }
+            ?>
+          </select>
+        </div>
+        <div class="col-md-12" id="errororgnstn" style="display:none;" align="center">
+          <span style="color:red;font-size: 12px;" id="orgnstnmsg"></span>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
+        <div class="form-group">
+          <label for="prjid">Project Name <span style="color:red">*</span></label>
+          <select class="form-control select2" name="prjid" id="prjid">
+          <?php
+            if (isset($_GET['prid'])) {
+              $prjid = $orgrow->project_id;
+              $gtpnm = mysqli_query($con, "SELECT * FROM `prj_project` WHERE `id`='$prjid'");
+              $fthpnm = mysqli_fetch_object($gtpnm);
+
+              echo "<option value='".$orgrow->project_id."'>".$fthpnm->pname."</option>";
+            }
+          ?>
+          </select>
+        </div>
+        <div class="col-md-12" id="errortnsp" style="display:none;" align="center">
+            <strong style="color:red;font-size: 12px;" id="tnsmsgp"></strong>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
+        <div class="form-group">
+          <label for="subprj_id">Sub Project Name <span style="color:red">*</span></label>
+          <select class="form-control select2" name="subprj_id" id="subprj_id">
+          <?php
+            if (isset($_GET['prid'])) {
+              $spid = $orgrow->sub_prj;
+              $spqr = mysqli_query($con, "SELECT spname FROM `prj_subproject` WHERE `id`='$spid'");
+              $sprjnm = mysqli_fetch_object($spqr);
+              echo "<option value='".$orgrow->sub_prj."'>".$sprjnm->spname."</option>";
+            }
+          ?>
+          </select>
+        </div>
+        <div class="col-md-12" id="errortnssp" style="display:none;" align="center">
+            <strong style="color:red;font-size: 12px;" id="tnsmsgsp"></strong>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
+        <div class="form-group">
+          <label for="drwrnm">Name <span style="color:red">*</span></label>
+          <select class="form-control select2" name="drwrnm" id="drwrnm">
+            <?php //echo getEmployeeselectOption($con); ?>
+            <option value="">--- Select ---</option>
+            <?php
+              if (isset($_GET['prid'])) {
+                $onrid = $witdrow->drwrnm;
+                $gtonrnm = mysqli_query($con,"SELECT x.id,x.fullname,x.designation,y.employee_id,z.dept_name FROM `mstr_emp` x JOIN `hr_employee_service_register` y ON x.`id` = y.`emp_name` JOIN `hr_department` z ON y.`department_id` = z.`id` WHERE x.`status` = '1' AND y.`department_id` = '20' AND x.`id`='$onrid'");
+                
+                $fthonr = mysqli_fetch_object($gtonrnm);
+
+                echo "<option value='".$fthonr->id."' selected>".$fthonr->fullname." (".$fthonr->dept_name.", ".$fthonr->designation." , ".$fthonr->employee_id.")</option>";
+              }
+           
+              $empqr = mysqli_query($con,"SELECT x.id,x.fullname,x.designation,y.employee_id,z.dept_name
+                        FROM `mstr_emp` x JOIN `hr_employee_service_register` y ON x.`id` = y.`emp_name` JOIN `hr_department` z ON y.`department_id` = z.`id` WHERE x.`status` = '1' AND y.`department_id` = '20' AND x.`id`!='$onrid'");
+
+              while ($fthemp = mysqli_fetch_object($empqr)) {
+                echo "<option value='".$fthemp->id."'>".$fthemp->fullname." (".$fthemp->dept_name.", ".$fthemp->designation." , ".$fthemp->employee_id.")</option>";
+
+              }
+            ?>
+          </select>
+        </div>
+        <div class="col-md-12" id="errorreqwn" style="display:none;" align="center">
+            <span style="color:red;font-size: 12px;" id="reqmsgwn"></span>
+        </div>
+      </div>
+    <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
+      <div class="form-group">
+        <label for="amnt">Request Amount <span style="color:red">*</span></label>
+        <div class="input-group">
+          <span class="input-group-addon"><i class="fa fa-rupee"></i></span>
+          <input type="text" class="form-control" name="req_amnt" id="req_amnt" value="<?php if(isset($_GET['prid'])) { echo $witdrow->req_amnt; } ?>" placeholder="9999.99" autocomplete="off" onkeypress="return isNumber(event)">
+        </div>
+        <div class="col-md-12" id="erroramnt" style="display:none;" align="center">
+          <span style="color:red;font-size: 12px;" id="amntmsg"></span>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
+        <div class="form-group">
+            <label for="attachment">Attachment <span style="color:blue;">(multiple attachment) </span> <span class="field_mandatory">*</span></label>
+
+            <?php
+            if (isset($_GET['prid'])) { ?>
+            <input type="hidden" name="attchfile[]" value="<?= htmlspecialchars($witdrow->attachments) ?>">
+            <input type="file" class="form-control" name="attach[]" id="attach" multiple>
+            <?php
+                $attachments = explode(',', $witdrow->attachments);
+                foreach ($attachments as $attachment) {
+                    $attachment = trim($attachment);
+                    if (!empty($attachment)) {
+                        echo '<div style="margin-bottom: 10px;">';
+                        echo '<a href="uploads/' . $attachment . '" target="_blank">' . $attachment . '</a>';
+                        echo ' <button type="button" class="btn btn-danger btn-sm remove-attachment" data-file="' . $attachment . '">X</button>';
+                        echo '</div>';
+                    }
+                }
+            ?>
+            
+            <?php } else { ?>
+            <input type="file" class="form-control" name="attach[]" id="attach" accept=".jpg,.jpeg,.png,.doc,.pdf,.xlsx,.xls,.csv" multiple>
+            <?php } ?>
+
+            <div class="col-md-12" id="errorattach" style="display:none;" align="center">
+                <strong style="color:red;font-size: 12px;" id="attachmsg"></strong>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+      <div class="form-group">
+        <label for="reqmsg" >Message <span style="color:red">*</span></label>
+        <textarea class="form-control" name="reqmsg" id="reqmsg" placeholder="Any Message" autocomplete="off" rows="3" style="resize: none;"><?php if (isset($_GET['prid'])) { echo $witdrow->reqmsg; } ?></textarea>
+      </div>
+      <div class="col-md-12" id="errorreqmsg" style="display:none;" align="center">
+          <span style="color:red;font-size: 12px;" id="reqmsgmsg"></span>
+      </div>
+    </div>
+  </div>
+
+<!-- Form Validation -->
+<script type="text/javascript">
+  $(document).ready(function(){
+    $("#paysbmt").click(function() {
+        var orgnstn = $("#orgnstn").val();
+        var drwrnm = $("#drwrnm").val();
+        var prjid = $("#prjid").val();
+        var subprj_id = $("#subprj_id").val();
+        var req_amnt = $("#req_amnt").val();
+        var reqmsg = $("#reqmsg").val();
+        var attachment = $("#attach").val();
+        var existingAttachments = $("input[name='attchfile[]']").length;
+      // Checking for Blank Fields.
+      if(orgnstn =='') {
+          $("#orgnstnmsg").html("! Select Organisation");
+          $("#errororgnstn").show().delay(1000).fadeOut();
+          $('#orgnstn').css("border","1px solid #ec1313");
+          $('#orgnstn').focus();
+          return false;
+        }else if (prjid =='') {
+          $('#prjid').css("border","2px solid #ec1313");
+          $("#tnsmsgp").html("! Pick A Project Name");
+          $("#errortnsp").show().delay(1000).fadeOut();
+          $('#prjid').focus();
+          return false;
+        }else if (subprj_id =='') {
+          $('#subprj_id').css("border","2px solid #ec1313");
+          $("#tnsmsgsp").html("! Pick A Sub Project Name");
+          $("#errortnssp").show().delay(1000).fadeOut();
+          $('#subprj_id').focus();
+          return false;
+        }else if(drwrnm =='') {
+          $("#reqmsgwn").html("! Select Owner's Name");
+          $("#errorreqwn").show().delay(6000).fadeOut();
+          $('#drwrnm').css("border","1px solid #ec1313");
+          $('#drwrnm').focus();
+          return false;
+        }else if(req_amnt =='') {
+          $("#amntmsg").html("! Kindly Provide Request Amount");
+          $("#erroramnt").show().delay(6000).fadeOut();
+          $('#req_amnt').css("border","1px solid #ec1313");
+          $('#req_amnt').focus();
+          return false;
+        }else if (attachment =='' && existingAttachments == 0) {
+          $('#attach').css("border","2px solid #ec1313");
+          $("#attachmsg").html("! Kindly choose any attachment");
+          $("#errorattach").show().delay(1000).fadeOut();
+          $('#attach').focus();
+          return false;
+        }else if(reqmsg =='') {
+          $("#reqmsgmsg").html("! Please enter Reqquest Message");
+          $("#errorreqmsg").show().delay(1000).fadeOut();
+          $('#reqmsg').css("border","1px solid #ec1313");
+          $('#reqmsg').focus();
+          return false;
+        }else{
+        return true;
+      }
+    });
+  });
+</script>
+<!-- End of Form Validation -->
+
+<script type="text/javascript">
+  $("#orgnstn").change(function() {
+            var organisation = $(this).val();
+            if (organisation != "") {
+                $.ajax({
+                    url: "<?php echo SITE_URL; ?>/basic/finance/payment/withdrawPayment/withdraw_function.php",
+                    data: {
+                        organisation: organisation
+                    },
+                    type: 'POST',
+                    success: function(response) {
+                        var resp = JSON.parse(response);
+                        $("#prjid").html(resp.tprj);
+                    }
+                });
+            }
+        });
+        $("#prjid").change(function() {
+            var prjctid = $(this).val();
+            if (prjctid != "") {
+                $.ajax({
+                    url: "<?php echo SITE_URL; ?>/basic/finance/payment/withdrawPayment/withdraw_function.php",
+                    data: {
+                        prjid: prjctid
+                    },
+                    type: 'POST',
+                    success: function(response) {
+                        var resp = JSON.parse(response);
+                        $("#subprj_id").html(resp.subprjs);
+                    }
+                });
+            } 
+        });
+
+</script>
+<script>
+$(document).ready(function() {
+    $(".remove-attachment").click(function() {
+        var fileToRemove = $(this).data("file");
+        var parentDiv = $(this).closest(".attachment-item");
+
+        if (confirm("Are you sure you want to remove this file?")) {
+            $.ajax({
+                url: "<?php echo SITE_URL; ?>/basic/finance/payment/withdrawPayment/withdraw_function.php",
+                type: "POST",
+                data: { file: fileToRemove, payreq_id: <?= json_encode($_GET['prid']) ?>, action: "delete_attachment" },
+                success: function(response) {
+                    if (response.trim() === "success") {
+                        parentDiv.remove();
+                        location.reload();
+                    } else {
+                        alert("Error removing file. Please try again.");
+                    }
+                }
+            });
+        }
+    });
+});
+</script>

@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<!-- saved from url=(0045)https://services.gst.gov.in/services/searchtp -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><style type="text/css">@charset "UTF-8";[ng\:cloak],[ng-cloak],[data-ng-cloak],[x-ng-cloak],.ng-cloak,.x-ng-cloak,.ng-hide:not(.ng-hide-animate){display:none !important;}ng\:form{display:block;}.ng-animate-shim{visibility:hidden;}.ng-anchor{position:absolute;}</style>
+<title>Goods &amp; Services Tax (GST) | Services</title>
+<!--<base href="/services/">--><base href=".">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="keywords" content="services">
+<meta name="description" content="services">
+<link rel="stylesheet" href="./GST-PTCL_files/fa-bootstrap1.2.css">
+<link rel="stylesheet" href="./GST-PTCL_files/app1.1.css" title="app-css">
+<link rel="stylesheet" href="./GST-PTCL_files/datepicker1.0.css">
+<link rel="stylesheet" href="./GST-PTCL_files/fullcalendar.min.css">
+<link rel="stylesheet" href="./GST-PTCL_files/ng-table.min.css">
+<noscript>
+Please enable javascript
+<meta http-equiv="refresh" content="0; url=//www.gst.gov.in/error/nojs" />
+</noscript>
+<script type="application/javascript" src="./GST-PTCL_files/searchtpCtrl1.0.js.download"></script></head>
+<body>
+<div data-ng-controller="headerCtrl">
+<!----><ng-include src="&#39;/pages/common/header.html&#39;"><header class="main-header">
+	<div class="skip">
+		<div class="container">
+			<div class="row">
+				<div class="col-xs-12">
+					<ul class="skip list-inline">
+						<li><a tabindex="-1" class="accessible" href="javascript:void(0)">Skip to Main Content</a></li>
+						<li class="high-low"><i class="fa fa-adjust"></i></li>
+						<li class="fresize f-up">A<sup>+</sup></li>
+						<li class="fresize f-down">A<sup>-</sup></li>
+					</ul>
+				</div>	
+			</div>
+		</div>
+	</div>
+	<div class="container">
+		<div class="row branding">
+			<div class="col-xs-12">
+				<a href="https://www.gst.gov.in/" title="Goods and Services Tax Home" id="emblemDis" class="menuList" data-toggle="tooltip" data-placement="top" data-ng-class="{&#39;disabled&#39; :udata.disableMenu}">
+					<img data-ng-src="//static.gst.gov.in/uiassets/images/Emblem_of_India-white.svg" class="logo" alt="Goods and Services Tax Home" onerror="this.data-ng-src=&#39;{{servers.GST_STATIC_R1_URL}}/uiassets/images/emblem.png&#39;" width="35px" height="56px" src="./GST-PTCL_files/Emblem_of_India-white.svg">
+				</a>
+				<h1 class="site-title"><a href="https://www.gst.gov.in/" id="emblemTitDis" class="menuList" data-toggle="tooltip" data-placement="top" data-ng-class="{&#39;disabled&#39; :udata.disableMenu}">Goods and Services Tax</a></h1>
+				<ul class="list-inline mlinks">
+					<!----><li ng-if="!udata">
+						<a target="_self" href="https://services.gst.gov.in/services/login"><i class="fa fa-sign-in"></i> Login</a> 
+					</li><!---->
+					<!---->
+	          		 <!---->
+				</ul>
+				<button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#main" aria-expanded="false">
+					<span class="icon-bar"></span>
+					<span class="icon-bar"></span>
+					<span class="icon-bar"></span>
+					<span class="sr-only">Toggle navigation</span>
+				</button>
+			</div>
+		</div> 
+	</div>
+</header></ng-include>
+<!----><ng-include src="&#39;/pages/common/menu.html&#39;"><style>
+.trn{
+margin-left:-15.90em !important;
+}
+.nav_home {
+width:115px;
+text-align:center;
+}
+
+.beta_menu {
+        margin: 0px 0em 0 -54em;
+    }
+
+ @media screen and (min-width: 320px) and (max-width: 1200px) {
+	.nav_home {
+     width:100%;   
+     text-align:left;
+    }
+}
+.menuList .disabled:active {
+    pointer-events: none;
+}
+.menuList .disabledanchor {
+    cursor: not-allowed;
+    pointer-events: none;
+ }
+</style>
+<!----><nav class="navbar navbar-default collapsed" data-ng-if="(!udata || udata.appStatus != &#39;C&#39;)" style="top: auto;">
+    <div class="container">
+        <div id="main" class="navbar-collapse collapse" aria-expanded="false">
+            <ul class="nav navbar-nav" link="">
+                <li class="menuList" data-ng-class="{&#39;active&#39;: [&#39;dashboard&#39;,&#39;home&#39;].indexOf(servers.NAV_COMPONENT) &gt; -1, &#39;disabled&#39; :udata.disableMenu}" data-toggle="tooltip" data-placement="top">
+                    <a data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39;" data-ng-href="//services.gst.gov.in/services/auth/dashboard" target="_self" href="https://services.gst.gov.in/services/auth/dashboard" class="ng-hide">Dashboard</a>
+                    <a data-ng-show="udata &amp;&amp; udata.role == &#39;panLogin&#39;" data-ng-href="//reg.gst.gov.in/registration/auth/dashboard" target="_self" href="https://reg.gst.gov.in/registration/auth/dashboard" class="ng-hide">Dashboard</a>
+                    <a class="nav_home" data-ng-show="!udata" data-ng-href="//www.gst.gov.in/" target="_self" href="https://www.gst.gov.in/">Home</a>
+                </li>
+                <li class="dropdown drpdwn menuList" data-ng-class="{&#39;active&#39;: servers.NAV_COMPONENT == &#39;services&#39;, &#39;disabled&#39; :udata.disableMenu}" data-toggle="tooltip" data-placement="top">
+                    <a data-ng-href="#" data-ng-class="{&#39;disabledanchor&#39; : udata.disableMenu, &#39;dropdown-toggle&#39; : !udata.disableMenu}" data-toggle="dropdown" role="button" aria-expanded="false" target="_self" href="https://services.gst.gov.in/services/#" class="dropdown-toggle">Services <span class="caret"></span></a>
+                    <ul class="dropdown-menu smenu" role="menu">
+                        <li class="has-sub"> 
+                            <a data-ng-show="!udata || (udata &amp;&amp; udata.role == &#39;panLogin&#39;)" data-ng-href="//services.gst.gov.in/services/quicklinks/registration" target="_self" href="https://services.gst.gov.in/services/quicklinks/registration">Registration</a>
+                            <a data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39;" data-ng-href="//services.gst.gov.in/services/auth/quicklinks/registration" target="_self" href="https://services.gst.gov.in/services/auth/quicklinks/registration" class="ng-hide">Registration</a>
+                             
+                            <ul class="isubmenu serv">
+                                <li data-ng-hide="udata.utype==&#39;TR&#39; || udata.utype==&#39;UN&#39;  || udata.utype == &#39;O&#39; || udata.utype == &#39;TPCAEX&#39; || udata.utype == &#39;NREX&#39; || udata.utype == &#39;AR&#39;">
+                                    <a data-ng-href="//reg.gst.gov.in/registration" target="_self" href="https://reg.gst.gov.in/registration">New Registration</a>
+                                </li>
+                                <li data-ng-hide="udata.utype==&#39;TR&#39; || udata.utype == &#39;AR&#39;">
+                                   <a data-ng-show="udata" data-ng-href="//reg.gst.gov.in/registration/auth/clarifications" target="_self" href="https://reg.gst.gov.in/registration/auth/clarifications" class="ng-hide">Application for Filing Clarifications</a>
+                                   <a data-ng-show="!udata" data-ng-href="//reg.gst.gov.in/registration" target="_self" href="https://reg.gst.gov.in/registration">Application for Filing Clarifications</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39;) &amp;&amp; udata.IS_MIGRATED == &#39;Y&#39; &amp;&amp; udata.appStatus == &#39;A&#39; &amp;&amp; udata.utype!=&#39;TR&#39; &amp;&amp; udata.utype != &#39;TD&#39; &amp;&amp; udata.utype != &#39;TS&#39; &amp;&amp; udata.utype != &#39;NR&#39; &amp;&amp; udata.utype != &#39;NREX&#39; &amp;&amp; udata.utype!=&#39;O&#39; &amp;&amp; udata.utype!=&#39;UN&#39; &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+                                    <a data-ng-href="//reg.gst.gov.in/registration/auth/amend/core/amendbusinessdetail" target="_self" href="https://reg.gst.gov.in/registration/auth/amend/core/amendbusinessdetail">Amendment of Registration Core Fields</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39;) &amp;&amp; udata.IS_MIGRATED == &#39;N&#39; &amp;&amp; udata.utype!=&#39;TR&#39; &amp;&amp; udata.utype != &#39;TD&#39; &amp;&amp; udata.utype != &#39;TS&#39; &amp;&amp; udata.utype != &#39;NR&#39; &amp;&amp; udata.utype != &#39;NREX&#39; &amp;&amp; udata.utype!=&#39;O&#39; &amp;&amp; udata.utype!=&#39;TPCAEX&#39; &amp;&amp; udata.utype!=&#39;UN&#39; &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+                                    <a data-ng-href="//reg.gst.gov.in/registration/auth/amend/core/amendbusinessdetail" target="_self" href="https://reg.gst.gov.in/registration/auth/amend/core/amendbusinessdetail">Amendment of Registration Core Fields</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.utype==&#39;UN&#39;" class="ng-hide">
+                                    <a data-ng-href="//reg.gst.gov.in/registration/auth/amend/uin/core/businessdetails" target="_self" href="https://reg.gst.gov.in/registration/auth/amend/uin/core/businessdetails">Amendment of Registration Core Fields</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39;) &amp;&amp; udata.IS_MIGRATED == &#39;Y&#39; &amp;&amp; udata.appStatus == &#39;A&#39; &amp;&amp; udata.utype!=&#39;TR&#39; &amp;&amp; udata.utype != &#39;TD&#39; &amp;&amp; udata.utype != &#39;TS&#39; &amp;&amp; udata.utype != &#39;NR&#39; &amp;&amp; udata.utype != &#39;NREX&#39; &amp;&amp; udata.utype!=&#39;UN&#39; &amp;&amp; udata.utype!=&#39;O&#39; &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+                                    <a data-ng-href="//reg.gst.gov.in/registration/auth/amend/noncore/business" target="_self" href="https://reg.gst.gov.in/registration/auth/amend/noncore/business">Amendment of Registration Non - Core Fields</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39;) &amp;&amp; udata.IS_MIGRATED == &#39;N&#39; &amp;&amp; udata.utype!=&#39;TR&#39; &amp;&amp; udata.utype != &#39;TD&#39; &amp;&amp; udata.utype != &#39;TS&#39; &amp;&amp; udata.utype != &#39;NR&#39; &amp;&amp; udata.utype != &#39;NREX&#39; &amp;&amp; udata.utype!=&#39;UN&#39; &amp;&amp; udata.utype!=&#39;O&#39; &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+                                    <a data-ng-href="//reg.gst.gov.in/registration/auth/amend/noncore/business" target="_self" href="https://reg.gst.gov.in/registration/auth/amend/noncore/business">Amendment of Registration Non - Core Fields</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.utype==&#39;UN&#39;" class="ng-hide">
+                                    <a data-ng-href="//reg.gst.gov.in/registration/auth/amend/uin/noncore/authsign" target="_self" href="https://reg.gst.gov.in/registration/auth/amend/uin/noncore/authsign">Amendment of Registration Non - Core Fields</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; (udata.utype==&#39;NR&#39; || udata.utype==&#39;NREX&#39;|| udata.utype==&#39;TD&#39; || udata.utype==&#39;TS&#39; || udata.utype==&#39;O&#39;)" class="ng-hide">
+                                    <a data-ng-href="//reg.gst.gov.in/registration/auth/comnamend/noncore/basicdtls" target="_self" href="https://reg.gst.gov.in/registration/auth/comnamend/noncore/basicdtls">Amendment of Registration Non - Core Fields</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.utype==&#39;TR&#39;" class="ng-hide">
+                                    <a data-ng-href="//reg.gst.gov.in/registration/auth/comnamend/noncore/bank" target="_self" href="https://reg.gst.gov.in/registration/auth/comnamend/noncore/bank">Amendment of Registration Non - Core Fields</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; (udata.utype==&#39;TD&#39; || udata.utype==&#39;TS&#39; || udata.utype==&#39;NR&#39; || udata.utype==&#39;O&#39;)" class="ng-hide">
+                                    <a data-ng-href="//reg.gst.gov.in/registration/auth/comnamend/core/basicdetails" target="_self" href="https://reg.gst.gov.in/registration/auth/comnamend/core/basicdetails">Amendment of Registration Core Fields</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.utype!=&#39;TR&#39; &amp;&amp; udata.utype!=&#39;O&#39; &amp;&amp; udata.utype!=&#39;UN&#39;  &amp;&amp; udata.utype != &#39;TPCAEX&#39; &amp;&amp; udata.utype != &#39;NREX&#39; &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+                                    <a data-ng-href="//reg.gst.gov.in/registration/auth/optcomp" target="_self" href="https://reg.gst.gov.in/registration/auth/optcomp">Application to Opt for composition Levy</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.utype!=&#39;TR&#39;  &amp;&amp; udata.utype!=&#39;O&#39; &amp;&amp; udata.utype!=&#39;UN&#39; &amp;&amp; udata.utype != &#39;TPCAEX&#39; &amp;&amp; udata.utype != &#39;NREX&#39; &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+                                    <a data-ng-href="//reg.gst.gov.in/registration/auth/wtdrwcomp" target="_self" href="https://reg.gst.gov.in/registration/auth/wtdrwcomp">Application for Withdrawal from Composition Levy</a>
+                                </li>                              
+                                <li>
+                                    <a data-ng-show="udata &amp;&amp; udata.role == &#39;panLogin&#39;" data-ng-href="//services.gst.gov.in/services/auth/appstatus" target="_self" href="https://services.gst.gov.in/services/auth/appstatus" class="ng-hide">Track Application Status</a>
+                                    <a data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39; || (udata.utype == &#39;TPCAEX&#39; || udata.utype == &#39;NREX&#39;)" data-ng-href="//services.gst.gov.in/services/auth/appstatus" target="_self" href="https://services.gst.gov.in/services/auth/appstatus" class="ng-hide">Track Application Status</a>
+                                    <a data-ng-show="!udata" data-ng-href="//services.gst.gov.in/services/arnstatus" target="_self" href="https://services.gst.gov.in/services/arnstatus">Track Application Status</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.IS_MIGRATED == &#39;Y&#39; &amp;&amp; udata.appStatus == &#39;A&#39; &amp;&amp; udata.utype!=&#39;TR&#39; &amp;&amp; udata.utype!=&#39;O&#39; &amp;&amp;  udata.utype!=&#39;UN&#39; &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+                                    <a href="https://reg.gst.gov.in/registration/auth/stockintim/stockintimmig" target="_self">Stock intimation for opting Composition Levy</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39;) &amp;&amp; udata.IS_MIGRATED == &#39;Y&#39; &amp;&amp; udata.appStatus == &#39;A&#39; &amp;&amp; udata.utype!=&#39;TR&#39;  &amp;&amp; (!udata.regType || (udata.regType != &#39;TD&#39; &amp;&amp; udata.regType != &#39;TC&#39; &amp;&amp; udata.regType != &#39;NR&#39;)) &amp;&amp; udata.utype!=&#39;UN&#39; &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+                                    <a href="https://reg.gst.gov.in/registration/auth/common/cancellation" target="_self">Application for Cancellation of Registration</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39;) &amp;&amp; udata.IS_MIGRATED == &#39;N&#39; &amp;&amp; udata.utype!=&#39;TR&#39; &amp;&amp;  (!udata.regType || (udata.regType != &#39;TD&#39; &amp;&amp; udata.regType != &#39;TC&#39; &amp;&amp; udata.regType != &#39;NR&#39;)) &amp;&amp; udata.utype!=&#39;UN&#39; &amp;&amp; udata.utype!=&#39;TPCAEX&#39; &amp;&amp; udata.utype!=&#39;NREX&#39; &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+                                    <a href="https://reg.gst.gov.in/registration/auth/common/cancellation" target="_self">Application for Cancellation of Registration</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; (udata.utype==&#39;NR&#39; || udata.regType==&#39;CA&#39;) &amp;&amp; udata.utype!=&#39;TPCAEX&#39; &amp;&amp; udata.utype!=&#39;NREX&#39;" class="ng-hide">
+                                    <a href="https://reg.gst.gov.in/registration/auth/extnappln/business" target="_self">Application for Extension of Registration period by Casual/Non Resident Taxable Person</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; &amp;&amp; udata.IS_MIGRATED == &#39;N&#39;) &amp;&amp; (udata.utype==&#39;TPCAEX&#39; || udata.utype==&#39;NREX&#39;)" class="ng-hide"><a data-ng-href="//reg.gst.gov.in/registration/auth/revoke" target="_self" href="https://reg.gst.gov.in/registration/auth/revoke">Application for Revocation of Cancelled Registration</a>
+								</li>
+                            </ul>
+                        </li>
+						   <li class="has-sub ng-hide" data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39;">
+                            <a data-ng-href="//services.gst.gov.in/services/auth/quicklinks/ledgers" target="_self" href="https://services.gst.gov.in/services/auth/quicklinks/ledgers">Ledgers</a>
+                           <ul data-ng-class="{&#39;isubmenu leg post&#39;: udata &amp;&amp; udata.utype!=&#39;O&#39; ,&#39;isubmenu leg oidr&#39;: udata &amp;&amp; udata.utype==&#39;O&#39;}">
+                                <li>
+                                    <a data-ng-href="//payment.gst.gov.in/payment/auth/ledger/cashledger" target="_self" href="https://payment.gst.gov.in/payment/auth/ledger/cashledger">Electronic Cash Ledger</a>
+                                </li>
+                                 <!---->
+                                <li>
+                                    <a data-ng-href="//return.gst.gov.in/returns/auth/ledger/taxledger" target="_self" href="https://return.gst.gov.in/returns/auth/ledger/taxledger">Electronic Liability Register</a>
+                                </li>
+								<li data-ng-hide="udata.utype == &#39;TC&#39;">
+                                    <a data-ng-href="//payment.gst.gov.in/payment/auth/ledger/paymenttowardsdemand" target="_self" href="https://payment.gst.gov.in/payment/auth/ledger/paymenttowardsdemand">Payment towards Demand</a>
+                                </li>
+								<li>
+									<a target="_self" data-ng-href="//statement.gst.gov.in/ledgersw/auth/ledgers/negliab" href="https://statement.gst.gov.in/ledgersw/auth/ledgers/negliab">Negative liability statement</a>
+								</li>
+                               
+							</ul>
+						</li>
+                        <li class="has-sub ng-hide" data-ng-show="(udata &amp;&amp; udata.role == &#39;panLogin&#39; &amp;&amp; udata.utype!=&#39;UN&#39;)">
+                            <a data-ng-href="//services.gst.gov.in/services/quicklinks/ledgers" target="_self" href="https://services.gst.gov.in/services/quicklinks/ledgers">Ledgers</a>
+                            <ul class="isubmenu leg post">
+                                <li>
+                                    <a data-ng-href="//payment.gst.gov.in/payment/ledger/cashledger" target="_self" href="https://payment.gst.gov.in/payment/ledger/cashledger">Electronic Cash Ledger</a>
+                                </li>
+                            </ul>
+                        </li>
+								
+						<li class="has-sub ng-hide" data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.utype != &#39;AR&#39;">
+							 <a data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39;" data-ng-href="//services.gst.gov.in/services/auth/quicklinks/returns" target="_self" href="https://services.gst.gov.in/services/auth/quicklinks/returns" class="ng-hide">Returns</a>
+                            <ul data-ng-class="{&#39;isubmenu ret post&#39;: udata &amp;&amp; udata.utype!=&#39;O&#39; &amp;&amp; udata.utype!=&#39;UN&#39; ,&#39;isubmenu ret  oidr&#39;: udata &amp;&amp; udata.utype==&#39;O&#39;,&#39;isubmenu ret  uinu&#39;: udata &amp;&amp; udata.utype==&#39;UN&#39;}" data-ng-hide="udata.utype==&#39;TR&#39;">
+                               <li>
+									<a data-ng-href="//return.gst.gov.in/returns/auth/dashboard" target="_self" href="https://return.gst.gov.in/returns/auth/dashboard">Returns Dashboard</a>
+								</li>
+
+								<li>
+                                    <a data-ng-href="//return.gst.gov.in/returns/auth/efiledReturns" target="_self" href="https://return.gst.gov.in/returns/auth/efiledReturns">View Filed Returns</a>
+                                </li>
+								<li>
+                                    <a data-ng-href="//return.gst.gov.in/returns/auth/trackreturnstatus" target="_self" href="https://return.gst.gov.in/returns/auth/trackreturnstatus">Track Return Status</a>
+                                </li>
+                                <!----><li data-ng-if="udata.utype !== &#39;CO&#39; &amp;&amp; udata.utype!=&#39;TD&#39; &amp;&amp; udata.utype !== &#39;TS&#39; &amp;&amp; udata.utype !== &#39;O&#39; &amp;&amp; udata.utype !== &#39;UN&#39; &amp;&amp;  udata.utype !=&#39;TPCAEX&#39; &amp;&amp; udata.utype !=&#39;NREX&#39;">
+                                    <a data-ng-href="//return.gst.gov.in/returns/auth/transition/trans1" target="_self" href="https://return.gst.gov.in/returns/auth/transition/trans1">Transition Forms</a>
+                                </li><!---->
+                                <li data-ng-hide="udata.utype==&#39;UN&#39; || udata.utype==&#39;TD&#39; || udata.utype == &#39;O&#39; || udata.utype ==&#39;TPCAEX&#39; || udata.utype ==&#39;NREX&#39; ">
+                                    <a data-ng-href="//return.gst.gov.in/returns2/auth/itcform/links" target="_self" href="https://return.gst.gov.in/returns2/auth/itcform/links">ITC Forms</a>
+                                </li>
+								<!---->
+                                <!---->
+                                <!--Comparison report CR 17153 - adding the link to landing page changes begin-->
+                                <!---->
+                                <!--Comparison report CR 17153 - adding the link to landing page changes end-->
+                                <!--Optin for Quarterly Return link CR- 18145-->
+                                <!---->
+                                <!--Optin for Quarterly Return link CR- 18145 End-->
+                            </ul>
+                        </li>
+						  <li class="has-sub">
+                            <a data-ng-show="(udata &amp;&amp; udata.role == &#39;panLogin&#39;)" data-ng-href="//services.gst.gov.in/services/quicklinks/payments/trn" target="_self" href="https://services.gst.gov.in/services/quicklinks/payments/trn" class="ng-hide">Payments</a>
+							 <a data-ng-show="!udata" data-ng-href="//services.gst.gov.in/services/quicklinks/payments" target="_self" href="https://services.gst.gov.in/services/quicklinks/payments">Payments</a>
+							 <a data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39;" data-ng-href="//services.gst.gov.in/services/auth/quicklinks/payments" target="_self" href="https://services.gst.gov.in/services/auth/quicklinks/payments" class="ng-hide">Payments</a>
+							   <ul class="isubmenu pay" data-ng-class="{&#39;post&#39;: udata &amp;&amp; udata.role == &#39;login&#39;  &amp;&amp; udata.utype!=&#39;O&#39; &amp;&amp; udata.utype!=&#39;UN&#39; &amp;&amp; udata.utype!=&#39;AR&#39;, &#39;ar&#39;: udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.utype == &#39;AR&#39;, &#39;pan&#39;: udata &amp;&amp; udata.role == &#39;panLogin&#39; &amp;&amp; udata.utype!=&#39;UN&#39;, &#39;oidr&#39;: udata &amp;&amp; udata.utype==&#39;O&#39;, &#39;uinu&#39;: udata &amp;&amp; udata.utype==&#39;UN&#39; &amp;&amp; udata.role == &#39;login&#39;,&#39;uinu pre&#39;: udata &amp;&amp; udata.utype==&#39;UN&#39; &amp;&amp;  udata.role == &#39;panLogin&#39;}">
+                                <li>
+                                    <a data-ng-show="!udata" data-ng-href="//payment.gst.gov.in/payment/" target="_self" href="https://payment.gst.gov.in/payment/">Create Challan</a>
+                                    <a data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39;" data-ng-href="//payment.gst.gov.in/payment/auth/" target="_self" href="https://payment.gst.gov.in/payment/auth/" class="ng-hide">Create Challan</a>
+									 <a data-ng-show="(udata &amp;&amp; udata.role == &#39;panLogin&#39;)" data-ng-href="//payment.gst.gov.in/payment/challanhistory" target="_self" href="https://payment.gst.gov.in/payment/challanhistory" class="ng-hide">Challan History</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.utype !=&#39;NREX&#39;" class="ng-hide">
+                                    <a data-ng-href="//payment.gst.gov.in/payment/auth/savedchallan" target="_self" href="https://payment.gst.gov.in/payment/auth/savedchallan">Saved Challans</a>
+                                </li>
+                                <li>
+                                    <a data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.utype !=&#39;NREX&#39;" data-ng-href="//payment.gst.gov.in/payment/auth/challanhistory" target="_self" href="https://payment.gst.gov.in/payment/auth/challanhistory" class="ng-hide">Challan History</a>
+                                    <a data-ng-show="!udata " data-ng-href="//payment.gst.gov.in/payment/trackpayment" target="_self" href="https://payment.gst.gov.in/payment/trackpayment">Track Payment Status</a>
+                                    
+                                </li>
+								 <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39; ) &amp;&amp; udata.utype!=&#39;TPCAEX&#39; &amp;&amp; udata.utype!=&#39;NREX&#39; &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+									<a data-ng-href="//services.gst.gov.in/litserv/auth/deferred/instalmentpayment" target="_self" href="https://services.gst.gov.in/litserv/auth/deferred/instalmentpayment">Application for Deferred Payment/Payment in Instalments</a>
+								</li>
+								 <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39; ) &amp;&amp; udata.utype!=&#39;TPCAEX&#39; &amp;&amp; udata.utype!=&#39;NREX&#39; &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+									<a data-ng-href="//payment.gst.gov.in/payment/auth/ledger/instalmentcalendar" target="_self" href="https://payment.gst.gov.in/payment/auth/ledger/instalmentcalendar">Instalment Calendar</a>
+                                </li>
+                                <li>
+                                    <a data-ng-show="!udata" data-ng-href="//services.gst.gov.in/services/grievance" target="_self" href="https://services.gst.gov.in/services/grievance">Grievance against Payment(GST PMT-07)</a>
+                                    <a data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39;" data-ng-href="//services.gst.gov.in/services/auth/grievance" target="_self" href="https://services.gst.gov.in/services/auth/grievance" class="ng-hide">Grievance against Payment(GST PMT-07)</a>
+                                </li>
+
+							</ul>
+
+                        </li>
+						
+                        <li class="has-sub">
+                            <a data-ng-show="!udata" data-ng-href="//services.gst.gov.in/services/quicklinks/userservices" target="_self" href="https://services.gst.gov.in/services/quicklinks/userservices">User Services</a>
+                            <a data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39;||udata.role == &#39;panLogin&#39;)" data-ng-href="//services.gst.gov.in/services/auth/quicklinks/userservices" target="_self" href="https://services.gst.gov.in/services/auth/quicklinks/userservices" class="ng-hide">User Services</a>
+							   <ul class="isubmenu services" data-ng-class="{&#39;services&#39;: !udata,&#39;oth&#39;: udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.utype != &#39;UN&#39;,&#39;isubmenu pay post&#39;: udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.utype == &#39;O&#39;,&#39;isubmenu ar&#39;: udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.utype == &#39;AR&#39;,&#39;isubmenu us uinu&#39;: udata  &amp;&amp; udata.utype == &#39;UN&#39; &amp;&amp; udata.role == &#39;login&#39;,&#39;isubmenu us uinu pre&#39;: udata  &amp;&amp; udata.utype == &#39;UN&#39; &amp;&amp; udata.role == &#39;panLogin&#39;}">
+                                <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39; || udata.utype==&#39;UN&#39; || udata.utype==&#39;O&#39;) &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+                                    <a data-ng-href="//services.gst.gov.in/services/auth/savedapp" target="_self" href="https://services.gst.gov.in/services/auth/savedapp">My Saved Applications</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39; ) &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+                                <a data-ng-href="//services.gst.gov.in/litserv/auth/case/search" target="_self" href="https://services.gst.gov.in/litserv/auth/case/search">My Applications</a> 
+                                </li>
+                                 <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.utype==&#39;UN&#39; || udata.utype==&#39;O&#39;) &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+                                    <a data-ng-href="//services.gst.gov.in/services/auth/certs" target="_self" href="https://services.gst.gov.in/services/auth/certs">View/Download Certificates</a>
+                                </li>
+                               <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39; || udata.utype==&#39;UN&#39; || udata.utype==&#39;O&#39;) &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+                                    <a data-ng-href="//services.gst.gov.in/services/auth/notices" target="_self" href="https://services.gst.gov.in/services/auth/notices">View Notices and Orders</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39; || udata.utype==&#39;UN&#39; || udata.utype==&#39;O&#39;) &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+                                    <a data-ng-href="//services.gst.gov.in/services/auth/submissions" target="_self" href="https://services.gst.gov.in/services/auth/submissions">View My Submissions</a>
+                                </li>
+                                 <li data-ng-show="udata &amp;&amp; udata.role == &#39;panLogin&#39; &amp;&amp; udata.utype!=&#39;TR&#39;" class="ng-hide">
+                                    <a data-ng-href="//reg.gst.gov.in/registration/auth/register/dsc" target="_self" href="https://reg.gst.gov.in/registration/auth/register/dsc">Register / Update DSC</a>
+                                </li>
+                                <!-- <li data-ng-show="udata && (udata.role == 'login' || udata.role == 'panLogin' || udata.utype=='UN' || udata.utype=='O')">
+                                    <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/auth/contacts">Contacts</a>
+                                </li>
+                                
+                                <li ng-hide="udata && (udata.role == 'login' || udata.role == 'panLogin' || udata.utype=='UN' || udata.utype=='O')">
+                                    <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/contacts/">Contacts</a>
+                                </li>-->
+                                   <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39; || udata.utype==&#39;UN&#39; || udata.utype==&#39;O&#39; ) &amp;&amp; udata.utype!=&#39;TPCAEX&#39; &amp;&amp; udata.utype!=&#39;NREX&#39;" class="ng-hide">
+                                    <a data-ng-href="//services.gst.gov.in/services/auth/searchhsnsac" target="_self" href="https://services.gst.gov.in/services/auth/searchhsnsac">Search HSN Code</a>
+                                </li>
+                                <li ng-hide="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39;)">
+                                    <a data-ng-href="//services.gst.gov.in/services/searchhsnsac" target="_self" href="https://services.gst.gov.in/services/searchhsnsac">Search HSN Code</a>
+                                </li>
+								<li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39; || udata.utype==&#39;UN&#39; || udata.utype==&#39;O&#39;)" class="ng-hide">
+                                    <a data-ng-href="//services.gst.gov.in/services/auth/holiday" target="_self" href="https://services.gst.gov.in/services/auth/holiday">Holiday List</a>
+                                </li>
+								
+								<li ng-hide="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39;)">
+									<a data-ng-href="//services.gst.gov.in/services/holiday" target="_self" href="https://services.gst.gov.in/services/holiday">Holiday List</a>
+                                </li>
+								<li data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.utype == &#39;AR&#39; " class="ng-hide">
+                                    <a data-ng-href="//services.gst.gov.in/services/auth/listoftaxpayer" target="_self" href="https://services.gst.gov.in/services/auth/listoftaxpayer">Search Taxpayer Opted In / Out of Composition</a>
+                                </li>
+                                <!--<li ng-hide="udata && (udata.role == 'login' || udata.role == 'panLogin')">
+                                    <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/officeaddress/">Search Office Addresses</a>
+                                </li>-->
+                              <li ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39; || udata.utype==&#39;UN&#39; ||udata.utype==&#39;O&#39;)" class="ng-hide">
+                                    <a data-ng-href="//services.gst.gov.in/services/auth/feedbackpost" target="_self" href="https://services.gst.gov.in/services/auth/feedbackpost">Feedback</a>
+                                </li>
+                                <!--<li ng-show="udata && (udata.role == 'login' || udata.role == 'panLogin' || udata.utype=='UN' ||udata.utype=='O')">
+                                    <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/auth/grievance">Grievance / Complaints</a>
+                                </li>-->
+
+                               <!-- <li data-ng-hide="udata && (udata.role == 'login' || udata.role == 'panLogin' || udata.utype== 'TPCAEX'|| udata.utype== 'NREX')">
+                               
+                                    <a data-ng-href="{{servers.GST_REGISTRATION_R1_URL}}/registration/advanceruling">Generate User Id for Advance Ruling</a>
+                                </li> -->
+								<li data-ng-show="!udata">
+                                    <a data-ng-href="//reg.gst.gov.in/registration/generateuid" target="_self" href="https://reg.gst.gov.in/registration/generateuid">Generate User ID for Unregistered Applicant</a>
+                                </li>
+								<li data-ng-show="(udata &amp;&amp; (udata.role == &#39;login&#39; &amp;&amp; udata.utype!=&#39;TPCAEX&#39; &amp;&amp; udata.utype!=&#39;NREX&#39;  &amp;&amp; udata.utype != &#39;AR&#39;) &amp;&amp; (udata.regType==&#39;CO&#39; || udata.regType==&#39;ID&#39; || udata.regType==&#39;NT&#39; || udata.regType==&#39;TP&#39;))" class="ng-hide">
+                                    <a data-ng-href="//services.gst.gov.in/services2/auth/getlutform" target="_self" href="https://services.gst.gov.in/services2/auth/getlutform">Furnish Letter of Undertaking (LUT)</a>
+                                </li>
+                                <li data-ng-show="(udata &amp;&amp; (udata.role == &#39;login&#39; &amp;&amp; udata.utype!=&#39;TPCAEX&#39; &amp;&amp; udata.utype!=&#39;NREX&#39;  &amp;&amp; udata.utype != &#39;AR&#39;) &amp;&amp; (udata.regType==&#39;CO&#39; || udata.regType==&#39;ID&#39; || udata.regType==&#39;NT&#39; || udata.regType==&#39;TP&#39;))" class="ng-hide">
+                                    <a data-ng-href="//services.gst.gov.in/litserv/auth/case/search" target="_self" href="https://services.gst.gov.in/litserv/auth/case/search">View My Submitted LUTs</a>
+                                </li>
+                               <li ng-hide="udata &amp;&amp; udata.role == &#39;login&#39;">
+                                    <a data-ng-href="//services.gst.gov.in/services/locategstp" target="_self" href="https://services.gst.gov.in/services/locategstp">Locate GST Practitioner (GSTP)</a>
+                                </li>
+                                 <li ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; ||udata.utype==&#39;O&#39;)" class="ng-hide">
+                                    <a data-ng-href="//services.gst.gov.in/services/auth/locategstp" target="_self" href="https://services.gst.gov.in/services/auth/locategstp">Locate GST Practitioner (GSTP)</a>
+                                </li>
+                                <li ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39;) &amp;&amp; (udata.utype== &#39;TP&#39; || udata.utype==&#39;NR&#39;||udata.utype== &#39;TD&#39;||udata.utype== &#39;TS&#39;||udata.utype== &#39;O&#39; || udata.utype== &#39;TPCAEX&#39;||udata.utype== &#39;NREX&#39; || udata.utype==&#39;AR&#39; || udata.utype==&#39;UN&#39;) " class="ng-hide">
+                                    <a data-ng-href="//services.gst.gov.in/services/auth/engdisenggstp" target="_self" href="https://services.gst.gov.in/services/auth/engdisenggstp">Engage / Disengage GST Practitioner (GSTP)</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; (udata.regType==&#39;TP&#39; || udata.regType==&#39;NT&#39; || udata.regType==&#39;CA&#39;) &amp;&amp; udata.utype!=&#39;TPCAEX&#39; &amp;&amp; udata.utype!=&#39;NREX&#39;" class="ng-hide">
+                                    <a data-ng-href="//return.gst.gov.in/returns2/auth/itc02/pendingactions" target="_self" href="https://return.gst.gov.in/returns2/auth/itc02/pendingactions">ITC02-Pending for action</a>
+                                </li>
+                                <li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39; || udata.utype==&#39;O&#39;)" class="ng-hide">
+                                    <a data-ng-href="//services.gst.gov.in/litserv/auth/viewadnlntcord" target="_self" href="https://services.gst.gov.in/litserv/auth/viewadnlntcord">View Additional Notices/Orders</a>
+                                </li>
+								<li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39; || udata.utype==&#39;UN&#39; || udata.utype==&#39;O&#39;) &amp;&amp; udata.utype != &#39;AR&#39;" class="ng-hide">
+									<a data-ng-href="//services.gst.gov.in/litserv/auth/api/case/hrng/get" target="_self" href="https://services.gst.gov.in/litserv/auth/api/case/hrng/get">Cause List</a>
+								</li>
+								<li ng-hide="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39; || udata.utype == &#39;AR&#39;)">
+									<a data-ng-href="//services.gst.gov.in/litserv/case/hrng/get" target="_self" href="https://services.gst.gov.in/litserv/case/hrng/get">Cause List</a>
+								</li>
+								<li data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39;) &amp;&amp; (!udata.regType || (udata.regType != &#39;TD&#39; &amp;&amp; udata.regType != &#39;TC&#39; )) &amp;&amp; udata.utype!=&#39;O&#39; &amp;&amp; udata.utype != &#39;NR&#39;" class="ng-hide">
+									<a data-ng-href="//prodcc.gst.gov.in/cchannel/auth/viewnotification" target="_self" href="https://prodcc.gst.gov.in/cchannel/auth/viewnotification">Communication Between Taxpayers</a>
+								</li>
+								 <li>
+                                    <a data-ng-href="//return.gst.gov.in/returns/auth/boe/search" target="_self" href="https://return.gst.gov.in/returns/auth/boe/search">Search BoE</a>          
+                                </li>
+								
+                            </ul>
+                        </li>
+                        
+                        <li class="has-sub" data-ng-hide="udata.utype==&#39;AR&#39;">
+                            <a data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39;" data-ng-href="//services.gst.gov.in/services/auth/quicklinks/refunds" target="_self" href="https://services.gst.gov.in/services/auth/quicklinks/refunds" class="ng-hide">Refunds</a>
+							<a data-ng-show="udata &amp;&amp; udata.role == &#39;panLogin&#39;" target="_self" class="ng-hide">Refunds</a>
+                            <a data-ng-show="!udata" data-ng-href="//services.gst.gov.in/services/quicklinks/refunds" target="_self" href="https://services.gst.gov.in/services/quicklinks/refunds">Refunds</a>
+						  <ul class="isubmenu ref" data-ng-class="{&#39;isubmenu ref ntp&#39;: udata &amp;&amp; udata.utype!=&#39;UN&#39;,&#39;isubmenu ref uinu&#39;: udata &amp;&amp; udata.utype==&#39;UN&#39;}">
+                                <li class="has-sub ng-hide" data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39;">
+                                    <a data-ng-href="//refund.gst.gov.in/refunds/auth/refunddashboard" target="_self" href="https://refund.gst.gov.in/refunds/auth/refunddashboard">Application for Refund</a>
+                                </li>
+								<li class="has-sub ng-hide" data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39;">
+                                    <a data-ng-href="//services.gst.gov.in/litserv/auth/clainRfndInfo" target="_self" href="https://services.gst.gov.in/litserv/auth/clainRfndInfo">Refund pre-application form</a>
+                                </li>
+                                <li class="has-sub ng-hide" data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39;)">
+                                    <a data-ng-href="//refund.gst.gov.in/refunds/auth/savedapplication" target="_self" href="https://refund.gst.gov.in/refunds/auth/savedapplication">My Saved/Filed Applications</a>
+                                </li>
+                                <li class="has-sub">
+                                    <a data-ng-show="udata &amp;&amp; (udata.role == &#39;login&#39; || udata.role == &#39;panLogin&#39;)" data-ng-href="//refund.gst.gov.in/refunds/auth/post/trackarnstatus" target="_self" href="https://refund.gst.gov.in/refunds/auth/post/trackarnstatus" class="ng-hide">Track Application Status</a>
+                                    <a data-ng-show="!udata" data-ng-href="//refund.gst.gov.in/refunds/pre/trackarnstatus" target="_self" href="https://refund.gst.gov.in/refunds/pre/trackarnstatus">Track Application Status</a>
+                                </li>
+                                <li class="has-sub ng-hide" data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; (udata.regType==&#39;TP&#39; || udata.regType==&#39;NT&#39; || udata.regType==&#39;CA&#39;)">
+                                    <a data-ng-href="//refund.gst.gov.in/refunds/auth/trackInvStatus" target="_self" href="https://refund.gst.gov.in/refunds/auth/trackInvStatus">Track status of invoice data to be shared with ICEGATE</a>
+                                </li>
+								<li class="has-sub ng-hide" data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39;">
+                                    <a data-ng-href="//refund.gst.gov.in/refunds/auth/intmtRfdNotReceived" target="_self" href="https://refund.gst.gov.in/refunds/auth/intmtRfdNotReceived">Intimation on account of Refund not received</a>
+                                </li>
+                            </ul>
+                        </li>
+						<li class="has-sub">
+						    <a data-ng-href="//services.gst.gov.in/services/ewaybill/ewaybillsystem" target="_self" href="https://services.gst.gov.in/services/ewaybill/ewaybillsystem">e-Way Bill System</a>
+                        </li>
+                        <li class="has-sub">
+						    <a data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39;" data-ng-href="//services.gst.gov.in/services/auth/trackstatus" target="_self" href="https://services.gst.gov.in/services/auth/trackstatus" class="ng-hide">Track Application Status</a>
+							 <a data-ng-show="!udata" data-ng-href="//services.gst.gov.in/services/trackstatus" target="_self" href="https://services.gst.gov.in/services/trackstatus">Track Application Status</a>
+							 <a data-ng-show="(udata &amp;&amp; udata.role == &#39;panLogin&#39;)" data-ng-href="//services.gst.gov.in/services/auth/trackstatus/trn" target="_self" href="https://services.gst.gov.in/services/auth/trackstatus/trn" class="ng-hide">Track
+                                Application Status</a>
+
+                                  
+						</li>
+                    </ul>
+                </li>
+                <li class="dropdown drpdwn menuList" data-ng-class="{&#39;active&#39;: servers.NAV_COMPONENT == &#39;gstlaw&#39;, &#39;disabled&#39; :udata.disableMenu}" data-toggle="tooltip" data-placement="top">
+                <a ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : &#39;_blank&#39;}}" data-ng-href="//services.gst.gov.in/services/gstlaw/gstlawlist" target="_blank" href="https://services.gst.gov.in/services/gstlaw/gstlawlist" rel="noopener noreferrer">GST Law </a>
+                  <!--     <ul class="dropdown-menu smenu not" role="menu" data-ng-show="udata && udata.role == 'login'">
+                       <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/auth/acts">Acts</a>
+                        </li>
+						  <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/auth/rules">Rules</a>
+                        </li>
+                        <li class="has-sub">
+                            <a ng-show="(udata && udata.utype!='O')" data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/auth/notifications">Notifications</a>
+                            <a ng-show="(udata && udata.utype!='O')" ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : '_blank'}}" data-ng-href="http://www.cbec.gov.in/htdocs-cbec/gst/index" >Notifications</a>
+                        </li>
+                        <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/auth/circulars">Circulars</a>
+                        </li>
+                        <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/auth/amendments">Amendments</a>
+                        </li>
+                        <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/auth/pressreleases">Press Release</a>
+                        </li>
+
+                    </ul> -->
+                    
+<!--                     <ul class="dropdown-menu smenu not" role="menu" ng-hide="udata && udata.role == 'login'">
+                    <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/acts">Acts</a>
+                        </li>
+						<li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/rules">Rules</a>
+                        </li>
+                        <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/notifications">Notifications</a>
+                            <a ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : '_blank'}}" data-ng-href="http://www.cbec.gov.in/htdocs-cbec/gst/index" >Notifications</a>
+                        </li>
+                        <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/circulars">Circulars</a>
+                        </li>
+                        <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/amendments">Amendments</a>
+                        </li>
+                        <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/pressreleases">Press Release</a>
+                        </li>
+
+                    </ul> -->
+                </li>
+               <!-- <li class="dropdown drpdwn" data-ng-class="{'active': servers.NAV_COMPONENT == 'acts'}">
+                    <a data-ng-href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false">Acts & Rules <span class="caret"></span></a>
+                    <ul class="dropdown-menu smenu act" role="menu" data-ng-show="udata && udata.role == 'login'">
+                        <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/auth/acts">Acts</a>
+                        </li>
+                        <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/auth/rules">Rules</a>
+                        </li>
+                    </ul>
+                    
+                    <ul class="dropdown-menu smenu act" role="menu" ng-hide="udata && udata.role == 'login'">
+                        <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/acts">Acts</a>
+                        </li>
+                        <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/rules">Rules</a>
+                        </li>
+                    </ul>
+                </li>-->
+                <li class="has-sub drpdwn menuList" data-ng-class="{&#39;active&#39;: servers.NAV_COMPONENT == &#39;downloads&#39;, &#39;disabled&#39; :udata.disableMenu}" data-toggle="tooltip" data-placement="top" data-original-title="" title="">
+                    <a data-ng-href="#" data-ng-class="{&#39;disabledanchor&#39; : udata.disableMenu, &#39;dropdown-toggle&#39; : !udata.disableMenu}" data-toggle="dropdown" role="button" aria-expanded="false" target="_self" href="https://services.gst.gov.in/services/#" class="dropdown-toggle">
+					Downloads <span class="caret"></span>
+					</a>
+                    <ul class="dropdown-menu smenu down pre" role="menu">
+                        <li class="has-sub">
+                            <a target="_self">Offline Tools</a>
+                            <ul class="isubmenu down">	
+
+                                <li>
+                                    <a data-ng-href="//www.gst.gov.in/download/returns" target="_self" href="https://www.gst.gov.in/download/returns">Returns Offline Tool</a>
+                                </li>
+                                <li>
+                                    <a data-ng-href="//www.gst.gov.in/download/gstr2b" target="_self" href="https://www.gst.gov.in/download/gstr2b">Matching Offline Tool</a>
+                                </li>
+                                <li>
+                                    <a data-ng-href="//www.gst.gov.in/download/trans1b" target="_self" href="https://www.gst.gov.in/download/trans1b">Tran-1 Offline Tools</a>
+                                </li>
+								<li>
+                                    <a data-ng-href="//www.gst.gov.in/download/trans2" target="_self" href="https://www.gst.gov.in/download/trans2">Tran-2 Offline Tools</a>
+                                </li>
+                                 <li>
+                                    <a data-ng-href="//www.gst.gov.in/download/gstr3b" target="_self" href="https://www.gst.gov.in/download/gstr3b">GSTR3B Offline Utility</a>
+                                </li>
+
+								<li>
+                                    <a data-ng-href="//www.gst.gov.in/download/itc01" target="_self" href="https://www.gst.gov.in/download/itc01">ITC01 Offline Tool</a>
+                                </li>
+								<li>
+                                    <a data-ng-href="//www.gst.gov.in/download/itc03" target="_self" href="https://www.gst.gov.in/download/itc03">ITC03 Offline Tool</a>
+                                </li>
+								<li>
+                                    <a data-ng-href="//www.gst.gov.in/download/itc04" target="_self" href="https://www.gst.gov.in/download/itc04">ITC04 Offline Tool</a>
+                                </li>
+                                <li>
+									<a data-ng-href="//tutorial.gst.gov.in/downloads/advancerulingtaxpayer.zip" target="_self" href="https://tutorial.gst.gov.in/downloads/advancerulingtaxpayer.zip">GST ARA 01 - Application for Advance Ruling</a>								
+								</li>
+								 <li>
+                                    <a data-ng-href="//www.gst.gov.in/download/gstr4/offline" target="_self" href="https://www.gst.gov.in/download/gstr4/offline">GSTR-4 Offline Tool (Quarterly filing)</a>
+                                </li>
+                                                                
+                                 <li>
+                                    <a data-ng-href="//tutorial.gst.gov.in/offlineutilities/returns/GSTR_6_Offline_Utility.zip" target="_self" href="https://tutorial.gst.gov.in/offlineutilities/returns/GSTR_6_Offline_Utility.zip">GSTR 6 Offline Tool With Amendments</a>
+                                </li>
+                                <li>
+                                    <a data-ng-href="//tutorial.gst.gov.in/offlineutilities/returns/GSTR_11_Offline_Utility.zip" target="_self" href="https://tutorial.gst.gov.in/offlineutilities/returns/GSTR_11_Offline_Utility.zip">GSTR 11 Offline Tool</a>
+                                </li>
+								<li>
+                                    <a data-ng-href="//www.gst.gov.in/download/gstr7" target="_self" href="https://www.gst.gov.in/download/gstr7">GSTR7 Offline Utility</a>
+                                </li>
+								<li>
+                                    <a data-ng-href="//www.gst.gov.in/download/gstr8" target="_self" href="https://www.gst.gov.in/download/gstr8">GSTR8 Offline Tool</a>
+                                </li>
+								 <li>
+                                    <a data-ng-href="//www.gst.gov.in/download/gstr10" target="_self" href="https://www.gst.gov.in/download/gstr10">GSTR10 Offline Tool</a>
+                                </li>
+                                <li>
+                                    <a data-ng-href="//www.gst.gov.in/download/gstr9" target="_self" href="https://www.gst.gov.in/download/gstr9">GSTR-9 Offline Tool</a>
+                                </li>
+								<li>
+                                    <a data-ng-href="//www.gst.gov.in/download/gstr9a" target="_self" href="https://www.gst.gov.in/download/gstr9a">GSTR-9A Offline Tool</a>
+                                </li>
+								<li>
+                                    <a data-ng-href="//www.gst.gov.in/download/gstr9c" target="_self" href="https://www.gst.gov.in/download/gstr9c">GSTR-9C Offline Tool</a>
+                                
+                                </li> 
+								<li>
+                                    <a data-ng-href="//www.gst.gov.in/download/gstr4x" target="_self" href="https://www.gst.gov.in/download/gstr4x">GSTR-4 Offline Tool (Annual)</a>
+                                </li>
+                            </ul>
+                        </li>
+                        <!---->
+
+                        <!----><li ng-if="!udata" class="has-sub">
+                            <a data-ng-href="//www.gst.gov.in/download/gststatistics" href="https://www.gst.gov.in/download/gststatistics">GST Statistics</a>
+                        </li><!---->
+                    </ul>
+                </li>
+				 <li class="dropdown drpdwn menuList active" data-ng-class="{&#39;active&#39;: servers.NAV_COMPONENT == &#39;searchtaxpayer&#39;, &#39;disabled&#39; :udata.disableMenu}" data-toggle="tooltip" data-placement="top" data-original-title="" title="">
+                    <a data-ng-href="#" data-ng-class="{&#39;disabledanchor&#39; : udata.disableMenu, &#39;dropdown-toggle&#39; : !udata.disableMenu}" data-toggle="dropdown" role="button" aria-expanded="false" target="_self" href="https://services.gst.gov.in/services/#" class="dropdown-toggle">Search Taxpayer <span class="caret"></span></a>
+                    <ul class="dropdown-menu smenu searchtxp ng-hide" data-ng-class="{&#39;post&#39; : udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.utype != &#39;AR&#39;, &#39;ar&#39;: udata &amp;&amp; udata.role == &#39;login&#39; &amp;&amp; udata.utype == &#39;AR&#39;}" role="menu" data-ng-show="udata &amp;&amp; udata.role == &#39;login&#39;">
+                        <li class="has-sub">
+                            <a data-ng-href="//services.gst.gov.in/services/auth/searchtp" target="_self" href="https://services.gst.gov.in/services/auth/searchtp">Search by GSTIN/UIN</a>
+                        </li>
+                        <!-- Search by Pan-->
+                        <li class="has-sub">
+                            <a data-ng-href="//services.gst.gov.in/services/auth/searchtpbypan" target="_self" href="https://services.gst.gov.in/services/auth/searchtpbypan">Search by PAN</a>
+                        </li>
+                        <!-- Search by Pan-->
+                        <!-- <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/track-provisional-id-status">Search Migrated Taxpayer</a>
+                        </li> -->
+                        <li class="has-sub">
+                            <a data-ng-href="//services.gst.gov.in/services/auth/listoftaxpayer" target="_self" href="https://services.gst.gov.in/services/auth/listoftaxpayer">Search Composition Taxpayer</a>
+                        </li>                     
+
+                    </ul>
+                    
+                    <ul class="dropdown-menu smenu searchtxp" role="menu" ng-hide="udata &amp;&amp; udata.role == &#39;login&#39;">
+                        <li class="has-sub">
+                            <a data-ng-href="//services.gst.gov.in/services/searchtp" target="_self" href="https://services.gst.gov.in/services/searchtp">Search by GSTIN/UIN</a>
+                        </li>
+                        <!-- Search by Pan-->
+                        <li class="has-sub">
+                            <a data-ng-href="//services.gst.gov.in/services/searchtpbypan" target="_self" href="https://services.gst.gov.in/services/searchtpbypan">Search by PAN</a>
+                        </li>
+                        <!-- Search by Pan-->
+                        <!-- <li class="has-sub">
+                            <a data-ng-href="{{servers.GST_SERVICES_R1_URL}}/services/track-provisional-id-status">Search Migrated Taxpayer</a>
+                        </li> -->
+                        <li class="has-sub">
+                            <a data-ng-href="//services.gst.gov.in/services/listoftaxpayer" target="_self" href="https://services.gst.gov.in/services/listoftaxpayer">Search Composition Taxpayer</a>
+                        </li>  
+                    </ul>
+                </li> 
+				
+			  <li class="menuList" data-ng-class="{&#39;active&#39;: servers.NAV_COMPONENT == &#39;help&#39;, &#39;disabled&#39; :udata.disableMenu}" data-toggle="tooltip" data-placement="top">
+                    <a role="button" aria-expanded="false" data-ng-href="//services.gst.gov.in/services/HelpandTaxpayer/HelpandTaxpayerfacilities" target="_self" href="https://services.gst.gov.in/services/HelpandTaxpayer/HelpandTaxpayerfacilities">Help and Taxpayer Facilities</a>
+				</li>
+				  <li class="dropdown drpdwn menuList" data-ng-class="{&#39;active&#39;: servers.NAV_COMPONENT == &#39;einvoice&#39;, &#39;disabled&#39; :udata.disableMenu}" data-toggle="tooltip" data-placement="top">
+                    <a data-ng-href="//services.gst.gov.in/services/invoice/einvoice" target="_self" href="https://services.gst.gov.in/services/invoice/einvoice">e-Invoice</a>
+                </li>
+
+                <li class="mnav" data-ng-show="!udata"><a data-ng-href="//services.gst.gov.in/services/login" target="_self" href="https://services.gst.gov.in/services/login">Login</a></li>
+                <li class="mnav ng-hide" data-ng-show="udata"><a data-ng-href="//services.gst.gov.in/services/auth/myprofile" target="_self" href="https://services.gst.gov.in/services/auth/myprofile">MyProfile</a></li>
+                <li class="mnav ng-hide" data-ng-show="udata"><a data-ng-href="//services.gst.gov.in/services/logout" target="_self" href="https://services.gst.gov.in/services/logout">Logout</a></li>
+            </ul>
+        </div>
+    </div>
+</nav><!---->
+<!----></ng-include>
+</div>
+<div class="content-wrapper">
+<div class="dimmer-holder" style="display: none;">
+<div id="dimmer"></div>
+</div>
+<div class="container">
+<div class="mypage">
+<div class="row" data-ng-controller="transctrl" data-ng-init="init(&#39;services&#39;)">
+<div class="col-xs-10">
+<div data-breadcrumb="" data-path="//www.gst.gov.in/" data-name="Home"><ol class="breadcrumb" data-ng-controller="crumbCtrl"><li><a target="" href="https://www.gst.gov.in/" data-ng-bind="name">Home</a></li><!----><li data-ng-repeat="breadcrumb in breadcrumbs.getAll()"><ng-switch on="$last"> <!----> <!----><span ng-switch-default=""><a ng-attr-target="{{(breadcrumb.t === true) ? undefined : &#39;_self&#39;}}" href="https://services.gst.gov.in/services/quicklinks/searchtxp" data-ng-bind="breadcrumb.n" target="_self">Search Taxpayer</a></span><!----> </ng-switch></li><!----><li data-ng-repeat="breadcrumb in breadcrumbs.getAll()"><ng-switch on="$last"> <!----><span ng-switch-when="true">Search by GSTIN/UIN</span><!----> <!----> </ng-switch></li><!----></ol></div>
+</div>
+</div>
+<div class="content-pane" style="min-height: 481.25px;">
+<!----><div data-ng-view="">
+
+  
+    <style>
+        #lotsearch {
+            margin-top: 29px;
+        }
+        .text-highlight {
+				background-color: red;
+				font-weight:		bold;
+		}
+        .headerWidth {
+            width: 50%
+        }
+    .natureList {
+        list-style-type:decimal;
+    }
+    .jurisdictList {
+        padding-left: 0px;
+    }
+    .jurisdictList li {
+        list-style-type:none;
+        }
+        .row.display-flex {
+            display: flex;
+            flex-wrap: wrap;
+        }
+        .row.display-flex > [class*='col-'] {
+            display: flex;
+            flex-direction: column;
+        } 
+    .wordCls {
+        word-break: break-word;
+    }
+    .safariWid.row:before {
+        display: inline-block;
+        content: "";
+    }
+    _::-moz-svg-foreign-content,
+    :root .safariFilingWid {
+        width: 50% !important;
+    }
+    </style>
+    <div class="tabpane">
+
+        <div class="row">
+            <div class="col-sm-12">
+                <p class="alert err  alert-danger ng-hide" id="alertMsg" data-ng-hide="alertMsgLogin"><span data-ng-bind="errorMsg1"></span></p>
+
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4 col-xs-12">
+                <h4 data-ng-bind="trans.HEAD_SEARCH_TP">Search Taxpayer</h4>
+            </div>
+            <p class="mand-text" data-ng-bind="trans.HLP_MAND_FIELD">indicates mandatory fields</p>
+        </div>
+
+        <form name="searchtaxp" role="form" data-ng-submit="searchTaxpayerpreLogin();" novalidate="" data-accessible-form="" class="ng-valid-maxlength ng-valid-pattern ng-valid-text ng-pristine ng-invalid ng-invalid-required" autocomplete="off">
+            <div class="row">
+
+                <div class="col-sm-6 col-xs-12">
+                    <p for="for_gstin" class="m-cir reg" data-ng-bind="trans.LBL_GSTIN_TAXPAYER">GSTIN/UIN of the Taxpayer</p>
+                    <div class="has-feedback" data-ng-class="{&#39;has-error&#39;: searchtaxp.$submitted &amp;&amp; searchtaxp.for_gstin.$invalid &amp;&amp; !searchtaxp.cap.$error.invalid_captcha, &#39;has-success&#39;: searchtaxp.$submitted &amp;&amp; searchtaxp.for_gstin.$valid}">
+                        <input type="text" name="for_gstin" id="for_gstin" ng-keyup="event=$event;showCap1(for_gstin.num);" placeholder="Enter GSTIN/UIN of the Taxpayer" data-ng-model="for_gstin.num" class="form-control ng-valid-maxlength ng-valid-pattern ng-touched ng-valid-text ng-pristine ng-empty ng-invalid ng-invalid-required" maxlength="15" data-ng-change="searchtaxp.for_gstin.$setValidity(&#39;pattern&#39;, true);" required="">
+                    </div>
+
+                    <!--<p class="err" data-ng-show="searchtaxp.for_gstin.$error.pattern" data-ng-bind="trans.ERR_INV_CHAR"></p> -->
+                    <span class="err ng-hide" data-ng-show="searchtaxp.$submitted &amp;&amp; searchtaxp.for_gstin.$error.pattern || for_w_gst" data-ng-bind="trans.ERR_GSTIN">The GSTIN/UIN that you have entered is invalid. Please enter a valid GSTIN/UIN.</span>
+                    <span class="err ng-hide" data-ng-show="searchtaxp.$submitted &amp;&amp; searchtaxp.for_gstin.$error.required" data-ng-bind="trans.ERR_BLANK">Please enter a GSTIN/UIN.</span>
+
+                </div>
+            </div>
+
+
+            <!---->
+
+            <div class="row">
+                <div class="col-sm-6 col-xs-12">
+                    <!---->
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-6">
+                    <!---->
+                </div>
+
+            </div>
+            <div class="row">
+                <div class="col-sm-6 col-xs-12">
+
+                    <button type="submit" class="btn btn-primary " data-ng-bind="trans.LBL_SRCH" id="lotsearch">Search</button>
+
+                </div>
+            </div>
+
+
+<!----><div data-ng-if="!(event &amp;&amp; showCap)">
+            <div id="lottable" data-ng-show="for_gstin.searchresult">
+                <div class="row" style="margin-top: 15px;">
+                    <div class="col-sm-6">
+                        <h4>Search Result based on GSTIN/UIN : 21AACCP5371J1ZI</h4>
+                    </div>
+                    <!-- Back Button -->
+                    <!---->
+                    <!-- Back Button -->
+                </div>
+                <div class="tbl-format">
+                    <div class="row">
+                        <div class="inner">
+                            <div class="col-sm-4 col-xs-12">
+                                <p><strong data-ng-bind="trans.LBL_LEAGAL_NAME_BUSI">Legal Name of Business</strong></p>
+                                <p>PTCL INFRASTRUCTURE LIMITED</p>
+                            </div>
+                            <!----><div class="col-sm-4 col-xs-12" data-ng-if="tradeFlag">
+                                <p><strong data-ng-bind="trans.LBL_TRAD_NAME">Trade Name</strong></p>
+                                <p>PTCL INFRASTRUCTURE LIMITED</p>
+                            </div><!---->
+                            <div class="col-sm-4 col-xs-12">
+
+                                <p><strong>Effective Date of registration</strong></p>
+
+                                <p>19/12/2020</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row  ">
+                        <div class="inner">
+                            <div class="col-sm-4 col-xs-12">
+                                <p><strong data-ng-bind="trans.LBL_CONST_BUSI">Constitution of Business</strong></p>
+                                <p>Public Limited Company</p>
+                            </div>
+                            <div class="col-sm-4 col-xs-12">
+                                <p><strong data-ng-bind="trans.LBL_GSTIN_STAT">GSTIN / UIN  Status</strong></p>
+                                <p>Active</p>
+                                <!---->
+                            </div>
+                            <div class="col-sm-4 col-xs-12 taxpayer-info">
+                                <p><strong data-ng-bind="trans.LBL_TAXPAYER_TYPE">Taxpayer Type</strong>
+                                    <span>
+                                        <i class="fa fa-info-circle" data-toggle="tooltip" data-original-title="You can collect GST and can issue Tax Invoice.&lt;br&gt; You can also get Input tax credit on your purchases from registered taxable person."> </i>
+                                    </span>
+                                </p>
+                                <p>Regular</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row  ">
+                        <div class="inner">
+                            <div class="col-sm-4 col-xs-12">
+                                <p><strong data-ng-bind="trans.LBL_ADMINSTRATIVE_OFFICE">Administrative Office</strong></p>
+                                <ul class="jurisdictList">
+                                    <!----><li data-ng-repeat="adm in searchTaxpre_Payload.admOfc track by $index">
+                                       (JURISDICTION - STATE)</li><!----><li data-ng-repeat="adm in searchTaxpre_Payload.admOfc track by $index">
+                                       State - Odisha</li><!----><li data-ng-repeat="adm in searchTaxpre_Payload.admOfc track by $index">
+                                       Range - Sambalpur</li><!----><li data-ng-repeat="adm in searchTaxpre_Payload.admOfc track by $index">
+                                       Circle - Boudh Circle </li><!---->
+                                </ul>
+                            </div>
+                            <div class="col-sm-4 col-xs-12">
+
+                                <p><strong data-ng-bind="trans.LBL_OTHER_OFFICE">Other Office</strong></p>
+                                <ul class="jurisdictList">
+                                    <!----><li data-ng-repeat="othr in searchTaxpre_Payload.othrOfc track by $index">
+                                       (JURISDICTION - CENTER)</li><!----><li data-ng-repeat="othr in searchTaxpre_Payload.othrOfc track by $index">
+                                       Commissionerate - ROURKELA</li><!----><li data-ng-repeat="othr in searchTaxpre_Payload.othrOfc track by $index">
+                                       Division - KEONJHAR DIVISION</li><!----><li data-ng-repeat="othr in searchTaxpre_Payload.othrOfc track by $index">
+                                       Range - BARBIL-I RANGE</li><!---->
+                                </ul>
+                                
+                            </div>
+                            <div class="col-sm-4 col-xs-12">
+                                <p><strong data-ng-bind="trans.LBL_PRIN_PLAC">Principal Place of Business</strong></p>
+                                <p class="wordCls" data-ng-bind="searchTaxpre_Payload.pradr.adr">REVANUE PLOT NO 176/1 P,177/2 P, 105/2 P, IDCO PLOT NO -19 And 19A, KHATA NO 13, MATKAMBEDA, BARBIL, KEONJHAR, Kendujhar, Odisha, 758036</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="inner">
+                            <!----><div class="col-sm-4 col-xs-12" data-ng-if="hasAdhr &amp;&amp; searchTaxpre_Payload.adhrVFlag">
+                                <p><strong data-ng-bind="trans.LBL_WHR_ADHR_AUTH">Whether Aadhaar Authenticated?</strong></p>
+                                <!----><p data-ng-if="searchTaxpre_Payload.adhrVFlag">No</p><!---->
+                                <!---->
+                            </div><!---->
+                            <!----><div class="col-sm-4 col-xs-12" data-ng-if="hasEkyc &amp;&amp; searchTaxpre_Payload.ekycVFlag">
+                                <p><strong data-ng-bind="trans.LBL_EKYC_VERF_STS">Whether e-KYC Verified?</strong></p>
+                                <!----><p data-ng-if="searchTaxpre_Payload.ekycVFlag">No</p><!---->
+                                <!---->
+                            </div><!---->
+                        </div>
+                    </div>
+                </div>
+                <!----><div class="row" style="margin-top:20px;color:red" data-ng-if="searchTaxpre_Payload.ntcrbs">
+                    <div class="inner">
+                        <div class="col-sm-12">
+                            <div class="panel panel-default">
+                                <div class="panel-heading">
+                                    <h4 class="panel-title" data-toggle="collapse" data-parent="#accordion" href="#ntcrbs">
+                                        <span class="fa fa-angle-up pull-right"></span>
+                                        <p data-ng-bind="trans.LBL_NTR_CORE_BUSS">Nature Of Core Business Activity</p>
+                                    </h4>
+                                </div>
+                                <div id="ntcrbs" class="panel-collapse collapse in">
+                                    <div class="panel-body">
+                                        <span data-ng-bind="searchTaxpre_Payload.ntcrbs ? searchTaxpre_Payload.ntcrbs : trans.LBL_NA">Service Provider and Others</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div><!---->
+                <div class="row" style="margin-top:20px;">
+                    <div class="inner">
+
+                        <div class="col-sm-12">
+                            <div class="panel panel-default">
+                                <div class="panel-heading">
+                                    <h4 class="panel-title" data-toggle="collapse" data-parent="#accordion" href="#collapseTwo">
+                                                <span class="fa fa-angle-up pull-right"></span>
+                    <p data-ng-bind="trans.LBL_NATURE_BUSI_ACTI">Nature of Business Activities</p>
+                    
+                </h4>
+                                </div>
+                                <div id="collapseTwo" class="panel-collapse collapse in">
+                                    <div class="panel-body">
+                                        <ul class="list-child-inline">
+                                            <!---->
+                                            <!----><!----><li data-ng-if="!nba" data-ng-repeat="nature in searchTaxpre_Payload.nba track by $index">
+                                                <span>1.
+                                                </span>Supplier of Services</li><!----><!----><!----><li data-ng-if="!nba" data-ng-repeat="nature in searchTaxpre_Payload.nba track by $index">
+                                                <span>2.
+                                                </span>Export</li><!----><!----><!----><li data-ng-if="!nba" data-ng-repeat="nature in searchTaxpre_Payload.nba track by $index">
+                                                <span>3.
+                                                </span>Import</li><!----><!----><!----><li data-ng-if="!nba" data-ng-repeat="nature in searchTaxpre_Payload.nba track by $index">
+                                                <span>4.
+                                                </span>Office / Sale Office</li><!----><!---->
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="table-responsive">
+                            <h4>Dealing In Goods and Services</h4>
+                            <!----><div ng-if="!goodServErrMsg">
+                                <table class="table tbl inv exp table-bordered">
+                                    <thead>
+                                        <tr>
+                                            <th class="headerWidth" colspan="2">Goods</th>
+                                            <th class="headerWidth" colspan="2">Services</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>HSN</td>
+                                            <td>Description</td>
+                                            <td>HSN</td>
+                                            <td>Description</td>
+                                        </tr>
+                                        <!----><!----><tr data-ng-repeat="gd in modifiedGDServArr" data-ng-if="modifiedGDServArr.length">
+                                            <td>2601</td>
+                                            <td>Iron ores and concentrates, INCLUDING ROASTED IRON PYRITES - Iron ores and concentrates, other than roasted iron pyrites :</td>
+                                            <td>998622</td>
+                                            <td>Support services to other mining n.e.c.</td>
+                                        </tr><!----><!----><!----><tr data-ng-repeat="gd in modifiedGDServArr" data-ng-if="modifiedGDServArr.length">
+                                            <td>2521</td>
+                                            <td>LIMESTONE FLUX; LIMESTONE AND OTHER CALCAREOUS STONES, OF A KIND USED FOR THE MANUFACTURE OF LIME OR CEMENT</td>
+                                            <td>996791</td>
+                                            <td>Goods transport agency services for road transport</td>
+                                        </tr><!----><!---->
+                                        <!---->
+                                    </tbody>
+                                </table>
+                                <p><strong>HSN: </strong>Harmonized System of Nomenclature of Goods and Services</p>
+                            </div><!---->
+                            <!---->
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3 col-xs-12">
+                        <button class="btn btn-primary " id="filingTable" data-ng-click="getFilingData(&#39;prelogin&#39;)" data-ng-disabled="fileData">Show Filing Table</button>
+                    </div>
+                </div>
+                <!---->
+            <!---->
+            </div>
+        </div><!---->
+            
+		
+				
+        </form>
+    </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<footer class="" ng-controller="footerCtrl">
+<div class="expbtn">
+<i ng-click="fexpand()" ng-class="{&#39;fa-angle-up&#39;: expanded, &#39;fa-angle-down&#39;: !expanded}" class="fa fa-angle-down" title="Expand/Collapse Footer"></i>
+</div>
+<div class="ifooter " id="demo">
+<!----><ng-include src="&#39;/pages/common/footer.html&#39;"><div class="f1 menuList" data-ng-show="!expanded" id="siteDis" data-toggle="tooltip" data-placement="top" data-ng-class="{&#39;disabled&#39; :udata.disableMenu}" data-original-title="" title="">
+	<div class="container">
+		<div class="row">
+		<div class="col-lg-2 col-md-2 col-sm-2 col-xs-12 no-mobile">
+				<a class="fhead" ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : &#39;_blank&#39;}}" data-ng-href="//www.gst.gov.in/about/gst/history" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" target="_blank" href="https://www.gst.gov.in/about/gst/history" rel="noopener noreferrer">About GST</a>
+				<ul>
+				    <!--<li><a ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : '_blank'}}" data-ng-href="{{servers.GST_CONTENT_R1_URL}}/about/vision">Vision and Mission</a></li>
+					<li><a ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : '_blank'}}" data-ng-href="{{servers.GST_CONTENT_R1_URL}}/about/citizencharter">Citizen Charter</a></li>-->
+					<li><a ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : &#39;_blank&#39;}}" data-ng-href="//www.gst.gov.in/about/gst/council" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" target="_blank" href="https://www.gst.gov.in/about/gst/council" rel="noopener noreferrer">GST Council Structure</a></li>
+					<li><a ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : &#39;_blank&#39;}}" data-ng-href="//www.gst.gov.in/about/gst/history" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" target="_blank" href="https://www.gst.gov.in/about/gst/history" rel="noopener noreferrer">GST History</a></li>
+				</ul>				
+			</div>
+			<div class="col-lg-2 col-md-2 col-sm-2 col-xs-12 no-mobile">
+				<a class="fhead" ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : &#39;_blank&#39;}}" data-ng-href="//www.gst.gov.in/policies/website" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" target="_blank" href="https://www.gst.gov.in/policies/website" rel="noopener noreferrer">Website Policies</a>
+				<ul>
+					<li><a ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : &#39;_blank&#39;}}" data-ng-href="//www.gst.gov.in/policies/website" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" target="_blank" href="https://www.gst.gov.in/policies/website" rel="noopener noreferrer">Website Policy</a></li>
+					<li><a ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : &#39;_blank&#39;}}" data-ng-href="//www.gst.gov.in/policies/termsandconditions" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" target="_blank" href="https://www.gst.gov.in/policies/termsandconditions" rel="noopener noreferrer">Terms and Conditions</a></li>
+					<li><a ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : &#39;_blank&#39;}}" data-ng-href="//www.gst.gov.in/policies/hyperlink" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" target="_blank" href="https://www.gst.gov.in/policies/hyperlink" rel="noopener noreferrer">Hyperlink Policy</a></li>
+					<li><a ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : &#39;_blank&#39;}}" data-ng-href="//www.gst.gov.in/policies/disclaimer" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" target="_blank" href="https://www.gst.gov.in/policies/disclaimer" rel="noopener noreferrer">Disclaimer</a></li>
+				</ul>
+				
+			</div>
+			<div class="col-lg-2 col-md-2 col-sm-2 col-xs-12 no-mobile">
+				<a class="fhead" ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : &#39;_blank&#39;}}" data-ng-href="//www.gst.gov.in/help/relatedsites" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" target="_blank" href="https://www.gst.gov.in/help/relatedsites" rel="noopener noreferrer">Related Sites</a>
+				<ul>
+					<li><a data-popup="true" data-ng-href="http://www.cbic.gov.in/" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" href="http://www.cbic.gov.in/">Central Board 
+					of Indirect Taxes and Customs <i class="fa fa-external-link-square"></i></a></li>
+					<li><a ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : &#39;_blank&#39;}}" data-ng-href="//www.gst.gov.in/help/statevat" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" target="_blank" href="https://www.gst.gov.in/help/statevat" rel="noopener noreferrer">State
+							Tax Websites</a></li>
+					<li><a data-popup="true" data-ng-href="//india.gov.in/" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" href="https://india.gov.in/">National
+							Portal <i class="fa fa-external-link-square"></i></a></li>
+				</ul>
+			</div>
+			<div class="col-lg-3 col-md-3 col-sm-2 col-xs-12 help no-mobile">
+				<a class="fhead" data-ng-href="//services.gst.gov.in/services/HelpandTaxpayer/HelpandTaxpayerfacilities" target="_self" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" href="https://services.gst.gov.in/services/HelpandTaxpayer/HelpandTaxpayerfacilities">Help and Taxpayer Facilities</a>
+				<ul>
+					<li> <a data-ng-href="//www.gst.gov.in/system/" target="_self" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" href="https://www.gst.gov.in/system/">System Requirements</a></li>
+					<li> <a data-ng-href="//www.gst.gov.in/help/helpmodules/" target="_self" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" href="https://www.gst.gov.in/help/helpmodules/">GST Knowledge Portal</a></li>
+					<li> <a data-popup="true" href="https://www.youtube.com/c/GoodsandServicesTaxNetwork" target="_blank" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" rel="noopener noreferrer">GST Media <i class="fa fa-external-link-square"></i></a></li>
+						
+								
+					<!---->
+					<!---->
+					<!----><li data-ng-if="!udata"><a data-ng-href="//services.gst.gov.in/services/sitemap" target="_self" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" href="https://services.gst.gov.in/services/sitemap">Site Map</a></li><!---->
+					<li><a data-ng-href="//services.gst.gov.in/services/grievanceNodalOfficer" target="_self" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" href="https://services.gst.gov.in/services/grievanceNodalOfficer">Grievance Nodal Officers  </a></li> 
+					<li><a data-popup="true" data-ng-href="https://gstn.org.in/empaneled-companies" target="_blank" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" href="https://gstn.org.in/empaneled-companies" rel="noopener noreferrer">Free Accounting and Billing Services <i class="fa fa-external-link-square"></i></a></li>
+					<li><a data-popup="true" data-ng-href="https://gstn.org.in/gsp-ecosystem" target="_blank" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" href="https://gstn.org.in/gsp-ecosystem" rel="noopener noreferrer">GST Suvidha Providers <i class="fa fa-external-link-square"></i></a></li>
+							
+							</ul>
+                 
+			</div>
+			<div class="col-lg-3 col-md-3 col-sm-3 col-xs-12 cont no-mobile scl">
+				<a class="fhead" ng-attr-target="{{(servers.STATIC_WEB === true) ? undefined : &#39;_blank&#39;}}" data-ng-href="//www.gst.gov.in/contact" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" target="_blank" href="https://www.gst.gov.in/contact" rel="noopener noreferrer">Contact Us</a>
+				<ul>
+					<li>
+						<span class="contact">Help Desk Number: <br>1800-103-4786</span>
+					</li>
+					<!-- <li>
+						<a data-popup="true" data-ng-if="!udata" data-ng-href="//www.entrust.com/ssl-certificates/" target="_blank" data-ng-click="seal()"><img src="{{servers.GST_CONTENT_R1_URL}}\uiassets\images\entrustSeal.png" alt="Loading..." ></a>
+					</li> -->
+					<li>
+						<span class="contact">Log/Track Your Issue:<br></span><a data-popup="true" href="https://selfservice.gstsystem.in/" title="Grievance Redressal Portal for GST" target="_blank" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}" rel="noopener noreferrer">Grievance Redressal Portal for GST <i class="fa fa-external-link-square"></i></a>
+					</li>
+					<li class="social">
+						<a data-popup="true" href="https://www.facebook.com/Goods-and-Services-Tax-1674179706229522/?fref=ts" title="Facebook" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}"><i class="fa fa-facebook-square"></i>.</a>
+						<a data-popup="true" href="https://www.youtube.com/channel/UCFYpOk92qurlO5t-Z_y-bOQ" title="Youtube" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}"><i class="fa fa-youtube-play"></i>.</a>
+						<a data-popup="true" href="https://twitter.com/Infosys_GSTN" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}"><i class="fa fa-twitter" title="Twitter"></i>.</a>
+						<a data-popup="true" href="https://www.linkedin.com/company/gstn-official/about/?viewAsMember=true" title="Linkedin" data-ng-class="{&#39;disabledanchor&#39; :udata.disableMenu}"><i class="fa fa-linkedin"></i>.</a>
+					</li>
+					 <!---->
+				</ul>
+			</div>
+		</div>
+	</div>
+</div>
+<div class="f2">
+	<div class="container">
+		<div class="row">
+			<div class="col-xs-12">
+				<p>© 2018-19 Goods and Services Tax Network</p>
+				<p>Site Last Updated on 22-07-2021</p>
+				<p>Designed &amp; Developed by GSTN</p>
+			</div>
+		</div>
+	</div>
+</div>
+<div class="f3">
+	<div class="container">
+		<div class="row">
+			<div class="col-xs-12">
+				<p class="site">Site best viewed at 1024 x 768 resolution in Internet Explorer 10+, Google Chrome 49+, Firefox 45+ and Safari 6+</p>
+			</div>
+		</div>
+	</div>
+</div>
+<style>
+.disabled{
+	cursor: not-allowed !important;
+	opacity: 0.6;
+}
+.menuList .disabled:active {
+	pointer-events: none;
+}
+.menuList .disabledanchor {
+	cursor: not-allowed;
+	pointer-events: none;
+}
+</style>
+<script>
+	$(document).on('click', '.disabled', function(){
+		return false;
+	});
+</script></ng-include>
+</div>
+</footer>
+<div title="Scroll to Top" class="back-to-top" style="display: block;">
+<i class="fa fa-angle-up"></i>
+<p>Top</p>
+</div> <script src="./GST-PTCL_files/script.min.js.download"></script>
+<script src="./GST-PTCL_files/uiscripts.js.download"></script>
+<script src="./GST-PTCL_files/datepicker.min.1.4.js.download"></script>
+<script src="./GST-PTCL_files/common1.6.js.download"></script>
+<script src="./GST-PTCL_files/angular-all1.0.js.download"></script>
+<script src="./GST-PTCL_files/ng-table.js.download"></script>
+<script src="./GST-PTCL_files/fullcalendar.min.js.download"></script>
+<script src="./GST-PTCL_files/forouter1.8.js.download"></script>
+<script src="./GST-PTCL_files/directives2.0.js.download"></script>
+<script src="./GST-PTCL_files/underscore.js.download"></script>
+<script>
+$().setConstant('environment',"");
+</script>
+<script>
+var server_urls = {
+"GST_CONTENT_R1_URL": "//www.gst.gov.in",
+"GST_SERVICES_R1_URL": "//services.gst.gov.in",
+"SERVICES_STATIC_URL" : "//static.gst.gov.in",
+"GST_REGISTRATION_R1_URL": "//reg.gst.gov.in",
+"GST_TUTORIAL_R1_URL": "//tutorial.gst.gov.in",
+"GST_STATIC_R1_URL": "//static.gst.gov.in",
+"GST_PAYMENTS_R1_URL": "//payment.gst.gov.in",
+"GST_RETURNS_R1_URL": "//return.gst.gov.in",
+"GST_REFUNDS_R1_URL" : "//refund.gst.gov.in",
+"REFUNDS_STATIC_URL" : "//refundstatic.gst.gov.in",
+"GST_STATEMENTS_R1_URL": "//statement.gst.gov.in",
+"LAST_UPDATED_DATE": "22-07-2021",
+"GST_NEWRET_STATIC_URL": "//dashret.gst.gov.in",
+"NEW_RETURNS_DASHBOARD": "dashboard.gst.gov.in",
+"NAV_COMPONENT": "searchtaxpayer",
+"GST_CC_R1_URL" : "//prodcc.gst.gov.in",
+"GST_PUBLICSERVICES_R1_URL" : "//publicservices.gst.gov.in/publicservices"
+}
+$().setServers(server_urls);
+</script>
+<script>
+</script>
+<script>
+require('services', ' searchtpCtrl1.0.js', function (hasError, loaded, failed) {
+angular.bootstrap(document, ['myApp']);
+});
+</script>
+
+<div id="ngProgress-container"><div id="ngProgress" style="height: 2px; background-color: firebrick; color: firebrick; width: 0%; opacity: 1;"></div></div></body></html>

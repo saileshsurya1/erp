@@ -1,0 +1,202 @@
+<?php include("../config.php"); ?>
+ <?php
+if(isset($_POST['su_id']))  {
+    if($_POST['su_id']=='product'){
+         $sql1 = "SELECT * FROM `crmmed_enquiry_prdcts` x,crmmed_prdct_ctg y where x.prdct_id=y.id GROUP BY x.`prdct_id`";
+          $res1 = mysqli_query($con, $sql1);
+          if(mysqli_num_rows($res1) > 0) {
+            echo '<select name="p_name" id="p_name" required style="width:150px;height: 23.5px;">';
+            echo "<option value=''>--Select--</option>";
+            while($row1 = mysqli_fetch_object($res1)) {
+              echo "<option value='".$row1->prdct_id."'>".$row1->prdct_name."</option>";
+            }
+            echo '</select>';
+          }
+
+    }
+     if($_POST['su_id']=='product_category'){
+         $sql1 = "SELECT * FROM `crmmed_enquiry_prdcts` x,crmmed_subprdct y where x.sub_prdct_id=y.id GROUP BY x.`sub_prdct_id`";
+          $res1 = mysqli_query($con, $sql1);
+          if(mysqli_num_rows($res1) > 0) {
+            echo '<select name="p_name" id="p_name" required style="width:150px;height: 23.5px;">';
+            echo "<option value=''>--Select--</option>";
+            while($row1 = mysqli_fetch_object($res1)) {
+              echo "<option value='".$row1->sub_prdct_id."'>".$row1->sub_prdct_nme."</option>";
+            }
+            echo '</select>';
+          }
+
+    }
+    if($_POST['su_id']=='stage'){
+         
+            echo '<select name="p_name" id="p_name" required style="width:150px;height: 23.5px;">';
+            echo "<option value=''>--Select--</option>";
+            echo '<option value="">--Select--</option>
+                  <option value="HOT">HOT</option>
+                  <option value="WARM">WARM</option>
+                  <option value="DEAD ENQUIRY">DEAD ENQUIRY</option>
+                  <option value="FALSE ENQUIRY">FALSE ENQUIRY</option>';
+            echo '</select>';
+
+    }
+     if($_POST['su_id']=='state'){
+         
+            $sql1 = "SELECT * FROM `crmmed_enquiry` x,crmmed_state y where x.state_id=y.id GROUP BY x.`state_id` order by y.`sname`";
+            $res1 = mysqli_query($con, $sql1);
+            if(mysqli_num_rows($res1) > 0) {
+              echo '<select name="p_name" id="p_name" required style="width:150px;height: 23.5px;">';
+              echo "<option value=''>--Select--</option>";
+              while($row1 = mysqli_fetch_object($res1)) {
+                echo "<option value='".$row1->state_id."'>".$row1->sname."</option>";
+              }
+              echo '</select>';
+            }
+
+    }
+     if($_POST['su_id']=='dist'){
+         
+             $sql1 = "SELECT * FROM `crmmed_enquiry` x,crmmed_district y where x.district_id=y.id GROUP BY x.`district_id` order by y.`distname`";
+            $res1 = mysqli_query($con, $sql1);
+            if(mysqli_num_rows($res1) > 0) {
+              echo '<select name="p_name" id="p_name" required style="width:150px;height: 23.5px;">';
+              echo "<option value=''>--Select--</option>";
+              while($row1 = mysqli_fetch_object($res1)) {
+                echo "<option value='".$row1->district_id."'>".$row1->distname."</option>";
+              }
+              echo '</select>';
+            }
+
+    }
+     if($_POST['su_id']=='date'){
+         
+            echo " <input type='date' name='p_name' placeholder='Search' autocomplete='off' style='width:150px;' required> ";
+           
+
+    }
+     if($_POST['su_id']=='source'){
+         
+             $sql1 = "SELECT * FROM `crmmed_enquiry` x  GROUP BY x.`portal_name`";
+              $res1 = mysqli_query($con, $sql1);
+              if(mysqli_num_rows($res1) > 0) {
+                echo '<select name="p_name" id="p_name" required style="width:150px;height: 23.5px;">';
+                echo "<option value=''>--Select--</option>";
+                while($row1 = mysqli_fetch_object($res1)) {
+                  echo "<option value='".$row1->portal_name."'>".$row1->portal_name."</option>";
+                }
+                echo '</select>';
+              }
+
+    }
+     if($_POST['su_id']=='status'){
+         
+             $sql1 = "SELECT * FROM `mstr_status`   ";
+              $res1 = mysqli_query($con, $sql1);
+              if(mysqli_num_rows($res1) > 0) {
+                echo '<select name="p_name" id="p_name" required style="width:150px;height: 23.5px;">';
+                echo "<option value=''>--Select--</option>";
+                echo "<option value='ALL'>ALL</option>";
+                while($row1 = mysqli_fetch_object($res1)) {
+                  echo "<option value='".$row1->id."'>".$row1->sname."</option>";
+                }
+                echo "<option value='TODAY'>Todays Followup</option>";
+                echo '</select>';
+              }
+
+    }
+
+   
+if($_POST['su_id']=='employee'){
+         
+             $sql1 = "SELECT * FROM `mstr_emp` x  where x.`status`='1'";
+              $res1 = mysqli_query($con, $sql1);
+              if(mysqli_num_rows($res1) > 0) {
+                echo '<select name="p_name" id="p_name" required style="width:150px;height: 23.5px;">';
+                echo "<option value=''>--Select--</option>";
+                while($row1 = mysqli_fetch_object($res1)) {
+                  echo "<option value='".$row1->id."'>".$row1->fullname."</option>";
+                }
+                echo '</select>';
+              }
+
+    }
+    if($_POST['su_id']=='pi_no'){
+         
+            echo " <input type='text' name='p_name' id='p_name' placeholder='Enter PI No' autocomplete='off' style='width:150px;' required> ";
+           
+
+    }
+    if($_POST['su_id']=='po_no'){
+         
+            echo " <input type='text' name='p_name' id='p_name' placeholder='Enter SO No' autocomplete='off' style='width:150px;' required> ";
+           
+
+    }
+     if($_POST['su_id']=='so_no'){
+         
+            echo " <input type='text' name='p_name' id='p_name' placeholder='Enter DO No' autocomplete='off' style='width:150px;' required> ";
+           
+
+    }
+
+  if($_POST['su_id']=='challan_no'){
+         
+            echo " <input type='text' name='p_name' id='p_name' placeholder='Enter Challan No' autocomplete='off' style='width:150px;' required> ";
+           
+
+    }
+    if($_POST['su_id']=='segment'){
+             $sql1 = "SELECT * FROM `crmmed_prdct_ctg` x  where x.`status`='1'";
+              $res1 = mysqli_query($con, $sql1);
+              if(mysqli_num_rows($res1) > 0) {
+                echo '<select name="p_name" id="p_name" required style="width:150px;height: 23.5px;">';
+                echo "<option value=''>--Select--</option>";
+                while($row1 = mysqli_fetch_object($res1)) {
+                  echo "<option value='".$row1->id."'>".$row1->prdct_name."</option>";
+                }
+                echo '</select>';
+              }
+
+    }
+    if($_POST['su_id']=='supplier'){
+             $sql1 = "SELECT x.* FROM `fin_customers` x,crmmed_po_details y  where x.`status`='1' and x.cust_status='1' and x.id=y.customer group by y.customer";
+              $res1 = mysqli_query($con, $sql1);
+              if(mysqli_num_rows($res1) > 0) {
+                echo '<select name="p_name" id="p_name" required style="width:150px;height: 23.5px;">';
+                echo "<option value=''>--Select--</option>";
+                while($row1 = mysqli_fetch_object($res1)) {
+                  echo "<option value='".$row1->id."'>".$row1->companynm."</option>";
+                }
+                echo '</select>';
+              }
+
+    }
+    if($_POST['su_id']=='factory'){
+             $sql1 = "SELECT * FROM `crmmed_factory` x  where x.`status`='1'";
+              $res1 = mysqli_query($con, $sql1);
+              if(mysqli_num_rows($res1) > 0) {
+                echo '<select name="p_name" id="p_name" required style="width:150px;height: 23.5px;">';
+                echo "<option value=''>--Select--</option>";
+                while($row1 = mysqli_fetch_object($res1)) {
+                  echo "<option value='".$row1->id."'>".$row1->factory_name."</option>";
+                }
+                echo '</select>';
+              }
+
+    }
+    if($_POST['su_id']=='locality_id'){
+             $sql1 = "SELECT * FROM `crmmed_locality` x  where x.`status`='1'";
+              $res1 = mysqli_query($con, $sql1);
+              if(mysqli_num_rows($res1) > 0) {
+                echo '<select name="p_name" id="p_name" required style="width:150px;height: 23.5px;">';
+                echo "<option value=''>--Select--</option>";
+                while($row1 = mysqli_fetch_object($res1)) {
+                  echo "<option value='".$row1->id."'>".$row1->localityname."</option>";
+                }
+                echo '</select>';
+              }
+
+    }
+
+   
+} 
+?>

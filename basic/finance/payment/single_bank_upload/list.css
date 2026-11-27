@@ -1,0 +1,768 @@
+.table-responsive {
+    max-height: calc(100vh - 150px);
+    overflow-x: auto;
+    overflow-y: auto;
+    width: 100%;
+    position: relative;
+  }
+
+  .table-responsive::-webkit-scrollbar {
+    height: 8px;
+    background: #f1f1f1;
+  }
+
+  .table-responsive::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 4px;
+  }
+
+  .table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #555;
+  }
+
+  .table-responsive::-webkit-scrollbar:vertical {
+    width: 0;
+  }
+
+  .table-responsive thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: #e1e0e0;
+  }
+
+  #listing_tab {
+    width: 100%;
+    table-layout: auto;
+  }
+
+  .table td,
+  .table th {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 768px) {
+    #listing_tab {
+      display: table;
+    }
+
+    #listing_tab th,
+    #listing_tab td {
+      display: table-cell;
+      white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .table-responsive {
+      overflow-x: auto;
+    }
+  }
+
+  .side {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .toggles {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    background: #efefef;
+    min-width: 200px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    right: 0;
+    box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.1);
+    max-height: 287px;
+    overflow: auto;
+  }
+
+  .table_column_filter {
+    right: 0;
+    padding: 0;
+    box-shadow: unset;
+    border: unset;
+    top: 60px;
+    position: absolute;
+    z-index: 9999;
+    display: none;
+  }
+
+  .table_column_filter.open {
+    display: block;
+  }
+
+  .side {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  th#act {
+    width: 7%;
+  }
+
+  /****************animation list*/
+  #listing_tab tbody tr {
+    transition: background 0.3s ease, transform 0.2s ease;
+  }
+
+  #listing_tab tbody tr:hover {
+    background: #f0f8ff;
+    transform: translateY(-2px);
+  }
+
+  .table td .btn {
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  .table td .btn:hover {
+    transform: scale(1.1);
+  }
+  .textb{
+    color:blue;
+    font-weight: bold;
+  }
+
+  /************************************************ form page ******************************/
+  .form_panel{
+    margin-bottom: 1px;
+  }
+  .swal-bold-text{
+    font-weight: bold;
+    font-size: 16px;
+    color: #333; 
+  }
+  .swal-title-red {
+    font-weight: bold;
+    font-size: 18px;
+    color: red;
+  }
+  .required-star {
+    color: red;
+    margin-left: 3px;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.section-heading {
+    background: linear-gradient(90deg, #efefef 0%, #dcdcdc 100%);
+    padding: 12px 18px;
+    border-bottom: 2px solid #c0c0c0;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+.section-heading h4 {
+    font-weight: 700;
+    color: #333;
+    letter-spacing: 0.3px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+}
+
+.section-heading h4 i {
+    color: #6c757d;
+    margin-right: 8px;
+}
+
+
+.form-header {
+    position: relative;           
+    padding: 12px;      
+    background: #f8f9fa;          
+    border-radius: 0.375rem;
+    background: linear-gradient(90deg, #e8f5e9 0%, #d0f0d0 100%);
+     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.back-btn {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-50%);
+     color: #007bff;
+    text-decoration: none;
+    z-index: 10;
+}
+.form-header-title {
+    font-weight: 800;
+    color: #155724;
+    letter-spacing: 0.5px;
+}
+.form-group small {
+  position: absolute;
+  bottom: -15px; /* adjust according to your spacing */
+  left: 20px;
+  color: red; /* or your error color */
+}
+
+/****modal design ***/
+.modal-dialog {
+  max-width: 80%;
+  height: auto;
+}
+
+.modal-content {
+  max-height: 90vh; 
+  display: flex;
+  flex-direction: column;
+  
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.modal-body-custom {
+  flex: 1;
+  overflow-y: auto;
+  padding: 25px 30px;
+  background-color: #fff;
+  scrollbar-width: thin; 
+  scrollbar-color: grey;
+}
+
+.modal-body-custom::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modal-body-custom::-webkit-scrollbar-thumb {
+  background-color: #198754;
+  border-radius: 4px;
+}
+
+.modal-body-custom::-webkit-scrollbar-track {
+  background: #eaf8ff;
+}
+
+.card {
+  border: 2px solid #198754;
+  border-radius: 8px;
+  background-color: #ffffff;
+}
+
+.card-body {
+  padding: 25px;
+}
+.card-body .text-end {
+  margin-right: -10px; 
+}
+.is-invalid {
+  border: 2px solid #dc3545 !important;
+  box-shadow: 0 0 5px rgba(220, 53, 69, 0.5);
+  border-radius: 4px;
+}
+
+/***************************view page *********************/
+.secheadview {
+    background: linear-gradient(90deg, #efefef 0%, #dcdcdc 100%);
+    padding: 12px 18px;
+    border-bottom: 2px solid #c0c0c0;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+  }
+
+  .secheadview h4 {
+    font-weight: 700;
+    color: #333;
+    letter-spacing: 0.3px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .secheadview h4 i {
+    color: #6c757d;
+    margin-right: 8px;
+  }
+  
+  .header-content {
+    flex-grow: 1;
+    text-align: center;
+  }
+   .s-value {
+    color: #555;
+    margin-left: 5px;
+  }
+
+
+  /* ================= STATEMENT DETAILS VIEW DESIGN ================= */
+
+.statement-view-panel {
+    border: 1px solid #d5d5d5;
+    border-radius: 7px;
+    overflow: hidden;
+    margin-bottom: 15px;
+    background: #fff;
+}
+
+/* Statement heading */
+.statement-view-heading {
+    background: linear-gradient(90deg, #efefef 0%, #dcdcdc 100%);
+    padding: 12px 15px;
+    border-bottom: 2px solid #c0c0c0;
+}
+
+.statement-view-heading h4 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+    margin: 0;
+    display: flex;
+    align-items: center;
+}
+
+.statement-view-heading h4 i {
+    color: #6c757d;
+    margin-right: 8px;
+}
+
+/* Statement table */
+.statement-view-table {
+    margin-bottom: 0;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.statement-view-table thead th {
+    background: #e9ecef !important;
+    color: #333;
+    font-weight: 700;
+    padding: 10px 8px !important;
+    vertical-align: middle !important;
+}
+
+.statement-view-table tbody td {
+    padding: 9px 8px !important;
+    vertical-align: middle !important;
+}
+
+/* Same light red background for all duplicate rows */
+.statement-view-table tbody tr.duplicate-row td {
+    background-color: #f8d7da !important;
+    color: #842029;
+}
+
+/* Duplicate type badges */
+.statement-view-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.statement-view-system {
+    background: #dc3545;
+    color: #fff;
+}
+
+.statement-view-excel {
+    background: #fd7e14;
+    color: #fff;
+}
+
+.statement-view-both {
+    background: #6f42c1;
+    color: #fff;
+}
+
+.statement-view-normal {
+    background: #198754;
+    color: #fff;
+}
+
+.statement-view-old {
+    background: #6c757d;
+    color: #fff;
+}
+
+  /*****dup */
+  
+/* ================= Duplicate Transaction Alert ================= */
+
+/* ================= Professional Duplicate Transaction Alert ================= */
+
+.duplicate-table-container {
+    border: 1px solid #F1CACA;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #FFFFFF;
+    margin-top: 10px;
+    box-shadow: 0 3px 12px rgba(150, 30, 30, 0.08);
+}
+
+/* Heading */
+.duplicate-table-heading {
+    background: #FCE8E8;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid #F1CACA;
+}
+
+.duplicate-table-heading h3 {
+    color: #A61B1B;
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 5px;
+}
+
+.duplicate-table-heading p {
+    color: #963333;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Duplicate count */
+.duplicate-count {
+    background: #C62828;
+    color: #FFFFFF;
+    padding: 6px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Table wrapper */
+.duplicate-table-wrapper {
+    width: 100%;
+    max-height: 350px;
+    overflow: auto;
+}
+
+/* Table */
+.duplicate-record-table {
+    width: 100%;
+    min-width: 500px;
+    border-collapse: collapse;
+    margin: 0;
+    font-size: 13px;
+}
+
+/* Table heading */
+.duplicate-record-table thead th {
+    background: #F5CACA;
+    color: #8B1E1E;
+    padding: 12px 13px;
+    text-align: left;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 1px solid #E8B5B5;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+/* Table body */
+.duplicate-record-table tbody td {
+    padding: 11px 13px;
+    color: #7F1D1D;
+    border-bottom: 1px solid #F2DADA;
+    vertical-align: middle;
+}
+
+/* Alternate row colours */
+.duplicate-record-table tbody tr:nth-child(odd) {
+    background: #FFF5F5;
+}
+
+.duplicate-record-table tbody tr:nth-child(even) {
+    background: #F9E1E1;
+}
+
+/* Hover */
+.duplicate-record-table tbody tr:hover {
+    background: #F5CACA;
+}
+
+/* Excel row badge */
+.row-badge.duplicate {
+    display: inline-block;
+    background: #FCE8E8;
+    color: #B42332;
+    border: 1px solid #E8B5B5;
+    padding: 4px 9px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Already exists badge */
+.database-match-badge {
+    display: inline-block;
+    background: #F5CACA;
+    color: #8B1E1E;
+    border: 1px solid #E8B5B5;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Amount */
+.duplicate-record-table .amount-cell {
+    color: #B42332;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Description */
+.duplicate-record-table .description-cell {
+    min-width: 150px;
+    max-width: 250px;
+    white-space: normal;
+    word-break: break-word;
+}
+
+/* Mobile responsive */
+@media (max-width: 576px) {
+    .duplicate-table-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .duplicate-table-heading h3 {
+        font-size: 15px;
+    }
+
+    .duplicate-table-heading p {
+        font-size: 12px;
+    }
+
+    .duplicate-table-wrapper {
+        max-height: 300px;
+    }
+}
+
+
+
+/* ==========================================
+   EXCEL DUPLICATE TABLE - ORANGE THEME
+========================================== */
+
+.excel-duplicate-container {
+    width: 100%;
+    max-width: 100%;
+    border: 1px solid #F5D0A9;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #FFFFFF;
+    box-sizing: border-box;
+}
+
+/* Heading */
+.excel-duplicate-heading {
+    background: #FFF0DC;
+    padding: 12px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #F5D0A9;
+}
+
+.excel-duplicate-heading h3 {
+    color: #B45309;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 5px;
+}
+
+.excel-duplicate-heading p {
+    color: #9A5B20;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* Duplicate count */
+.excel-duplicate-count {
+    background: #E97816;
+    color: #FFFFFF;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Table wrapper */
+.excel-duplicate-table-wrapper {
+    width: 100%;
+    max-height: 300px;
+    overflow: auto;
+}
+
+/* Table */
+.excel-duplicate-record-table {
+    width: 100%;
+    min-width: 0;
+    border-collapse: collapse;
+    table-layout: auto;
+    margin: 0;
+    font-size: 12px;
+}
+
+/* Table header */
+.excel-duplicate-record-table thead th {
+    background: #FAD7B0;
+    color: #92400E;
+    padding: 10px 8px;
+    text-align: left;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 1px solid #F0C28F;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+/* Table body */
+.excel-duplicate-record-table tbody td {
+    padding: 9px 8px;
+    color: #78350F;
+    border-bottom: 1px solid #F8E3CE;
+    vertical-align: middle;
+}
+
+/* Alternate rows */
+.excel-duplicate-record-table tbody tr:nth-child(odd) {
+    background: #FFFAF4;
+}
+
+.excel-duplicate-record-table tbody tr:nth-child(even) {
+    background: #FFF0DC;
+}
+
+/* Hover */
+.excel-duplicate-record-table tbody tr:hover {
+    background: #FAD7B0;
+}
+
+/* Excel row badge */
+.excel-row-badge {
+    display: inline-block;
+    background: #FFE2C2;
+    color: #B45309;
+    border: 1px solid #F5C28B;
+    padding: 4px 8px;
+    border-radius: 5px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Amount */
+.excel-duplicate-record-table .excel-amount-cell {
+    color: #C2410C;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Type badge */
+.excel-type-badge {
+    display: inline-block;
+    background: #FFF0DC;
+    color: #B45309;
+    border: 1px solid #F5C28B;
+    padding: 4px 8px;
+    border-radius: 15px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Description */
+.excel-duplicate-record-table .excel-description-cell {
+    max-width: 150px;
+    min-width: 90px;
+    white-space: normal;
+    word-break: break-word;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    .excel-duplicate-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .excel-duplicate-heading h3 {
+        font-size: 14px;
+    }
+}
+
+
+/***************/
+/* Bank Statement Duplicate Alert */
+
+.bank-duplicate-content {
+    text-align: left;
+}
+
+.bank-duplicate-message {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.bank-duplicate-wrapper {
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+}
+
+.bank-duplicate-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    background: #fff;
+}
+
+.bank-duplicate-table th {
+    background: #e8f5e9;
+    color: #245b35;
+    font-weight: 700;
+    padding: 12px 10px;
+    text-align: left;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+.bank-duplicate-table td {
+    padding: 11px 10px;
+    border-bottom: 1px solid #e9ecef;
+    color: #444;
+    word-break: break-word;
+}
+
+.bank-duplicate-table tbody tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+/* .bank-duplicate-table tbody tr:hover {
+    background: #eef7f0;
+} */
+
+.bank-duplicate-footer {
+    margin-top: 15px;
+    margin-bottom: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    text-align: center;
+}
+.bank-duplicate-message {
+    font-size: 14px;
+    color: #dc3545 !important;
+    font-weight: 600;
+    margin-bottom: 15px;
+    text-align: center;
+}

@@ -1,0 +1,137 @@
+# ==============================================================================
+# Git Ignore Configuration
+# Ignore all PDF, Image formats, Archives, Logs, and Uploads
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# PDF Documents
+# ------------------------------------------------------------------------------
+*.pdf
+*.PDF
+
+# ------------------------------------------------------------------------------
+# Image Formats (Raster, Vector & High-Efficiency)
+# ------------------------------------------------------------------------------
+# JPEG / JPG / JFIF
+*.jpg
+*.JPG
+*.jpeg
+*.JPEG
+*.jfif
+*.JFIF
+*.jpe
+*.JPE
+
+# PNG (Portable Network Graphics)
+*.png
+*.PNG
+
+# GIF (Graphics Interchange Format)
+*.gif
+*.GIF
+
+# WebP
+*.webp
+*.WEBP
+
+# Bitmap
+*.bmp
+*.BMP
+*.dib
+*.DIB
+
+# TIFF
+*.tif
+*.TIF
+*.tiff
+*.TIFF
+
+# SVG (Scalable Vector Graphics)
+*.svg
+*.SVG
+
+# Icons
+*.ico
+*.ICO
+
+# High-Efficiency & Modern Formats
+*.heic
+*.HEIC
+*.heif
+*.HEIF
+*.avif
+*.AVIF
+
+# Raw Image & Design Source Formats
+*.psd
+*.PSD
+*.ai
+*.AI
+*.eps
+*.EPS
+*.raw
+*.RAW
+*.cr2
+*.CR2
+*.nef
+*.NEF
+
+# ------------------------------------------------------------------------------
+# Archive & Compressed Backups
+# ------------------------------------------------------------------------------
+*.zip
+*.ZIP
+*.rar
+*.RAR
+*.tar
+*.TAR
+*.gz
+*.GZ
+*.7z
+*.7Z
+*.bz2
+*.xz
+
+# ------------------------------------------------------------------------------
+# Log Files & Error Logs
+# ------------------------------------------------------------------------------
+*.log
+*.LOG
+error_log
+**/error_log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ------------------------------------------------------------------------------
+# Upload, Attachment & Binary Image Folders
+# ------------------------------------------------------------------------------
+**/uploads/**
+**/upload/**
+**/upgrds/**
+**/images/**
+**/img/**
+**/att_doc/**
+**/attachment/**
+**/attachments/**
+**/fdattch/**
+**/sent_docs/**
+**/techdocs/**
+**/tuploadocs/**
+**/testreport/**
+**/wtnss_uploads/**
+**/mrn_acceptance_attachment/**
+**/photo_id/**
+**/loanlimitupld/**
+**/temp/**
+**/tmp/**
+
+# Large generated report dumps (>100MB)
+basic/asset/asset_panel/procurement_report_sheet.csv
+
+# Specific large image folder artifacts
+basic/finance/images/*
+
+# Preserve .gitkeep or .gitignore files in directories if present
+!**/.gitkeep
+!**/.gitignore

@@ -1,0 +1,39 @@
+Table Name : crmwtp_product_details
+
+	id            (int)
+	prdct_id      (int)
+        sub_prdct_id  (int)
+	model_name    (varchar)
+        price         (varchar)
+	created_on    (datetime)
+        unique_id     (int)
+	status        enum('0', '1')
+
+Table Name: rtl_add_retailer
+
+	id          (int)
+	date_time   (datetime)
+	firm        (varchar)
+        firm_type   (varchar)
+	route       (varchar)
+        location    (int)
+        contact_person  (varchar)
+	position        (varchar)
+	contact_no      (varchar)
+	e_mail          (varchar)
+	owner           (varchar)
+	owner_cont_no   (varchar)
+	mail            (varchar)
+	img		(varchar)
+	prod_uni_id     bigint(20)
+	brand           (varchar)
+	demand          (varchar)
+	others          (varchar)
+	status		enum('0', '1')
+
+Table Name : rtl_retailer_product
+
+	id		int(11)
+        products	int(11)
+	prod_uni_id     bigint(20)
+	status		enum('1', '0')

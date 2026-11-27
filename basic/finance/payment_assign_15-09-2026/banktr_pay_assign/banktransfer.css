@@ -1,0 +1,60 @@
+/* ================= BANK TRANSFER CONTAINER ================= */
+
+.bank-transfer-container {
+    border: 2px solid #28a745;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 2px;
+    background-color: #f9f9f9;
+}
+
+/* ================= HEADER ================= */
+
+.bank-transfer-header {
+    font-weight: bold;
+    color: #155724;
+    text-transform: uppercase;
+    text-align: center;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+}
+
+/* ================= SECTION TITLE ================= */
+
+.transfer-section-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #155724;
+    margin-bottom: 15px;
+    border-left: 4px solid #28a745;
+    padding-left: 10px;
+}
+
+/* ================= LABELS ================= */
+
+.bank-transfer-container label {
+    font-weight: 600;
+    color: black;
+}
+
+/* ================= READONLY INPUT ================= */
+
+.bank-transfer-container .form-control[readonly] {
+    background-color: #eee;
+    cursor: not-allowed;
+}
+
+/* ================= SECTION BORDER ================= */
+
+.transfer-box,
+.transfer-details-box {
+    border-top: 1px solid #ddd;
+    margin-top: 20px;
+    padding-top: 10px;
+}
+
+/* ================= REQUIRED ================= */
+
+.bank-transfer-container .text-danger {
+    color: red;
+}

@@ -1,0 +1,659 @@
+"Sl No.","Employee Name","Employee ID","JD No","Department Name",Position,Location,Username
+1,"Atul Dubey",SGC/000921,,Sales,"AREA SALES MANAGER",Jharkhand,8092307238
+2,"Bikash Gupta",SGC/000920,,RESCO,"Junior Assistant",BALASORE,8902138680
+3,"Abhimanyu Patra",SGC/000919,,gbfhdfhfdh,"SEO Manager",Bhubaneswar,7978542166
+4,"Smruti Ranjan Rout ",SGC/000918,,Manufacturing,"Shift Incharge",Bhubaneswar,9776661506
+5,"Kuldeep Bathra",SGC/000917,,Project,"LIAISON OFFICER",Rajasthan,7691070248
+6,"TARANATH MONDAL ",SGC/000916,,Manufacturing,"Stringer Operator",Bhubaneswar,9635424920
+7,"LAL BAHADUR PATEL ",SGC/000915,,Manufacturing,"Stringer Operator",Bhubaneswar,7393088543
+8,"Sunil Kumar Yadav ",SGC/000914,,Manufacturing,"Stringer Operator",Bhubaneswar,9695016474
+9,"Rajendra Behera ",SGC/000913,,Manufacturing,"Stringer Operator",Bhubaneswar,7064661935
+10,"Kanhu Charan Sahu",SGC/000912,,Manufacturing,"Bussing Operator",Bhubaneswar,7892584722
+11,"Kisshan Nayak ",SGC/000911,,gbfhdfhfdh,"Management Trainee",Bhubaneswar,7978039186
+12,"PRADEEP KUMAR DASH",SGC/000910,,Finance,"Account Manager",Bhubaneswar,8763208611
+13,"Smita Mallik",SGC/000909,,"test dept","Back Office Executive",Bhubaneswar,7735806287
+14,"Priyanka Pradhan",SGC/000908,,"test dept","Back Office Executive",Bhubaneswar,8327783083
+15,"Smruti Ranjan Sahoo",SGC/000907,,Management,"MIS Executive",Bhubaneswar,8457878137
+16,"Bijaya Nath",SGC/000906,,Project,SUPERVISOR,Odisha,6370622297
+17,"Arjun Baral ",SGC/000905,,Finance,"Senior Credit Analyst",Bhubaneswar,9439951295
+18,"SMRUTIRANJAN PANIGRAHI ",SGC/000904,,Finance,"Inventory Executive",Bhubaneswar,9437675448
+19,"ANIL KUMAR",SGC/000903,,HR,"HR Executive",GHILOT,9817041564
+20,"MANISH KUMAR JHA",SGC/000902,,Sales,"Business Development Manager",Jharkhand,7781011155
+21,"Noor Alam",SGC/000901,,Sales,"Sales Executive/Area Sales Manager",Odisha,8018786229
+22,"Sushree Barsalin Panda",SGC/000900,,Marketing,"Graphic designer",Bhubaneswar,9776664746
+23,"Surendra Kumar Swain ",SGC/000899,,Purchase,GET,Bhubaneswar,7205099289
+24,"Namita Pradhan",SGC/000897,,IT,"Content Writer",Bhubaneswar,9348481757
+25,"Suryakanta Biswal",SGC/000896,,Purchase,DET,Bhubaneswar,8926219354
+26,"DIKSHA SINGH",SGC/000895,,"Super Admin",n/a,Bhubaneswar,Diksha
+27,"Susil Nath",SGC/000894,,Manufacturing,"MIS Executive",Bhubaneswar,9348675606
+28,"Sibashish Sahoo",SGC/000893,,IT,"Business Development Manager / Executive",Bhubaneswar,7008480252
+29,"Pinaki Roy",SGC/000892,,Project,Manager,Chhattisgarh,6291397449
+30,"Vijilal K",SGC/000891,,Project,"Site Supervisor",Kerala,9633507720
+31,"Akash Pandey",SGC/000890,,Project,"SENIOR MANAGER",Bhubaneswar,7898199428
+32,"Rahul Yadav",SGC/000889,,Project,"MIS EXECUTIVE",GHILOT,7878663366
+33,"Sai Aditya Behera",SGC/000888,,Sales,"Sales Executive/Area Sales Manager",Bhubaneswar,7377899573
+34,"P N PRASAD",SGC/000887,,Project,"GENERAL MANAGER",GHILOT,9492456375
+35,"Vasanthkumar H.R",SGC/000886,,Sales,"Senior Regional Manager(Sales)",bikash,9686668621
+36,"Fani Bhushan Nayak",SGC/000885,,Purchase,GET,Bhubaneswar,7205772093
+37,"Srinibash Sahoo",SGC/000884,,Project,GET,Bhubaneswar,9556156780
+38,"Jyotiranjan Gandhi",SGC/000883,,Marketing,"Marketing Manager",Bhubaneswar,7978686600
+39,"Mahima Purusottam Dash",SGC/000882,,Sales,"Business Development Manager",Odisha,9937076515
+40,"Ankur Das",SGC/000880,,Sales,"Sales Executive/Area Sales Manager",BALASORE,9609757870
+41,"Sudhansu Sekhar Giri ",SGC/000879,,Sales,"Sales Executive/Area Sales Manager",Odisha,9937334254
+42,"Binay Ransingh",SGC/000878,,Sales,"Sales Executive/Area Sales Manager",Bhubaneswar,9938479913
+43,"PRATIP ROY ",SGC/000877,,Sales,"Regional Sales Manager",BALASORE,9903307030
+44,"K. Anjali",SGC/000875,,Sales,Telecaller,Coimbatore,7200088005
+45,"NABANITA NITYASATTWA DAS",SGC/000874,,Tender,"SR. MANAGER - Business Development",Bhubaneswar,8984808340
+46,"Barendra Mallick ",SGC/000873,,Manufacturing,"Laminator Operator",Bhubaneswar,8106515510
+47,"Tashi Gyalson",SGC/000872,,Project,"SITE SUPERVISOR","HIMACHAL PRADESH
+",9459117007
+48,"MANASH RANJAN DEO",SGC/000871,,Marketing,"Digital Marketing Executive",Bhubaneswar,9438459273
+49,"Prabhash Kumar Sahani",SGC/000870,,Manufacturing,"Admin Executive",Bhubaneswar,9437389897
+50,"Aditya Pratap Nayak",SGC/000869,,IT,"Business Head",Bhubaneswar,9923278615
+51,"Manoj Kumar Mandal ",SGC/000868,,Project,GET,Bhubaneswar,9304667569
+52,"Amit Kumar Sahoo ",SGC/000867,,Purchase,DET,Bhubaneswar,8249439992
+53,"Gayatri Sahoo",SGC/000866,,Project,DET,Bhubaneswar,9348494095
+54,"Bhabani Shankar Senapati",SGC/000865,,Project,GET,Bhubaneswar,7751866855
+55,"BISWARANJAN SETHI",SGC/000864,,Project,GET,Bhubaneswar,7381522458
+56,"Santoshi Kumari Baral",SGC/000863,,Manufacturing,"MIS Executive",Bhubaneswar,7991014300
+57,"Kaibalya Prasad Ojha ",SGC/000861,,Manufacturing,GET,Bhubaneswar,8260708122
+58,"SATYAJEET PANIGRAHI ",SGC/000860,,Manufacturing,GET,Bhubaneswar,9938350091
+59,"Swadhin Sanket Panigrahi ",SGC/000859,,Manufacturing,GET,Bhubaneswar,7605935631
+60,"Jay Love",SGC/000858,,RESCO,"Site Engineer",Bihar,7004145263
+61,"Rahul Khosla",SGC/000857,,Manufacturing,GET,Bhubaneswar,7849048009
+62,"Jyoti Prakash Sahu ",SGC/000856,,Manufacturing,GET,Bhubaneswar,9777962921
+63,"Aman Kumar Nayak ",SGC/000855,,Project,"Junior Engineer",Jharkhand,9661984704
+64,"Parvesh Yadav ",SGC/000854,,Purchase,"Purchase Executive",GHILOT,9817751598
+65,"Laxmi Priya Barik ",SGC/000853,,Sales,"Back office executive",Bhubaneswar,9124546911
+66,"Pradeepta Kumar Mohanta ",SGC/000852,,NBI,GET,Bhubaneswar,8457960417
+67,"Asmin Kumar Sahu ",SGC/000851,,NBI,GET,Bhubaneswar,8917631617
+68,"GOVINDU S KAMALAKAR",SGC/000850,,Sales,"Business Development Manager",buguda,7013433682
+69,"Gopi Kant Singh",SGC/000849,,Project,"Site Supervisor","Uttar Pradesh",8934948910
+70,"Manmayee Behera",SGC/000848,,Finance,"Management Trainee",Bhubaneswar,8018862351
+71,"Prabhat Kumar Rout ",SGC/000847,,Sales,"Area Service Incharge",Bhubaneswar,9078783322
+72,"LAXMI NARAYAN PATRO",SGC/000846,,Project,"SITE ENGINEER",Odisha,9337662253
+73,"Lab Sarkar ",SGC/000845,,Project,"Sr. Engineer(Civil)",Odisha,8926304002
+74,"Bhabani Shankar Panda",SGC/000844,,Project,GET,Bhubaneswar,8249079789
+75,"Chintamani Mishra",SGC/000843,,Sales,"Area sales manager",Odisha,9078143371
+76,"Arpita Routray",SGC/000842,,Finance,"Finance Executive",Bhubaneswar,8763350205
+77,"BIRANCHI NARAYAN SAHU",SGC/000841,,Finance,"Management Trainee",Bhubaneswar,7790006556
+78,"Rupan Debnath",SGC/000840,,Project,"SITE SUPERVISOR",Tripura,8787833957
+79,"Jhuyal Debnath ",SGC/000839,,Project,"SITE SUPERVISOR",Tripura,8787684192
+80,"Deepak Kumar Jena",SGC/000838,,Finance,"Executive (Finance) - 2 No",Bhubaneswar,7008611383
+81,"DEEPAK KUMAR SINGH ",SGC/000837,,Project,"Site Supervisor",HARYANA,6306716375
+82,"Satyaranjan Das",SGC/000836,,Project,"Site Supervisor",Kerala,7847939605
+83,"Laxmikanta Biswal",SGC/000835,,Sales,"General Manager(Sales)",Bhubaneswar,9238304724
+84,"Haraprasad Mohapatra ",SGC/000834,,Manufacturing,"MIS Executive",Bhubaneswar,9861608440
+85,"Sambit Kumar Sahoo ",SGC/000833,,Finance,"Management Trainee",Bhubaneswar,8895366984
+86,"Chinmayee Swain",SGC/000832,,Finance,"Management Trainee",Bhubaneswar,7855947928
+87,"AVINASH KUMAR",SGC/000831,,RESCO,CLEANER,Bihar,9525501259
+88,"Subhashree Subhadarsini Pradhan ",SGC/000830,,Purchase,DET,Bhubaneswar,6370482225
+89,"Aniket Mund",SGC/000829,,Purchase,GET,Bhubaneswar,7853073178
+90,"Kiran. M",SGC/000828,,Sales,"Assistant Sales Manager",Coimbatore,9751285061
+91,"NIRMAL DEVASIA",SGC/000827,,Sales,"Assistant Sales Manager",Kerala,8921547201
+92,"Shoumi Banerjee",SGC/000826,,RESCO,GET,Bhubaneswar,9434570064
+93,"JAGADISH DASH ",SGC/000825,,NBI,"Diploma Engineering Trainee",Bhubaneswar,8260535265
+94,"VIKAS KUMAR SINGH",SGC/000824,,Manufacturing,Supervisor,Bhubaneswar,8305000169
+95,"Ratnajit  Singh",SGC/000822,,IT,".NET DEVELOPER",Bhubaneswar,9437822198
+96,"Vikram Singh",SGC/000820,,Project,"Site Supervisor",HARYANA,8689083253
+97,"Sibaprasad Sathua ",SGC/000819,,Manufacturing,Supervisor,Bhubaneswar,9658378488
+98,"ARUN KUMAR MK",SGC/000818,,Project,"Site Supervisor",Kerala,9744474351
+99,"ABINASH PANDA",SGC/000817,,Sales,"Assistant Manager sales",Bhubaneswar,9777726812
+100,"Vikash Singh",SGC/000816,,Project,"Site Supervisor",HARYANA,6388490024
+101,"Sabita Kumari Swain",SGC/000815,,IT,"Graduate Trainee",Bhubaneswar,7377025367
+102,"Yasabanta Padhy",SGC/000814,,Manufacturing,GET,Bhubaneswar,8144775287
+103,"Amrit Pramod Ray ",SGC/000813,,Project,"project coordinator",Bhubaneswar,8637214007
+104,"Kakali Patra",SGC/000812,,RESCO,"project coordinator",Bhubaneswar,8117883270
+105,"Sanjeet Kumar Nayak ",SGC/000811,,Purchase,"Purchase Executive",Bhubaneswar,8249800823
+106,"Sanjaya Kumar Rout",SGC/000810,,IT,"PHP Developer",Bhubaneswar,9438560424
+107,"Soumitra Kumar Sahoo ",SGC/000809,,IT,"Graduate Trainee",Bhubaneswar,8114602563
+108,"Aashish Kewat ",SGC/000808,,Project,"ENGINEER TRAINEE",HARYANA,6261228606
+109,"Suman Chakraborty",SGC/000807,,Project,GET,Bhubaneswar,8101336750
+110,"AKSHAY KUMAR",SGC/000806,,Project,ELECTRICIAN,Chhattisgarh,8084462420
+111,"Surajit Mandal ",SGC/000805,,Tender,GET,Bhubaneswar,8159833036
+112,"Krishnendu Banerjee ",SGC/000804,,Project,GET,Bhubaneswar,6289762821
+113,"Ramashankar Singh",SGC/000803,,Manufacturing,Supervisor,Bhubaneswar,7654778780
+114,"Sailesh Dakua ",SGC/000802,,IT,"Junior PHP Developer",Bhubaneswar,7077059596
+115,"Jagannath Prasad Kar",SGC/000801,,IT,"Junior PHP Developer",Bhubaneswar,9348808785
+116,"Manoj Yadav",SGC/000800,,Manufacturing,"Maintenance Engineer",Bhubaneswar,7052515955
+117,"Soumya Ranjan Das",SGC/000799,,IT,"PHP Developer",Bhubaneswar,8637275993
+118,"Saurabh Kumar ",SGC/000798,,Project,"Site Supervisor",Odisha,8926134693
+119,"AD Kapil",SGC/000797,,Collection,"Billing Executive","Uttar Pradesh",9971091547
+120,"Ashutosh Pati ",SGC/000795,,Project,"Site Engineer",Odisha,7978191018
+121,"SWADHIN DEVA NAYAK",SGC/000794,,Project,"site engineer",Odisha,7682075604
+122,"Lochan Sethi",SGC/000793,,Project,"site engineer",Odisha,9337724235
+123,"Debraj Mohanty",SGC/000792,,Project,"site engineer",Odisha,9861365200
+124,"Manoj Pandit",SGC/000791,,Tender,GET,Bhubaneswar,6372915366
+125,"Suraj Singh ",SGC/000790,,Project,"Store Incharge",Kerala,9693820199
+126,"Sipun Kumar Patra",SGC/000789,,Manufacturing,GET,Bhubaneswar,7846844736
+127,"Suryapratap Mallick",SGC/000788,,Manufacturing,GET,Bhubaneswar,8018645971
+128,"Jagannath Sahoo",SGC/000787,,Marketing,"Sales Executive",Bhubaneswar,9439046649
+129,"Shubham Kumar ",SGC/000786,,Project,"Site Supervisor",Kannur,7061781674
+130,"Chandan Kumar Sahoo ",SGC/000785,,Project,"Site Supervisor",Odisha,8327700488
+131,"SANTOSH KUMAR BASTIA",SGC/000784,,IT,"Assistant Manager Business Development",Bhubaneswar,9438373379
+132,"Sanjay Singh ",SGC/000783,,Project,"SITE ENGINEER",HARYANA,9336420315
+133,"Uttama Kumar Panda",SGC/000782,,Project,CLERK,Odisha,9348719549
+134,"Ratikanta Bhoi	",SGC/000781,,Manufacturing,Trainee,Bhubaneswar,8144770988
+135,"Biswajit Bagha ",SGC/000780,,Manufacturing,Trainee,Bhubaneswar,7789862942
+136,"Alok Behera ",SGC/000779,,Manufacturing,GET,Bhubaneswar,8144237970
+137,"Rajesh Muduli",SGC/000778,,Manufacturing,Trainee,Bhubaneswar,9556426885
+138,"Biswokanta Mishra",SGC/000777,,Manufacturing,Trainee,Bhubaneswar,8249011837
+139,"Sanjeev Kumar ",SGC/000776,,Manufacturing,GET,Bhubaneswar,6360062860
+140,"Anil Behera",SGC/000775,,Manufacturing,Trainee,Bhubaneswar,6370557744
+141,"Ashok Kumar Maharana",SGC/000773,,Manufacturing,Trainee,Bhubaneswar,6370275743
+142,"Manoj Mahanta",SGC/000772,,Manufacturing,Trainee,Bhubaneswar,8260734775
+143,"REJU RAJ K",SGC/000771,,Project,"SITE ENGINER",Kerala,8281985093
+144,"Nijil V",SGC/000770,,Project,"Site Supervisor",Kerala,9895360758
+145,"RAHUL KUMAR ",SGC/000769,,Manufacturing,GET,GHILOT,9306782982
+146,"Satyasworup Adhikari ",SGC/000766,,IT,"PHP Developer",Bhubaneswar,9348349097
+147,"Manoranjan Patra ",,,Finance,"Finance Executive",Bhubaneswar,8144715592
+148,"DEEPAK NAYAK",,,Purchase,"Executive inventory",Bhubaneswar,7978347265
+149,"Diptiranjan Barik ",,,IT,"GET (IT)",Bhubaneswar,7735822797
+150,"Chinmay Kumar Mohanta",,,Manufacturing,Trainee,Bhubaneswar,7846802419
+151,"Keshab Barik ",,,Manufacturing,Trainee,Bhubaneswar,9348605082
+152,"Umakanta Mallik",,,Manufacturing,Trainee,Bhubaneswar,9337207993
+153,"Rajesh Behera ",,,Manufacturing,Trainee,Bhubaneswar,8637250487
+154,"Nirmal Jena ",,,Manufacturing,Trainee,Bhubaneswar,9124889682
+155,"Ratan Kumar",,,Maintenance,Technician,Bihar,7870994691
+156,"Bikash Pradhan",SGC/000755,,IT,"GET (IT)",Bhubaneswar,8249461162
+157,"Satheesh Kumar Js",SGC/000754,,Sales,"Sales Executive",Coimbatore,8072976582
+158,"Sahil Mehta",,,Purchase,"Purchase Executive",GHILOT,8569800511
+159,"Rahul Sewara",SGC/000752,,Sales,"Sales Executive",Rajasthan,9694994842
+160,"Akhilesh Tiwari ",,,Project,Supervisor,"Uttar Pradesh",7800271840
+161,"Anshu Kumar",SGC/000750,,Project,"Store Incharge",Kerala,8521436578
+162,"Diptimayee Nayak ",SGC/000747,,Tender,GET,Bhubaneswar,7326943884
+163,"Subhalaxmi Sahoo ",,,Purchase,GET,Bhubaneswar,7788899640
+164,"Vibhishan Kumar ",,,Maintenance,"Site Supervisor",Odisha,7372000175
+165,"Subhashree Pradhan",,,Project,"Junior Engineer",Odisha,8114356771
+166,INDRAJEET,SGC/000742,,Purchase,"Purchase Executive",GHILOT,7240062689
+167,"Rahul Sharma ",,,Finance,"Accounts Executive",GHILOT,8058709189
+168,"Jacky Behera ",SGC/000739,,Manufacturing,Trainee,Bhubaneswar,9853219723
+169,"Biswajit Behera",SGC/000736,,Manufacturing,Trainee,Bhubaneswar,9337072947
+170,"Biswajit Jena",SGC/000734,,Manufacturing,Trainee,Bhubaneswar,7847085481
+171,"Sumit Ranjan Guin",SGC/000733,,Project,"Sr. Engineer",Odisha,8336019331
+172,"Sandip Kumar Swain",SGC/000732,,Project,"Sr. Engineer",Odisha,7854005822
+173,"Shambho Ravi Das",SGC/000731,,Maintenance,"Site Supervisor",Bihar,9576038078
+174,"Ravi Kumar",SGC/000730,,Collection,"Collection Executive",Bihar,8804450999
+175,"Udaya Shankar Panigrahi",SGC/000729,,Project,"Site Supervisor",HARYANA,7978450515
+176,"Dharmendra Kumar Sharma ",SGC/000728,,Maintenance,"Site Manager/Site Engineer",Bihar,9279162749
+177,"Pratap Narayan Singh ",SGC/000727,,Maintenance,"Site Supervisor",Bihar,8539887323
+178,"Barsarani Mahapatra",,,HR,"HR Executive",Bhubaneswar,7978143463
+179,"SIBASANKAR SWAIN ",SGC/000723,,HR,"HR Executive",Bhubaneswar,8018096882
+180,"Ashok Sahoo",,,Manufacturing,"Cell Tester & Laser cutter",Bhubaneswar,8906588708
+181,"Bibeka Sahoo",,,Manufacturing,"Bussing Operator",Bhubaneswar,9337342173
+182,"Sunil Kumar Biswal ",,,Manufacturing,"Maintenance Operator",Bhubaneswar,7894968637
+183,"Gopinath Sahu ",SGC/000719,,Manufacturing,"Bussing Operator",Bhubaneswar,7894421235
+184,"Susanta Kumar Sahoo",,,Manufacturing,"Laminator Operator",Bhubaneswar,8945975190
+185,"Anand Kumar Pandey ",SGC/000716,,Manufacturing,"Deputy Engineer",Bhubaneswar,7679131096
+186,"Rajiv Kumar Dash",,,Project,"PROJECT MANAGER",Chhattisgarh,9861152580
+187,"MASUD MONDAL",SGC/000714,,Project,"Junior Engineer",Odisha,8617831558
+188,"Kamal Kumar Patra",SGC/000713,,Sales,"Dy General Manager",Bhubaneswar,9040001975
+189,"RISHABH KUMAR",,,Project,"Sr. Engineer",GHILOT,8051125606
+190,Mohit,,,Project,"Junior Engineer",HARYANA,8462935562
+191,"Mukesh Lahare ",SGC/000709,,RESCO,"site Technician",Tripura,9329378468
+192,"Rahul TK",SGC/000708,,Project,"Site Supervisor",Kerala,8908580261
+193,"Alok Kumar Bhoi",SGC/000707,,Manufacturing,Trainee,Bhubaneswar,8658978226
+194,"Sanjay Kumar",SGC/000706,,Project,"Project Manager","Uttar Pradesh",8707237400
+195,"Santanu Kumar Jena",SGC/000705,,Project,"Project Manager (Odisha/ Chhattisgarh)",Bhubaneswar,7008211322
+196,"Rudra Prakash Jena",SGC/000704,,Manufacturing,Trainee,Bhubaneswar,6370835488
+197,"Narayan Lenka ",SGC/000703,,Manufacturing,"BUSSING AND STRINGER OPERATOR",Bhubaneswar,7436945257
+198,"Sushil Kumar Patra",SGC/000702,,Project,"Planning Engineer",Bhubaneswar,7978647743
+199,"Manoja Kumar Polai",SGC/000701,,RESCO,Sr.Engineer,Bhubaneswar,9743633273
+200,"Amar Kumar Choudhary",SGC/000700,,Manufacturing,"Production Manager",Bhubaneswar,8839112586
+201,"Shakti Ranjan Das",SGC/000699,,Project,"Site Supervisor",Odisha,8908580261
+202,"Hariharan Palaseri",SGC/000698,,Project,"SITE ENGINEER",Kerala,9744455260
+203,"Ashwani Anand ",SGC/000697,,Project,"SITE ENGINEER",Kerala,8864073408
+204,"Rashmi Dubey",SGC/000696,,Purchase,"Executive inventory",Bhubaneswar,7322835632
+205,"RAHUL KERKETTA",SGC/000695,,Purchase,"Purchase Exicutive",Bhubaneswar,9931971839
+206,"Swalpika Pattnaik ",SGC/000694,,Tender,"Searching Executive",Bhubaneswar,8112192166
+207,"Rahul Routh",SGC/000693,,IT,"Android Developer",Bhubaneswar,8343033946
+208,"Dhannjay Singh",SGC/000692,,Manufacturing,"Factory Supervisor",Bhubaneswar,8092961859
+209,"Anil Kumar Jena ",SGC/000691,,Project,"Project Coordinator",Bhubaneswar,9938946069
+210,"Kubendhiran P",SGC/000690,,Project,"Assistant General Manager",Kerala,8940379171
+211,"Sanu Kumar",SGC/000689,,RESCO,Engineer,Bhubaneswar,9155710687
+212,"Dusmanta Das ",SGC/000688,,Project,"Site Supervisor",Odisha,7327990170
+213,"Ravindra Singh",SGC/000687,,Marketing,"Sales Executive",Rajasthan,7239968667
+214,Anshul,SGC/000686,,Marketing,"Sales Executive",Rajasthan,9024607624
+215,"ABHAY RANJAN JAISWAL",SGC/000685,,Project,Supervisor,"Uttar Pradesh",8052978080
+216,"Santosh Nayak",SGC/000684,,IT,"Sr. Software Developer",Bhubaneswar,7504364570
+217,"Miki Pradhan",SGC/000683,,IT,"PHP Developer",Bhubaneswar,9348576706
+218,"Raushan Kumar Yadav",SGC/000682,,Project,GET,Odisha,6202115726
+219,"Rakesh Kumar Dash",SGC/000681,,IT,"PHP Developer",Bhubaneswar,9438130508
+220,"Rajat Suresh Ladse ",SGC/000680,,Project,"Sr. Survyor","Uttar Pradesh",8007896150
+221,"Vilash Harichand Halmare",SGC/000679,,Purchase,"Store Incharge","Uttar Pradesh",9637941827
+222,"Shakti Darshan Behera",SGC/000678,,IT,"UI/WEB Designer",Bhubaneswar,8908363107
+223,HARINANDAN,SGC/000677,,RESCO,CLEANER,"Uttar Pradesh",7830325797
+224,"Karan Kumar Jena ",SGC/000674,,Finance,"Finance Executive",Bhubaneswar,9583286661
+225,"Anuj Kumar",SGC/000673,,Project,"Store Assistant","Uttar Pradesh",7562011219
+226,"Deepak Kumar Pandey",,,Project,Engineer,Odisha,6201648665
+227,"Parthasarathi Das",SGC/000670,,Project,Engineer,Odisha,7008781996
+228,"Sasanka Sekhara Behera",SGC/000669,,Project,"Site Supervisor",Odisha,7327987515
+229,"Jawed Raja",SGC/000668,,Project,"Site Supervisor",Kannur,9304475271
+230,"Akhil Rathour",SGC/000667,,Project,"Site Supervisor",Kerala,8090166522
+231,"Chetan Pradhan",SGC/000666,,IT,"GET (IT)",Bhubaneswar,6371859108
+232,"Chinmayee Majhi",SGC/000665,,IT,"GET (IT)",Bhubaneswar,7978368950
+233,"Sreedhar Panigrahi",SGC/000664,,IT,"GET (IT)",Bhubaneswar,7749907657
+234,"Anoop Kumar Singh",SGC/000663,,Project,"Sr. Supervisor",ab123,8299248636
+235,"Santosh Kumar Lenka",SGC/000661,,Manufacturing,"Quality Incharge",Bhubaneswar,9668401676
+236,"Shiv Pratap Singh",SGC/000660,,Project,"Site Supervisor",Kerala,8178123147
+237,"Arun Patra",SGC/000659,,Manufacturing,"Bussing & Layup Station Operator",Bhubaneswar,7318833884
+238,"Nitish Kumar ",SGC/000658,,Project,GET,Bihar,9279284764
+239,"MANISH SINGH",SGC/000657,,Project,"Sr. Supervisor","Uttar Pradesh",9955319578
+240,"KRISHNA KUMAR PANCHE",SGC/000656,,Project,Engineer,"Uttar Pradesh",9665570091
+241,"Arun Joy Reang",SGC/000655,,Maintenance,"site Technician",Tripura,8416017509
+242,"ARUNAVA BISWAS ",SGC/000654,,Project,"Site Supervisor",BALASORE,7439794374
+243,"Santanu Kumar Panda",SGC/000653,,Manufacturing,"Production Operator",Bhubaneswar,7894519519
+244,"VIDYASAGAR SINGH",SGC/000652,,Project,"Site Supervisor",Kollam,9472344939
+245,"Manoj Kumar",SGC/000651,,Project,"Site Supervisor",Kerala,9451685576
+246,"Rahul Kumar Singh",SGC/000650,,Project,"Site Supervisor",Kerala,6203660803
+247,"Jibin Johnson",SGC/000649,,Project,"Site Supervisor",Kerala,7034739123
+248,"Raju Chakraborty ",SGC/000648,,Manufacturing,"Production Operator",Bhubaneswar,7031191775
+249,"KAILASH PRADHAN",SGC/000645,,Project,"STORE KEEPER",Odisha,9090806540
+250,"HRUSIKESH BEHERA",SGC/000644,,Manufacturing,Worker,Bhubaneswar,7846909229
+251,"Tapas sarkar",SGC/000643,,RESCO,Cleaner,Tripura,7005429934
+252,"Sanjit Debbarma",SGC/000642,,RESCO,Cleaner,Tripura,9863523397
+253,"Bikram Mondal",SGC/000641,,Manufacturing,"Production Operator",Bhubaneswar,9339390497
+254,"Raj Prasad",SGC/000640,,RESCO,Cleaner,Assam,7086260977
+255,"Bishnu prasad Biswal",SGC/000639,,Manufacturing,"Quality Incharge",Bhubaneswar,9337062745
+256,"Mukti Ranjan Pattnaik",SGC/000637,,NBI,"Operation Executive",Bhubaneswar,7008042462
+257,"Ashutosh Sahoo",SGC/000636,,Project,"project coordinator",Bhubaneswar,7750052851
+258,"Chinmay Panday",SGC/000635,,Project,"Site Engineer",Odisha,9647224342
+259,"Chinmaya Biswal ",SGC/000634,,Finance,"Finance Executive",Bhubaneswar,8456968727
+260,"Shamsher Singh ",SGC/000633,,Project,"Jr. Engineer - Trainee","Uttar Pradesh",9007479692
+261,"SIBAPRASAD BEHERA",SGC/000632,,IT,"PYTHON DEVELOPER",Bhubaneswar,9090058196
+262,"Ranjit shil Sharma",SGC/000631,,Maintenance,"Site Supervisor",Tripura,7630056697
+263,"PRASHANT RAI",SGC/000630,,Project,"Project Manager","Uttar Pradesh",9407829407
+264,"TARUN VERMA",SGC/000629,,Project,"SITE ENGINER",PUNJAB,8953192942
+265,"Nitish Kumar ",SGC/000627,,Project,Engineer,Odisha,9648665508
+266,"Soumyajit kumar De ",SGC/000625,,Maintenance,"Site Technician",Tripura,9378149266
+267,"Bibhu Prasan Mohapatra",SGC/000624,,Project,"Sr. Consultant - Project",Bhubaneswar,8249803612
+268,"Abhishek kumar ",SGC/000623,,RESCO,Cleaner,Bihar,9155530764
+269,"Gaurav Kumar",SGC/000621,,RESCO,Electrician,Bihar,8294766091
+270,"Bibhudatta Tripathy",SGC/000620,,IT,"PYTHON DEVELOPER",Bhubaneswar,8249256291
+271,"PRIYARANJAN JENA",SGC/000619,,IT,"UI/WEB Designer",Bhubaneswar,9692141825
+272,"Roop Singh",SGC/000618,,Maintenance,"Maintenance Supervisor",PUNJAB,7696955662
+273,"Sanai Sarma",SGC/000617,,Maintenance,"Site Technician",Tripura,8131817343
+274,"Amrit pegu",SGC/000616,,Maintenance,"Executive Maintenance",Assam,6000303818
+275,"JOGASHISH BARIK",SGC/000615,,Maintenance,"CMC and Resco Head",Bhubaneswar,9337871345
+276,"Amar Mishra",SGC/000614,,Project,"Site Incharge",Kerala,8709326225
+277,"Sunil kumar pattnaik",SGC/000613,,IT,"PYTHON DEVELOPER",Bhubaneswar,8260839694
+278,"Chinmayee Panda",SGC/000612,,IT,"PYTHON DEVELOPER",Bhubaneswar,8249455939
+279,"Sitesh Moharana",SGC/000609,,IT,"PHP Developer",Bhubaneswar,7683999629
+280,SREEHARI.B,SGC/000608,,Project,"Project Engineer",Kollam,7560914714
+281,"Shivduti mallick",SGC/000607,,Finance,"Accounts Executive",Kerala,7978956675
+282,"Jayanta jena",,,Project,"SITE SUPERVISOR",Chhattisgarh,9337021626
+283,"Souvik Paik",SGC/000605,,IT,"PHP Developer",Bhubaneswar,7319430440
+284,"Jai prakash singh",SGC/000604,,Project,"Site Supervisor",Kerala,8602034077
+285,"Vishal Kumar Gaurav ",SGC/000603,,RESCO,GET,BALASORE,7903217988
+286,"Girija prasad bhoi",SGC/000601,,Tender,"GET (Campus Drive)",Bhubaneswar,7735750757
+287,"Pintu Biswas",SGC/000599,,Project,"GET (Campus Drive)",Bhubaneswar,7978721502
+288,"JESHMA P",SGC/000598,,Project,"Site Supervisor",Kerala,9207792968
+289,"Sajin salim",SGC/000596,,Project,"Site Supervisor",Kerala,8129299483
+290,"Jhasaketan Pradhan",SGC/000595,,NBI,"GET (Campus Drive)",Bhubaneswar,7853808833
+291,Jeyasekaran,SGC/000593,,Sales,"Sales Executive",Coimbatore,8056428834
+292,"Arun Jayanth Kumar ",SGC/000592,,Project,"Project Engineer",Kannur,9677408518
+293,"Shubhajit Das",SGC/000591,,HR,"HR Executive",Bhubaneswar,7978791488
+294,"SOUMYA RANJAN SAHOO ",SGC/000590,,NBI,"GET (Campus Drive)",Bhubaneswar,9078806890
+295,"Debashish Singh ",SGC/000589,,NBI,"GET (Campus Drive)",Bhubaneswar,8114795661
+296,"bipin varghese",SGC/000588,,Project,"Site Supervisor",Kerala,9946741608
+297,"Rejisha A",SGC/000587,,Project,"Site Supervisor",Kerala,9605974399
+298,"Subham Behera",SGC/000586,,IT,"PHP Developer",Bhubaneswar,8895230220
+299,"PRABODHA KUMAR DASH",SGC/000584,,Finance,AGM,Bhubaneswar,8018718785
+300,"Chuleswar Rohidas",SGC/000583,,Project,"Site Supervisor",Odisha,7978233205
+301,"A.Santhosh ",SGC/000582,,Sales,"Manager - Business Development",Coimbatore,9842091213
+302,"Suman Maji",SGC/000581,,Project,"Site Engineer",Odisha,9163017859
+303,"Abhay Kumar Bharti ",SGC/000580,,Project,"Site Engineer",Bihar,7903726664
+304,"Soumya Mohapatra",SGC/000579,,IT,"Graduate Trainee",Bhubaneswar,9337941342
+305,"Ashish Krishna Prasad ",SGC/000578,,Sales,"Sales Executive",Kerala,9633726589
+306,"Prangya Priyadarsini Panda ",SGC/000575,,Tender,GET,Bhubaneswar,7789941132
+307,"Akshya Kumar Singh",SGC/000573,,NBI,"Management Trainee",Bhubaneswar,7007146169
+308,"Anudas. H",SGC/000569,,Project,"SITE ENGINER",Kerala,8590144843
+309,"SUBHAM KUMAR ",SGC/000568,,Collection,"Collection Executive",Bihar,9122777555
+310,"Sourav das",SGC/000567,,Project,"SITE ENGINEER",Tripura,8787794542
+311,"Lav kumar",SGC/000566,,Collection,"Collection Executive",Bihar,7979805303
+312,"Kuldeep Kumar",SGC/000565,,Manufacturing,"Sales Executive",Gurgaon,9711480908
+313,"Tapan Biswal",0,,Project,"Manager Production",Gurgaon,tapanb
+314,"Neeraj Kumar",SGC/000563,,"IT CO-ORDINATE","Production Engineer",Coimbatore,neerajk
+315,"Shivam Singh",SGC/000562,,Manufacturing,"Quality Engineer",Coimbatore,shivams
+316,"Shivam Kumar",SGC/000561,,Others,"Production Engineer",Gurgaon,shivamk
+317,"jyotsnamayee nayak",SGC/000560,,IT,"PHP Developer",Bhubaneswar,7504889447
+318,"Ankit kumar",SGC/000559,,Project,"SITE ENGINER",Kerala,8882090581
+319,"Kanhaiya Kumar Mishra",SGC/000558,,Manufacturing,"Sales Executive",Bihar,9708724381
+320,"Deenabandhu Dakua",SGC/000556,,IT,"UI/WEB Designer",Bhubaneswar,9040437353
+321,"Pragyanshree Das",SGC/000555,,IT,"Android Developer",Bhubaneswar,8093478746
+322,"Snigdha Surachita Tripathy",SGC/000554,,IT,"PHP Developer",Bhubaneswar,snigdhat
+323,"SHANKAR MAHATO",SGC/000553,,RESCO,Cleaner,Assam,8638776695
+324,"Roshan kumar",SGC/000552,,Maintenance,"Executive Maintenance",Bihar,9608787914
+325,"Ranjan Singh",SGC/000549,,Project,"Site Supervisor",Odisha,6207344491
+326,"Dasarathi Pradhan",SGC/000548,,Commercial,"Accounts Executive",Bhubaneswar,9437010768
+327,"Altaf raja",SGC/000546,,RESCO,"Site Supervisor",Assam,7250069538
+328,"JANMEJAYA GIRI",SGC/000545,,Management,"Graduate Trainee",Bhubaneswar,7381417614
+329,"SOUDAMINI MOHAPATRA",SGC/000544,,Maintenance,"Graduate Trainee",Bhubaneswar,8917347753
+330,"SwapnaSarit Mohapatra ",SGC/000543,,Project,"Site Supervisor",Odisha,8249988644
+331,"RAUSHAN Kumar Singh",SGC/000542,,Project,"Site Supervisor",Kerala,9973017032
+332,"Manoj Kumar Ojha",SGC/000541,,Finance,"Accounts Executive",Bhubaneswar,9238508761
+333,"Aneesh Raju",SGC/000539,,Project,"Site Supervisor",Kerala,9747232763
+334,"Paritosh Panda",SGC/000538,,NBI,GET,Bhubaneswar,7681875582
+335,"Tapas Kumar Behera ",SGC/000537,,Project,"Site Supervisor",Odisha,7873765392
+336,"Sasmita Pradhan",SGC/000536,,Commercial,"Management Trainee",Bhubaneswar,8114734663
+337,"Ajit Kumar kusulia",SGC/000532,,Project,"Site Supervisor",Odisha,9348998552
+338,"Jayanti Dasgupta ",SGC/000531,,Tender,"SR. MANAGER - Business Development",Others,9674028444
+339,"Tushar Kumar Patra",SGC/000527,,Project,GET,Bhubaneswar,7064172574
+340,"Akash kumar",SGC/000526,,NBI,GET,Bhubaneswar,8114561572
+341,"Anjanee kumar singh",SGC/000525,,Project,"Site Supervisor",Kerala,8299032871
+342,"Ravi Shankar Singh",SGC/000524,,Tender,"Engineer(Tender Costing Head)",Kerala,9128526560
+343,"RAHUL DAS",SGC/000522,,Tender,"Jr. Executive",Bhubaneswar,7377942843
+344,"PRAJNANANDA MISHRA",SGC/000521,,Project,GET,Bhubaneswar,8908298962
+345,"Gayatri Gochhayat",SGC/000520,,IT,"PHP Developer",Bhubaneswar,9937097653
+346,"Banita Kumari Swain",SGC/000519,,IT,"PHP Developer",Bhubaneswar,7205167454
+347,"Puja Verma",SGC/000514,,IT,"PHP Developer",Bhubaneswar,8528302085
+348,"Prince singh",SGC/000513,,Maintenance,"Executive Maintenance",Bihar,8434903493
+349,"Ravindra Kumar jha",SGC/000510,,Project,"Project Manager (Odisha/ Chhattisgarh)",Odisha,7004726120
+350,"R Lalchhanhima",SGC/000508,,Maintenance,"Jr. Technician",Mizoram,6009083331
+351,"Ranjib Kumar Jena",SGC/000507,,NBI,GET,Bhubaneswar,8455996054
+352,"Sumit Kumar",SGC/000506,,Maintenance,"Executive Maintenance",Tripura,7980661447
+353,"divakar kumar",SGC/000505,,Maintenance,"Executive Maintenance",Bihar,7480993891
+354,"sandip das",SGC/000504,,Maintenance,"Executive Maintenance",Tripura,7005145863
+355,"MANOJ BANWARI PRAJAPATI",SGC/000503,,Project,"Site Supervisor",Kerala,8956638424
+356,"Keshav kumar",SGC/000498,,Project,"Site Supervisor",Kerala,8092864377
+357,"Saurabh Kumar paswan ",SGC/000497,,Maintenance,"Executive Maintenance",Bihar,9798611025
+358,"Prateek Kumar Nigam",SGC/000496,,Maintenance,"Jr. Technician",Bihar,7566979974
+359,"RANJEET KUMAR RANA",SGC/000495,,Project,"Site Supervisor",Kerala,6206497953
+360,"SOVIND PASWAN",SGC/000494,,Project,"Site Supervisor",Kerala,7322966364
+361,Rajesh,SGC/000493,,Maintenance,"Jr. Technician",Bihar,9170441303
+362,V.PURUSOTTAM.RAO,SGC/000492,,Project,"Project Manager",Assam,8638746368
+363,"Chandan Kumar",SGC/000491,,Manufacturing,"Sales Executive",Bihar,7903120343
+364,"DEEPIKA BISWAL",SGC/000489,,RESCO,"Jr. Executive",Bhubaneswar,9937400855
+365,"Anita Dash",SGC/000488,,Tender,"Tender Executive",Bhubaneswar,6370806969
+366,"Omprakash Das",SGC/000487,,Project,"Jr. Engineer",Bhubaneswar,7735621913
+367,"Umesh Majhi",SGC/000483,,IT,"Senior PHP Developer",Bhubaneswar,umeshm
+368,"JyotiRani Panda",SGC/000482,,IT,"PHP Developer",Bhubaneswar,jyotip
+369,"TBC Lalremruata",SGC/000479,,Project,"SITE SUPERVISOR",Mizoram,7085135447
+370,"Subiraj S.",SGC/000478,,Project,"SITE ENGINER",Kerala,7594855385
+371,"Rajpal Rajput",SGC/000477,,"IT CO-ORDINATE",n/a,n/a,rajpalr
+372,"Madhuraja Kalita",SGC/000476,,RESCO,Technician,Assam,madhurajak
+373,"Bhanu Chakraborty",SGC/000474,,Maintenance,cleaner,Assam,bhanuc
+374,"Sanjay Nunia",SGC/000473,,RESCO,Technician,Assam,sanjayn
+375,"Vishal Kumar",SGC/000472,,RESCO,Cleaner,Bihar,vishalku
+376,"Suneel Paswan",SGC/000471,,Maintenance,Cleaner,Bihar,suneelp
+377,"Dev Bali Paswan",SGC/000470,,RESCO,Cleaner,Bihar,devallip
+378,"Balvinder singh",SGC/000465,,R&D,"Junior Engineer",Gurgaon,8860275851
+379,"RAKESH KUMAR BISWAL",SGC/000462,,IT,"Software Testing Engineer",Bhubaneswar,7008932900
+380,"Ashok Chandra Sahoo",SGC/000461,,Collection,Executive,Bhubaneswar,7377087377
+381,"Arun Mathew",SGC/000457,,Project,"Project  Manager",Kerala,arunm
+382,"Gopalji Mishra",SGC/000456,,Tender,"General Manager Business Development",Bhubaneswar,gopaljim
+383,"Azad Kumar",SGC/000455,,Maintenance,"Jr. Technician",Mizoram,azadk
+384,"Srestha Chakraborty",SGC/000452,,Tender,"Jr. Assistant",Bhubaneswar,sresthac
+385,"Pradeep Kumar Singh",0,,Project,"Asst. Manager",HARYANA,pradeepks
+386,"Rimjhim Sharma",SGC/000449,,HR,"HR Executive",Gurgaon,rimjhims
+387,"Ajit Kumar",SGC/000446,,Project,"Site Supervisor",Kerala,ajitk
+388,"Ajit Kumar Sharma",SGC/000445,,Maintenance,"Jr. Technician",Bihar,ajits
+389,"Ashish Kumar Choudhary",SGC/000443,,"IT CO-ORDINATE",n/a,n/a,ashishc
+390,"Ashutosh Kumar Singh",SGC/000442,,Project,Technician,Kerala,ashutoshs
+391,"Bighnesh Kumar Sahoo",0,,Maintenance,"Jr. Technician",Odisha,bighneshs
+392,"Deepak Kumar Harijan",SGC/000440,,Maintenance,"Jr. Technician",Bihar,deepakh
+393,"Manjit Shil Sharma",SGC/000434,,Project,"Jr. Technician",Tripura,majits
+394,"Ravindra Kumar Singh",SGC/000431,,Maintenance,Technician,Bihar,ravindras
+395,Umakant,SGC/000430,,Manufacturing,"Production Manager",Gurgaon,umakant
+396,"Uday Raj",SGC/000429,,"IT CO-ORDINATE",n/a,Gurgaon,udayr
+397,"Suvendhu Patel",SGC/000428,,"IT CO-ORDINATE",n/a,n/a,suvendhup
+398,"Sradha Suman Behera",SGC/000427,,IT,"PHP DEVELOPER",Bhubaneswar,sradhab
+399,Shivam,SGC/000426,,"IT CO-ORDINATE",n/a,n/a,shivam
+400,"Sandeep Kumar Dash",SGC/000424,,NBI,"Jr. Engineer",Bhubaneswar,sandeepd
+401,"Ram Bichar Singh",0,,Project,"AGM - Liasioning",Gurgaon,rams
+402,"Prince Kumar",SGC/000422,,"IT CO-ORDINATE",n/a,n/a,princek
+403,"Rajeev Kushwaha",SGC/000421,,"IT CO-ORDINATE",n/a,Gurgaon,rajeevk
+404,"Prince Kumar",SGC/000420,,"IT CO-ORDINATE",n/a,Gurgaon,princek
+405,"Pranaya Kumar Beura",SGC/000419,,"IT CO-ORDINATE",n/a,n/a,pranayab
+406,Poonam,SGC/000418,,"IT CO-ORDINATE",n/a,Gurgaon,poonam
+407,"Nishant Kumar",SGC/000417,,"IT CO-ORDINATE",n/a,n/a,nishantk
+408,"Nisha Sain",SGC/000416,,"IT CO-ORDINATE",n/a,n/a,nishas
+409,"Mausam Kumar Gupta",SGC/000413,,"IT CO-ORDINATE",n/a,n/a,mausamg
+410,Mahipal,SGC/000412,,"IT CO-ORDINATE",n/a,Gurgaon,mahipal
+411,"M. Jahangir",SGC/000411,,"IT CO-ORDINATE",n/a,Gurgaon,jahangir
+412,"Diwakar Singh",SGC/000410,,"IT CO-ORDINATE",n/a,Gurgaon,diwakars
+413,"Deepanshu Mehra",SGC/000409,,"IT CO-ORDINATE",n/a,n/a,deepanshum
+414,"Chandan Kumar Jha",SGC/000408,,"IT CO-ORDINATE",n/a,n/a,chandanj
+415,"Chanchal Kumar Mishra",SGC/000407,,Sales,"Sales Executive",Bihar,chanchalm
+416,"Bhanu Pratap Singh",SGC/000406,,"IT CO-ORDINATE",n/a,n/a,bhanus
+417,"Basant Singh",SGC/000405,,Others,"Store Incharge",Gurgaon,basants
+418,"Balbir Dubey",SGC/000404,,Management,"Jr. Engineer",Bhubaneswar,balbird
+419,"Arvind Kumar Dubey",SGC/000403,,"IT CO-ORDINATE",n/a,Gurgaon,arvindd
+420,"Anshu Anand",SGC/000402,,Sales,"Asst. Executive(Sales)",Bihar,anshua
+421,"Anand Raj Vivek",SGC/000401,,Manufacturing,"Production Engineer",Bihar,anandv
+422,"Ajaya  Kumar",SGC/000399,,"IT CO-ORDINATE",n/a,n/a,ajayak
+423,"Umesh Kumar Sharma",SGC/000397,,"IT CO-ORDINATE",n/a,Gurgaon,umeshs
+424,"Ashish Kumar Patra",SGC/000396,,"IT CO-ORDINATE",n/a,n/a,ashishp
+425,"Sambit Kumar Swain",SGC/000393,,Project,"Jr. Engineer",Bhubaneswar,sambits
+426,"Soubhagya Ranjan Sutar",SGC/000392,,Project,"Jr. Engineer",Bhubaneswar,soubhagyas
+427,"Anubhab Rath",SGC/000391,,Project,"Jr. Engineer",Bhubaneswar,anubhabr
+428,"Subham Pattanaik",SGC/000390,,"IT CO-ORDINATE",n/a,n/a,subhamp
+429,"Dyumatsen Das",SGC/000387,,"IT CO-ORDINATE",n/a,n/a,dyumatsend
+430,"Smaranika Padhi",SGC/000384,,"IT CO-ORDINATE",n/a,n/a,smaranikap
+431,"Monali Mishra",SGC/000383,,"IT CO-ORDINATE",n/a,n/a,monalim
+432,"Mohit Kumar",SGC/000382,,"IT CO-ORDINATE",n/a,n/a,mohitk
+433,"Arpita Beck",SGC/000381,,NBI,"Jr. Engineer",Bhubaneswar,arpitab
+434,"Shubham Pattanaik",SGC/000380,,"IT CO-ORDINATE",n/a,n/a,shubhamp
+435,"Rahul Kumar Mahato",SGC/000379,,NBI,"Jr. Engineer",Bhubaneswar,rahulm
+436,"Bishnujyoti Behera",SGC/000378,,"IT CO-ORDINATE",n/a,n/a,bishnujyotib
+437,"Subhrajit Pradhan",SGC/000376,,"IT CO-ORDINATE",n/a,n/a,subhrajitp
+438,"Ashish Kumar Poddar",SGC/000375,,"IT CO-ORDINATE",n/a,n/a,ashishp
+439,"Bidit Mohanty",SGC/000373,,"IT CO-ORDINATE",n/a,n/a,biditm
+440,"Lokesh Kumar",SGC/000372,,"IT CO-ORDINATE",n/a,n/a,lokeshk
+441,"S Imran Uddin",SGC/000371,,Maintenance,"Jr. Technician",Mizoram,imranu
+442,"Manish Bharti",SGC/000370,,"IT CO-ORDINATE",n/a,n/a,manishb
+443,Lalbiakhlua,SGC/000369,,Maintenance,"Jr. Technician",Mizoram,lalbiakhlua
+444,"Ankit Kumar Sahoo",SGC/000364,,"IT CO-ORDINATE",n/a,n/a,ankits
+445,"Arpit Pattanaik",SGC/000362,,"IT CO-ORDINATE",n/a,n/a,arpitp
+446,"Subhashree Nayak",SGC/000361,,"IT CO-ORDINATE",n/a,n/a,subhashreen
+447,"Bijan Kumar Patra",SGC/000356,,Collection,MT,Bhubaneswar,bijanp
+448,"Alok Kumar",0,,Maintenance,"Jr. Technician",Kerala,alokkumar
+449,"Shivmol Chandra Pandey",SGC/000353,,"IT CO-ORDINATE",n/a,Gurgaon,shivmolp
+450,"Jyotiranjan Das",SGC/000352,,Project,"Site Accountant",Kerala,jyotiranjand
+451,"Kalpana Devi",SGC/000351,,"IT CO-ORDINATE",n/a,Gurgaon,"kalpanad "
+452,"Snehasis Mohanty",SGC/000350,,"IT CO-ORDINATE",n/a,n/a,snehasism
+453,"Bikash Kumar Sah",SGC/000343,,Maintenance,"Jr. Technician",Bihar,bikashs
+454,"Vikash Kumar Harijan",SGC/000342,,"IT CO-ORDINATE",n/a,n/a,vikashk
+455,"Sambhu Ravidas",SGC/000340,,Maintenance,"Jr. Technician",Bihar,sambhur
+456,"Pradhumn Rajput",SGC/000339,,"IT CO-ORDINATE",n/a,Gurgaon,pradhumnr
+457,"Anandmohan Singh",SGC/000336,,"IT CO-ORDINATE",n/a,n/a,anands
+458,"Kishan Kumar Routray",SGC/000334,,"IT CO-ORDINATE",n/a,Gurgaon,kishanr
+459,"Avinash Kumar Nayak",SGC/000331,,Purchase,"Sr. Engineer",Bhubaneswar,avinashn
+460,"Mirakle Puhan",SGC/000326,,"IT CO-ORDINATE",n/a,n/a,miraklep
+461,"Sadhu Charan Mohapatra",SGC/000325,,"IT CO-ORDINATE",n/a,n/a,sadhuc
+462,"Praveen Kumar",SGC/000321,,"IT CO-ORDINATE",n/a,Gurgaon,praveenk
+463,"Pritiranjan Naik",SGC/000320,,Maintenance,"Jr. Executive",Bhubaneswar,pritiranjan
+464,"Nimish Nishant",SGC/000315,,Maintenance,"Sr. Engineer",Bhubaneswar,nimishn
+465,"Nirmal Kumar Rajak",SGC/000311,,"IT CO-ORDINATE",n/a,Gurgaon,nirmalk
+466,"Tarun Aneja",SGC/000310,,"IT CO-ORDINATE","purchase executive",Gurgaon,taruna
+467,"Rabindra Kumar Singh",SGC/000309,,"IT CO-ORDINATE",n/a,n/a,rabindras
+468,"Naresh Kumar",SGC/000307,,"IT CO-ORDINATE",n/a,n/a,nareshk
+469,"Titan Kumar Nayak",SGC/000305,,"IT CO-ORDINATE","management trainee",n/a,titank
+470,"Sourav Kumar Bag",SGC/000304,,"IT CO-ORDINATE",n/a,n/a,souravb
+471,"Kundan Kumar",SGC/000302,,Finance,"Asst. Manager Funding",Gurgaon,kundank
+472,"Omprakash Choudhury",SGC/000301,,Maintenance,Technician,Assam,omprakashc
+473,"Mithun Tiwari",SGC/000299,,"IT CO-ORDINATE",n/a,n/a,mithunt
+474,"Munna Kumar",SGC/000298,,"IT CO-ORDINATE",Engineer,n/a,munnak
+475,"Manjit Pattanaik",SGC/000296,,"IT CO-ORDINATE","Purchase Executive",n/a,manjitp
+476,"Debidutta Mohanty",SGC/000295,,Tender,"Sr. Engineer",Bhubaneswar,debiduttam
+477,"Paritosh Kumar",SGC/000293,,Sales,"Sales Executive",Bihar,paritoshk
+478,"Abhishek Kumar Singh",SGC/000292,,Project,"Sr. Engineer",Gurgaon,abhisheks
+479,"Dharmendra Kumar",SGC/000290,,R&D,"Design Engineer",Gurgaon,dharmendrak
+480,"Soumya Ranjan Sahoo",SGC/000289,,"IT CO-ORDINATE",n/a,Gurgaon,soumyas
+481,S.Vivekanand,SGC/000288,,R&D,"Sr. Manager",Gurgaon,vivekanand
+482,"Omprakash Tanty",SGC/000286,,"IT CO-ORDINATE","Graduate Engineer Trainee",n/a,omprakash
+483,"Kamal Kishor Singh",SGC/000285,,"IT CO-ORDINATE","Site Engineer",n/a,kamalk
+484,"Bruttisundar Giri",SGC/000283,,NBI,"Sr. Engineer",Bhubaneswar,bruttisundarg
+485,"Priyam Mishra",SGC/000279,,"IT CO-ORDINATE",GET,n/a,priyamm
+486,"Prayash Ranjan Panda",SGC/000278,,Purchase,"Sr. Engineer",Bhubaneswar,prayashp
+487,Benjamin,SGC/000277,,"IT CO-ORDINATE",Supervisor,n/a,benjamin
+488,"Arabinda Praharaj",SGC/000275,,"IT CO-ORDINATE","Web Designer",n/a,arabindap
+489,"Saket Singh",SGC/000274,,"IT CO-ORDINATE",n/a,n/a,sakets
+490,"Deepak Rajput",SGC/000273,,"IT CO-ORDINATE",Accountant,n/a,deepakr
+491,"Amit Baral",SGC/000272,,Maintenance,"Jr. Executive",Bhubaneswar,amitb
+492,"Raj Pal",SGC/000269,,RESCO,"Jr Technician",Assam,rajpal
+493,"Rajdeep Kalita",,,Sales,"Sr. Executive",Assam,rajdeepk
+494,"Tapas Kumar Parida",SGC/000262,,"IT CO-ORDINATE","Site Supervisor",n/a,tapasp
+495,"Hari Ram Singh",,,Project,"Project Incharge",ab123,harirs
+496,"Sandeep Mohapatra",SGC/000259,,"IT CO-ORDINATE","Site Supervisor",Bhubaneswar,sandeepm
+497,"Dherraj Gautam",SGC/000258,,Maintenance,Supervisor,Bihar,dherrajg
+498,"Mahachandra Rai",SGC/000253,,Project,"Asst. Manager",Assam,mahachandrar
+499,"Nilesh Kumar Nalin",SGC/000252,,"IT CO-ORDINATE","Site Incharge",n/a,nileshn
+500,"Abhijeet Paul",SGC/000249,,RESCO,"Site Engineer ",Tripura,abhijeetp
+501,"Sanjeev Kumar",SGC/000242,,"IT CO-ORDINATE",n/a,n/a,sanjeevk
+502,"MD Assif",SGC/000241,,Project,Technician,PUNJAB,mdassif
+503,"Soumya Ranjan Prusty",SGC/000240,,"IT CO-ORDINATE",n/a,n/a,soumyap
+504,"Ramgoolab Rout",SGC/000236,,"IT CO-ORDINATE",n/a,n/a,ramgoolabr
+505,"Narayan Kumar",SGC/000235,,Project,Supervisor,ab123,narayank
+506,"Mithilesh Tiwari",SGC/000234,,Project,"Site Manager",Kerala,mithilesht
+507,"ND Ashish",SGC/000231,,"IT CO-ORDINATE",n/a,n/a,ndashish
+508,"Hariom Sampad",SGC/000230,,"IT CO-ORDINATE",n/a,n/a,harioms
+509,"Bikash Yadav",SGC/000229,,"IT CO-ORDINATE",n/a,n/a,bikashy
+510,"Paritosh Das",SGC/000228,,Maintenance,"Sr. Technician",Tripura,paritoshd
+511,"Bikram Kumar Shyanti",,,Project,"Sr. Engineer",Odisha,bikramk
+512,"Ranjit Khushwa",SGC/000225,,Project,"Site Supervisor",Kerala,ranjitk
+513,"Kailash Das",,,Project,"Jr. Tecnician",Odisha,kailashd
+514,"Dileep Prajapati",,,Project,"Project Co-ordinator",Odisha,dileepp
+515,"Vikash Kumar Thakur",SGC/000222,,Maintenance,"Jr. Technician",Bihar,vikasht
+516,"Premnath Mahto",SGC/000220,,"IT CO-ORDINATE",n/a,n/a,premnathm
+517,"Pramod Kumar Mallick",SGC/000218,,Management,"Senior Executive",Bhubaneswar,pramodm
+518,"Ranjan Kumar Singh",SGC/000217,,"IT CO-ORDINATE",n/a,n/a,ranjanks
+519,"Nikhil Gogia",SGC/000214,,"IT CO-ORDINATE","Sr. Executive Purchase",Gurgaon,nikhilg
+520,"Rahul Phukan",SGC/000212,,"IT CO-ORDINATE","Jr. Engineer",n/a,rahulph
+521,"Abhijit Gogoi",SGC/000211,,"IT CO-ORDINATE",n/a,n/a,abhijitg
+522,"Abu Saleh",SGC/000210,,RESCO,"Site Engineer",Bihar,abusaleh
+523,"Jyoti Ranjan Nayak",SGC/000209,,"IT CO-ORDINATE","Supervisor Maintenance ",n/a,jyotirn
+524,"Habib Aktar",,,Maintenance,"Jr. Technician",Chhattisgarh,habiba
+525,"Tapash Kumar",SGC/000207,,"IT CO-ORDINATE",n/a,n/a,tapashk
+526,"Ankit Kumar Choudhary",SGC/000206,,"IT CO-ORDINATE","Site Engineer",n/a,ankitkc
+527,"Nandan Kr. Yadav",SGC/000205,,Maintenance,Technician,Jharkhand,nandanky
+528,"Shyam Sundar",,,Maintenance,"Jr. Technician",Chhattisgarh,shyamsu
+529,"Abhisek Mohanty",SGC/000203,,"IT CO-ORDINATE","PROJECT CO-ORDINATOR",n/a,abhisekm
+530,"Debajyoti Gupta",SGC/000202,,Project,"General Manager",Bhubaneswar,debajyotig
+531,"Asish Choudhury",SGC/000201,,"IT CO-ORDINATE",n/a,n/a,asishc
+532,"Subham Samaddar",SGC/000197,,"IT CO-ORDINATE","Graduate Engineer Trainee",n/a,subhams
+533,"Rasmi Ranjan Jena",SGC/000196,,"IT CO-ORDINATE",n/a,n/a,rasmij
+534,"Prem Singh",SGC/000194,,"IT CO-ORDINATE",n/a,n/a,prems
+535,"Shivsankar Mandal",SGC/000192,,Project,"Jr. Technician",Odisha,shivsankarm
+536,"Diwakar Paswan",SGC/000191,,"IT CO-ORDINATE",n/a,n/a,diwakarp
+537,"Ajeet Kumar (CMC)",SGC/000190,,"IT CO-ORDINATE",n/a,n/a,ajeetc
+538,"Kailash Kumar",SGC/000189,,"IT CO-ORDINATE",n/a,n/a,kailashk
+539,"Bhanupratap Raj",SGC/000188,,"IT CO-ORDINATE","Site superviser",Gurgaon,bhanupratapr
+540,"Sanjeet Kumar",SGC/000187,,"IT CO-ORDINATE",n/a,n/a,sanjeetk
+541,"Manish Kumar",SGC/000186,,Maintenance,"Jr. Technician",Bihar,manishk
+542,"Ramchandra Kumar",SGC/000185,,Project,"site supervisor",n/a,ramchandrak
+543,"Udaya Pratap Singh",SGC/000184,,Maintenance,"Jr. Technician",Bihar,udayas
+544,"Anup Singh",SGC/000183,,"IT CO-ORDINATE",n/a,n/a,anups
+545,"Satish Kumar",SGC/000182,,Project,"Site Supervisor",Kerala,satishk
+546,"Pankaj Kumar",SGC/000181,,Project,"SITE SUPERVISER",Kerala,pankajk
+547,"Devsingh Rathore",SGC/000180,,Project,"Site Supervisor",Kerala,devsinghr
+548,"Tuntun Kumar Singh",SGC/000179,,"IT CO-ORDINATE","Jr. Engineer",n/a,tuntuns
+549,"Amar Mishra",SGC/000178,,"IT CO-ORDINATE",n/a,n/a,amarm
+550,"Subhasis Swain",SGC/000177,,"IT CO-ORDINATE",n/a,n/a,subhasiss
+551,"Rajesh Tiwary",SGC/000169,,Project,"Store Incharge",Kerala,rajesht
+552,"Ravisankar Tiwary",SGC/000168,,Marketing,"Sales Head",Bihar,ravisankart
+553,"Susant Swain",SGC/000167,,"IT CO-ORDINATE",n/a,n/a,susants
+554,"Samir Kumar",SGC/000165,,"IT CO-ORDINATE",n/a,n/a,samirk
+555,"Ambikesh Kumar",SGC/000164,,"IT CO-ORDINATE",n/a,n/a,ambikeshk
+556,"Vishal Kumar Yadav",,,Project,"Site Engineer","Uttar Pradesh",vishalk
+557,"Vimal Varma",SGC/000162,,"IT CO-ORDINATE",n/a,n/a,vimalv
+558,"Vikash Kumar Yadav",SGC/000161,,"IT CO-ORDINATE","Junior Engineer",n/a,vikashy
+559,"Vikash Kumar Gupta",SGC/000160,,"IT CO-ORDINATE",n/a,n/a,vikashg
+560,"Vijay Singh",SGC/000159,,Maintenance,Supervisor,Bihar,vijays
+561,"Vijay Kumar Pal",SGC/000158,,"IT CO-ORDINATE",n/a,n/a,vijayp
+562,"Upendra Kumar",SGC/000157,,"IT CO-ORDINATE",n/a,n/a,upendrak
+563,"Ujjwal Kumar Mishra",SGC/000156,,Project,"Sr. Engineer",Kerala,ujjwalm
+564,"Udaya Golary",SGC/000155,,"IT CO-ORDINATE",n/a,n/a,udayag
+565,"Tirupati Sahani",SGC/000154,,Project,Supervisor,Mizoram,tirupatis
+566,"Sushil Kumar",0,,Project,"Jr. Technician",Chhattisgarh,sushilk
+567,"Suryakanta Samantaray",SGC/000151,,"IT CO-ORDINATE",n/a,n/a,suryakantas
+568,"Sunil Ku Sahoo",SGC/000150,,"IT CO-ORDINATE","Site Engineer",n/a,sunils
+569,"Sudhir Kumar",SGC/000149,,Maintenance,Technician,Bihar,sudhirk
+570,"Somya Ranjan Prusty",SGC/000147,,"IT CO-ORDINATE","NPD Engineer",n/a,somyap
+571,"Sisir Kanta Bhuyan",0,,Maintenance,Supervisor,Odisha,sisirb
+572,"Shyam Sundar Singh",SGC/000145,,Maintenance,"Sr. Supervisor",Jharkhand,shyams
+573,"Sanjay Paswan",SGC/000144,,Project,"Sr. Supervisor ",Chhattisgarh,sanjayp
+574,"Sandeep Ku. Singh",SGC/000143,,"IT CO-ORDINATE",n/a,n/a,sandeeps
+575,"Rishikesh Kumar Chanchal",SGC/000142,,"IT CO-ORDINATE",n/a,n/a,rishikeshc
+576,"Raybahadur Raja",SGC/000141,,"IT CO-ORDINATE",n/a,n/a,raybahadurr
+577,"Ravinder Choudhari",SGC/000140,,Collection,"Sr. Supervisor",Bihar,ravinderc
+578,"Ranjit Kumar Singh",SGC/000139,,Collection,"Sr. Supervisor",Bihar,ranjits
+579,"Ranjeet Kuswahal",SGC/000138,,"IT CO-ORDINATE",n/a,n/a,ranjeetk
+580,"Ranjan Kumar Singh",SGC/000137,,Project,"Account Cum Store Keeper",n/a,ranjans
+581,"Ramashish Maurya",SGC/000136,,Collection,"Site Supervisor",Bihar,ramashishm
+582,"Ramanand Kumar",SGC/000135,,Project,"Sr. Supervisor",Kerala,ramanandk
+583,"Rajiv Ranjan",SGC/000134,,Project,"Site Supervisor",Kerala,rajivr
+584,"Rai Bahadur Raja",SGC/000133,,"IT CO-ORDINATE",n/a,n/a,rair
+585,"Rahul Ranjan",SGC/000132,,"IT CO-ORDINATE",n/a,n/a,rahulr
+586,"Rahul Kumar Singh",SGC/000131,,"IT CO-ORDINATE",Supervisor,n/a,rahulks
+587,"Rahul  Singh",SGC/000130,,"IT CO-ORDINATE",n/a,n/a,rahuls
+588,"Rabi Tripathy",SGC/000129,,"IT CO-ORDINATE",n/a,n/a,rabit
+589,"Pintu Kumar Singh",SGC/000126,,Project,"Site Supervisor",Kerala,pintus
+590,"Parvesh Panday",SGC/000125,,"IT CO-ORDINATE",n/a,n/a,parveshp
+591,"Pankaj Kumar Singh",SGC/000124,,Project,"Sr. Supervisor",HARYANA,pankajs
+592,"Nityanand Singh",SGC/000123,,"IT CO-ORDINATE",n/a,n/a,nityanands
+593,"Nitish Singh",SGC/000122,,Project,"Dy. Manager",Bihar,nitishs
+594,"Neeraj Kumar Singh",SGC/000121,,Project,"Sr. Supervisor",Kerala,neerajs
+595,"Naresh Samantaray",SGC/000120,,"IT CO-ORDINATE","site supervisor",n/a,nareshs
+596,"Narendra Singh",SGC/000119,,Project,"Sr. Supervisor","Uttar Pradesh",narendras
+597,"Narayan Barik",SGC/000118,,Project,"Sr. Supervisor",Assam,narayanb
+598,"Nakul Chenda",SGC/000117,,"IT CO-ORDINATE",n/a,n/a,nakulc
+599,"N.Ashish Kumar",SGC/000116,,"IT CO-ORDINATE",n/a,n/a,ashishk
+600,"Munna Kumar Singh",SGC/000115,,"IT CO-ORDINATE",n/a,n/a,munnas
+601,"Munendar Singh",SGC/000114,,"IT CO-ORDINATE","Factory Manager",Gurgaon,munendars
+602,"Monu Kumar Singh",SGC/000113,,"IT CO-ORDINATE",n/a,n/a,monus
+603,"Mantu Kumar",SGC/000112,,"IT CO-ORDINATE",n/a,n/a,mantuk
+604,"Manoj Verma",SGC/000111,,Project,"Site Supervisor",Kerala,manojv
+605,"Manoj Narayan Sahoo",,,Maintenance,Technician,Odisha,manojs
+606,"Manas Ranjan Jena",,,Project,"Site Engineer","HIMACHAL PRADESH
+",manasj
+607,"Manas Ranjan Dash",SGC/000108,,"IT CO-ORDINATE","Site Engineer",n/a,manasd
+608,"Lavkesh Kumar",SGC/000107,,"IT CO-ORDINATE",n/a,n/a,lavkeshk
+609,"Krishna Singh",SGC/000106,,Project,"Sr. Supervisor",Kerala,krishnas
+610,"Kanhia Ram",SGC/000104,,"IT CO-ORDINATE",n/a,n/a,kanhiar
+611,"Jayanta Ku Jena",SGC/000103,,"IT CO-ORDINATE",Supervisor,n/a,jayantaj
+612,"Dhannanjay Kumar Paswan",SGC/000100,,"IT CO-ORDINATE",n/a,n/a,dhannanjayp
+613,"Bishnu Shankar Pandey",SGC/000099,,"IT CO-ORDINATE",n/a,n/a,bishnup
+614,"Bijay Behera",SGC/000098,,Project,"Sr. Supervisor",Odisha,bijayb
+615,"Avinash Kumar Singh",SGC/000097,,"IT CO-ORDINATE",n/a,n/a,avinashs
+616,"Arvinda Kumar Singh",SGC/000095,,Project,"Sr. Supervisor",Kerala,arvindas
+617,"Arun Indeever",,,Collection,Executive,Bhubaneswar,aruni
+618,"Anup Kumar Singh",SGC/000093,,"IT CO-ORDINATE",n/a,n/a,anups
+619,"Anand Kumar Pal",SGC/000092,,"IT CO-ORDINATE",n/a,n/a,anandp
+620,"Aman Kumar",SGC/000091,,"IT CO-ORDINATE",n/a,n/a,amank
+621,"Akash Mohanty",SGC/000090,,Project,"Sr. Engineer",Bhubaneswar,akashm
+622,"Ajeet Kumar Singh",SGC/000089,,Collection,"Sr. Manager ",Bhubaneswar,ajeets
+623,"Ajaya Sahani",SGC/000088,,Project,Supervisor,Odisha,ajayas
+624,"Umesh Chandra Rout",SGC/000087,,Finance,"SR. EXECUTIVE",Bhubaneswar,umeshr
+625,"Manoranjan Prusti",SGC/000084,,Management,"Dy. Manager",Bhubaneswar,manoranjan
+626,"Rashesh Patnaik",SGC/000083,,"IT CO-ORDINATE",COO,n/a,rasheshp
+627,"Sumit Kumar",SGC/000082,,Purchase,"Asst. Manager",Bhubaneswar,sumitk
+628,"Pawan Kumar Singh",SGC/000080,,"IT CO-ORDINATE","Manager ( collection)",n/a,pawans
+629,"B. Anketswar",SGC/000079,,"IT CO-ORDINATE","Manager Sales",n/a,anketswar
+630,"Sushanta ku Mohapatra",SGC/000074,,IT,"Dy. Manager",Bhubaneswar,sushantm
+631,"Vijay Batra",SGC/000073,,"IT CO-ORDINATE",XXXXXXX,n/a,vijayb
+632,"Tanuja Kumari Sahu",SGC/000070,,Sales,"Assistant (Sales)",Berhampur,tanujakumari
+633,"Jiten Kumar Das",SGC/000066,,Project,"Project Manager",Tripura,jitenkumar
+634,"Shanu Kumar",SGC/000064,,Collection,"Asst. Manager",Tripura,shanukumar
+635,"Sibun Kumar Prusty",SGC/000055,,Management,"Asst. Executive",Bhubaneswar,sibunkumar
+636,"Vishwajeet Kumar",SGC/000053,,NBI,"Asst. Manager",Bhubaneswar,vishwajeet
+637,"Uttam Kumar Mishra",SGC/000052,,Purchase,"Sr. Executive",Bhubaneswar,uttamkumar
+638,"Sagar Ranjan Sahoo",SGC/000049,,"IT CO-ORDINATE",n/a,n/a,sagarranjan
+639,"Samarendra Sangram Singh",SGC/000043,,Finance,"Dy. Manager",Bhubaneswar,samarendra
+640,"Babita Singh",SGC/000042,,"Super Admin",n/a,n/a,babitasingh
+641,"Sourav Singh",SGC/000041,,"Super Admin",n/a,n/a,souravs
+642,"Rita Behera",SGC/000035,,Sales,"Senior Executive(Sales)",Berhampur,ritab
+643,"Sachala Mishra",SGC/000034,,Maintenance,"Jr. Executive (Sales)",Berhampur,sachalam
+644,"Anuttama Satapathy",SGC/000033,,Sales,"Dy. Manager",Berhampur,anuttamas
+645,"Gourav Kumar",SGC/000032,,Project,"Site Supervisor",Kerala,gouravk
+646,"Samaya Mohanty",SGC/000030,,"IT CO-ORDINATE",Tender,n/a,samayam
+647,"Sangeeta Sahoo",SGC/000026,,Tender,"Dy. Manager (Tender Bidding Head)",Bhubaneswar,sangeetas
+648,"Ipsita Mishra",SGC/000024,,HR,"Dy. Manager",Bhubaneswar,ipsitam
+649,"Bibhudas Behera",SGC/000023,,Finance,"SR. EXECUTIVE(ACCOUNTS)",Bhubaneswar,bibhud
+650,"Rohit Mallik",SGC/000020,,Finance,"Senior Executive",Bhubaneswar,rohitm
+651,"Paresh Kumar Samantaray",SGC/000016,,Project,"Asst. General Manager ",Bhubaneswar,pareshs
+652,"Akhilesh Kumar Singh",SGC/000012,,"Super Admin",n/a,Gurgaon,akhileshs
+653,"Bimlesh Kumar Singh",SGC/000011,,"Super Admin",n/a,Kerala,bimleshk
+654,"Suvransu S Panigrahy",SGC/000006,,Sales,"Manager- Business Development",Gurgaon,suvransup
+655,"Jitendra Kumar Jena",SGC/000002,,IT,"Technical Head",Bhubaneswar,jitan
+656,"Kamlesh K Singh",SGC/000001,,"Super Admin",n/a,Bhubaneswar,kamlesh

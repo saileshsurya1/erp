@@ -1,0 +1,94 @@
+  .table-bordered th, .table-bordered td { border: 1px solid #ddd !important; } 
+  .gst{
+      background-color: #ecf7f1;
+      color: green;
+      text-align: center;
+  }
+  .table td {
+    background-color: #fff;
+    vertical-align: middle;
+  }
+  .form-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 4px;
+
+  }
+
+  .aligned-form .row {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .aligned-form .col-md-3,
+  .aligned-form .col-md-6 {
+    display: flex;
+  }
+
+  .heading {
+    color: green;
+    text-align: center;
+    font-size: 15px;
+    font-weight: bold;
+  }
+
+  .gstr{
+    background: #eeeeee;
+    color:black;
+    
+  }
+  .textb{
+    color:blue;
+    font-weight: bold;
+  }
+  
+
+  .section-heading {
+    background: #eafaf1;
+    color:#333333;
+    padding: 12px 18px;
+    border-bottom: 2px solid #c0c0c0;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    border-left: 6px solid green;
+    border-right: 6px solid green;
+    
+  }
+
+  .section-heading h5 {
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .section-heading h5 i {
+    margin-right: 8px;
+  }
+
+  .header-content {
+    flex-grow: 1;
+    text-align: center;
+  }
+
+  .header-content h4,
+  .header-content h5 {
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .s-value {
+    color: #555;
+    margin-left: 5px;
+  }
+
+  /* .table thead th {
+    position: sticky;
+    top: 0;
+    background: #d1e7dd; 
+    z-index: 5;
+} */
+ 

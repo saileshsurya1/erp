@@ -1,0 +1,106 @@
+.swal-bold-text {
+    font-weight: bold;
+    font-size: 16px;
+    color: #333;
+}
+
+.swal-title-red {
+    font-weight: bold;
+    font-size: 18px;
+    color: red;
+}
+
+.required-star {
+    color: red;
+    margin-left: 3px;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.section-heading {
+    background: linear-gradient(90deg, #efefef 0%, #dcdcdc 100%);
+    padding: 12px 18px;
+    border-bottom: 2px solid #c0c0c0;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+}
+
+.section-heading h4 {
+    font-weight: 700;
+    color: #333;
+    letter-spacing: 0.3px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+}
+
+.section-heading h4 i {
+    color: #6c757d;
+    margin-right: 8px;
+}
+
+.form-header {
+    position: relative;
+    padding: 8px;
+}
+
+.form-header-title {
+    font-weight: 800;
+    font-size: 15px;
+    color: #155724;
+}
+
+.back-btn {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-50%);
+    color: #007bff;
+    text-decoration: none;
+    z-index: 10;
+}
+
+/* .form-group {
+    position: relative;
+}
+
+.form-group small {
+    position: absolute;
+    bottom: -15px;
+    left: 15px;
+    color: red;
+    font-size: 12px;
+} */
+
+ .section-headingview {
+    background: linear-gradient(90deg, #efefef 0%, #dcdcdc 100%);
+    padding: 12px 18px;
+    border-bottom: 2px solid #c0c0c0;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+  }
+  .section-headingview h4 {
+    font-weight: 700;
+    color: #333;
+    letter-spacing: 0.3px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .section-headingview h4 i {
+    color: #6c757d;
+    margin-right: 8px;
+  }
+ .header-content {
+    flex-grow: 1;
+    text-align: center;
+  }
+
+  .header-content h4,
+  .header-content h5 {
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  

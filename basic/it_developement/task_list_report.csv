@@ -1,0 +1,12 @@
+"sl no.","Task Id",Type,Title,Status,Assignee,"Exp start date","Exp end date","start date","end date",reporter
+1,TAS0000011,New,"hufsdfjf's dffd api's ","To do","Sradha Suman Behera",04-10-2023,,,,"Jitendra kumar jena"
+2,TAS0000010,New,"hfghfh's vvvvvvvvvvvvvvvv","To do","Sradha Suman Behera",04-10-2023,,,,"Banita Kumari Swain"
+3,TAS0000009,Modification,"fvgdg's gggg","To do","Sradha Suman Behera",04-10-2023,,,,"AMIT MISHRA"
+4,TAS0000008,New,,"To do","Sradha Suman Behera",04-10-2023,,,,"AMIT MISHRA"
+5,TAS0000007,Modification,jghfg,"To do","Sushanta ku Mohapatra",19-07-2023,02-08-2023,,,
+6,TAS0000006,Modification,test,"To do","Sushanta ku Mohapatra",26-07-2023,28-07-2023,,,
+7,TAS0000005,New,test,"To do","Sushanta ku Mohapatra",25-07-2023,25-07-2023,,,"AMIT MISHRA"
+8,TAS0000004,New,"test development it","To do","Sradha Suman Behera",20-07-2023,,,,"Jitendra kumar jena"
+9,TAS0000003,Modification,dfdf,"To do","Sushanta ku Mohapatra",18-05-2023,18-05-2023,,,"Deenabandhu Dakua"
+10,TAS0000002,Modification,"Guiding on Enhancement of Target vs Achievement","To do","Sandeep Kumar Jena",05-05-2023,10-05-2023,,,"Jitendra kumar jena"
+11,TAS0000001,New,"Task for it development",Inprogress,"Sradha Suman Behera",29-04-2023,04-05-2023,28-04-2023,,"Krushna Chandra Sahoo"

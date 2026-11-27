@@ -1,0 +1,19 @@
+/* skeleton loader */
+.bg-skeleton {
+    height: 14px;
+    width: 80%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #e5e5e5 25%, #f5f5f5 50%, #e5e5e5 75%);
+    background-size: 200% 100%;
+    animation: bg-shimmer 1.5s infinite;
+}
+
+@keyframes bg-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.bg-skeleton-row td {
+    padding: 15px 8px !important;
+    height: 42px;
+}

@@ -1,0 +1,20 @@
+Surya international enterprise pvt ltd (29/12/2022, 12:19:19 pm): meanwhile i have one more query, can i share u? 
+Pratiksha P (29/12/2022, 12:19:43 pm): Sure Sir 
+Surya international enterprise pvt ltd (29/12/2022, 12:21:20 pm): we are using PHP language no issue but we want to implemnt one new project in PYTHON.\n\nupon checking we have python 2.7 version on our server but while updating in terminal or putty it shows some access need from server side... how will we update tthe python version? 
+Surya international enterprise pvt ltd (29/12/2022, 12:21:33 pm): https://prnt.sc/pHohNEIlsCS- 
+Pratiksha P (29/12/2022, 12:23:53 pm): Let me check this for you. Please stay connected. 
+Surya international enterprise pvt ltd (29/12/2022, 12:24:17 pm): sure mam 
+Pratiksha P (29/12/2022, 12:28:08 pm): Yes, this can be done Sir, but you will have to contact your developer they will help you in this. 
+Surya international enterprise pvt ltd (29/12/2022, 12:28:35 pm): they share that screenshot 
+Surya international enterprise pvt ltd (29/12/2022, 12:28:49 pm): https://prnt.sc/pHohNEIlsCS- 
+Surya international enterprise pvt ltd (29/12/2022, 12:29:25 pm): ok is there everything fine with python setting from server end? 
+Pratiksha P (29/12/2022, 12:29:54 pm): ok is there everything fine with python setting from server end?\n>>Yes Sir 
+Surya international enterprise pvt ltd (29/12/2022, 12:29:57 pm): means only correct terminal syntax missed by developer, right? 
+Pratiksha P (29/12/2022, 12:30:38 pm): Yes sir 
+Surya international enterprise pvt ltd (29/12/2022, 12:31:16 pm): but just i concern with developer, they told that one correct syntax and they deployed in our AWS server also but only issues with BIgrock...... 
+Surya international enterprise pvt ltd (29/12/2022, 12:31:22 pm): plz cross check it mam once 
+Pratiksha P (29/12/2022, 12:31:54 pm): Okay will check it again for you. 
+Surya international enterprise pvt ltd (29/12/2022, 12:35:11 pm): sure mam 
+Pratiksha P (29/12/2022, 12:37:13 pm): Sir post investigating this everything seems to be fine at the server end. 
+Surya international enterprise pvt ltd (29/12/2022, 12:37:21 pm): ok mam 
+

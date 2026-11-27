@@ -1,0 +1,19 @@
+<?php include("../../config.php"); ?>
+<?php
+	$id = $_GET['p_id'];
+	$sid = $_GET['sub_id'];
+	if(isset($_GET['p_id'])) { ?>
+
+		<?php   
+	                          
+	        $sql_fetchs = mysqli_query($con,"SELECT x.* FROM `prj_manpower_tow` x WHERE x.`project_id` = $id AND x.`status` = '1'");
+	        
+	    ?>
+
+			<option value="NULL">Select Sub Work</option>
+				<?php while ($row = mysqli_fetch_array($sql_fetchs)) { ?>
+					<?php echo "<option value='" . $row['id'] ."'>" . $row['type_of_work']."</option>";
+				} ?>		
+<?php } ?>
+
+

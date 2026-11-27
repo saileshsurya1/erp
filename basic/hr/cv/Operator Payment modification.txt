@@ -1,0 +1,4 @@
+1. Will implement a separate page where all paid and non-paid months will be show to the user.
+2. All non paid months will show active for payment purpose and disabled for already paid months.
+3. Separate table will be implement for keeping month and year wise paymnent details according to operator no and payment request no
+4. Report page will be changed according to payment details.

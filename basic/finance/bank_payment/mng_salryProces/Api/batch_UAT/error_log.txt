@@ -1,0 +1,15 @@
+[03-Nov-2026 12:00:48 Europe/Berlin] PHP Warning:  Undefined array key "details" in C:\xampp\htdocs\erp\basic\finance\bank_payment\mng_salryProces\Api\batch_UAT\batch_transaction.php on line 67
+[03-Nov-2026 12:00:48 Europe/Berlin] PHP Deprecated:  json_decode(): Passing null to parameter #1 ($json) of type string is deprecated in C:\xampp\htdocs\erp\basic\finance\bank_payment\mng_salryProces\Api\batch_UAT\batch_transaction.php on line 67
+[03-Nov-2026 12:01:56 Europe/Berlin] PHP Warning:  Undefined array key "details" in C:\xampp\htdocs\erp\basic\finance\bank_payment\mng_salryProces\Api\batch_UAT\batch_transaction.php on line 67
+[03-Nov-2026 12:01:56 Europe/Berlin] PHP Deprecated:  json_decode(): Passing null to parameter #1 ($json) of type string is deprecated in C:\xampp\htdocs\erp\basic\finance\bank_payment\mng_salryProces\Api\batch_UAT\batch_transaction.php on line 67
+[03-Nov-2026 12:02:21 Europe/Berlin] PHP Warning:  Undefined array key "details" in C:\xampp\htdocs\erp\basic\finance\bank_payment\mng_salryProces\Api\batch_UAT\batch_transaction.php on line 67
+[03-Nov-2026 12:02:21 Europe/Berlin] PHP Deprecated:  json_decode(): Passing null to parameter #1 ($json) of type string is deprecated in C:\xampp\htdocs\erp\basic\finance\bank_payment\mng_salryProces\Api\batch_UAT\batch_transaction.php on line 67
+[03-Nov-2026 12:02:21 Europe/Berlin] PHP Warning:  Undefined array key "details" in C:\xampp\htdocs\erp\basic\finance\bank_payment\mng_salryProces\Api\batch_UAT\batch_transaction.php on line 68
+[03-Nov-2026 12:02:21 Europe/Berlin] PHP Deprecated:  json_decode(): Passing null to parameter #1 ($json) of type string is deprecated in C:\xampp\htdocs\erp\basic\finance\bank_payment\mng_salryProces\Api\batch_UAT\batch_transaction.php on line 68
+[03-Nov-2026 12:03:57 Europe/Berlin] PHP Warning:  Undefined array key "details" in C:\xampp\htdocs\erp\basic\finance\bank_payment\mng_salryProces\Api\batch_UAT\batch_transaction.php on line 68
+[03-Nov-2026 12:04:23 Europe/Berlin] PHP Warning:  Array to string conversion in C:\xampp\htdocs\erp\basic\finance\bank_payment\mng_salryProces\Api\batch_UAT\batch_transaction.php on line 68
+[03-Nov-2026 12:06:54 Europe/Berlin] PHP Warning:  Array to string conversion in C:\xampp\htdocs\erp\basic\finance\bank_payment\mng_salryProces\Api\batch_UAT\batch_transaction.php on line 68
+[03-Nov-2026 12:07:39 Europe/Berlin] PHP Warning:  Array to string conversion in C:\xampp\htdocs\erp\basic\finance\bank_payment\mng_salryProces\Api\batch_UAT\batch_transaction.php on line 68
+[03-Nov-2026 12:09:31 Europe/Berlin] PHP Warning:  Array to string conversion in C:\xampp\htdocs\erp\basic\finance\bank_payment\mng_salryProces\Api\batch_UAT\batch_transaction.php on line 73
+[03-Nov-2026 12:31:01 Europe/Berlin] PHP Warning:  Array to string conversion in C:\xampp\htdocs\erp\basic\finance\bank_payment\mng_salryProces\Api\batch_UAT\batch_transaction.php on line 203
+[03-Nov-2026 12:33:54 Europe/Berlin] PHP Warning:  Array to string conversion in C:\xampp\htdocs\erp\basic\finance\bank_payment\mng_salryProces\Api\batch_UAT\batch_transaction.php on line 222

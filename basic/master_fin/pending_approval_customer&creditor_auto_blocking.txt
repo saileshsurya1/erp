@@ -1,0 +1,35 @@
+get_approval_types.php                     
+====================================================
+<li><a href="<?php echo SITE_URL; ?>/basic/master_fin/ManageCreditorCustomerAutoBlocking/pending_auto_blocking.php" class="btn-vertical" target="_blank"><span>Creditor & Customer Auto-Blocking<span class="badge"><?php if (creditor_customer_auto_blockingcount($con, $sessionid) > 0) echo creditor_customer_auto_blockingcount($con, $sessionid); ?></span></span></a></li>
+====================================================
+----------------------------------------------------
+====================================================
+functions.php
+==================================================
+    $auto_blocking = creditor_customer_auto_blockingcount($con, $sessionid);
+
+function creditor_customer_auto_blockingcount($con, $sessionid)
+{
+    $table             = 'fin_creditor_customer_auto_blocking'; //main table name
+    $field             = 'apv_status'; //main table status name
+    $field2            = 'stage_no'; //main stage number name
+    $url               = "master_fin/ManageCreditorCustomerAutoBlocking/pending_auto_blocking.php";
+    $menuid            =  getMenuById($con, $url); //menu id
+    $sub_prjvar        = ''; //sub project
+    $crt_empid         = 'created_by'; //created by
+    $historytable      = 'fin_creditor_customer_auto_blocking_history'; //history table
+    $typefield         = '';
+    $typevalue         = '';
+    $dtlstable         =  $historytable; // history table name
+    $dtlsrefidcol      = 'parent_id'; // history table parent id
+    $dtlsapprovercol   = 'approve_by'; //approver id column name
+    $dtlsstatuscol     = 'status'; // status column name from history table
+    $tblid             = 'id'; // primary key name of main table
+    $amntfield         = ''; //amount column name in main table
+    $stageColNmHistory = 'stage'; //history table stage column name
+    $org               = ''; //organissation
+
+    $pending = gettotal_pendingcount($con, $table, $field, $field2, $menuid, $sub_prjvar, $crt_empid, $historytable, $typefield, $typevalue, $dtlstable, $dtlsrefidcol, $dtlsapprovercol, $dtlsstatuscol, $tblid, $amntfield, $stageColNmHistory, $org);
+    $pendingcount = $pending[0];
+    return $pendingcount;
+}

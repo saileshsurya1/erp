@@ -1,0 +1,9 @@
+
+:: `vw_task` ::
+
+	SELECT x.*,a.pname,b.lname,c.sname,d.fullname,e.spname FROM `tbl_task` x, `tbl_project` a,`tbl_location` b,`tbl_status` c,`tbl_emp` d, `tbl_subproject` e
+			where x.project_id = a.id AND x.location_id = b.id AND x.p_status = c.id AND x.taskby_id = d.id AND x.subproject_id = e.id		
+			
+			
+			
+			

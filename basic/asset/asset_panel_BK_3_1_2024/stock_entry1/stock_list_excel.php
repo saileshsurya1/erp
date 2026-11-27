@@ -1,0 +1,147 @@
+<?php require_once('../../auth.php'); 
+ require_once('../../config.php');
+include('../../workflownotif.php');
+ date_default_timezone_set("Asia/Kolkata");
+ include_once('../../approvalmatrixfunction.php');
+ ?>
+<?php 
+error_reporting(E_ALL);
+
+$filename = "stock_entry_list.csv";
+
+$file = fopen($filename,"w");
+$lineData = array("Slno","Asset No.","Serial No.","Name Of Asset","Category","Sub Category","Date Of Purchase","Supplier","Invoice No.","QTY","Item Sub Type"," Current Location","Used By", "From Date", "Approval status","Pending with","Status");
+ fputcsv($file,$lineData);
+if(isset($_GET['intValue'])) {
+    //echo "<pre>"; print_r($_GET); exit;
+      $search = $_GET['select_search'];
+    $tabId  = $_GET['intValue'];
+    $spname = $_GET['spname'];
+    $pname = $_GET['pname'];
+    $table = '';
+    $wherecon="";
+
+    if ($pname) {
+     $wherecon .=" AND date_purchase = '".$pname."' ";
+     //echo "$wherecon"; exit;
+    }
+    if ($search ==1) {
+     $wherecon .=" AND auto_serial = '".$spname."' ";
+    }else if($search ==2){
+      $wherecon .=" AND serial_no = '".$spname."' ";
+    }else if($search ==3){
+      $wherecon .=" AND description = '".$spname."' ";
+    }else if($search ==5){
+      $wherecon .=" AND supplier = '".$spname."' ";
+    }else if($search ==6){
+      $wherecon .=" AND inv_no = '".$spname."' ";
+    }else if($search ==7){
+      $wherecon .=" AND qty = '".$spname."' ";
+    }else if($search ==13){
+      $wherecon .=" AND aset_category= '".$spname."' ";
+    }else if($search ==14){
+      $wherecon .=" AND aset_subcatagory= '".$spname."' ";
+    }
+
+    if ($_GET["fromDate"] && $_GET["toDate"]) {
+        $fdate = str_replace('/', '-', $_GET["fromDate"]);
+        $tdate = str_replace('/', '-', $_GET["toDate"]);  
+        $date1 = date("Y-m-d", strtotime($fdate));
+        $date2 = date("Y-m-d", strtotime($tdate));
+        $wherecon .="  AND (created_on) BETWEEN '$date1' AND '$date2' ";
+    }
+    if($tabId == '10') {
+            $result = mysqli_query($con," SELECT * FROM aset_stock_entry WHERE `asset_type` = 'User' $wherecon ORDER BY id DESC");
+            } else if($tabId == '11') {
+            $result = mysqli_query($con,"SELECT * FROM aset_stock_entry WHERE `asset_type` = 'Admin' $wherecon ORDER BY id DESC");
+            } else {
+            $result = mysqli_query($con," SELECT * FROM aset_stock_entry WHERE `status` = '$tabId' $wherecon ORDER BY id DESC");
+            }
+  $total_results = mysqli_num_rows($result);
+  if($total_results == 0) {
+    $Error_message="NO RECORDS FOUND.";
+  }   
+$i=1; 
+while($fetch=mysqli_fetch_object($result)) {
+  //echo "<pre>";print_r($fetch); exit;
+  $slno =  $i;
+  $asset_no = $fetch->auto_serial;
+  $serial_no = $fetch->serial_no;
+  $asset_name = $fetch->description;
+  if( $fetch->aset_category != '') {
+    $category = $fetch->aset_category;
+  } else {
+    $category = "";
+  }
+  if($fetch->aset_subcatagory != '') {
+    $subcategory = $fetch->aset_subcatagory;
+  } else {
+  $subcategory = "";
+  }
+  $date_purchase = $fetch->date_purchase;
+  $supplier = $fetch->supplier;
+  $invoice = $fetch->inv_no;
+  $qty = $fetch->qty;
+  $godown = $fetch->godowo;
+  $serial = $fetch->auto_serial;
+  $name = $fetch->item_name;
+  $ass_data = mysqli_query($con, "SELECT x.*,x.id as xid, y.*, y.id as yid FROM aset_stock_entry  x, aset_item_creation y WHERE x.item_name = '$name' AND x.item_name = y.id ORDER BY y.id DESC LIMIT 1") ;
+  
+  while($fetch_ass_data = mysqli_fetch_object($ass_data)) {
+    $item_type = $fetch_ass_data->name;
+  }
+  $ass_data = mysqli_query($con, "SELECT x.*,x.id as xid, y.*, y.id as yid FROM aset_stock_entry  x, vw_aset_stock_assaignment y WHERE x.auto_serial = '$serial' AND x.auto_serial = y.asset_no ORDER BY y.id DESC LIMIT 1") ;
+  if(mysqli_num_rows($ass_data) > 0) {
+    while($fetch_ass_data = mysqli_fetch_object($ass_data)) {               
+      $current = $fetch_ass_data->project_site;
+      $name = $fetch_ass_data->fullname; 
+      $date =  $fetch_ass_data->assaign_dt;
+      $lineData = array($slno,$asset_no,$serial_no,$asset_name,$category,$subcategory,$date_purchase,$supplier,$invoice,$qty,$item_type,$current,$name,$date,"","","assigned");
+    } 
+  } else {
+ $stage_no  = $fetch->stage;
+ $stat      = $fetch->status;
+ $url       = 'asset/asset_panel/stock_list_appr.php';
+ $menuid    = getMenuById($con,$url);// provide menu id
+ $table     = "asset_stock_entry_msg_dtls";//details table name
+ $fieldname = "stock_entry_id";// parent id coulmn name in details table
+ $refid     = $fetch->id;//parent id of main table
+ $refcolmn  = "app_status";
+ $getfield  ="stage_remark";//to fetch approved by id from details table
+ if ($stat == '0') {
+ $status = 'Request Raised';
+ $color = 'color:Orange';
+ } else {
+    $status    =  getstatus($con, $table,$fieldname, $refid ,$getfield,$refcolmn); 
+    $color = 'color:green';
+ } 
+
+ $empid    = $fetch->created_by; 
+ $url      = "asset/asset_panel/stock_list_appr.php";
+ $menuid   = getMenuById($con, $url);
+ $deptid   = getdeptid($con, $empid);
+ $stage_no = $fetch->stage;
+ $stat     = $fetch->status; 
+ if ($stat == 0 || $stat == 2) {
+     $data =  payliststatuswith($con, $menuid, $stage_no, $stat, '', '', $deptid, '', $empid);
+     $color = 'color:Red';
+ } else {
+     $data = statuswithother($con, 'asset_stock_entry_msg_dtls', 'stock_entry_id', $fetch->id, $stat, 'emp_name');
+     $color = 'color:Green';
+ }              
+    $lineData = array($slno,$asset_no,$serial_no,$asset_name,$category,$subcategory,$date_purchase,$supplier,$invoice,$qty,$item_type,$godown,"","","$status","$data","Not assigned");
+  }
+fputcsv($file,$lineData);
+$i++;
+}
+}
+fclose($file);
+// Download
+header("Content-Description: File Transfer");
+header("Content-Disposition: attachment; filename=".$filename);
+header('Content-Type: application/csv; charset=utf-8');
+readfile($filename);
+// deleting file
+unlink($filename);
+exit();
+?>

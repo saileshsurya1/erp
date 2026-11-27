@@ -1,0 +1,94 @@
+.select2-dropdown {
+    z-index: 9999 !important;
+  }
+  .select2-container {
+    z-index: 1 !important; 
+    
+  }
+.table th { background: #f5f7fa; text-align: center; vertical-align: middle; font-weight: 600; } 
+.section-erp { background: #f5f7fa; color: green; font-weight: bold; } 
+.table td { vertical-align: middle; } 
+.table input, .table select { height: 32px; font-size: 13px; } 
+.table-bordered th, .table-bordered td { border: 1px solid #b9b7b7 !important; } 
+.form-header { position: relative; padding: 8px; } 
+.form-header-title { font-weight: 800; color: #155724; } 
+.back-btn { position: absolute; top: 50%; right: 1rem; transform: translateY(-50%); color: #007bff; text-decoration: none; z-index: 10; } 
+.form-group { position: relative; } 
+.form-group small { position: absolute; bottom: -15px; left: 15px; color: red; font-size: 12px; }
+.section-upload {
+    background: #eafaf1;   
+    color: green;       
+    padding: 8px 10px;    
+    /* border: 1px solid #b8daff;  */
+    /* border-bottom: 2px solid #90caff;  */
+}
+.section-upload h5 {
+    font-weight: 700 !important;
+}
+/* Normal input error */
+.is-invalid {
+    border: 2px solid #dc3545 !important;
+    background-color: #ffe6e6 !important;
+}
+
+/* Select2 error */
+.select2-container .select2-selection.is-invalid {
+    border: 2px solid #dc3545 !important;
+    background-color: #ffe6e6 !important;
+}
+
+/* Optional focus effect */
+.is-invalid:focus {
+    box-shadow: 0 0 5px rgba(220, 53, 69, 0.5);
+}
+ 
+.swal-title-lg {
+    font-size: 18x !important;
+}
+
+.swal-text-lg {
+    font-size: 12px !important;
+    font-weight: bold;
+}
+
+.swal-btn-lg {
+    font-size: 14px !important;
+    padding: 8px 18px !important;
+}
+
+/****************************/
+.modification-trail-table {
+    table-layout: fixed;
+    width: 100%;
+}
+
+.modification-trail-table th,
+.modification-trail-table td {
+    vertical-align: left;
+    padding: 10px;
+}
+
+.modification-trail-table th:first-child,
+.modification-trail-table td:first-child {
+    width: 20%;
+}
+
+
+
+.modification-trail-table th {
+    background: #cfe2ff;
+    color: #084298;
+    font-weight: bold;
+}
+
+.field {
+    color: green;
+    text-align: left;
+    font-weight: bold;
+}
+
+.cel {
+    color: black;
+    text-align: left;
+    font-weight: bold;
+}

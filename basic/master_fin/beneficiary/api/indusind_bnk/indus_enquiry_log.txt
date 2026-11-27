@@ -1,0 +1,50 @@
+------
+[2026-08-06 17:56:20] ENQUIRY STATUS: [PENDING_OR_EMPTY]
+Org ID      : 3 (Infra)
+Bank Ref No : DJ3506082600182397
+Bene Code   : BEN308635537
+Status Code : 
+Description : Batch empty or in-process.
+Details     : {"insrt_id":3,"bene_req_id":161,"http_code":200,"status_desc_enq":"","ibl_acct_no":"","request_payload":{"Customerid":"30940094","RefNo":"DJ3506082600182397","IsBatch":"Y"},"decrypted_response":{"BeneResp":{"Header":{"RefNo":"DJ3506082600182397","IsBatch":"Y","BeneCount":"0","Error":""},"BeneList":[]}}}
+---
+
+------
+[2026-08-06 17:59:24] ENQUIRY STATUS: [PENDING_OR_EMPTY]
+Org ID      : 3 (Infra)
+Bank Ref No : DJ3506082600182397
+Bene Code   : BEN308635537
+Status Code : 
+Description : Batch empty or in-process.
+Details     : {"insrt_id":3,"bene_req_id":161,"http_code":200,"status_desc_enq":"","ibl_acct_no":"","request_payload":{"Customerid":"30940094","RefNo":"DJ3506082600182397","IsBatch":"Y"},"decrypted_response":{"BeneResp":{"Header":{"RefNo":"DJ3506082600182397","IsBatch":"Y","BeneCount":"0","Error":""},"BeneList":[]}}}
+---
+
+------
+[2026-08-06 18:06:00] ENQUIRY STATUS: [DONE]
+Org ID      : 3 (Infra)
+Bank Ref No : DJ3506082600182397
+Bene Code   : BEN308635537
+Status Code : I
+Description : 
+Details     : {"insrt_id":3,"bene_req_id":161,"http_code":200,"status_desc_enq":"InActive","ibl_acct_no":"InActive","request_payload":{"Customerid":"30940094","RefNo":"DJ3506082600182397","IsBatch":"Y"},"decrypted_response":{"BeneResp":{"Header":{"RefNo":"DJ3506082600182397","IsBatch":"Y","BeneCount":"1","Error":""},"BeneList":[{"BenCode":"BEN308635537","BenName":"Sarvari Sukla","BenIFSC":"ICIC0000004","BenAcctNo":"000405007942","IblAcctNo":"","StatusCode":"I","StatusDesc":"InActive"}]}}}
+---
+
+------
+[2026-08-06 18:06:28] ENQUIRY STATUS: [DONE]
+Org ID      : 1 (WATTPLUS)
+Bank Ref No : DJ3506082600182395
+Bene Code   : BEN107776186
+Status Code : I
+Description : 
+Details     : {"insrt_id":1,"bene_req_id":161,"http_code":200,"status_desc_enq":"InActive","ibl_acct_no":"InActive","request_payload":{"Customerid":"30940094","RefNo":"DJ3506082600182395","IsBatch":"Y"},"decrypted_response":{"BeneResp":{"Header":{"RefNo":"DJ3506082600182395","IsBatch":"Y","BeneCount":"1","Error":""},"BeneList":[{"BenCode":"BEN107776186","BenName":"Sarvari Sukla","BenIFSC":"ICIC0000004","BenAcctNo":"000405007942","IblAcctNo":"","StatusCode":"I","StatusDesc":"InActive"}]}}}
+---
+
+------
+[2026-08-06 18:17:18] ENQUIRY STATUS: [DONE]
+Org ID      : 4 (Ignisun)
+Bank Ref No : DJ3506082600182398
+Bene Code   : BEN408985160
+Status Code : I
+Description : 
+Details     : {"insrt_id":4,"bene_req_id":161,"http_code":200,"status_desc_enq":"InActive","ibl_acct_no":"InActive","request_payload":{"Customerid":"30940094","RefNo":"DJ3506082600182398","IsBatch":"Y"},"decrypted_response":{"BeneResp":{"Header":{"RefNo":"DJ3506082600182398","IsBatch":"Y","BeneCount":"1","Error":""},"BeneList":[{"BenCode":"BEN408985160","BenName":"Sarvari Sukla","BenIFSC":"ICIC0000004","BenAcctNo":"000405007942","IblAcctNo":"","StatusCode":"I","StatusDesc":"InActive"}]}}}
+---
+
