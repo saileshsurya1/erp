@@ -1,135 +1,31 @@
-<?php 
-require_once('../../../config.php'); 
-require_once('../../../workflownotif.php');
-include('../../../approvalmatrixfunction.php'); 
-?>
 <?php
+require_once('../../../config.php');
+require_once('../../../workflownotif.php');
+include('../../../approvalmatrixfunction.php');
 include "clsOperatorPayment.php";
 $objOptrPayment = new clsOperatorPayment($con);
-?>
-<?php
-session_start();
-date_default_timezone_set('Asia/Kolkata');
-$sesid = $_SESSION['ERP_SESS_ID'];
-$datetime = date('Y-m-d H:i:s');
-#Code for fetching sub-project name
 
-if(isset($_GET['proj_id']) && $_GET['proj_id']!=''){
+# Code for fetching Operator list according to GP (MUST BE AT TOP to avoid sp_id collision)
+if(isset($_REQUEST['get_operators_for_gp']) || (isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_operators_for_gp')){
+  $p_id = mysqli_real_escape_string($con, $_REQUEST['p_id'] ?? ($_REQUEST['prjid'] ?? ''));
+  $sp_id = mysqli_real_escape_string($con, $_REQUEST['sp_id'] ?? ($_REQUEST['subprjid'] ?? ''));
+  $st_id = mysqli_real_escape_string($con, $_REQUEST['st_id'] ?? ($_REQUEST['stateid'] ?? ''));
+  $dist_id = mysqli_real_escape_string($con, $_REQUEST['dist_id'] ?? ($_REQUEST['distid'] ?? ''));
+  $blk_id = mysqli_real_escape_string($con, $_REQUEST['blk_id'] ?? ($_REQUEST['blockid'] ?? ''));
+  $gp_id = mysqli_real_escape_string($con, $_REQUEST['gpid'] ?? '');
 
-    $projid = $_GET['proj_id'];
-  
-    $sql2 = "SELECT id, spname FROM `prj_subproject` WHERE pid='$projid' AND status='1'";
-  
-    $result2 = mysqli_query($con, $sql2);
-  
-    $numrows = mysqli_num_rows($result2);
-  
-    if($numrows > 0){
-      echo "<option value=''>--Select Subproject--</option>";
-  
-      while($subprojdata = mysqli_fetch_object($result2)){
-        echo "<option value='$subprojdata->id'> $subprojdata->spname </option>";
-      }
-    }else{
-      echo "<option value=''> Not Available </option>";
-    }
-}
+  $where = " b.approvalstatus='1' AND b.status='1' ";
+  if(!empty($gp_id)) $where .= " AND c.gpid='$gp_id' ";
+  if(!empty($p_id)) $where .= " AND c.prjid='$p_id' ";
+  if(!empty($sp_id)) $where .= " AND c.subprjid='$sp_id' ";
+  if(!empty($st_id)) $where .= " AND c.stateid='$st_id' ";
+  if(!empty($dist_id)) $where .= " AND c.distid='$dist_id' ";
+  if(!empty($blk_id)) $where .= " AND c.blockid='$blk_id' ";
 
-#Code for fetching state name
-
-if(isset($_GET['sp_id']) && $_GET['sp_id']!=''){
-    // 11-10-2026 start by sailesh
-    $sql3 = "SELECT DISTINCT b.id AS stateid, b.sname, b.id FROM prj_state b
-             WHERE b.id IN (
-                 SELECT stateid FROM prj_optr_rate WHERE projectid='".$_GET['p_id']."' AND status='1'
-                 UNION
-                 SELECT stateid FROM fin_individual_operator_rate WHERE projectid='".$_GET['p_id']."' AND aprvstatus='1' AND is_renew='1'
-             )";
-    // 11-10-2026 end by sailesh
-    $result3 = mysqli_query($con, $sql3);
-    $numrows = mysqli_num_rows($result3);
-    if($numrows > 0){
-      echo "<option value=''>--Select State--</option>";
-      while($statedata = mysqli_fetch_object($result3)){
-        echo "<option value='$statedata->id'> $statedata->sname </option>";
-      }
-    }else{
-      echo "<option value=''> Not Available </option>";
-    }
-}
-
-#Code for fetching district name according to state name
-
-if(isset($_GET['stid']) && $_GET['stid']!=''){
-  $stateid = $_GET['stid'];
-  $sql4 = "SELECT id, distname FROM `prj_district` WHERE sid='$stateid' AND status='1' ORDER BY distname";
-  $result4 = mysqli_query($con, $sql4);
-  $numrows = mysqli_num_rows($result4);
-  if($numrows > 0){
-    echo "<option value=''>--Select District--</option>";
-    while($distdata = mysqli_fetch_object($result4)){
-      echo "<option value='$distdata->id'> $distdata->distname </option>";
-    }
-  }else{
-    echo "<option value=''> Not Available </option>";
-  }
-}
-
-#Code for fetching block name according to state and distict name
-
-if(isset($_GET['sttid']) && $_GET['sttid']!='' && isset($_GET['distid']) && $_GET['distid']!=''){
-  $stateid = $_GET['sttid'];
-  $distid = $_GET['distid'];
-  $sql5 = "SELECT id, blockname FROM `prj_block` WHERE sid='$stateid' AND did='$distid' AND status='1' ORDER BY blockname";
-  $result5 = mysqli_query($con, $sql5);
-  $numrows = mysqli_num_rows($result5);
-  if($numrows > 0){
-    echo "<option value=''>--Select Block--</option>";
-    while($blockdata = mysqli_fetch_object($result5)){
-      echo "<option value='$blockdata->id'> $blockdata->blockname </option>";
-    }
-  }else{
-    echo "<option value=''> Not Available </option>";
-  }
-}
-
-#Code for fetching GP name according to state, distict and block name
-
-if(isset($_GET['stt_id']) && $_GET['stt_id']!='' && isset($_GET['dist_id']) && $_GET['dist_id']!='' && isset($_GET['blkid'])){
-  $stateid = $_GET['stt_id'];
-  $distid = $_GET['dist_id'];
-  $blkid = $_GET['blkid'];
-
-  $sql6 = "SELECT id, gpname FROM `prj_gpanchayat` WHERE sid='$stateid' AND did='$distid' AND bid='$blkid' AND status='1' ORDER BY gpname";
-  $result6 = mysqli_query($con, $sql6);
-  $numrows = mysqli_num_rows($result6);
-  if($numrows > 0){
-    echo "<option value=''>--Select Grampanchayat--</option>";
-    while($gpdata = mysqli_fetch_object($result6)){
-      echo "<option value='$gpdata->id'> $gpdata->gpname </option>";
-    }
-  }
-  else{
-    echo "<option value=''> Not Available </option>";
-  }
-}
-
-# Code for fetching Operator list according to GP
-if(isset($_GET['get_operators_for_gp']) && isset($_GET['gpid'])){
-  $p_id = mysqli_real_escape_string($con, $_GET['p_id'] ?? '');
-  $sp_id = mysqli_real_escape_string($con, $_GET['sp_id'] ?? '');
-  $st_id = mysqli_real_escape_string($con, $_GET['st_id'] ?? '');
-  $dist_id = mysqli_real_escape_string($con, $_GET['dist_id'] ?? '');
-  $blk_id = mysqli_real_escape_string($con, $_GET['blk_id'] ?? '');
-  $gp_id = mysqli_real_escape_string($con, $_GET['gpid'] ?? '');
-
-  $sql = "SELECT b.operatorid, b.operatorname 
+  $sql = "SELECT DISTINCT b.operatorid, b.operatorname 
           FROM prj_optr_master b 
           JOIN prj_optr_prjdetails c ON b.operatorid = c.optrid
-          WHERE b.approvalstatus='1' AND b.status='1' 
-          AND c.prjid='$p_id' AND c.subprjid='$sp_id' 
-          AND c.stateid='$st_id' AND c.distid='$dist_id' 
-          AND c.blockid='$blk_id' AND c.gpid='$gp_id'
+          WHERE $where
           ORDER BY b.operatorname ASC";
   $res = mysqli_query($con, $sql);
   echo '<option value="">--Select Operator--</option>';
@@ -153,6 +49,7 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_paid_modal_detail
   $optr_name = $optr_name_row ? $optr_name_row->operatorname : $optrid;
 
   $sql = "SELECT u.id, u.rqstno, u.rqst_date, u.payment_type, u.totalamnt, u.rqst_amount, u.payment_status, u.opr_bank_payment_sts,
+                 u.payment_month, u.payment_year, u.fromdate, u.todate,
                  z.pr_num, z.payreq_dt, z.payreq_amt, z.payreq_status, z.bank_payment_sts, z.payment_status AS all_pmt_status
           FROM prj_optr_payrqst u
           INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
@@ -169,6 +66,7 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_paid_modal_detail
               <th class="text-center">Sl. No.</th>
               <th class="text-center">Request No</th>
               <th class="text-center">Request Date</th>
+              <th class="text-center">Payment Req For Month</th>
               <th class="text-center">Payment Type</th>
               <th class="text-center">Amount Paid (Rs.)</th>
               <th class="text-center">Status</th>
@@ -182,12 +80,27 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_paid_modal_detail
       $total += $amt;
       $req_no = !empty($r->rqstno) ? $r->rqstno : (!empty($r->pr_num) ? $r->pr_num : 'NA');
       $req_dt = (!empty($r->payreq_dt) && $r->payreq_dt != '0000-00-00') ? date('d-m-Y', strtotime($r->payreq_dt)) : ((!empty($r->rqst_date) && $r->rqst_date != '0000-00-00') ? date('d-m-Y', strtotime($r->rqst_date)) : 'NA');
+      
+      $p_month_str = 'NA';
+      if(!empty($r->payment_month) && !empty($r->payment_year)){
+        if(is_numeric($r->payment_month)){
+          $dObj = DateTime::createFromFormat('!m', (int)$r->payment_month);
+          $mName = $dObj ? $dObj->format('F') : $r->payment_month;
+        } else {
+          $mName = $r->payment_month;
+        }
+        $p_month_str = $mName . ' - ' . $r->payment_year;
+      } else if(!empty($r->fromdate) && $r->fromdate != '0000-00-00'){
+        $p_month_str = date('F - Y', strtotime($r->fromdate));
+      }
+
       $p_type = !empty($r->payment_type) ? $r->payment_type : 'Full';
 
       $html .= "<tr>
                   <td>$sl</td>
                   <td><strong>$req_no</strong></td>
                   <td>$req_dt</td>
+                  <td>$p_month_str</td>
                   <td><span class='label label-default'>$p_type</span></td>
                   <td class='text-right text-success' style='font-weight:bold;'> " . number_format($amt, 2) . "</td>
                   <td><span class='label label-success'>Paid / Approved</span></td>
@@ -195,12 +108,12 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_paid_modal_detail
       $sl++;
     }
   } else {
-    $html .= '<tr><td colspan="6" class="text-danger text-center">No paid records found for this operator.</td></tr>';
+    $html .= '<tr><td colspan="7" class="text-danger text-center">No paid records found for this operator.</td></tr>';
   }
 
   $html .= "</tbody><tfoot style='background-color:#f5f5f5;'>
               <tr>
-                <th colspan='4' class='text-right'>Total Paid Amount:</th>
+                <th colspan='5' class='text-right'>Total Paid Amount:</th>
                 <th class='text-right text-success' style='font-size:14px; font-weight:bold;'> " . number_format($total, 2) . "</th>
                 <th></th>
               </tr>
@@ -218,6 +131,7 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_inprogress_modal_
   $optr_name = $optr_name_row ? $optr_name_row->operatorname : $optrid;
 
   $sql = "SELECT u.id, u.rqstno, u.rqst_date, u.payment_type, u.totalamnt, u.rqst_amount, u.payment_status, u.opr_bank_payment_sts,
+                 u.payment_month, u.payment_year, u.fromdate, u.todate,
                  z.pr_num, z.payreq_dt, z.payreq_amt, z.payreq_status, z.bank_payment_sts, z.payment_status AS all_pmt_status
           FROM prj_optr_payrqst u
           INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
@@ -236,6 +150,7 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_inprogress_modal_
               <th class="text-center">Sl. No.</th>
               <th class="text-center">Request No</th>
               <th class="text-center">Request Date</th>
+              <th class="text-center">Payment Req For Month</th>
               <th class="text-center">Payment Type</th>
               <th class="text-center">Requested Amount (Rs.)</th>
               <th class="text-center">Status Details</th>
@@ -249,12 +164,26 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_inprogress_modal_
       $total += $amt;
       $req_no = !empty($r->rqstno) ? $r->rqstno : (!empty($r->pr_num) ? $r->pr_num : 'NA');
       $req_dt = (!empty($r->payreq_dt) && $r->payreq_dt != '0000-00-00') ? date('d-m-Y', strtotime($r->payreq_dt)) : ((!empty($r->rqst_date) && $r->rqst_date != '0000-00-00') ? date('d-m-Y', strtotime($r->rqst_date)) : 'NA');
+      
+      $p_month_str = 'NA';
+      if(!empty($r->payment_month) && !empty($r->payment_year)){
+        if(is_numeric($r->payment_month)){
+          $dObj = DateTime::createFromFormat('!m', (int)$r->payment_month);
+          $mName = $dObj ? $dObj->format('F') : $r->payment_month;
+        } else {
+          $mName = $r->payment_month;
+        }
+        $p_month_str = $mName . ' - ' . $r->payment_year;
+      } else if(!empty($r->fromdate) && $r->fromdate != '0000-00-00'){
+        $p_month_str = date('F - Y', strtotime($r->fromdate));
+      }
+
       $p_type = !empty($r->payment_type) ? $r->payment_type : 'Full';
 
       if($r->payreq_status == '0'){
         $status_badge = '<span class="label label-warning">Payment Request Pending Approval</span>';
       } else if($r->payreq_status == '1'){
-        $status_badge = '<span class="label label-info">Approved (Pending Bank Assignment)</span>';
+        $status_badge = '<span class="label label-info">Approved in request but pending in payment assignment stage</span>';
       } else {
         $status_badge = '<span class="label label-default">In-Progress</span>';
       }
@@ -263,6 +192,7 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_inprogress_modal_
                   <td>$sl</td>
                   <td><strong>$req_no</strong></td>
                   <td>$req_dt</td>
+                  <td>$p_month_str</td>
                   <td><span class='label label-default'>$p_type</span></td>
                   <td class='text-right text-danger' style='font-weight:bold;'> " . number_format($amt, 2) . "</td>
                   <td>$status_badge</td>
@@ -270,12 +200,12 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_inprogress_modal_
       $sl++;
     }
   } else {
-    $html .= '<tr><td colspan="6" class="text-muted text-center">No in-progress records found for this operator.</td></tr>';
+    $html .= '<tr><td colspan="7" class="text-muted text-center">No in-progress records found for this operator.</td></tr>';
   }
 
   $html .= "</tbody><tfoot style='background-color:#f5f5f5;'>
               <tr>
-                <th colspan='4' class='text-right'>Total In-Progress Amount:</th>
+                <th colspan='5' class='text-right'>Total In-Progress Amount:</th>
                 <th class='text-right text-danger' style='font-size:14px; font-weight:bold;'> " . number_format($total, 2) . "</th>
                 <th></th>
               </tr>
@@ -284,8 +214,104 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_inprogress_modal_
   exit;
 }
 
-# Fetch all the Operators Data shown in Table
+# Code for fetching sub-project name
+if(isset($_REQUEST['proj_id']) || isset($_REQUEST['prjid'])){
+    $projid = mysqli_real_escape_string($con, $_REQUEST['proj_id'] ?? $_REQUEST['prjid']);
+    $sql2 = "SELECT id, spname FROM `prj_subproject` WHERE pid='$projid' AND status='1'";
+    $result2 = mysqli_query($con, $sql2);
+    $numrows = $result2 ? mysqli_num_rows($result2) : 0;
+    if($numrows > 0){
+      echo "<option value=''>--Select Subproject--</option>";
+      while($subprojdata = mysqli_fetch_object($result2)){
+        echo "<option value='$subprojdata->id'> $subprojdata->spname </option>";
+      }
+    }else{
+      echo "<option value=''> Not Available </option>";
+    }
+    exit;
+}
 
+# Code for fetching state name
+if(isset($_REQUEST['sp_id']) || isset($_REQUEST['subprjid'])){
+    $p_id = mysqli_real_escape_string($con, $_REQUEST['p_id'] ?? ($_REQUEST['projectid'] ?? ''));
+    $sql3 = "SELECT DISTINCT b.id AS stateid, b.sname, b.id FROM prj_state b
+             WHERE b.id IN (
+                 SELECT stateid FROM prj_optr_rate WHERE projectid='$p_id' AND status='1'
+                 UNION
+                 SELECT stateid FROM fin_individual_operator_rate WHERE projectid='$p_id' AND aprvstatus='1' AND is_renew='1'
+                 UNION
+                 SELECT stateid FROM prj_optr_prjdetails WHERE prjid='$p_id'
+             )";
+    $result3 = mysqli_query($con, $sql3);
+    $numrows = $result3 ? mysqli_num_rows($result3) : 0;
+    if($numrows > 0){
+      echo "<option value=''>--Select State--</option>";
+      while($statedata = mysqli_fetch_object($result3)){
+        echo "<option value='$statedata->id'> $statedata->sname </option>";
+      }
+    }else{
+      echo "<option value=''> Not Available </option>";
+    }
+    exit;
+}
+
+# Code for fetching district name according to state name
+if((isset($_REQUEST['stid']) || isset($_REQUEST['stateid'])) && !isset($_REQUEST['distid']) && !isset($_REQUEST['dist_id'])){
+  $stateid = mysqli_real_escape_string($con, $_REQUEST['stid'] ?? $_REQUEST['stateid']);
+  $sql4 = "SELECT id, distname FROM `prj_district` WHERE sid='$stateid' AND status='1' ORDER BY distname";
+  $result4 = mysqli_query($con, $sql4);
+  $numrows = $result4 ? mysqli_num_rows($result4) : 0;
+  if($numrows > 0){
+    echo "<option value=''>--Select District--</option>";
+    while($distdata = mysqli_fetch_object($result4)){
+      echo "<option value='$distdata->id'> $distdata->distname </option>";
+    }
+  }else{
+    echo "<option value=''> Not Available </option>";
+  }
+  exit;
+}
+
+# Code for fetching block name according to state and district name
+if((isset($_REQUEST['sttid']) && isset($_REQUEST['distid'])) || (isset($_REQUEST['state_id']) && isset($_REQUEST['distid']) && !isset($_REQUEST['blkid']) && !isset($_REQUEST['blockid']))){
+  $stateid = mysqli_real_escape_string($con, $_REQUEST['sttid'] ?? $_REQUEST['state_id']);
+  $distid = mysqli_real_escape_string($con, $_REQUEST['distid']);
+  $sql5 = "SELECT id, blockname FROM `prj_block` WHERE sid='$stateid' AND did='$distid' AND status='1' ORDER BY blockname";
+  $result5 = mysqli_query($con, $sql5);
+  $numrows = $result5 ? mysqli_num_rows($result5) : 0;
+  if($numrows > 0){
+    echo "<option value=''>--Select Block--</option>";
+    while($blockdata = mysqli_fetch_object($result5)){
+      echo "<option value='$blockdata->id'> $blockdata->blockname </option>";
+    }
+  }else{
+    echo "<option value=''> Not Available </option>";
+  }
+  exit;
+}
+
+# Code for fetching GP name according to state, district and block name
+if(isset($_REQUEST['stt_id']) || (isset($_REQUEST['blockid']) && isset($_REQUEST['dist_id']))){
+  $stateid = mysqli_real_escape_string($con, $_REQUEST['stt_id'] ?? $_REQUEST['state_id']);
+  $distid = mysqli_real_escape_string($con, $_REQUEST['dist_id']);
+  $blkid = mysqli_real_escape_string($con, $_REQUEST['blkid'] ?? $_REQUEST['blockid']);
+
+  $sql6 = "SELECT id, gpname FROM `prj_gpanchayat` WHERE sid='$stateid' AND did='$distid' AND bid='$blkid' AND status='1' ORDER BY gpname";
+  $result6 = mysqli_query($con, $sql6);
+  $numrows = $result6 ? mysqli_num_rows($result6) : 0;
+  if($numrows > 0){
+    echo "<option value=''>--Select Grampanchayat--</option>";
+    while($gpdata = mysqli_fetch_object($result6)){
+      echo "<option value='$gpdata->id'> $gpdata->gpname </option>";
+    }
+  }
+  else{
+    echo "<option value=''> Not Available </option>";
+  }
+  exit;
+}
+
+# Fetch all the Operators Data shown in Table (Request)
 if(isset($_GET['project_id']) && isset($_GET['subp_id']) && isset($_GET['state_id']) && isset($_GET['district_id']) && isset($_GET['block_id']) && isset($_GET['gramp_id']))
 {
   $project_id = mysqli_real_escape_string($con, $_GET['project_id']);
@@ -296,9 +322,9 @@ if(isset($_GET['project_id']) && isset($_GET['subp_id']) && isset($_GET['state_i
   $grmp_id = mysqli_real_escape_string($con, $_GET['gramp_id']);
 
   $optr_filter = "";
-  if(isset($_GET['operator_id']) && trim($_GET['operator_id']) != '' && trim($_GET['operator_id']) != 'All'){
+  if(isset($_GET['operator_id']) && trim($_GET['operator_id']) != '' && trim($_GET['operator_id']) != 'All' && trim($_GET['operator_id']) != 'All Operators'){
     $optr_sel = mysqli_real_escape_string($con, trim($_GET['operator_id']));
-    $optr_filter = " AND b.operatorid = '$optr_sel' ";
+    $optr_filter = " AND (b.operatorid = '$optr_sel' OR b.id = '$optr_sel') ";
   }
 
   $req_year  = isset($_GET['year']) ? trim($_GET['year']) : '';
@@ -318,8 +344,8 @@ if(isset($_GET['project_id']) && isset($_GET['subp_id']) && isset($_GET['state_i
   c.stateid, c.distid, c.blockid, c.gpid, c.villageid,
   c.fromdate, c.todate
   FROM prj_optr_master b 
-  JOIN prj_optr_bankdetails d ON b.operatorid = d.optrid
-  JOIN prj_optr_prjdetails c ON b.operatorid = c.optrid
+  JOIN prj_optr_bankdetails d ON (b.operatorid = d.optrid OR b.id = d.optrmstrid)
+  JOIN prj_optr_prjdetails c ON (b.operatorid = c.optrid OR b.id = c.optrmstrid)
   WHERE b.approvalstatus='1' AND b.status='1' AND c.prjid='$project_id' AND c.subprjid = '$sub_project_id' AND c.stateid='$state_id' AND c.distid ='$dist_id' AND c.blockid ='$block_id' AND c.gpid='$grmp_id' $optr_filter";
 
   $fetchdata = mysqli_query($con, $sql);
@@ -340,8 +366,9 @@ if(isset($_GET['project_id']) && isset($_GET['subp_id']) && isset($_GET['state_i
       $gpname = $objOptrPayment->getPanchayatName($resultData->gpid, $resultData->stateid, $resultData->distid, $resultData->blockid);
       $villagename = $objOptrPayment->getVillageName($resultData->villageid, $resultData->stateid, $resultData->distid, $resultData->blockid, $resultData->gpid);
 
-      $optrcost = $objOptrPayment->fetchOperatorCost($optr_ID, $project_id, $sub_project_id, $state_id, $dist_id, $block_id, $grmp_id, $req_from_date, $req_to_date, $resultData->optr_master_id);
-      $optrcost = ($optrcost !== "" && $optrcost !== null && $optrcost > 0) ? (float)$optrcost : 0.00;
+      $costDetails = $objOptrPayment->fetchOperatorCostDetails($optr_ID, $project_id, $sub_project_id, $state_id, $dist_id, $block_id, $grmp_id, $req_from_date, $req_to_date, $resultData->optr_master_id);
+      $optrcost = (float)$costDetails['rate'];
+      $rate_source = $costDetails['source'];
 
       // 1. Total Paid Amount
       $qPaid = mysqli_query($con, "SELECT COALESCE(SUM(u.totalamnt), 0) AS total_paid
@@ -378,7 +405,6 @@ if(isset($_GET['project_id']) && isset($_GET['subp_id']) && isset($_GET['state_i
                                           FROM prj_optr_payrqst u
                                           INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
                                           WHERE u.operatorid = '$optr_ID'
-                                            AND u.payment_type = 'Partial'
                                             AND u.payment_year = '$req_year'
                                             AND (u.payment_month = '$req_month' OR u.payment_month = '$monthNumPad' OR u.payment_month = '$mName')
                                             AND z.payreq_status != '6'");
@@ -386,26 +412,6 @@ if(isset($_GET['project_id']) && isset($_GET['subp_id']) && isset($_GET['state_i
           $month_partial_paid = $rPartial ? (float)$rPartial->partial_paid : 0.00;
       }
       $month_balance = max(0, $optrcost - $month_partial_paid);
-
-      // 4. Available Advance
-      $qTotAdv = mysqli_query($con, "SELECT COALESCE(SUM(u.totalamnt), 0) AS tot_adv
-                                     FROM prj_optr_payrqst u
-                                     INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
-                                     WHERE u.operatorid = '$optr_ID'
-                                       AND u.payment_type = 'Advance'
-                                       AND z.payreq_status != '6'");
-      $rTotAdv = mysqli_fetch_object($qTotAdv);
-      $tot_adv = $rTotAdv ? (float)$rTotAdv->tot_adv : 0.00;
-
-      $qTotAdj = mysqli_query($con, "SELECT COALESCE(SUM(u.advance_adjusted), 0) AS tot_adj
-                                     FROM prj_optr_payrqst u
-                                     INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
-                                     WHERE u.operatorid = '$optr_ID'
-                                       AND z.payreq_status != '6'");
-      $rTotAdj = mysqli_fetch_object($qTotAdj);
-      $tot_adj = $rTotAdj ? (float)$rTotAdj->tot_adj : 0.00;
-
-      $available_advance = max(0, $tot_adv - $tot_adj);
 
       $init_req_amt = number_format($month_balance, 2, '.', '');
       $total_requested_sum += (float)$init_req_amt;
@@ -415,7 +421,6 @@ if(isset($_GET['project_id']) && isset($_GET['subp_id']) && isset($_GET['state_i
         <td class="text-center">
           <input type='checkbox' name='optrcode[]' id='optrID<?php echo $i; ?>' data-id='<?php echo $i; ?>' value='<?php echo $optr_ID; ?>' onclick='addOptrAmount(this.id)' checked />
         </td>
-        <td><?php echo $resultData->operatorname; ?></td>
         <td><?php echo $resultData->operatorcontact; ?></td>
         <td><?php echo $resultData->ACCHOLDERNAME; ?></td>
         <td><?php echo $resultData->relationship; ?></td>
@@ -426,6 +431,7 @@ if(isset($_GET['project_id']) && isset($_GET['subp_id']) && isset($_GET['state_i
         <td><?php echo $resultData->bankifsc; ?></td>
         <td>
           <input type='text' name='ratepermonth[]' id='permonthrate<?php echo $i; ?>' class='form-control permonthrate' value='<?php echo number_format($optrcost, 2, '.', ''); ?>' readonly style='width:75px; background:#f9f9f9;' />
+          <div style="font-size:10px; color:#555; font-weight:bold; margin-top:2px;">(<?php echo $rate_source; ?>)</div>
         </td>
         <td>
           <input type='text' id='paid_amt<?php echo $i; ?>' class='form-control text-success' value='<?php echo number_format($total_paid, 2); ?>' readonly style='cursor:pointer; background:#e8f8f5; font-weight:bold; width:95px;' onclick='viewPaidDetails("<?php echo $optr_ID; ?>")' title='Click to view Paid Breakdown' />
@@ -434,27 +440,15 @@ if(isset($_GET['project_id']) && isset($_GET['subp_id']) && isset($_GET['state_i
           <input type='text' id='inp_amt<?php echo $i; ?>' class='form-control text-danger' value='<?php echo number_format($total_inp, 2); ?>' readonly style='cursor:pointer; background:#fef9e7; font-weight:bold; width:95px;' onclick='viewInProgressDetails("<?php echo $optr_ID; ?>")' title='Click to view In-Progress Breakdown' />
         </td>
         <td class="text-center">
-          <span class="text-primary font-weight-bold" id="span_partpaid<?php echo $i; ?>"><?php echo number_format($month_partial_paid, 2); ?></span>
-          <input type="hidden" id="month_partial_paid<?php echo $i; ?>" value="<?php echo $month_partial_paid; ?>" />
-        </td>
-        <td class="text-center">
           <span class="text-danger font-weight-bold" id="span_balance<?php echo $i; ?>"><?php echo number_format($month_balance, 2); ?></span>
           <input type="hidden" id="month_balance<?php echo $i; ?>" value="<?php echo $month_balance; ?>" />
-        </td>
-        <td class="text-center">
-          <span class="text-info font-weight-bold" id="span_adv<?php echo $i; ?>"><?php echo number_format($available_advance, 2); ?></span>
-          <input type="hidden" id="avail_adv<?php echo $i; ?>" value="<?php echo $available_advance; ?>" />
+          <input type="hidden" id="month_partial_paid<?php echo $i; ?>" value="<?php echo $month_partial_paid; ?>" />
         </td>
         <td>
           <select name='payment_type[]' id='payment_type<?php echo $i; ?>' data-id='<?php echo $i; ?>' class='form-control payment_type' style='width:95px; padding:2px; height:28px;' onchange='onPaymentTypeChange(<?php echo $i; ?>)'>
             <option value='Full'>Full</option>
             <option value='Partial'>Partial</option>
-            <option value='Advance'>Advance</option>
           </select>
-        </td>
-        <td>
-          <input type='text' name='adv_deduct[]' id='advdeduct<?php echo $i; ?>' data-id='<?php echo $i; ?>' class='form-control advdeduct' value='0.00' style='width:75px;' oninput='onAdvanceDeductInput(<?php echo $i; ?>)' <?php echo ($available_advance > 0) ? '' : 'disabled'; ?> placeholder='0.00' />
-          <br/><b class='text-danger' id='err_adv_msg<?php echo $i; ?>' style='font-size:10px;'></b>
         </td>
         <td>
           <input type='text' name='totrqstamount[]' id='rqstamount<?php echo $i; ?>' data-id='<?php echo $i; ?>' class='form-control rqstamount text-primary font-weight-bold' value='<?php echo $init_req_amt; ?>' readonly style='width:85px;' oninput='onPartialAmountInput(<?php echo $i; ?>)' />
@@ -466,17 +460,17 @@ if(isset($_GET['project_id']) && isset($_GET['subp_id']) && isset($_GET['state_i
     }
 
     echo "<tr>
-            <td colspan='16' class='text-right' style='vertical-align:middle; font-weight:bold;'>Net Requested Amount (Rs.):</td>
+            <td colspan='12' class='text-right' style='vertical-align:middle; font-weight:bold;'>Net Requested Amount (Rs.):</td>
             <td colspan='2'>
               <input type='text' name='nettotamount' id='nettotamount' value='" . number_format($total_requested_sum, 2, '.', '') . "' readonly class='form-control font-weight-bold text-success' style='width:120px; font-size:15px;' />
             </td>
           </tr>";
   } else {
-    echo "<tr><td colspan='18' class='text-center text-danger'><strong>No operator records found.</strong></td></tr>";
+    echo "<tr><td colspan='14' class='text-center text-danger'><strong>No operator records found.</strong></td></tr>";
   }
 }
 
-# Fetch all the Operators Data shown in Table while update
+# Fetch all the Operators Data shown in Table while update (Edit)
 if(isset($_POST['projects_id']) && isset($_POST['subps_id']) && isset($_POST['states_id']) && isset($_POST['districts_id']) && isset($_POST['blocks_id']) && isset($_POST['gramps_id']))
 {
   $project_id = mysqli_real_escape_string($con, $_POST['projects_id']);
@@ -488,9 +482,9 @@ if(isset($_POST['projects_id']) && isset($_POST['subps_id']) && isset($_POST['st
   $edit_id = mysqli_real_escape_string($con, $_POST['edtid']);
 
   $optr_filter = "";
-  if(isset($_POST['operator_id']) && trim($_POST['operator_id']) != '' && trim($_POST['operator_id']) != 'All'){
+  if(isset($_POST['operator_id']) && trim($_POST['operator_id']) != '' && trim($_POST['operator_id']) != 'All' && trim($_POST['operator_id']) != 'All Operators'){
     $optr_sel = mysqli_real_escape_string($con, trim($_POST['operator_id']));
-    $optr_filter = " AND b.operatorid = '$optr_sel' ";
+    $optr_filter = " AND (b.operatorid = '$optr_sel' OR b.id = '$optr_sel') ";
   }
 
   $req_year  = isset($_POST['year']) ? trim($_POST['year']) : '';
@@ -511,9 +505,9 @@ if(isset($_POST['projects_id']) && isset($_POST['subps_id']) && isset($_POST['st
   c.stateid, c.distid, c.blockid, c.gpid, c.villageid,
   c.fromdate, c.todate, p.rqst_amount, p.totalamnt, p.noofmonth, p.payment_type, p.advance_adjusted, p.balance_amount
   FROM prj_optr_master b
-  JOIN prj_optr_bankdetails d ON b.operatorid=d.optrid
-  JOIN prj_optr_prjdetails c ON b.operatorid=c.optrid
-  JOIN prj_optr_payrqst p ON b.operatorid = p.operatorid
+  JOIN prj_optr_bankdetails d ON (b.operatorid=d.optrid OR b.id=d.optrmstrid)
+  JOIN prj_optr_prjdetails c ON (b.operatorid=c.optrid OR b.id=c.optrmstrid)
+  JOIN prj_optr_payrqst p ON (b.operatorid = p.operatorid OR b.id = p.operatorid)
   WHERE b.approvalstatus='1' AND b.status='1' AND c.prjid='$project_id' AND c.subprjid='$sub_project_id' AND c.stateid='$state_id' AND c.distid='$dist_id' AND c.blockid='$block_id' AND c.gpid='$grmp_id' AND p.pay_request_id = '$edit_id' $optr_filter";
 
   $fetchdata = mysqli_query($con, $sql);
@@ -534,8 +528,9 @@ if(isset($_POST['projects_id']) && isset($_POST['subps_id']) && isset($_POST['st
       $gpname = $objOptrPayment->getPanchayatName($resultData->gpid, $resultData->stateid, $resultData->distid, $resultData->blockid);
       $villagename = $objOptrPayment->getVillageName($resultData->villageid, $resultData->stateid, $resultData->distid, $resultData->blockid, $resultData->gpid);
 
-      $optrcost = $objOptrPayment->fetchOperatorCost($optr_ID, $project_id, $sub_project_id, $state_id, $dist_id, $block_id, $grmp_id, $req_from_date, $req_to_date, $resultData->optr_master_id);
-      $optrcost = ($optrcost !== "" && $optrcost !== null && $optrcost > 0) ? (float)$optrcost : 0.00;
+      $costDetails = $objOptrPayment->fetchOperatorCostDetails($optr_ID, $project_id, $sub_project_id, $state_id, $dist_id, $block_id, $grmp_id, $req_from_date, $req_to_date, $resultData->optr_master_id);
+      $optrcost = (float)$costDetails['rate'];
+      $rate_source = $costDetails['source'];
 
       // 1. Total Paid Amount
       $qPaid = mysqli_query($con, "SELECT COALESCE(SUM(u.totalamnt), 0) AS total_paid
@@ -573,7 +568,6 @@ if(isset($_POST['projects_id']) && isset($_POST['subps_id']) && isset($_POST['st
                                           FROM prj_optr_payrqst u
                                           INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
                                           WHERE u.operatorid = '$optr_ID'
-                                            AND u.payment_type = 'Partial'
                                             AND u.payment_year = '$req_year'
                                             AND (u.payment_month = '$req_month' OR u.payment_month = '$monthNumPad' OR u.payment_month = '$mName')
                                             AND u.pay_request_id != '$edit_id'
@@ -583,34 +577,11 @@ if(isset($_POST['projects_id']) && isset($_POST['subps_id']) && isset($_POST['st
       }
       $month_balance = max(0, $optrcost - $month_partial_paid);
 
-      // 4. Available Advance (exclude current edit_id)
-      $qTotAdv = mysqli_query($con, "SELECT COALESCE(SUM(u.totalamnt), 0) AS tot_adv
-                                     FROM prj_optr_payrqst u
-                                     INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
-                                     WHERE u.operatorid = '$optr_ID'
-                                       AND u.payment_type = 'Advance'
-                                       AND z.payreq_status != '6'");
-      $rTotAdv = mysqli_fetch_object($qTotAdv);
-      $tot_adv = $rTotAdv ? (float)$rTotAdv->tot_adv : 0.00;
-
-      $qTotAdj = mysqli_query($con, "SELECT COALESCE(SUM(u.advance_adjusted), 0) AS tot_adj
-                                     FROM prj_optr_payrqst u
-                                     INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
-                                     WHERE u.operatorid = '$optr_ID'
-                                       AND u.pay_request_id != '$edit_id'
-                                       AND z.payreq_status != '6'");
-      $rTotAdj = mysqli_fetch_object($qTotAdj);
-      $tot_adj = $rTotAdj ? (float)$rTotAdj->tot_adj : 0.00;
-
-      $available_advance = max(0, $tot_adv - $tot_adj);
-
-      $saved_ptype = !empty($resultData->payment_type) ? $resultData->payment_type : 'Full';
+      $saved_ptype = (!empty($resultData->payment_type) && $resultData->payment_type === 'Partial') ? 'Partial' : 'Full';
       $sel_full = ($saved_ptype === 'Full') ? "selected" : "";
       $sel_part = ($saved_ptype === 'Partial') ? "selected" : "";
-      $sel_adv  = ($saved_ptype === 'Advance') ? "selected" : "";
       $is_readonly = ($saved_ptype === 'Full') ? "readonly" : "";
 
-      $saved_adv_deduct = isset($resultData->advance_adjusted) ? (float)$resultData->advance_adjusted : 0.00;
       $saved_req_amt = isset($resultData->totalamnt) ? (float)$resultData->totalamnt : $month_balance;
       $total_requested_sum += $saved_req_amt;
       ?>
@@ -619,7 +590,6 @@ if(isset($_POST['projects_id']) && isset($_POST['subps_id']) && isset($_POST['st
         <td class="text-center">
           <input type='checkbox' name='optrcode[]' id='optrID<?php echo $i; ?>' data-id='<?php echo $i; ?>' value='<?php echo $optr_ID; ?>' onclick='addOptrAmount(this.id)' checked />
         </td>
-        <td><?php echo $resultData->operatorname; ?></td>
         <td><?php echo $resultData->operatorcontact; ?></td>
         <td><?php echo $resultData->ACCHOLDERNAME; ?></td>
         <td><?php echo $resultData->relationship; ?></td>
@@ -630,6 +600,7 @@ if(isset($_POST['projects_id']) && isset($_POST['subps_id']) && isset($_POST['st
         <td><?php echo $resultData->bankifsc; ?></td>
         <td>
           <input type='text' name='ratepermonth[]' id='permonthrate<?php echo $i; ?>' class='form-control permonthrate' value='<?php echo number_format($optrcost, 2, '.', ''); ?>' readonly style='width:75px; background:#f9f9f9;' />
+          <div style="font-size:10px; color:#555; font-weight:bold; margin-top:2px;">(<?php echo $rate_source; ?>)</div>
         </td>
         <td>
           <input type='text' id='paid_amt<?php echo $i; ?>' class='form-control text-success' value='<?php echo number_format($total_paid, 2); ?>' readonly style='cursor:pointer; background:#e8f8f5; font-weight:bold; width:95px;' onclick='viewPaidDetails("<?php echo $optr_ID; ?>")' title='Click to view Paid Breakdown' />
@@ -638,27 +609,15 @@ if(isset($_POST['projects_id']) && isset($_POST['subps_id']) && isset($_POST['st
           <input type='text' id='inp_amt<?php echo $i; ?>' class='form-control text-danger' value='<?php echo number_format($total_inp, 2); ?>' readonly style='cursor:pointer; background:#fef9e7; font-weight:bold; width:95px;' onclick='viewInProgressDetails("<?php echo $optr_ID; ?>")' title='Click to view In-Progress Breakdown' />
         </td>
         <td class="text-center">
-          <span class="text-primary font-weight-bold" id="span_partpaid<?php echo $i; ?>"><?php echo number_format($month_partial_paid, 2); ?></span>
-          <input type="hidden" id="month_partial_paid<?php echo $i; ?>" value="<?php echo $month_partial_paid; ?>" />
-        </td>
-        <td class="text-center">
           <span class="text-danger font-weight-bold" id="span_balance<?php echo $i; ?>"><?php echo number_format($month_balance, 2); ?></span>
           <input type="hidden" id="month_balance<?php echo $i; ?>" value="<?php echo $month_balance; ?>" />
-        </td>
-        <td class="text-center">
-          <span class="text-info font-weight-bold" id="span_adv<?php echo $i; ?>"><?php echo number_format($available_advance, 2); ?></span>
-          <input type="hidden" id="avail_adv<?php echo $i; ?>" value="<?php echo $available_advance; ?>" />
+          <input type="hidden" id="month_partial_paid<?php echo $i; ?>" value="<?php echo $month_partial_paid; ?>" />
         </td>
         <td>
           <select name='payment_type[]' id='payment_type<?php echo $i; ?>' data-id='<?php echo $i; ?>' class='form-control payment_type' style='width:95px; padding:2px; height:28px;' onchange='onPaymentTypeChange(<?php echo $i; ?>)'>
             <option value='Full' <?php echo $sel_full; ?>>Full</option>
             <option value='Partial' <?php echo $sel_part; ?>>Partial</option>
-            <option value='Advance' <?php echo $sel_adv; ?>>Advance</option>
           </select>
-        </td>
-        <td>
-          <input type='text' name='adv_deduct[]' id='advdeduct<?php echo $i; ?>' data-id='<?php echo $i; ?>' class='form-control advdeduct' value='<?php echo number_format($saved_adv_deduct, 2, '.', ''); ?>' style='width:75px;' oninput='onAdvanceDeductInput(<?php echo $i; ?>)' <?php echo ($available_advance > 0 && $saved_ptype !== 'Advance') ? '' : 'disabled'; ?> placeholder='0.00' />
-          <br/><b class='text-danger' id='err_adv_msg<?php echo $i; ?>' style='font-size:10px;'></b>
         </td>
         <td>
           <input type='text' name='totrqstamount[]' id='rqstamount<?php echo $i; ?>' data-id='<?php echo $i; ?>' class='form-control rqstamount text-primary font-weight-bold' value='<?php echo number_format($saved_req_amt, 2, '.', ''); ?>' <?php echo $is_readonly; ?> style='width:85px;' oninput='onPartialAmountInput(<?php echo $i; ?>)' />
@@ -670,13 +629,13 @@ if(isset($_POST['projects_id']) && isset($_POST['subps_id']) && isset($_POST['st
     }
 
     echo "<tr>
-            <td colspan='16' class='text-right' style='vertical-align:middle; font-weight:bold;'>Net Requested Amount (Rs.):</td>
+            <td colspan='12' class='text-right' style='vertical-align:middle; font-weight:bold;'>Net Requested Amount (Rs.):</td>
             <td colspan='2'>
               <input type='text' name='nettotamount' id='nettotamount' value='" . number_format($total_requested_sum, 2, '.', '') . "' readonly class='form-control font-weight-bold text-success' style='width:120px; font-size:15px;' />
             </td>
           </tr>";
   } else {
-    echo "<tr><td colspan='18' class='text-center text-danger'><strong>No operator records found.</strong></td></tr>";
+    echo "<tr><td colspan='14' class='text-center text-danger'><strong>No operator records found.</strong></td></tr>";
   }
 }
 

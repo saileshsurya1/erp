@@ -271,7 +271,6 @@ $objOptrPayment = new clsOperatorPayment($con);
                         <th class="text-center">Total Paid</th>
                         <th class="text-center">In-Progress</th>
                         <th class="text-center">Payment Type</th>
-                        <th class="text-center">Advance Deduct</th>
                         <th class="text-center">Requested Amount</th>
                       </tr>
                     </thead>';
@@ -308,6 +307,9 @@ $objOptrPayment = new clsOperatorPayment($con);
                                         $rInp = mysqli_fetch_object($qInp);
                                         $total_inp = $rInp ? (float)$rInp->total_inp : 0.00;
 
+                                        $indChk = mysqli_query($con, "SELECT id FROM fin_individual_operator_rate WHERE (operatorid='$optr_ID' OR operatorid IN (SELECT id FROM prj_optr_master WHERE operatorid='$optr_ID')) AND aprvstatus='1' AND is_renew='1' ORDER BY id DESC LIMIT 1");
+                                        $rate_source = ($indChk && mysqli_num_rows($indChk) > 0) ? 'Individual Operator Rate' : 'Project / Subproject Rate';
+
                                         echo "<tr>
                               <td class='text-center'>$i</td>
                               <td><strong>$optrname</strong></td>
@@ -315,24 +317,23 @@ $objOptrPayment = new clsOperatorPayment($con);
                               <td class='text-center'>$data->rqstno</td>
                               <td class='text-center'>$bankaccnumber</td>
                               <td class='text-center'>$optrifsc</td>
-                              <td class='text-right'>Rs. " . number_format($base_rate, 2) . "</td>
+                              <td class='text-right'>Rs. " . number_format($base_rate, 2) . "<div style='font-size:10px; color:#555; font-weight:bold;'>(" . $rate_source . ")</div></td>
                               <td class='text-center'><a href='javascript:void(0)' onclick='viewPaidDetails(\"$optr_ID\")' class='badge badge-success' style='background-color:#27ae60; font-size:12px; cursor:pointer;' title='Click to view details'>Rs. " . number_format($total_paid, 2) . "</a></td>
                               <td class='text-center'><a href='javascript:void(0)' onclick='viewInProgressDetails(\"$optr_ID\")' class='badge badge-warning' style='background-color:#f39c12; color:#fff; font-size:12px; cursor:pointer;' title='Click to view details'>Rs. " . number_format($total_inp, 2) . "</a></td>
                               <td class='text-center'><span class='label label-info'>$pmt_type</span></td>
-                              <td class='text-right text-danger'>" . ($adv_adj > 0 ? "Rs. " . number_format($adv_adj, 2) : "0.00") . "</td>
                               <td class='text-right font-weight-bold text-primary'>Rs. " . number_format($req_amt, 2) . "</td>
                             </tr>";
                                         $i++;
                                         $TotalAmount = $TotalAmount + $req_amt;
                                     }
                                     echo "<tr>
-                          <td colspan='10'></td>
+                          <td colspan='9'></td>
                           <td class='text-primary text-right'> <b>Total (Rs.)</b></td>
                           <td class='text-primary text-right'> <b>Rs. " . number_format($TotalAmount, 2) . "</b></td>
                         </tr>";
                                     echo "</tbody>";
                                 } else {
-                                    echo "<tbody><tr><td colspan='12' class='text-danger text-center'> No Record Found </td></tr></tbody>";
+                                    echo "<tbody><tr><td colspan='11' class='text-danger text-center'> No Record Found </td></tr></tbody>";
                                 }
                             } ?>
                         </table>

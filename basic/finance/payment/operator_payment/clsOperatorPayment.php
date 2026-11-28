@@ -618,6 +618,78 @@ class clsOperatorPayment{
 	
 
 	// 11-10-2026 start by sailesh
+	
+	public function fetchOperatorCostDetails($optrid='', $projid='', $subprojid='', $stateid='', $distid='', $blockid='', $gpid='', $from_date=null, $to_date=null, $optr_master_id=''){
+		try{
+			if($optrid != '' || $optr_master_id != ''){
+				if($optr_master_id != ''){
+					$optrCond = "(operatorid='$optrid' OR operatorid='$optr_master_id')";
+				}else{
+					$optrCond = "(operatorid='$optrid' OR operatorid IN (SELECT id FROM `prj_optr_master` WHERE operatorid='$optrid'))";
+				}
+
+				$locCond = "";
+				if($stateid != '') $locCond .= " AND stateid='$stateid'";
+				if($distid != '')  $locCond .= " AND distid='$distid'";
+				if($blockid != '') $locCond .= " AND blockid='$blockid'";
+				if($gpid != '')    $locCond .= " AND gpid='$gpid'";
+
+				$indSql = "SELECT optrrate, fromdate, todate FROM `fin_individual_operator_rate` 
+				           WHERE $optrCond AND projectid='$projid' AND subprojectid='$subprojid' $locCond 
+				           AND aprvstatus='1' AND is_renew='1' 
+				           ORDER BY id DESC LIMIT 1";
+				$indResult = $this->conn->query($indSql);
+
+				if($indResult && $indResult->num_rows > 0){
+					$indData = mysqli_fetch_object($indResult);
+					if($from_date !== null || $to_date !== null){
+						if($from_date != '' && $to_date != '' && $indData->fromdate != '' && $indData->todate != ''){
+							$reqFromTs = strtotime($from_date);
+							$reqToTs   = strtotime($to_date);
+							$indFromTs = function_exists('parseRateBoundaryTimestamp') ? parseRateBoundaryTimestamp($indData->fromdate, false) : strtotime($indData->fromdate);
+							$indToTs   = function_exists('parseRateBoundaryTimestamp') ? parseRateBoundaryTimestamp($indData->todate, true) : strtotime($indData->todate);
+							if($reqFromTs !== false && $reqToTs !== false && $indFromTs !== false && $indToTs !== false && $reqFromTs <= $reqToTs && $reqFromTs >= $indFromTs && $reqToTs <= $indToTs){
+								$rate = ($indData->optrrate != "" && $indData->optrrate != null && $indData->optrrate > 0) ? $indData->optrrate : "0";
+								return ['rate' => $rate, 'source' => 'Individual Operator Rate'];
+							}else{
+								$sql1 = "SELECT optrrate FROM `prj_optr_rate` 
+									WHERE projectid='$projid' AND subprojectid='$subprojid' AND aprvstatus='2'";
+								$result1 = $this->conn->query($sql1);
+								if($result1 && $result1->num_rows > 0){
+									$optrdata = mysqli_fetch_object($result1);
+									$optrrate = $optrdata->optrrate;
+									$rate = ($optrrate != "" && $optrrate != null && $optrrate > 0) ? $optrrate : "0";
+									return ['rate' => $rate, 'source' => 'Project / Subproject Rate'];
+								}else{
+									return ['rate' => "0", 'source' => 'Project / Subproject Rate'];
+								}
+							}
+						}else{
+							return ['rate' => "0", 'source' => 'Project / Subproject Rate'];
+						}
+					}
+					$rate = ($indData->optrrate != "" && $indData->optrrate != null && $indData->optrrate > 0) ? $indData->optrrate : "0";
+					return ['rate' => $rate, 'source' => 'Individual Operator Rate'];
+				}
+			}
+
+			$sql1 = "SELECT optrrate FROM `prj_optr_rate` 
+			WHERE projectid='$projid' AND subprojectid='$subprojid' AND aprvstatus='2'";
+			$result1 = $this->conn->query($sql1);
+			if($result1 && $result1->num_rows > 0){
+				$optrdata = mysqli_fetch_object($result1);
+				$optrrate = $optrdata->optrrate;
+				$rate = ($optrrate != "" && $optrrate != null && $optrrate > 0) ? $optrrate : "0";
+				return ['rate' => $rate, 'source' => 'Project / Subproject Rate'];
+			}else{
+				return ['rate' => "0", 'source' => 'Project / Subproject Rate'];
+			}
+		}
+		catch(Exception $ex){
+			return ['rate' => "0", 'source' => 'Project / Subproject Rate'];
+		}
+	}
+
 	public function fetchOperatorCost($optrid='', $projid='', $subprojid='', $stateid='', $distid='', $blockid='', $gpid='', $from_date=null, $to_date=null, $optr_master_id=''){
 
 		try{

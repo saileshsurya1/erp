@@ -83,16 +83,15 @@ if (isset($_POST['stringDatas']) && !empty($_POST['stringDatas'])) {
                     // 16-11-2026 start by sailesh
                     $totalamnt = (isset($prexpld[3]) && $prexpld[3] !== '') ? floatval($prexpld[3]) : ($noofmonth * $op_amnt);
                     $payment_type = (isset($prexpld[4]) && $prexpld[4] !== '') ? mysqli_real_escape_string($con, trim($prexpld[4])) : 'Full';
-                    // 16-11-2026 end by sailesh
+                    $advance_adjusted = (isset($prexpld[5]) && $prexpld[5] !== '') ? floatval($prexpld[5]) : 0.00;
+                    $balance_amount = (isset($prexpld[6]) && $prexpld[6] !== '') ? floatval($prexpld[6]) : 0.00;
                     $op_reqnum = 'OP/PR' . $snmbr;
-                    // 11-10-2026 start by sailesh
-                    // 16-11-2026 start by sailesh
-                    $subchildqry = "INSERT INTO `prj_optr_payrqst`(`pay_request_id`, `rqstno`, `rqst_date`, `rqstfor`, `operatorid`, `optr_acntno`, `noofmonth`, `optramount`, `payment_type`, `totalamnt`,`rqst_amount`, `rqst_by`, `creditor_name`, `projectid`, `subprojectid`,`states_id`,`districts_id`,`blocks_id`,`grmps_id`,`optr_msg`, `status`, `is_paid`,`month_paid`,`amount_paid`, `fromdate`, `todate`)
-                                VALUES('$last_id', '$op_reqnum', '$rqstdate', 'Operator', '$op_id', '$op_acntno', '$noofmonth', '$op_amnt', '$payment_type', '$totalamnt',$rqstamount, '$rqstby', 'NA', '$projectid', '$subprojectid','$states_id','$districts_id','$blocks_id','$grmps_id','$optr_msg', '0', '0','0','0', '$fromdate', '$todate')";
-                    // 16-11-2026 end by sailesh
-                    // 11-10-2026 end by sailesh
-    $payment_year = (isset($jsonData['payment_year']) && $jsonData['payment_year'] !== '') ? intval($jsonData['payment_year']) : ((isset($jsonData['year']) && $jsonData['year'] !== '') ? intval($jsonData['year']) : null);
-    $payment_month = (isset($jsonData['payment_month']) && $jsonData['payment_month'] !== '') ? mysqli_real_escape_string($con, trim($jsonData['payment_month'])) : null;
+
+                    $p_year_val = ($payment_year !== null && $payment_year !== '') ? "'$payment_year'" : "NULL";
+                    $p_month_val = ($payment_month !== null && $payment_month !== '') ? "'$payment_month'" : "NULL";
+
+                    $subchildqry = "INSERT INTO `prj_optr_payrqst`(`pay_request_id`, `rqstno`, `rqst_date`, `rqstfor`, `operatorid`, `optr_acntno`, `noofmonth`, `optramount`, `payment_type`, `payment_year`, `payment_month`, `advance_adjusted`, `balance_amount`, `totalamnt`,`rqst_amount`, `rqst_by`, `creditor_name`, `projectid`, `subprojectid`,`states_id`,`districts_id`,`blocks_id`,`grmps_id`,`optr_msg`, `status`, `is_paid`,`month_paid`,`amount_paid`, `fromdate`, `todate`)
+                                VALUES('$last_id', '$op_reqnum', '$rqstdate', 'Operator', '$op_id', '$op_acntno', '$noofmonth', '$op_amnt', '$payment_type', $p_year_val, $p_month_val, '$advance_adjusted', '$balance_amount', '$totalamnt', $rqstamount, '$rqstby', 'NA', '$projectid', '$subprojectid', '$states_id', '$districts_id', '$blocks_id', '$grmps_id', '$optr_msg', '0', '0', '0', '0', '$fromdate', '$todate')";
                     $insertsubchild = mysqli_query($con, $subchildqry);
                     $rnums[] = $op_reqnum;
                     $snmbr++;
@@ -165,16 +164,15 @@ if (isset($_POST['stringDatas']) && !empty($_POST['stringDatas'])) {
                     // 16-11-2026 start by sailesh
                     $totalamnt = (isset($prexpld[3]) && $prexpld[3] !== '') ? floatval($prexpld[3]) : ($noofmonth * $op_amnt);
                     $payment_type = (isset($prexpld[4]) && $prexpld[4] !== '') ? mysqli_real_escape_string($con, trim($prexpld[4])) : 'Full';
-                    // 16-11-2026 end by sailesh
+                    $advance_adjusted = (isset($prexpld[5]) && $prexpld[5] !== '') ? floatval($prexpld[5]) : 0.00;
+                    $balance_amount = (isset($prexpld[6]) && $prexpld[6] !== '') ? floatval($prexpld[6]) : 0.00;
                     $op_reqnum = 'OP/PR' . $snmbr;
-                    // 11-10-2026 start by sailesh
-                    // 16-11-2026 start by sailesh
-                    $subchildqry = "INSERT INTO `prj_optr_payrqst`(`pay_request_id`, `rqstno`, `rqst_date`, `rqstfor`, `operatorid`, `optr_acntno`, `noofmonth`, `optramount`, `payment_type`, `totalamnt`,`rqst_amount`, `rqst_by`, `creditor_name`, `projectid`, `subprojectid`,`states_id`,`districts_id`,`blocks_id`,`grmps_id`,`optr_msg`, `status`, `is_paid`,`month_paid`,`amount_paid`, `fromdate`, `todate`)
-                            VALUES('$update_id', '$op_reqnum', '$rqstdate', 'Operator', '$op_id', '$op_acntno', '$noofmonth', '$op_amnt', '$payment_type', '$totalamnt',$rqstamount, '$rqstby', 'NA', '$projectid', '$subprojectid','$states_id','$districts_id','$blocks_id','$grmps_id','$optr_msg', '0', '0','0','0', '$fromdate', '$todate')";
-                    // 16-11-2026 end by sailesh
-                    // 11-10-2026 end by sailesh
-    $payment_year = (isset($jsonData['payment_year']) && $jsonData['payment_year'] !== '') ? intval($jsonData['payment_year']) : ((isset($jsonData['year']) && $jsonData['year'] !== '') ? intval($jsonData['year']) : null);
-    $payment_month = (isset($jsonData['payment_month']) && $jsonData['payment_month'] !== '') ? mysqli_real_escape_string($con, trim($jsonData['payment_month'])) : null;
+
+                    $p_year_val = ($payment_year !== null && $payment_year !== '') ? "'$payment_year'" : "NULL";
+                    $p_month_val = ($payment_month !== null && $payment_month !== '') ? "'$payment_month'" : "NULL";
+
+                    $subchildqry = "INSERT INTO `prj_optr_payrqst`(`pay_request_id`, `rqstno`, `rqst_date`, `rqstfor`, `operatorid`, `optr_acntno`, `noofmonth`, `optramount`, `payment_type`, `payment_year`, `payment_month`, `advance_adjusted`, `balance_amount`, `totalamnt`,`rqst_amount`, `rqst_by`, `creditor_name`, `projectid`, `subprojectid`,`states_id`,`districts_id`,`blocks_id`,`grmps_id`,`optr_msg`, `status`, `is_paid`,`month_paid`,`amount_paid`, `fromdate`, `todate`)
+                            VALUES('$update_id', '$op_reqnum', '$rqstdate', 'Operator', '$op_id', '$op_acntno', '$noofmonth', '$op_amnt', '$payment_type', $p_year_val, $p_month_val, '$advance_adjusted', '$balance_amount', '$totalamnt', $rqstamount, '$rqstby', 'NA', '$projectid', '$subprojectid', '$states_id', '$districts_id', '$blocks_id', '$grmps_id', '$optr_msg', '0', '0', '0', '0', '$fromdate', '$todate')";
                     $insertsubchild = mysqli_query($con, $subchildqry);
                     $rnums[] = $op_reqnum;
                     $snmbr++;

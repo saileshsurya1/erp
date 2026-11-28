@@ -31,6 +31,9 @@ if(isset($_GET['prid']) && isset($_GET['id'])){
     // 11-10-2026 start by sailesh
     $from_date_val = isset($arrData->fromdate) ? $arrData->fromdate : '';
     $to_date_val = isset($arrData->todate) ? $arrData->todate : '';
+    $saved_optr_id = isset($arrData->operatorid) ? $arrData->operatorid : '';
+    $saved_year = isset($arrData->payment_year) ? $arrData->payment_year : (!empty($arrData->fromdate) && $arrData->fromdate != '0000-00-00' ? date('Y', strtotime($arrData->fromdate)) : '');
+    $saved_month = isset($arrData->payment_month) ? $arrData->payment_month : (!empty($arrData->fromdate) && $arrData->fromdate != '0000-00-00' ? date('m', strtotime($arrData->fromdate)) : '');
     // 11-10-2026 end by sailesh
 
 }?>
@@ -163,7 +166,7 @@ if(isset($_GET['prid']) && isset($_GET['id'])){
                               echo "<option value='$fthpnm->id' selected> $fthpnm->pname </option>";
                             }?>
                           </select>
-                          <input type="text" value="<?php if($fthpnm){ echo $fthpnm->ptype_org;}else{ echo "";} ?>" name="orgn_id" id="orgn_id">
+                          <input type="hidden" value="<?php if($fthpnm){ echo $fthpnm->ptype_org;}else{ echo "";} ?>" name="orgn_id" id="orgn_id">
                         </div>
                         <div class="col-lg-12 col-md-6 col-sm-6 col-xs-6 mb-2" id="errorprjctnm" style="display:none;">
                           <strong style="color:red;font-size: 10px;" id="prjctnmmsg">Please select Project Name</strong>
@@ -382,25 +385,21 @@ if(isset($_GET['prid']) && isset($_GET['id'])){
                         <table class="table table-bordered table-condensed table-striped" style="margin-bottom:0px;">
                           <thead>
                             <tr class="bg-primary">
-                              <th class="text-center" style="vertical-align:middle;">Slno</th>
-                              <th class="text-center" style="vertical-align:middle;"><input type="checkbox" id='allchkbtn' value="All" checked> All </th>
-                              <th class="text-center" style="vertical-align:middle;">Optr Name</th>
-                              <th class="text-center" style="vertical-align:middle;">Contact No</th>
-                              <th class="text-center" style="vertical-align:middle;">A/C Holder Name</th>
-                              <th class="text-center" style="vertical-align:middle;">Relationship</th>
-                              <th class="text-center" style="vertical-align:middle;">Bank Name</th> 
-                              <th class="text-center" style="vertical-align:middle;">A/C No</th>
-                              <th class="text-center" style="vertical-align:middle;">IFSC Code</th>
-                              <th class="text-center" style="vertical-align:middle;">Base Rate</th>
-                              <th class="text-center" style="vertical-align:middle;">Total Paid Amount</th>
-                              <th class="text-center" style="vertical-align:middle;">In-Progress Amount</th>
-                              <th class="text-center" style="vertical-align:middle;">Month Partial Paid</th>
-                              <th class="text-center" style="vertical-align:middle;">Month Balance</th>
-                              <th class="text-center" style="vertical-align:middle;">Available Advance</th>
-                              <th class="text-center" style="vertical-align:middle;">Payment Type</th>
-                              <th class="text-center" style="vertical-align:middle;">Advance Deduct</th>
-                              <th class="text-center" style="vertical-align:middle;">Requested Amount</th>
-                            </tr>
+                <th class="text-center" style="vertical-align:middle;">Slno</th>
+                <th class="text-center" style="vertical-align:middle;"><input type="checkbox" id='allchkbtn' value="All" checked> All </th>
+                <th class="text-center" style="vertical-align:middle;">Contact No</th>
+                <th class="text-center" style="vertical-align:middle;">A/C Holder Name</th>
+                <th class="text-center" style="vertical-align:middle;">Relationship</th>
+                <th class="text-center" style="vertical-align:middle;">Bank Name</th> 
+                <th class="text-center" style="vertical-align:middle;">A/C No</th>
+                <th class="text-center" style="vertical-align:middle;">IFSC Code</th>
+                <th class="text-center" style="vertical-align:middle;">Base Rate</th>
+                <th class="text-center" style="vertical-align:middle;">Total Paid Amount</th>
+                <th class="text-center" style="vertical-align:middle;">In-Progress Amount</th>
+                <th class="text-center" style="vertical-align:middle;">Balance for Selected Month</th>
+                <th class="text-center" style="vertical-align:middle;">Payment Type</th>
+                <th class="text-center" style="vertical-align:middle;">Requested Amount</th>
+              </tr>
                           </thead>
                           <tbody id="tbodydata"></tbody>
                         </table>
@@ -498,6 +497,7 @@ function updateMonthOptions() {
     var selected = (prevVal === mPad) ? 'selected' : '';
     monthSelect.append('<option value="' + mPad + '" ' + selected + '>' + monthsMap[m] + '</option>');
   }
+  monthSelect.trigger('change.select2');
   updateDateRange();
 }
 
@@ -579,15 +579,18 @@ $(document).ready(function() {
   // Project change
   $("#prjnm").change(function(){
     var orgType = $(this).find(':selected').data('org');
-    $('#orgn_id').val(orgType);
+    if (orgType) {
+      $('#orgn_id').val(orgType);
+    }
     $('#tbodydata').empty();
     $("#optr_tbl_data").hide();
-    $('#selstate,#seldistrict,#selblock,#selgp,#operator_name').empty();
-    $('#selstate').append('<option value=""> --Select State-- </option>');
-    $('#seldistrict').append('<option value=""> --Select District-- </option>');
-    $('#selblock').append('<option value=""> --Select Block-- </option>');
-    $('#selgp').append('<option value=""> --Select GP-- </option>');
-    $('#operator_name').append('<option value=""> --Select Operator-- </option>');
+    $('#subprjnm,#selstate,#seldistrict,#selblock,#selgp,#operator_name').empty();
+    $('#subprjnm').append('<option value=""> --Select Subproject-- </option>').trigger('change.select2');
+    $('#selstate').append('<option value=""> --Select State-- </option>').trigger('change.select2');
+    $('#seldistrict').append('<option value=""> --Select District-- </option>').trigger('change.select2');
+    $('#selblock').append('<option value=""> --Select Block-- </option>').trigger('change.select2');
+    $('#selgp').append('<option value=""> --Select GP-- </option>').trigger('change.select2');
+    $('#operator_name').append('<option value=""> --Select Operator-- </option>').trigger('change.select2');
 
     if($("#prjnm").val() != ""){
       $.ajax({
@@ -596,7 +599,7 @@ $(document).ready(function() {
         data:{proj_id:$('#prjnm').val()},
         success:function(response){
           var resp = $.trim(response);
-          $("#subprjnm").html(resp);
+          $("#subprjnm").html(resp).trigger('change.select2');
         }
       });
     } else {
@@ -609,11 +612,11 @@ $(document).ready(function() {
     $("#optr_tbl_data").hide();
     $('#tbodydata').empty();
     $('#selstate,#seldistrict,#selblock,#selgp,#operator_name').empty();
-    $('#selstate').append('<option value=""> --Select State-- </option>');
-    $('#seldistrict').append('<option value=""> --Select District-- </option>');
-    $('#selblock').append('<option value=""> --Select Block-- </option>');
-    $('#selgp').append('<option value=""> --Select GP-- </option>');
-    $('#operator_name').append('<option value=""> --Select Operator-- </option>');
+    $('#selstate').append('<option value=""> --Select State-- </option>').trigger('change.select2');
+    $('#seldistrict').append('<option value=""> --Select District-- </option>').trigger('change.select2');
+    $('#selblock').append('<option value=""> --Select Block-- </option>').trigger('change.select2');
+    $('#selgp').append('<option value=""> --Select GP-- </option>').trigger('change.select2');
+    $('#operator_name').append('<option value=""> --Select Operator-- </option>').trigger('change.select2');
 
     if($("#subprjnm").val() != ""){
       var sp_id = $('#subprjnm').val();
@@ -624,7 +627,7 @@ $(document).ready(function() {
         data:{sp_id:sp_id, p_id:p_id},
         success:function(response){
           var resp = $.trim(response);
-          $("#selstate").html(resp);
+          $("#selstate").html(resp).trigger('change.select2');
         }
       });
     }
@@ -635,10 +638,10 @@ $(document).ready(function() {
     $("#optr_tbl_data").hide();
     $('#tbodydata').empty();
     $('#seldistrict,#selblock,#selgp,#operator_name').empty();
-    $('#seldistrict').append('<option value=""> --Select District-- </option>');
-    $('#selblock').append('<option value=""> --Select Block-- </option>');
-    $('#selgp').append('<option value=""> --Select GP-- </option>');
-    $('#operator_name').append('<option value=""> --Select Operator-- </option>');
+    $('#seldistrict').append('<option value=""> --Select District-- </option>').trigger('change.select2');
+    $('#selblock').append('<option value=""> --Select Block-- </option>').trigger('change.select2');
+    $('#selgp').append('<option value=""> --Select GP-- </option>').trigger('change.select2');
+    $('#operator_name').append('<option value=""> --Select Operator-- </option>').trigger('change.select2');
 
     var stid = $('#selstate').val();
     if(stid != ""){
@@ -648,7 +651,7 @@ $(document).ready(function() {
         data:{stid:stid},
         success:function(response){
           var resp = $.trim(response);
-          $("#seldistrict").html(resp);
+          $("#seldistrict").html(resp).trigger('change.select2');
         }
       });
     }
@@ -659,9 +662,9 @@ $(document).ready(function() {
     $("#optr_tbl_data").hide();
     $('#tbodydata').empty();
     $('#selblock,#selgp,#operator_name').empty();
-    $('#selblock').append('<option value=""> --Select Block-- </option>');
-    $('#selgp').append('<option value=""> --Select GP-- </option>');
-    $('#operator_name').append('<option value=""> --Select Operator-- </option>');
+    $('#selblock').append('<option value=""> --Select Block-- </option>').trigger('change.select2');
+    $('#selgp').append('<option value=""> --Select GP-- </option>').trigger('change.select2');
+    $('#operator_name').append('<option value=""> --Select Operator-- </option>').trigger('change.select2');
 
     var sttid = $('#selstate').val();
     var distid = $('#seldistrict').val();
@@ -672,7 +675,7 @@ $(document).ready(function() {
         data:{sttid:sttid, distid:distid},
         success:function(response){
           var resp = $.trim(response);
-          $("#selblock").html(resp);
+          $("#selblock").html(resp).trigger('change.select2');
         }
       });
     }
@@ -683,8 +686,8 @@ $(document).ready(function() {
     $("#optr_tbl_data").hide();
     $('#tbodydata').empty();
     $('#selgp,#operator_name').empty();
-    $('#selgp').append('<option value=""> --Select GP-- </option>');
-    $('#operator_name').append('<option value=""> --Select Operator-- </option>');
+    $('#selgp').append('<option value=""> --Select GP-- </option>').trigger('change.select2');
+    $('#operator_name').append('<option value=""> --Select Operator-- </option>').trigger('change.select2');
 
     var stt_id = $('#selstate').val();
     var dist_id = $('#seldistrict').val();
@@ -696,7 +699,7 @@ $(document).ready(function() {
         data:{stt_id:stt_id, dist_id:dist_id, blkid:blkid},
         success:function(response){
           var resp = $.trim(response);
-          $("#selgp").html(resp);
+          $("#selgp").html(resp).trigger('change.select2');
         }
       });
     }
@@ -706,7 +709,7 @@ $(document).ready(function() {
   $("#selgp").change(function(){
     $("#optr_tbl_data").hide();
     $('#tbodydata').empty();
-    $('#operator_name').empty().append('<option value=""> --Select Operator-- </option>');
+    $('#operator_name').empty().append('<option value=""> --Select Operator-- </option>').trigger('change.select2');
 
     var gpid = $('#selgp').val();
     var p_id = $('#prjnm').val();
@@ -730,7 +733,7 @@ $(document).ready(function() {
         },
         success: function(response){
           var resp = $.trim(response);
-          $("#operator_name").html(resp);
+          $("#operator_name").html(resp).trigger('change.select2');
         }
       });
     }
@@ -762,35 +765,17 @@ $(document).ready(function() {
 function onPaymentTypeChange(slid) {
   var pType = $('#payment_type' + slid).val();
   var monthBalance = parseFloat($('#month_balance' + slid).val()) || 0;
-  var availAdv = parseFloat($('#avail_adv' + slid).val()) || 0;
-  var baseRate = parseFloat($('#permonthrate' + slid).val()) || 0;
-  var advDeductInput = $('#advdeduct' + slid);
   var rqstAmtInput = $('#rqstamount' + slid);
 
   if (pType === 'Full') {
-    advDeductInput.prop('disabled', availAdv <= 0);
     rqstAmtInput.prop('readonly', true);
-    var deduct = parseFloat(advDeductInput.val()) || 0;
-    var netPay = Math.max(0, monthBalance - deduct);
-    rqstAmtInput.val(netPay.toFixed(2));
+    rqstAmtInput.val(monthBalance.toFixed(2));
     $('#err_part_msg' + slid).text('');
   } else if (pType === 'Partial') {
-    advDeductInput.prop('disabled', availAdv <= 0);
-    rqstAmtInput.prop('readonly', false);
-    var deduct = parseFloat(advDeductInput.val()) || 0;
-    var maxAllowed = Math.max(0, monthBalance - deduct);
-    var curVal = parseFloat(rqstAmtInput.val()) || 0;
-    if (curVal <= 0 || curVal > maxAllowed) {
-      rqstAmtInput.val(maxAllowed.toFixed(2));
-    }
-    rqstAmtInput.focus().select();
-  } else if (pType === 'Advance') {
-    advDeductInput.val('0.00').prop('disabled', true);
-    $('#err_adv_msg' + slid).text('');
     rqstAmtInput.prop('readonly', false);
     var curVal = parseFloat(rqstAmtInput.val()) || 0;
-    if (curVal <= 0) {
-      rqstAmtInput.val(baseRate.toFixed(2));
+    if (curVal <= 0 || curVal > monthBalance) {
+      rqstAmtInput.val(monthBalance.toFixed(2));
     }
     $('#err_part_msg' + slid).text('');
     rqstAmtInput.focus().select();
@@ -799,37 +784,8 @@ function onPaymentTypeChange(slid) {
   updateTotalAmount();
 }
 
-// Advance Deduction Input Handler
+// Advance Deduction Input Handler (placeholder for compatibility)
 function onAdvanceDeductInput(slid) {
-  var pType = $('#payment_type' + slid).val();
-  var availAdv = parseFloat($('#avail_adv' + slid).val()) || 0;
-  var monthBalance = parseFloat($('#month_balance' + slid).val()) || 0;
-  var advInput = $('#advdeduct' + slid);
-  var rawVal = advInput.val().replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');
-  advInput.val(rawVal);
-  var enteredAdv = parseFloat(rawVal) || 0;
-
-  if (enteredAdv > availAdv) {
-    $('#err_adv_msg' + slid).text('Max: ' + availAdv.toFixed(2));
-    return;
-  } else if (enteredAdv > monthBalance) {
-    $('#err_adv_msg' + slid).text('Exceeds balance (' + monthBalance.toFixed(2) + ')');
-    return;
-  } else {
-    $('#err_adv_msg' + slid).text('');
-  }
-
-  if (pType === 'Full') {
-    var netPay = Math.max(0, monthBalance - enteredAdv);
-    $('#rqstamount' + slid).val(netPay.toFixed(2));
-  } else if (pType === 'Partial') {
-    var maxAllowed = Math.max(0, monthBalance - enteredAdv);
-    var curVal = parseFloat($('#rqstamount' + slid).val()) || 0;
-    if (curVal > maxAllowed) {
-      $('#rqstamount' + slid).val(maxAllowed.toFixed(2));
-    }
-  }
-
   updateTotalAmount();
 }
 
@@ -837,28 +793,22 @@ function onAdvanceDeductInput(slid) {
 function onPartialAmountInput(slid) {
   var pType = $('#payment_type' + slid).val();
   var inputEl = $('#rqstamount' + slid);
-  var rawVal = inputEl.val().replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '$1');
+  var rawVal = inputEl.val().replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '');
   inputEl.val(rawVal);
   var entered = parseFloat(rawVal);
 
   if (pType === 'Partial') {
     var monthBalance = parseFloat($('#month_balance' + slid).val()) || 0;
-    var enteredAdv = parseFloat($('#advdeduct' + slid).val()) || 0;
-    var maxAllowed = Math.max(0, monthBalance - enteredAdv);
 
     if (isNaN(entered) || entered <= 0) {
       $('#err_part_msg' + slid).text('Enter amount > 0');
-    } else if (entered > maxAllowed) {
-      $('#err_part_msg' + slid).text('Max balance: ' + maxAllowed.toFixed(2));
+    } else if (entered > monthBalance) {
+      $('#err_part_msg' + slid).text('Max balance: ' + monthBalance.toFixed(2));
     } else {
       $('#err_part_msg' + slid).text('');
     }
-  } else if (pType === 'Advance') {
-    if (isNaN(entered) || entered <= 0) {
-      $('#err_part_msg' + slid).text('Enter amount > 0');
-    } else {
-      $('#err_part_msg' + slid).text('');
-    }
+  } else {
+    $('#err_part_msg' + slid).text('');
   }
 
   updateTotalAmount();
@@ -929,7 +879,7 @@ function viewInProgressDetails(optrid) {
 }
 
 // Update Submit Handler
-$("#uppaysbmt").click(function(e) {
+$(document).off('click', '#uppaysbmt').on('click', '#uppaysbmt', function(e) {
   e.preventDefault();
 
   var optr_prjnm = $('#prjnm').val();
@@ -994,10 +944,9 @@ $("#uppaysbmt").click(function(e) {
     var opamnt = parseFloat($('#permonthrate' + slno).val()) || 0;
     var acntno = $('#optracntno' + slno).val();
     var pType = $('#payment_type' + slno).val() || 'Full';
-    var advAdjusted = parseFloat($('#advdeduct' + slno).val()) || 0;
+    var advAdjusted = 0.00;
     var reqAmount = parseFloat($('#rqstamount' + slno).val()) || 0;
     var monthBalance = parseFloat($('#month_balance' + slno).val()) || 0;
-    var availAdv = parseFloat($('#avail_adv' + slno).val()) || 0;
 
     if (isNaN(reqAmount) || reqAmount <= 0) {
       alert('Please enter a valid requested amount for Operator (' + opid + ')');
@@ -1006,25 +955,15 @@ $("#uppaysbmt").click(function(e) {
       return false;
     }
 
-    if (advAdjusted > availAdv) {
-      alert('Advance deduction cannot exceed available advance for Operator (' + opid + ')');
-      $('#advdeduct' + slno).focus();
-      hasValidationError = true;
-      return false;
-    }
-
     if (pType === 'Partial') {
-      var maxAllowed = Math.max(0, monthBalance - advAdjusted);
-      if (reqAmount > maxAllowed) {
-        alert('Partial amount (' + reqAmount.toFixed(2) + ') cannot exceed balance (' + maxAllowed.toFixed(2) + ') for Operator (' + opid + ')');
+      if (reqAmount > monthBalance) {
+        alert('Partial amount (' + reqAmount.toFixed(2) + ') cannot exceed balance (' + monthBalance.toFixed(2) + ') for Operator (' + opid + ')');
         $('#rqstamount' + slno).focus();
         hasValidationError = true;
         return false;
       }
-      var balAmount = Math.max(0, monthBalance - advAdjusted - reqAmount);
-    } else if (pType === 'Full') {
-      var balAmount = 0.00;
-    } else { // Advance
+      var balAmount = Math.max(0, monthBalance - reqAmount);
+    } else {
       var balAmount = 0.00;
     }
 
