@@ -2,7 +2,7 @@
 require_once('../../../config.php');
 require_once('../../../workflownotif.php');
 include('../../../approvalmatrixfunction.php');
-include "clsOperatorPayment.php";
+include_once "clsOperatorPayment.php";
 $objOptrPayment = new clsOperatorPayment($con);
 
 # Code for fetching Operator list according to GP (MUST BE AT TOP to avoid sp_id collision)
@@ -40,11 +40,38 @@ if(isset($_REQUEST['get_operators_for_gp']) || (isset($_REQUEST['action']) && $_
   exit;
 }
 
+# Helper: Render Payment Type Badge
+function formatPaymentTypeBadge($p_type) {
+  $p_type = !empty($p_type) ? trim($p_type) : 'Full';
+  if (strcasecmp($p_type, 'Advance') === 0) {
+    return "<span class='label label-warning'>Advance</span>";
+  } elseif (strcasecmp($p_type, 'Partial') === 0) {
+    return "<span class='label label-info'>Partial</span>";
+  }
+  return "<span class='label label-default'>Full</span>";
+}
+
+# Helper: Format Payment Month-Year Label
+function formatPaymentMonthLabel($r) {
+  if (!empty($r->payment_month) && !empty($r->payment_year)) {
+    if (is_numeric($r->payment_month)) {
+      $dObj = DateTime::createFromFormat('!m', (int)$r->payment_month);
+      $mName = $dObj ? $dObj->format('F') : $r->payment_month;
+    } else {
+      $mName = $r->payment_month;
+    }
+    return $mName . ' - ' . $r->payment_year;
+  } elseif (!empty($r->fromdate) && $r->fromdate != '0000-00-00') {
+    return date('F - Y', strtotime($r->fromdate));
+  }
+  return 'NA';
+}
+
 # Modal Details: Paid Breakdown
 if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_paid_modal_details') || isset($_REQUEST['get_paid_modal_details'])){
   $optrid = mysqli_real_escape_string($con, $_REQUEST['optrid'] ?? ($_REQUEST['operatorid'] ?? ''));
 
-  $optr_name_q = mysqli_query($con, "SELECT operatorname FROM prj_optr_master WHERE operatorid='$optrid'");
+  $optr_name_q = mysqli_query($con, "SELECT operatorname FROM prj_optr_master WHERE operatorid='$optrid' OR id='$optrid'");
   $optr_name_row = mysqli_fetch_object($optr_name_q);
   $optr_name = $optr_name_row ? $optr_name_row->operatorname : $optrid;
 
@@ -53,7 +80,7 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_paid_modal_detail
                  z.pr_num, z.payreq_dt, z.payreq_amt, z.payreq_status, z.bank_payment_sts, z.payment_status AS all_pmt_status
           FROM prj_optr_payrqst u
           INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
-          WHERE u.operatorid = '$optrid'
+          WHERE (u.operatorid = '$optrid' OR u.operatorid IN (SELECT id FROM prj_optr_master WHERE operatorid = '$optrid'))
             AND z.payreq_status = '1'
             AND (u.payment_status = '2' OR u.opr_bank_payment_sts = '1' OR z.bank_payment_sts = '1' OR z.payment_status = '2')
             AND z.payreq_status != '6'
@@ -80,28 +107,15 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_paid_modal_detail
       $total += $amt;
       $req_no = !empty($r->rqstno) ? $r->rqstno : (!empty($r->pr_num) ? $r->pr_num : 'NA');
       $req_dt = (!empty($r->payreq_dt) && $r->payreq_dt != '0000-00-00') ? date('d-m-Y', strtotime($r->payreq_dt)) : ((!empty($r->rqst_date) && $r->rqst_date != '0000-00-00') ? date('d-m-Y', strtotime($r->rqst_date)) : 'NA');
-      
-      $p_month_str = 'NA';
-      if(!empty($r->payment_month) && !empty($r->payment_year)){
-        if(is_numeric($r->payment_month)){
-          $dObj = DateTime::createFromFormat('!m', (int)$r->payment_month);
-          $mName = $dObj ? $dObj->format('F') : $r->payment_month;
-        } else {
-          $mName = $r->payment_month;
-        }
-        $p_month_str = $mName . ' - ' . $r->payment_year;
-      } else if(!empty($r->fromdate) && $r->fromdate != '0000-00-00'){
-        $p_month_str = date('F - Y', strtotime($r->fromdate));
-      }
-
-      $p_type = !empty($r->payment_type) ? $r->payment_type : 'Full';
+      $p_month_str = formatPaymentMonthLabel($r);
+      $p_type_badge = formatPaymentTypeBadge($r->payment_type);
 
       $html .= "<tr>
                   <td>$sl</td>
                   <td><strong>$req_no</strong></td>
                   <td>$req_dt</td>
                   <td>$p_month_str</td>
-                  <td><span class='label label-default'>$p_type</span></td>
+                  <td>$p_type_badge</td>
                   <td class='text-right text-success' style='font-weight:bold;'> " . number_format($amt, 2) . "</td>
                   <td><span class='label label-success'>Paid / Approved</span></td>
                 </tr>";
@@ -126,7 +140,7 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_paid_modal_detail
 if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_inprogress_modal_details') || isset($_REQUEST['get_inprogress_modal_details'])){
   $optrid = mysqli_real_escape_string($con, $_REQUEST['optrid'] ?? ($_REQUEST['operatorid'] ?? ''));
 
-  $optr_name_q = mysqli_query($con, "SELECT operatorname FROM prj_optr_master WHERE operatorid='$optrid'");
+  $optr_name_q = mysqli_query($con, "SELECT operatorname FROM prj_optr_master WHERE operatorid='$optrid' OR id='$optrid'");
   $optr_name_row = mysqli_fetch_object($optr_name_q);
   $optr_name = $optr_name_row ? $optr_name_row->operatorname : $optrid;
 
@@ -135,10 +149,10 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_inprogress_modal_
                  z.pr_num, z.payreq_dt, z.payreq_amt, z.payreq_status, z.bank_payment_sts, z.payment_status AS all_pmt_status
           FROM prj_optr_payrqst u
           INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
-          WHERE u.operatorid = '$optrid'
+          WHERE (u.operatorid = '$optrid' OR u.operatorid IN (SELECT id FROM prj_optr_master WHERE operatorid = '$optrid'))
             AND z.payreq_status != '6'
             AND (
-                z.payreq_status = '0' 
+                z.payreq_status IN ('0', '3')
                 OR (z.payreq_status = '1' AND u.payment_status != '2' AND u.opr_bank_payment_sts != '1' AND z.bank_payment_sts != '1' AND z.payment_status != '2')
             )
           ORDER BY u.id DESC";
@@ -164,24 +178,13 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_inprogress_modal_
       $total += $amt;
       $req_no = !empty($r->rqstno) ? $r->rqstno : (!empty($r->pr_num) ? $r->pr_num : 'NA');
       $req_dt = (!empty($r->payreq_dt) && $r->payreq_dt != '0000-00-00') ? date('d-m-Y', strtotime($r->payreq_dt)) : ((!empty($r->rqst_date) && $r->rqst_date != '0000-00-00') ? date('d-m-Y', strtotime($r->rqst_date)) : 'NA');
-      
-      $p_month_str = 'NA';
-      if(!empty($r->payment_month) && !empty($r->payment_year)){
-        if(is_numeric($r->payment_month)){
-          $dObj = DateTime::createFromFormat('!m', (int)$r->payment_month);
-          $mName = $dObj ? $dObj->format('F') : $r->payment_month;
-        } else {
-          $mName = $r->payment_month;
-        }
-        $p_month_str = $mName . ' - ' . $r->payment_year;
-      } else if(!empty($r->fromdate) && $r->fromdate != '0000-00-00'){
-        $p_month_str = date('F - Y', strtotime($r->fromdate));
-      }
-
-      $p_type = !empty($r->payment_type) ? $r->payment_type : 'Full';
+      $p_month_str = formatPaymentMonthLabel($r);
+      $p_type_badge = formatPaymentTypeBadge($r->payment_type);
 
       if($r->payreq_status == '0'){
         $status_badge = '<span class="label label-warning">Payment Request Pending Approval</span>';
+      } else if($r->payreq_status == '3'){
+        $status_badge = '<span class="label label-warning">Returned / Pending Resubmission</span>';
       } else if($r->payreq_status == '1'){
         $status_badge = '<span class="label label-info">Approved in request but pending in payment assignment stage</span>';
       } else {
@@ -193,7 +196,7 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_inprogress_modal_
                   <td><strong>$req_no</strong></td>
                   <td>$req_dt</td>
                   <td>$p_month_str</td>
-                  <td><span class='label label-default'>$p_type</span></td>
+                  <td>$p_type_badge</td>
                   <td class='text-right text-danger' style='font-weight:bold;'> " . number_format($amt, 2) . "</td>
                   <td>$status_badge</td>
                 </tr>";
@@ -213,7 +216,6 @@ if((isset($_REQUEST['action']) && $_REQUEST['action'] === 'get_inprogress_modal_
   echo $html;
   exit;
 }
-
 # Code for fetching sub-project name
 if(isset($_REQUEST['proj_id']) || isset($_REQUEST['prjid'])){
     $projid = mysqli_real_escape_string($con, $_REQUEST['proj_id'] ?? $_REQUEST['prjid']);
@@ -311,6 +313,118 @@ if(isset($_REQUEST['stt_id']) || (isset($_REQUEST['blockid']) && isset($_REQUEST
   exit;
 }
 
+# Shared Helper: Render Operator Payment Table Row (Add & Edit)
+function renderOperatorPaymentRow($objOptrPayment, $i, $resultData, $ctx) {
+  $optr_ID = $resultData->operatorid;
+  $optr_master_id = $resultData->optr_master_id;
+  $bankaccntno = base64_decode($resultData->bankaccntno);
+
+  $costDetails = $objOptrPayment->fetchOperatorCostDetails(
+    $optr_ID,
+    $ctx['project_id'],
+    $ctx['sub_project_id'],
+    $ctx['state_id'],
+    $ctx['dist_id'],
+    $ctx['block_id'],
+    $ctx['grmp_id'],
+    $ctx['req_from_date'],
+    $ctx['req_to_date'],
+    $optr_master_id
+  );
+  $optrcost = (float)$costDetails['rate'];
+  $rate_source = $costDetails['source'];
+  $assigned_months = isset($costDetails['assigned_months']) ? (int)$costDetails['assigned_months'] : 0;
+  $rate_fromdate = isset($costDetails['fromdate']) ? $costDetails['fromdate'] : '';
+  $rate_todate = isset($costDetails['todate']) ? $costDetails['todate'] : '';
+
+  $exclude_id = $ctx['edit_id'] ?? '';
+  $totals = $objOptrPayment->getOperatorPaymentTotals($optr_ID, $optr_master_id, $exclude_id);
+  $total_paid = $totals['total_paid'];
+  $total_inp = $totals['total_inprogress'];
+
+  $monthTotals = $objOptrPayment->getOperatorMonthTotals($optr_ID, $optr_master_id, $ctx['req_year'], $ctx['req_month'], $exclude_id);
+  $month_paid = $monthTotals['month_paid'];
+  $month_inprocess = $monthTotals['month_inprocess'];
+
+  // Balance = Base Rate - (In-Process + Paid) for Selected Month
+  $month_balance = max(0, $optrcost - ($month_inprocess + $month_paid));
+
+  // Overall contract calculation for Advance Payment validation
+  $adv_total_payable = $optrcost * $assigned_months;
+  $adv_balance = max(0, $adv_total_payable - ($total_paid + $total_inp));
+
+  if (!empty($ctx['is_edit'])) {
+    $saved_ptype = 'Full';
+    if (!empty($resultData->payment_type)) {
+      if (strcasecmp($resultData->payment_type, 'Partial') === 0) $saved_ptype = 'Partial';
+      elseif (strcasecmp($resultData->payment_type, 'Advance') === 0) $saved_ptype = 'Advance';
+    }
+    $init_req_amt = isset($resultData->totalamnt) ? (float)$resultData->totalamnt : $month_balance;
+  } else {
+    $saved_ptype = 'Full';
+    $init_req_amt = $month_balance;
+  }
+
+  $sel_full = ($saved_ptype === 'Full') ? 'selected' : '';
+  $sel_part = ($saved_ptype === 'Partial') ? 'selected' : '';
+  $sel_adv  = ($saved_ptype === 'Advance') ? 'selected' : '';
+  $is_readonly = ($saved_ptype === 'Full') ? 'readonly' : '';
+  $balanceTooltip = 'Base Rate (' . number_format($optrcost, 2) . ') - [Month Paid (' . number_format($month_paid, 2) . ') + Month In-Process (' . number_format($month_inprocess, 2) . ')]';
+  ?>
+  <tr>
+    <td class="text-center"><?php echo $i; ?></td>
+    <td class="text-center">
+      <input type='checkbox' name='optrcode[]' id='optrID<?php echo $i; ?>' data-id='<?php echo $i; ?>' value='<?php echo $optr_ID; ?>' onclick='addOptrAmount(this.id)' checked />
+    </td>
+    <td><?php echo $resultData->operatorcontact; ?></td>
+    <td><?php echo $resultData->ACCHOLDERNAME; ?></td>
+    <td><?php echo $resultData->relationship; ?></td>
+    <td><?php echo $resultData->bankname; ?></td>
+    <td>
+      <input type='text' name='optracntno[]' id='optracntno<?php echo $i; ?>' value='<?php echo $bankaccntno; ?>' readonly style='border:0px; pointer-events:none; background-color:#eee; width:110px;' />
+    </td>
+    <td><?php echo $resultData->bankifsc; ?></td>
+    <td>
+      <input type='text' name='ratepermonth[]' id='permonthrate<?php echo $i; ?>' class='form-control permonthrate' value='<?php echo number_format($optrcost, 2, '.', ''); ?>' readonly style='width:75px; background:#f9f9f9;' />
+      <div style="font-size:10px; color:#555; font-weight:bold; margin-top:2px;">(<?php echo $rate_source; ?>)</div>
+    </td>
+    <td>
+      <input type='text' id='paid_amt<?php echo $i; ?>' class='form-control text-success' value='<?php echo number_format($total_paid, 2); ?>' readonly style='cursor:pointer; background:#e8f8f5; font-weight:bold; width:95px;' onclick='viewPaidDetails("<?php echo $optr_ID; ?>")' title='Click to view Paid Breakdown' />
+    </td>
+    <td>
+      <input type='text' id='inp_amt<?php echo $i; ?>' class='form-control text-danger' value='<?php echo number_format($total_inp, 2); ?>' readonly style='cursor:pointer; background:#fef9e7; font-weight:bold; width:95px;' onclick='viewInProgressDetails("<?php echo $optr_ID; ?>")' title='Click to view In-Progress Breakdown' />
+    </td>
+    <td class="text-center" title="<?php echo htmlspecialchars($balanceTooltip); ?>">
+      <span class="text-danger font-weight-bold" id="span_balance<?php echo $i; ?>"><?php echo number_format($month_balance, 2); ?></span>
+      <input type="hidden" id="month_balance<?php echo $i; ?>" value="<?php echo number_format($month_balance, 2, '.', ''); ?>" />
+      <input type="hidden" id="month_paid<?php echo $i; ?>" value="<?php echo number_format($month_paid, 2, '.', ''); ?>" />
+      <input type="hidden" id="month_inprocess<?php echo $i; ?>" value="<?php echo number_format($month_inprocess, 2, '.', ''); ?>" />
+      <input type="hidden" id="assigned_months<?php echo $i; ?>" value="<?php echo $assigned_months; ?>" />
+      <input type="hidden" id="rate_fromdate<?php echo $i; ?>" value="<?php echo htmlspecialchars($rate_fromdate); ?>" />
+      <input type="hidden" id="rate_todate<?php echo $i; ?>" value="<?php echo htmlspecialchars($rate_todate); ?>" />
+      <input type="hidden" id="rate_source<?php echo $i; ?>" value="<?php echo htmlspecialchars($rate_source); ?>" />
+      <input type="hidden" id="adv_total_payable<?php echo $i; ?>" value="<?php echo number_format($adv_total_payable, 2, '.', ''); ?>" />
+      <input type="hidden" id="total_paid_all<?php echo $i; ?>" value="<?php echo number_format($total_paid, 2, '.', ''); ?>" />
+      <input type="hidden" id="total_inp_all<?php echo $i; ?>" value="<?php echo number_format($total_inp, 2, '.', ''); ?>" />
+      <input type="hidden" id="adv_balance<?php echo $i; ?>" value="<?php echo number_format($adv_balance, 2, '.', ''); ?>" />
+      <input type="hidden" id="optr_name<?php echo $i; ?>" value="<?php echo htmlspecialchars($resultData->operatorname); ?>" />
+    </td>
+    <td>
+      <select name='payment_type[]' id='payment_type<?php echo $i; ?>' data-id='<?php echo $i; ?>' class='form-control payment_type' style='width:95px; padding:2px; height:28px;' onchange='onPaymentTypeChange(<?php echo $i; ?>)'>
+        <option value='Full' <?php echo $sel_full; ?>>Full</option>
+        <option value='Partial' <?php echo $sel_part; ?>>Partial</option>
+        <option value='Advance' <?php echo $sel_adv; ?>>Advance</option>
+      </select>
+    </td>
+    <td>
+      <input type='text' name='totrqstamount[]' id='rqstamount<?php echo $i; ?>' data-id='<?php echo $i; ?>' class='form-control rqstamount text-primary font-weight-bold' value='<?php echo number_format($init_req_amt, 2, '.', ''); ?>' <?php echo $is_readonly; ?> style='width:85px;' oninput='onPartialAmountInput(<?php echo $i; ?>)' />
+      <br/><b class='text-danger' id='err_part_msg<?php echo $i; ?>' style='font-size:10px;'></b>
+    </td>
+  </tr>
+  <?php
+  return $init_req_amt;
+}
+
 # Fetch all the Operators Data shown in Table (Request)
 if(isset($_GET['project_id']) && isset($_GET['subp_id']) && isset($_GET['state_id']) && isset($_GET['district_id']) && isset($_GET['block_id']) && isset($_GET['gramp_id']))
 {
@@ -355,107 +469,24 @@ if(isset($_GET['project_id']) && isset($_GET['subp_id']) && isset($_GET['state_i
   {
     $i = 1;
     $total_requested_sum = 0;
+    $ctx = [
+      'project_id' => $project_id,
+      'sub_project_id' => $sub_project_id,
+      'state_id' => $state_id,
+      'dist_id' => $dist_id,
+      'block_id' => $block_id,
+      'grmp_id' => $grmp_id,
+      'req_year' => $req_year,
+      'req_month' => $req_month,
+      'req_from_date' => $req_from_date,
+      'req_to_date' => $req_to_date,
+      'edit_id' => '',
+      'is_edit' => false
+    ];
 
     while($resultData = mysqli_fetch_object($fetchdata))
     {
-      $optr_ID = $resultData->operatorid;
-      $bankaccntno = base64_decode($resultData->bankaccntno);
-
-      $distname = $objOptrPayment->getDistrictName($resultData->distid, $resultData->stateid);
-      $blockname = $objOptrPayment->getBlockName($resultData->blockid, $resultData->stateid, $resultData->distid);
-      $gpname = $objOptrPayment->getPanchayatName($resultData->gpid, $resultData->stateid, $resultData->distid, $resultData->blockid);
-      $villagename = $objOptrPayment->getVillageName($resultData->villageid, $resultData->stateid, $resultData->distid, $resultData->blockid, $resultData->gpid);
-
-      $costDetails = $objOptrPayment->fetchOperatorCostDetails($optr_ID, $project_id, $sub_project_id, $state_id, $dist_id, $block_id, $grmp_id, $req_from_date, $req_to_date, $resultData->optr_master_id);
-      $optrcost = (float)$costDetails['rate'];
-      $rate_source = $costDetails['source'];
-
-      // 1. Total Paid Amount
-      $qPaid = mysqli_query($con, "SELECT COALESCE(SUM(u.totalamnt), 0) AS total_paid
-                                   FROM prj_optr_payrqst u
-                                   INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
-                                   WHERE u.operatorid = '$optr_ID'
-                                     AND z.payreq_status = '1'
-                                     AND (u.payment_status = '2' OR u.opr_bank_payment_sts = '1' OR z.bank_payment_sts = '1' OR z.payment_status = '2')
-                                     AND z.payreq_status != '6'");
-      $rPaid = mysqli_fetch_object($qPaid);
-      $total_paid = $rPaid ? (float)$rPaid->total_paid : 0.00;
-
-      // 2. In-Progress Amount
-      $qInp = mysqli_query($con, "SELECT COALESCE(SUM(u.totalamnt), 0) AS total_inprogress
-                                  FROM prj_optr_payrqst u
-                                  INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
-                                  WHERE u.operatorid = '$optr_ID'
-                                    AND z.payreq_status != '6'
-                                    AND (
-                                        z.payreq_status = '0' 
-                                        OR (z.payreq_status = '1' AND u.payment_status != '2' AND u.opr_bank_payment_sts != '1' AND z.bank_payment_sts != '1' AND z.payment_status != '2')
-                                    )");
-      $rInp = mysqli_fetch_object($qInp);
-      $total_inp = $rInp ? (float)$rInp->total_inprogress : 0.00;
-
-      // 3. Cumulative Partial Paid for this selected month/year
-      $month_partial_paid = 0.00;
-      if(!empty($req_year) && !empty($req_month)){
-          $monthNumPad = str_pad($req_month, 2, '0', STR_PAD_LEFT);
-          $dateObj = DateTime::createFromFormat('!m', (int)$req_month);
-          $mName = $dateObj ? $dateObj->format('F') : '';
-
-          $qPartial = mysqli_query($con, "SELECT COALESCE(SUM(u.totalamnt), 0) AS partial_paid
-                                          FROM prj_optr_payrqst u
-                                          INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
-                                          WHERE u.operatorid = '$optr_ID'
-                                            AND u.payment_year = '$req_year'
-                                            AND (u.payment_month = '$req_month' OR u.payment_month = '$monthNumPad' OR u.payment_month = '$mName')
-                                            AND z.payreq_status != '6'");
-          $rPartial = mysqli_fetch_object($qPartial);
-          $month_partial_paid = $rPartial ? (float)$rPartial->partial_paid : 0.00;
-      }
-      $month_balance = max(0, $optrcost - $month_partial_paid);
-
-      $init_req_amt = number_format($month_balance, 2, '.', '');
-      $total_requested_sum += (float)$init_req_amt;
-      ?>
-      <tr>
-        <td class="text-center"><?php echo $i; ?></td>
-        <td class="text-center">
-          <input type='checkbox' name='optrcode[]' id='optrID<?php echo $i; ?>' data-id='<?php echo $i; ?>' value='<?php echo $optr_ID; ?>' onclick='addOptrAmount(this.id)' checked />
-        </td>
-        <td><?php echo $resultData->operatorcontact; ?></td>
-        <td><?php echo $resultData->ACCHOLDERNAME; ?></td>
-        <td><?php echo $resultData->relationship; ?></td>
-        <td><?php echo $resultData->bankname; ?></td>
-        <td>
-          <input type='text' name='optracntno[]' id='optracntno<?php echo $i; ?>' value='<?php echo $bankaccntno; ?>' readonly style='border:0px; pointer-events:none; background-color:#eee; width:110px;' />
-        </td>
-        <td><?php echo $resultData->bankifsc; ?></td>
-        <td>
-          <input type='text' name='ratepermonth[]' id='permonthrate<?php echo $i; ?>' class='form-control permonthrate' value='<?php echo number_format($optrcost, 2, '.', ''); ?>' readonly style='width:75px; background:#f9f9f9;' />
-          <div style="font-size:10px; color:#555; font-weight:bold; margin-top:2px;">(<?php echo $rate_source; ?>)</div>
-        </td>
-        <td>
-          <input type='text' id='paid_amt<?php echo $i; ?>' class='form-control text-success' value='<?php echo number_format($total_paid, 2); ?>' readonly style='cursor:pointer; background:#e8f8f5; font-weight:bold; width:95px;' onclick='viewPaidDetails("<?php echo $optr_ID; ?>")' title='Click to view Paid Breakdown' />
-        </td>
-        <td>
-          <input type='text' id='inp_amt<?php echo $i; ?>' class='form-control text-danger' value='<?php echo number_format($total_inp, 2); ?>' readonly style='cursor:pointer; background:#fef9e7; font-weight:bold; width:95px;' onclick='viewInProgressDetails("<?php echo $optr_ID; ?>")' title='Click to view In-Progress Breakdown' />
-        </td>
-        <td class="text-center">
-          <span class="text-danger font-weight-bold" id="span_balance<?php echo $i; ?>"><?php echo number_format($month_balance, 2); ?></span>
-          <input type="hidden" id="month_balance<?php echo $i; ?>" value="<?php echo $month_balance; ?>" />
-          <input type="hidden" id="month_partial_paid<?php echo $i; ?>" value="<?php echo $month_partial_paid; ?>" />
-        </td>
-        <td>
-          <select name='payment_type[]' id='payment_type<?php echo $i; ?>' data-id='<?php echo $i; ?>' class='form-control payment_type' style='width:95px; padding:2px; height:28px;' onchange='onPaymentTypeChange(<?php echo $i; ?>)'>
-            <option value='Full'>Full</option>
-            <option value='Partial'>Partial</option>
-          </select>
-        </td>
-        <td>
-          <input type='text' name='totrqstamount[]' id='rqstamount<?php echo $i; ?>' data-id='<?php echo $i; ?>' class='form-control rqstamount text-primary font-weight-bold' value='<?php echo $init_req_amt; ?>' readonly style='width:85px;' oninput='onPartialAmountInput(<?php echo $i; ?>)' />
-          <br/><b class='text-danger' id='err_part_msg<?php echo $i; ?>' style='font-size:10px;'></b>
-        </td>
-      </tr>
-      <?php
+      $total_requested_sum += renderOperatorPaymentRow($objOptrPayment, $i, $resultData, $ctx);
       $i++;
     }
 
@@ -517,114 +548,24 @@ if(isset($_POST['projects_id']) && isset($_POST['subps_id']) && isset($_POST['st
   {
     $i = 1;
     $total_requested_sum = 0;
+    $ctx = [
+      'project_id' => $project_id,
+      'sub_project_id' => $sub_project_id,
+      'state_id' => $state_id,
+      'dist_id' => $dist_id,
+      'block_id' => $block_id,
+      'grmp_id' => $grmp_id,
+      'req_year' => $req_year,
+      'req_month' => $req_month,
+      'req_from_date' => $req_from_date,
+      'req_to_date' => $req_to_date,
+      'edit_id' => $edit_id,
+      'is_edit' => true
+    ];
 
     while($resultData = mysqli_fetch_object($fetchdata))
     {
-      $optr_ID = $resultData->operatorid;
-      $bankaccntno = base64_decode($resultData->bankaccntno);
-
-      $distname = $objOptrPayment->getDistrictName($resultData->distid, $resultData->stateid);
-      $blockname = $objOptrPayment->getBlockName($resultData->blockid, $resultData->stateid, $resultData->distid);
-      $gpname = $objOptrPayment->getPanchayatName($resultData->gpid, $resultData->stateid, $resultData->distid, $resultData->blockid);
-      $villagename = $objOptrPayment->getVillageName($resultData->villageid, $resultData->stateid, $resultData->distid, $resultData->blockid, $resultData->gpid);
-
-      $costDetails = $objOptrPayment->fetchOperatorCostDetails($optr_ID, $project_id, $sub_project_id, $state_id, $dist_id, $block_id, $grmp_id, $req_from_date, $req_to_date, $resultData->optr_master_id);
-      $optrcost = (float)$costDetails['rate'];
-      $rate_source = $costDetails['source'];
-
-      // 1. Total Paid Amount
-      $qPaid = mysqli_query($con, "SELECT COALESCE(SUM(u.totalamnt), 0) AS total_paid
-                                   FROM prj_optr_payrqst u
-                                   INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
-                                   WHERE u.operatorid = '$optr_ID'
-                                     AND z.payreq_status = '1'
-                                     AND (u.payment_status = '2' OR u.opr_bank_payment_sts = '1' OR z.bank_payment_sts = '1' OR z.payment_status = '2')
-                                     AND z.payreq_status != '6'");
-      $rPaid = mysqli_fetch_object($qPaid);
-      $total_paid = $rPaid ? (float)$rPaid->total_paid : 0.00;
-
-      // 2. In-Progress Amount (exclude current edit_id)
-      $qInp = mysqli_query($con, "SELECT COALESCE(SUM(u.totalamnt), 0) AS total_inprogress
-                                  FROM prj_optr_payrqst u
-                                  INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
-                                  WHERE u.operatorid = '$optr_ID'
-                                    AND u.pay_request_id != '$edit_id'
-                                    AND z.payreq_status != '6'
-                                    AND (
-                                        z.payreq_status = '0' 
-                                        OR (z.payreq_status = '1' AND u.payment_status != '2' AND u.opr_bank_payment_sts != '1' AND z.bank_payment_sts != '1' AND z.payment_status != '2')
-                                    )");
-      $rInp = mysqli_fetch_object($qInp);
-      $total_inp = $rInp ? (float)$rInp->total_inprogress : 0.00;
-
-      // 3. Cumulative Partial Paid for this month/year (exclude current edit_id)
-      $month_partial_paid = 0.00;
-      if(!empty($req_year) && !empty($req_month)){
-          $monthNumPad = str_pad($req_month, 2, '0', STR_PAD_LEFT);
-          $dateObj = DateTime::createFromFormat('!m', (int)$req_month);
-          $mName = $dateObj ? $dateObj->format('F') : '';
-
-          $qPartial = mysqli_query($con, "SELECT COALESCE(SUM(u.totalamnt), 0) AS partial_paid
-                                          FROM prj_optr_payrqst u
-                                          INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
-                                          WHERE u.operatorid = '$optr_ID'
-                                            AND u.payment_year = '$req_year'
-                                            AND (u.payment_month = '$req_month' OR u.payment_month = '$monthNumPad' OR u.payment_month = '$mName')
-                                            AND u.pay_request_id != '$edit_id'
-                                            AND z.payreq_status != '6'");
-          $rPartial = mysqli_fetch_object($qPartial);
-          $month_partial_paid = $rPartial ? (float)$rPartial->partial_paid : 0.00;
-      }
-      $month_balance = max(0, $optrcost - $month_partial_paid);
-
-      $saved_ptype = (!empty($resultData->payment_type) && $resultData->payment_type === 'Partial') ? 'Partial' : 'Full';
-      $sel_full = ($saved_ptype === 'Full') ? "selected" : "";
-      $sel_part = ($saved_ptype === 'Partial') ? "selected" : "";
-      $is_readonly = ($saved_ptype === 'Full') ? "readonly" : "";
-
-      $saved_req_amt = isset($resultData->totalamnt) ? (float)$resultData->totalamnt : $month_balance;
-      $total_requested_sum += $saved_req_amt;
-      ?>
-      <tr>
-        <td class="text-center"><?php echo $i; ?></td>
-        <td class="text-center">
-          <input type='checkbox' name='optrcode[]' id='optrID<?php echo $i; ?>' data-id='<?php echo $i; ?>' value='<?php echo $optr_ID; ?>' onclick='addOptrAmount(this.id)' checked />
-        </td>
-        <td><?php echo $resultData->operatorcontact; ?></td>
-        <td><?php echo $resultData->ACCHOLDERNAME; ?></td>
-        <td><?php echo $resultData->relationship; ?></td>
-        <td><?php echo $resultData->bankname; ?></td>
-        <td>
-          <input type='text' name='optracntno[]' id='optracntno<?php echo $i; ?>' value='<?php echo $bankaccntno; ?>' readonly style='border:0px; pointer-events:none; background-color:#eee; width:110px;' />
-        </td>
-        <td><?php echo $resultData->bankifsc; ?></td>
-        <td>
-          <input type='text' name='ratepermonth[]' id='permonthrate<?php echo $i; ?>' class='form-control permonthrate' value='<?php echo number_format($optrcost, 2, '.', ''); ?>' readonly style='width:75px; background:#f9f9f9;' />
-          <div style="font-size:10px; color:#555; font-weight:bold; margin-top:2px;">(<?php echo $rate_source; ?>)</div>
-        </td>
-        <td>
-          <input type='text' id='paid_amt<?php echo $i; ?>' class='form-control text-success' value='<?php echo number_format($total_paid, 2); ?>' readonly style='cursor:pointer; background:#e8f8f5; font-weight:bold; width:95px;' onclick='viewPaidDetails("<?php echo $optr_ID; ?>")' title='Click to view Paid Breakdown' />
-        </td>
-        <td>
-          <input type='text' id='inp_amt<?php echo $i; ?>' class='form-control text-danger' value='<?php echo number_format($total_inp, 2); ?>' readonly style='cursor:pointer; background:#fef9e7; font-weight:bold; width:95px;' onclick='viewInProgressDetails("<?php echo $optr_ID; ?>")' title='Click to view In-Progress Breakdown' />
-        </td>
-        <td class="text-center">
-          <span class="text-danger font-weight-bold" id="span_balance<?php echo $i; ?>"><?php echo number_format($month_balance, 2); ?></span>
-          <input type="hidden" id="month_balance<?php echo $i; ?>" value="<?php echo $month_balance; ?>" />
-          <input type="hidden" id="month_partial_paid<?php echo $i; ?>" value="<?php echo $month_partial_paid; ?>" />
-        </td>
-        <td>
-          <select name='payment_type[]' id='payment_type<?php echo $i; ?>' data-id='<?php echo $i; ?>' class='form-control payment_type' style='width:95px; padding:2px; height:28px;' onchange='onPaymentTypeChange(<?php echo $i; ?>)'>
-            <option value='Full' <?php echo $sel_full; ?>>Full</option>
-            <option value='Partial' <?php echo $sel_part; ?>>Partial</option>
-          </select>
-        </td>
-        <td>
-          <input type='text' name='totrqstamount[]' id='rqstamount<?php echo $i; ?>' data-id='<?php echo $i; ?>' class='form-control rqstamount text-primary font-weight-bold' value='<?php echo number_format($saved_req_amt, 2, '.', ''); ?>' <?php echo $is_readonly; ?> style='width:85px;' oninput='onPartialAmountInput(<?php echo $i; ?>)' />
-          <br/><b class='text-danger' id='err_part_msg<?php echo $i; ?>' style='font-size:10px;'></b>
-        </td>
-      </tr>
-      <?php
+      $total_requested_sum += renderOperatorPaymentRow($objOptrPayment, $i, $resultData, $ctx);
       $i++;
     }
 

@@ -286,29 +286,15 @@ $objOptrPayment = new clsOperatorPayment($con);
                                         $adv_adj = !empty($data->advance_adjusted) ? (float)$data->advance_adjusted : 0.00;
                                         $req_amt = !empty($data->totalamnt) ? (float)$data->totalamnt : 0.00;
 
-                                        // Total paid for modal
-                                        $qPaid = mysqli_query($con, "SELECT COALESCE(SUM(u.totalamnt), 0) AS total_paid
-                                                                     FROM prj_optr_payrqst u
-                                                                     INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
-                                                                     WHERE u.operatorid = '$optr_ID'
-                                                                       AND z.payreq_status = '1'
-                                                                       AND (u.payment_status = '2' OR u.opr_bank_payment_sts = '1' OR z.bank_payment_sts = '1' OR z.payment_status = '2')
-                                                                       AND z.payreq_status != '6'");
-                                        $rPaid = mysqli_fetch_object($qPaid);
-                                        $total_paid = $rPaid ? (float)$rPaid->total_paid : 0.00;
+                                        // Total paid & in-progress for modals (includes Full, Partial, and Advance)
+                                        $optrTotals = $objOptrPayment->getOperatorPaymentTotals($optr_ID);
+                                        $total_paid = $optrTotals['total_paid'];
+                                        $total_inp = $optrTotals['total_inprogress'];
 
-                                        // Total in-progress for modal
-                                        $qInp = mysqli_query($con, "SELECT COALESCE(SUM(u.totalamnt), 0) AS total_inp
-                                                                    FROM prj_optr_payrqst u
-                                                                    INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
-                                                                    WHERE u.operatorid = '$optr_ID'
-                                                                      AND z.payreq_status != '6'
-                                                                      AND (z.payreq_status = '0' OR (z.payreq_status = '1' AND u.payment_status != '2' AND u.opr_bank_payment_sts != '1' AND z.bank_payment_sts != '1' AND z.payment_status != '2'))");
-                                        $rInp = mysqli_fetch_object($qInp);
-                                        $total_inp = $rInp ? (float)$rInp->total_inp : 0.00;
-
-                                        $indChk = mysqli_query($con, "SELECT id FROM fin_individual_operator_rate WHERE (operatorid='$optr_ID' OR operatorid IN (SELECT id FROM prj_optr_master WHERE operatorid='$optr_ID')) AND aprvstatus='1' AND is_renew='1' ORDER BY id DESC LIMIT 1");
-                                        $rate_source = ($indChk && mysqli_num_rows($indChk) > 0) ? 'Individual Operator Rate' : 'Project / Subproject Rate';
+                                        $reqFromDt = (!empty($data->fromdate) && $data->fromdate != '0000-00-00') ? $data->fromdate : null;
+                                        $reqToDt = (!empty($data->todate) && $data->todate != '0000-00-00') ? $data->todate : null;
+                                        $costDetailsView = $objOptrPayment->fetchOperatorCostDetails($optr_ID, $data->projectid, $data->subprojectid, $data->states_id, $data->districts_id, $data->blocks_id, $data->grmps_id, $reqFromDt, $reqToDt);
+                                        $rate_source = $costDetailsView['source'];
 
                                         echo "<tr>
                               <td class='text-center'>$i</td>

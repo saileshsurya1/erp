@@ -14,6 +14,28 @@ $datetime = date('Y-m-d H:i:s');
 
 
 
+function validateOperatorAdvanceLimit($con, $objOptrPayment, $op_id, $totalamnt, $projectid, $subprojectid, $states_id, $districts_id, $blocks_id, $grmps_id, $fromdate, $todate, $exclude_pay_request_id = '') {
+    $op_esc = mysqli_real_escape_string($con, $op_id);
+    $mQ = mysqli_query($con, "SELECT id FROM prj_optr_master WHERE operatorid='$op_esc' LIMIT 1");
+    $mRow = $mQ ? mysqli_fetch_object($mQ) : null;
+    $optr_master_id = $mRow ? $mRow->id : '';
+
+    $fd = (!empty($fromdate) && $fromdate !== '0000-00-00') ? $fromdate : null;
+    $td = (!empty($todate) && $todate !== '0000-00-00') ? $todate : null;
+
+    $costDetails = $objOptrPayment->fetchOperatorCostDetails($op_esc, $projectid, $subprojectid, $states_id, $districts_id, $blocks_id, $grmps_id, $fd, $td, $optr_master_id);
+    $rate = (float)($costDetails['rate'] ?? 0);
+    $months = (int)($costDetails['assigned_months'] ?? 0);
+    $totalPayable = $rate * $months;
+
+    $totals = $objOptrPayment->getOperatorPaymentTotals($op_esc, $optr_master_id, $exclude_pay_request_id);
+    $advBalance = max(0, $totalPayable - ((float)$totals['total_paid'] + (float)$totals['total_inprogress']));
+
+    if ($advBalance <= 0 || $totalamnt > ($advBalance + 0.01)) {
+        throw new Exception("Advance amount (Rs. " . number_format($totalamnt, 2) . ") exceeds available contract balance (Rs. " . number_format($advBalance, 2) . ") for Operator ($op_esc).");
+    }
+}
+
 if (isset($_POST['stringDatas']) && !empty($_POST['stringDatas'])) {
     $jsonData = json_decode($_POST['stringDatas'], true);
 
@@ -85,6 +107,10 @@ if (isset($_POST['stringDatas']) && !empty($_POST['stringDatas'])) {
                     $payment_type = (isset($prexpld[4]) && $prexpld[4] !== '') ? mysqli_real_escape_string($con, trim($prexpld[4])) : 'Full';
                     $advance_adjusted = (isset($prexpld[5]) && $prexpld[5] !== '') ? floatval($prexpld[5]) : 0.00;
                     $balance_amount = (isset($prexpld[6]) && $prexpld[6] !== '') ? floatval($prexpld[6]) : 0.00;
+                    if (strcasecmp($payment_type, 'Advance') === 0) {
+                        $objOptrPay = new clsOperatorPayment($con);
+                        validateOperatorAdvanceLimit($con, $objOptrPay, $op_id, $totalamnt, $projectid, $subprojectid, $states_id, $districts_id, $blocks_id, $grmps_id, $fromdate, $todate, '');
+                    }
                     $op_reqnum = 'OP/PR' . $snmbr;
 
                     $p_year_val = ($payment_year !== null && $payment_year !== '') ? "'$payment_year'" : "NULL";
@@ -166,6 +192,10 @@ if (isset($_POST['stringDatas']) && !empty($_POST['stringDatas'])) {
                     $payment_type = (isset($prexpld[4]) && $prexpld[4] !== '') ? mysqli_real_escape_string($con, trim($prexpld[4])) : 'Full';
                     $advance_adjusted = (isset($prexpld[5]) && $prexpld[5] !== '') ? floatval($prexpld[5]) : 0.00;
                     $balance_amount = (isset($prexpld[6]) && $prexpld[6] !== '') ? floatval($prexpld[6]) : 0.00;
+                    if (strcasecmp($payment_type, 'Advance') === 0) {
+                        $objOptrPay = new clsOperatorPayment($con);
+                        validateOperatorAdvanceLimit($con, $objOptrPay, $op_id, $totalamnt, $projectid, $subprojectid, $states_id, $districts_id, $blocks_id, $grmps_id, $fromdate, $todate, $update_id);
+                    }
                     $op_reqnum = 'OP/PR' . $snmbr;
 
                     $p_year_val = ($payment_year !== null && $payment_year !== '') ? "'$payment_year'" : "NULL";

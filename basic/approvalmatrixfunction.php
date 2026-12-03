@@ -14,6 +14,7 @@ function getMenuById($con, $menuurl)
 // get single field value from table
 function getDbResult($con, $fieldname, $table, $where)
 {
+    $field = null;
     $qry = "SELECT `$fieldname` FROM `$table` WHERE $where ";
     $result = $con->query($qry);
     if (!$result) {
@@ -25,6 +26,7 @@ function getDbResult($con, $fieldname, $table, $where)
         }
         return $field;
     }
+    return $field;
 }
 
 //get department id from employee id
@@ -52,6 +54,9 @@ function Checkcashstatus($con, $menuid)
         return "Error In Checkcashstatus function: " . mysqli_error($con);
     }
     $getapproval = mysqli_fetch_object($approval_sqry);
+    if (!$getapproval) {
+        return 0;
+    }
     $parent_id = $getapproval->id;
     $financial_status = $getapproval->financial_status;
     $cash_range = $getapproval->cash_range_req;
@@ -110,21 +115,42 @@ function getTotalapprovalstage($con, $menuid, $min_amt = '', $max_amt = '')
 // To Get emp name 
 function getEmpByName($con, $empdata)
 {
-    $emparr = array();
-    foreach ($empdata as $key => $value) {
-        $splyqr = mysqli_query($con, "SELECT `fullname` FROM `mstr_emp` WHERE `id`='" . $value . "'");
-        if (!$splyqr) {
-            return "Error In getEmpByName function: " . mysqli_error($con);
+    if (!is_array($empdata)) {
+        if (is_string($empdata) && trim($empdata) !== '') {
+            $empdata = explode(',', $empdata);
+        } else {
+            return array();
         }
-        $fthst = mysqli_fetch_object($splyqr);
-        $emparr[] = $fthst->fullname;
     }
-    if (count($emparr) > 0) {
-        $emparray = $emparr;
-    } else {
-        $emparray = "Not available";
+    $clean_ids = array();
+    foreach ($empdata as $val) {
+        $val = trim((string)$val);
+        if ($val !== '' && $val !== '0' && is_numeric($val)) {
+            $clean_ids[] = intval($val);
+        }
     }
-    return $emparray;
+    if (empty($clean_ids)) {
+        return array();
+    }
+    $clean_ids = array_unique($clean_ids);
+    $ids_str = implode("','", $clean_ids);
+    $splyqr = mysqli_query($con, "SELECT `id`, `fullname` FROM `mstr_emp` WHERE `id` IN ('$ids_str')");
+    if (!$splyqr) {
+        return "Error In getEmpByName function: " . mysqli_error($con);
+    }
+    $name_map = array();
+    while ($fthst = mysqli_fetch_object($splyqr)) {
+        if (!empty($fthst->fullname)) {
+            $name_map[$fthst->id] = trim((string)$fthst->fullname);
+        }
+    }
+    $emparr = array();
+    foreach ($clean_ids as $cid) {
+        if (isset($name_map[$cid])) {
+            $emparr[] = $name_map[$cid];
+        }
+    }
+    return $emparr;
 }
 
 //Function to get approver name having postion type like DH, VH ,RA etc
@@ -225,20 +251,34 @@ function getEmpIdAprv($con, $emp_type, $project_id = '', $subproj_id = '', $dept
         }
         return $employeeid = implode(",", $emplid);
     } else if ($emp_type == 'LM') {
-        $eq = "SELECT * FROM `mstr_emp` WHERE `id`=" . $reqby_id . "";
+        if (empty($reqby_id) || !is_numeric($reqby_id)) {
+            return "";
+        }
+        $eq = "SELECT * FROM `mstr_emp` WHERE `id`=" . intval($reqby_id) . "";
         $efq = mysqli_query($con, $eq);
+        if (!$efq) {
+            return "Error In getEmpIdAprv function emp_type $emp_type: " . mysqli_error($con);
+        }
         $egq = mysqli_fetch_object($efq);
+        if (!$egq) {
+            return "";
+        }
+        $fetchdetails = null;
         if ($egq->mstr_ref_id == 0) {
             // $empid = $reqby_id;
             $mstrdetails = mysqli_query($con, "SELECT * FROM hr_employee_service_register WHERE emp_name = '" . $egq->id . "'");
-            $fetchdetails = mysqli_fetch_object($mstrdetails);
+            if ($mstrdetails) {
+                $fetchdetails = mysqli_fetch_object($mstrdetails);
+            }
         } elseif ($egq->mstr_ref_id != 0) {
             //  $empid = $egq->fullname;
             $mstrdetails = mysqli_query($con, "SELECT * FROM hr_employee_service_register WHERE ref_id = '" . $egq->mstr_ref_id . "'");
-            $fetchdetails = mysqli_fetch_object($mstrdetails);
+            if ($mstrdetails) {
+                $fetchdetails = mysqli_fetch_object($mstrdetails);
+            }
         }
         if (empty($fetchdetails) || !isset($fetchdetails->id)) {
-            return "Error In getEmpIdAprv function emp_type $emp_type: fetchdetails not found for reqby_id $reqby_id";
+            return "";
         }
         $splrsql = mysqli_query($con, "SELECT y.`head_name` FROM `hr_employee_service_register` x, `module_set_position` y WHERE y.`abbreviation`='$emp_type' AND x.`location_id`=y.`position`  AND x.`id`='" . $fetchdetails->id . "' ");
         if (!$splrsql) {
@@ -260,7 +300,293 @@ function getEmpIdAprv($con, $emp_type, $project_id = '', $subproj_id = '', $dept
             $emplid[] = $value['head_name'];
         }
         return $employeeid = implode(",", $emplid);
+    } else {
+        return "";
     }
+}
+
+// Helper function to diagnose and explain why an approver is missing for a role
+function getRoleApproverMissingReason($con, $emp_type, $project_id = '', $subproj_id = '', $dept_id = '', $reqby_id = '', $orgn_id = '', $menuid = '')
+{
+    $emp_type = strtoupper(trim((string)$emp_type));
+    switch ($emp_type) {
+        case 'DH':
+            if (empty($dept_id) || $dept_id === '0') {
+                return "Department Head (DH) approval requires Department ID, but department is not specified";
+            }
+            $d_q = mysqli_query($con, "SELECT dept_name FROM hr_department WHERE id = '$dept_id'");
+            $d_row = $d_q ? mysqli_fetch_object($d_q) : null;
+            $d_name = ($d_row && !empty($d_row->dept_name)) ? $d_row->dept_name : "ID $dept_id";
+            return "Department Head (DH) is not assigned in position master for Department: $d_name";
+
+        case 'VH':
+            if (empty($dept_id) || $dept_id === '0') {
+                return "Vertical Head (VH) approval requires Department ID, but department is not specified";
+            }
+            $d_q = mysqli_query($con, "SELECT dept_name FROM hr_department WHERE id = '$dept_id'");
+            $d_row = $d_q ? mysqli_fetch_object($d_q) : null;
+            $d_name = ($d_row && !empty($d_row->dept_name)) ? $d_row->dept_name : "ID $dept_id";
+            return "Vertical Head (VH) is not assigned in position master for Department: $d_name";
+
+        case 'PM':
+            if (empty($subproj_id) || $subproj_id === '0') {
+                return "Project Manager (PM) approval requires Subproject ID, but subproject is not specified";
+            }
+            $sp_q = mysqli_query($con, "SELECT spname FROM prj_subproject WHERE id = '$subproj_id'");
+            $sp_row = $sp_q ? mysqli_fetch_object($sp_q) : null;
+            $sp_name = ($sp_row && !empty($sp_row->spname)) ? $sp_row->spname : "ID $subproj_id";
+            return "Project Manager (PM) is not assigned in position master for Subproject: $sp_name";
+
+        case 'PI':
+            if (empty($subproj_id) || $subproj_id === '0') {
+                return "Project Incharge (PI) approval requires Subproject ID, but subproject is not specified";
+            }
+            $sp_q = mysqli_query($con, "SELECT spname FROM prj_subproject WHERE id = '$subproj_id'");
+            $sp_row = $sp_q ? mysqli_fetch_object($sp_q) : null;
+            $sp_name = ($sp_row && !empty($sp_row->spname)) ? $sp_row->spname : "ID $subproj_id";
+            return "Project Incharge (PI) is not assigned in position master for Subproject: $sp_name";
+
+        case 'BH':
+            if (empty($project_id) || empty($subproj_id)) {
+                return "Business Unit Head (BH) approval requires Project and Subproject ID, but they are not specified";
+            }
+            return "Business Unit Head (BH) is not assigned in project assignment/position master for Project ID: $project_id, Subproject ID: $subproj_id";
+
+        case 'ZH':
+            if (empty($project_id) || empty($subproj_id)) {
+                return "Zone Head (ZH) approval requires Project and Subproject ID, but they are not specified";
+            }
+            return "Zone Head (ZH) is not assigned in project assignment/position master for Project ID: $project_id, Subproject ID: $subproj_id";
+
+        case 'SM':
+            if (empty($project_id) || empty($subproj_id)) {
+                return "Segment Manager (SM) approval requires Project and Subproject ID, but they are not specified";
+            }
+            return "Segment Manager (SM) is not assigned in project assignment/position master for Project ID: $project_id, Subproject ID: $subproj_id";
+
+        case 'FM':
+            if (empty($project_id) || empty($subproj_id)) {
+                return "Factory Manager (FM) approval requires Project and Subproject ID, but they are not specified";
+            }
+            return "Factory Manager (FM) is not assigned in project assignment/position master for Project ID: $project_id, Subproject ID: $subproj_id";
+
+        case 'RA':
+            if (empty($reqby_id) || $reqby_id === '0') {
+                return "Reporting Authority (RA) approval requires Requester/Creator ID, but it is not specified";
+            }
+            $emp_q = mysqli_query($con, "SELECT fullname FROM mstr_emp WHERE id = '$reqby_id'");
+            $emp_row = $emp_q ? mysqli_fetch_object($emp_q) : null;
+            $emp_name = ($emp_row && !empty($emp_row->fullname)) ? $emp_row->fullname : "ID $reqby_id";
+            return "Reporting Authority (RA) is not assigned in reporting authority master for Employee: $emp_name" . (!empty($dept_id) ? " (Department ID: $dept_id)" : "");
+
+        case 'LM':
+            if (empty($reqby_id) || $reqby_id === '0') {
+                return "Location Manager (LM) approval requires Requester/Creator ID, but it is not specified";
+            }
+            return "Location Manager (LM) is not assigned in position master for Employee ID: $reqby_id's location";
+
+        case 'OM':
+            if (empty($orgn_id) || $orgn_id === '0') {
+                return "Organisation Manager (OM) approval requires Organisation ID, but organisation is not specified";
+            }
+            return "Organisation Manager (OM) is not assigned in position master for Organisation ID: $orgn_id" . (!empty($menuid) ? " (Menu ID: $menuid)" : "");
+
+        default:
+            return "No approver assigned for role: $emp_type";
+    }
+}
+
+/**
+ * Helper function for Sequence Parallel (SP) approval stages.
+ * Dynamically discovers all active groups, checks history for approved approvers,
+ * and identifies the currently active pending group, pending approver IDs, and pending approver names.
+ */
+function getSpActivePendingDetails($con, $dtlsparentid, $refid = '', $dtlstable = '', $dtlsrefidcol = '', $dtlsapprovercol = '', $dtlsstatuscol = '', $stage_no = '', $stageColumnHistory = '', $project_id = '', $subproj_id = '', $dept_id = '', $creat_by = '', $orgn_id = '', $menuid = '', $group_id_nm = '') {
+    $result = [
+        'has_groups'                => false,
+        'all_groups'                => [],
+        'unapproved_groups'         => [],
+        'group_members_map'         => [],
+        'active_group_id'           => null,
+        'pending_emp_ids'           => [],
+        'pending_emp_names'         => [],
+        'all_approved'              => false,
+        'missing_reasons'           => [],
+        'all_stage_pending_ids'     => [],
+        'all_stage_pending_names'   => [],
+        'all_stage_missing_reasons' => []
+    ];
+
+    if (empty($dtlsparentid)) {
+        $result['missing_reasons'][] = "Parent matrix stage ID not found";
+        return $result;
+    }
+
+    // 1. Fetch all distinct active groups in order
+    $groups_q = mysqli_query($con, "SELECT DISTINCT group_id FROM module_approval_matrix_sp_details WHERE parent_id = '$dtlsparentid' AND status = '1' ORDER BY CAST(group_id AS UNSIGNED) ASC, group_id ASC");
+    if (!$groups_q || mysqli_num_rows($groups_q) == 0) {
+        $result['missing_reasons'][] = "No approvers configured in Sequence Parallel matrix";
+        return $result;
+    }
+
+    $all_groups = [];
+    while ($grow = mysqli_fetch_assoc($groups_q)) {
+        if ($grow['group_id'] !== '' && $grow['group_id'] !== null) {
+            $all_groups[] = $grow['group_id'];
+        }
+    }
+
+    if (empty($all_groups)) {
+        $result['missing_reasons'][] = "No valid group IDs configured in Sequence Parallel matrix";
+        return $result;
+    }
+
+    $result['has_groups'] = true;
+    $result['all_groups'] = $all_groups;
+
+    // History query parameters
+    $has_history = (!empty($dtlstable) && !empty($refid) && !empty($dtlsapprovercol));
+    $hist_stage_cond = '';
+    if (!empty($stageColumnHistory) && $stage_no !== '') {
+        $hist_stage_cond = " AND `" . mysqli_real_escape_string($con, $stageColumnHistory) . "` = '" . mysqli_real_escape_string($con, $stage_no) . "' ";
+    }
+    $hist_status_col = !empty($dtlsstatuscol) ? "`" . mysqli_real_escape_string($con, $dtlsstatuscol) . "`" : "`status`";
+    $hist_ref_col = !empty($dtlsrefidcol) ? "`" . mysqli_real_escape_string($con, $dtlsrefidcol) . "`" : "`ref_id`";
+    $hist_appr_col = "`" . mysqli_real_escape_string($con, $dtlsapprovercol) . "`";
+    $has_grp_col = (!empty($group_id_nm));
+    $hist_grp_col_escaped = $has_grp_col ? mysqli_real_escape_string($con, $group_id_nm) : '';
+
+    $active_group_id = null;
+    $active_pending_emp_ids = [];
+    $active_pending_emp_names = [];
+    $active_missing_reasons = [];
+
+    $unapproved_groups = [];
+    $group_members_map = [];
+    $stage_all_pending_emp_ids = [];
+    $stage_all_missing_reasons = [];
+
+    // 2. Iterate through each group sequentially
+    foreach ($all_groups as $grp_id) {
+        $grp_escaped = mysqli_real_escape_string($con, $grp_id);
+        $sp_rows_q = mysqli_query($con, "SELECT * FROM module_approval_matrix_sp_details WHERE parent_id = '$dtlsparentid' AND group_id = '$grp_escaped' AND status = '1' ORDER BY id ASC");
+        if (!$sp_rows_q) {
+            continue;
+        }
+
+        $grp_required_ids = [];
+        $grp_missing = [];
+
+        while ($sp_row = mysqli_fetch_assoc($sp_rows_q)) {
+            $abbr = strtoupper(trim((string)$sp_row['abbr_type']));
+            $eid = trim((string)$sp_row['emp_id']);
+
+            if ($abbr === 'IN') {
+                if (!empty($eid) && $eid !== '0') {
+                    $grp_required_ids[] = $eid;
+                } else {
+                    $grp_missing[] = "Individual employee ID not set in Sequence Parallel Group $grp_id";
+                }
+            } else {
+                // Role-based lookup
+                $role_ids = getEmpIdAprv($con, $abbr, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+                $role_ids = trim((string)$role_ids);
+                if ($role_ids === '') {
+                    $grp_missing[] = getRoleApproverMissingReason($con, $abbr, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid) . " (Sequence Parallel Group $grp_id)";
+                } else {
+                    $parsed = array_filter(array_map('trim', explode(',', $role_ids)));
+                    foreach ($parsed as $pid) {
+                        if ($pid !== '') {
+                            $grp_required_ids[] = $pid;
+                        }
+                    }
+                }
+            }
+        }
+
+        $grp_required_ids = array_values(array_unique(array_filter($grp_required_ids)));
+        $group_members_map[$grp_id] = $grp_required_ids;
+
+        // 3. Check approvals in history for this group.
+        // In Sequence Parallel, if AT LEAST ONE approver from a group has approved,
+        // the entire group is satisfied and ALL remaining approvers of that same group are removed.
+        $group_approved = false;
+        if ($has_history && !empty($grp_required_ids)) {
+            $escaped_ids = array_map(function($id) use ($con) {
+                return mysqli_real_escape_string($con, $id);
+            }, $grp_required_ids);
+            $id_list_str = implode("','", $escaped_ids);
+            $select_cols = $has_grp_col ? "$hist_appr_col, `$hist_grp_col_escaped`" : "$hist_appr_col";
+            $hist_sql = "SELECT $select_cols FROM `" . mysqli_real_escape_string($con, $dtlstable) . "` WHERE $hist_ref_col = '" . mysqli_real_escape_string($con, $refid) . "' AND $hist_appr_col IN ('$id_list_str') AND $hist_status_col IN ('91','1','2') $hist_stage_cond";
+            $hist_res = mysqli_query($con, $hist_sql);
+            if ($hist_res && mysqli_num_rows($hist_res) > 0) {
+                while ($hrow = mysqli_fetch_assoc($hist_res)) {
+                    if ($has_grp_col && isset($hrow[$hist_grp_col_escaped]) && $hrow[$hist_grp_col_escaped] !== '' && $hrow[$hist_grp_col_escaped] !== '0' && $hrow[$hist_grp_col_escaped] !== 0) {
+                        if ((string)$hrow[$hist_grp_col_escaped] === (string)$grp_id) {
+                            $group_approved = true;
+                            break;
+                        }
+                    } else {
+                        $group_approved = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        if ($group_approved) {
+            $grp_pending_ids = [];
+            $grp_missing = [];
+        } else {
+            $unapproved_groups[] = $grp_id;
+            $grp_pending_ids = $grp_required_ids;
+        }
+
+        // 4. Identify the first incomplete group as the active group
+        if ($active_group_id === null && !$group_approved && (count($grp_pending_ids) > 0 || count($grp_missing) > 0)) {
+            $active_group_id = $grp_id;
+            $active_pending_emp_ids = $grp_pending_ids;
+            $active_missing_reasons = $grp_missing;
+        }
+
+        // 5. Accumulate across ALL unapproved groups of this stage
+        if (!empty($grp_pending_ids)) {
+            $stage_all_pending_emp_ids = array_merge($stage_all_pending_emp_ids, $grp_pending_ids);
+        }
+        if (!empty($grp_missing)) {
+            $stage_all_missing_reasons = array_merge($stage_all_missing_reasons, $grp_missing);
+        }
+    }
+
+    $stage_all_pending_emp_ids = array_values(array_unique(array_filter($stage_all_pending_emp_ids)));
+    $stage_all_missing_reasons = array_values(array_unique(array_filter($stage_all_missing_reasons)));
+
+    $stage_all_pending_names = [];
+    if (!empty($stage_all_pending_emp_ids)) {
+        $stage_all_pending_names = getEmpByName($con, $stage_all_pending_emp_ids);
+        $stage_all_pending_names = array_values(array_unique(array_filter($stage_all_pending_names)));
+    }
+
+    $active_pending_emp_names = [];
+    if (!empty($active_pending_emp_ids)) {
+        $active_pending_emp_names = getEmpByName($con, $active_pending_emp_ids);
+        $active_pending_emp_names = array_values(array_unique(array_filter($active_pending_emp_names)));
+    }
+
+    $all_approved = (empty($unapproved_groups) && empty($stage_all_pending_emp_ids) && empty($stage_all_missing_reasons));
+
+    $result['unapproved_groups']         = $unapproved_groups;
+    $result['group_members_map']         = $group_members_map;
+    $result['active_group_id']           = $active_group_id;
+    $result['pending_emp_ids']           = $active_pending_emp_ids;
+    $result['pending_emp_names']         = $active_pending_emp_names;
+    $result['all_approved']              = $all_approved;
+    $result['missing_reasons']           = $active_missing_reasons;
+    $result['all_stage_pending_ids']     = $stage_all_pending_emp_ids;
+    $result['all_stage_pending_names']   = $stage_all_pending_names;
+    $result['all_stage_missing_reasons'] = $stage_all_missing_reasons;
+
+    return $result;
 }
 
 /*
@@ -347,6 +673,12 @@ function checkbutton($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                     }
 
                     return $emparray = implode(",", $emparray);
+                } else if ($getapproval_final->emp_type == 'SP' || (isset($getapproval_final->is_parallel) && $getapproval_final->is_parallel == 3)) {
+                    $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
+                    if (!empty($sp_info['all_stage_pending_ids'])) {
+                        return implode(",", $sp_info['all_stage_pending_ids']);
+                    }
+                    return 0;
                 } else {
                     if ($orgn_id != '') {
                         return  getEmpIdAprv($con, $getapproval_final->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
@@ -396,6 +728,12 @@ function checkbutton($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                         }
 
                         return $emparray = implode(",", $emparray);
+                    } else if ($getapproval_final->emp_type == 'SP' || (isset($getapproval_final->is_parallel) && $getapproval_final->is_parallel == 3)) {
+                        $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
+                        if (!empty($sp_info['all_stage_pending_ids'])) {
+                            return implode(",", $sp_info['all_stage_pending_ids']);
+                        }
+                        return 0;
                     } else {
                         if ($orgn_id != '') {
                             return  getEmpIdAprv($con, $getapproval_final->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
@@ -485,53 +823,12 @@ function checkbutton($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                         $emplid = array_diff($requiredEmpIds, $approvedEmpIds);
 
                         return $emparray = implode(",", $emplid);
-                    } else if ($getapproval_emp->emp_type == 'SP') {
-
-                        $emplid = array(); // Final output: IDs pending approval
-                        $requiredEmpIds = array(); // Required approvers
-                        //$approvedEmpIds = array(); // Approved employees
-
-                        // Get required approver IDs (from matrix)
-                        $approval_empdtls = mysqli_query($con, "SELECT * FROM module_approval_matrix_sp_details WHERE parent_id = '$dtlsparentid_emp' AND group_id = '$group_id'");
-                        if (!$approval_empdtls) {
-                            return "Error In checkbutton function query 14: " . mysqli_error($con);
+                    } else if ($getapproval_emp->emp_type == 'SP' || (isset($getapproval_emp->is_parallel) && $getapproval_emp->is_parallel == 3)) {
+                        $sp_info = getSpActivePendingDetails($con, $dtlsparentid_emp, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
+                        if (!empty($sp_info['all_stage_pending_ids'])) {
+                            return implode(",", $sp_info['all_stage_pending_ids']);
                         }
-
-                        while ($value = mysqli_fetch_assoc($approval_empdtls)) {
-                            $abbr_type = $value['abbr_type'];
-
-                            if ($abbr_type == "IN") {
-                                if (!empty($value['emp_id'])) {
-                                    $requiredEmpIds[] = $value['emp_id'];
-                                }
-                            } else {
-                                if (!empty($orgn_id)) {
-                                    $empList = getEmpIdAprv($con, $abbr_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
-                                } else {
-                                    $empList = getEmpIdAprv($con, $abbr_type, $project_id, $subproj_id, $dept_id, $creat_by);
-                                }
-
-                                if (!empty($empList)) {
-                                    if (!is_array($empList)) {
-                                        $empList = explode(',', $empList);
-                                    }
-                                    $requiredEmpIds = array_merge($requiredEmpIds, $empList);
-                                }
-                            }
-                        }
-
-                        // Already approved employee IDs
-                        // $approval_count = mysqli_query($con, "SELECT * FROM $gettable WHERE $colfield1 = '$refdata1' AND $colfield2 = '$sessionid' AND $colfield3 IN ('91','1','2') $additinol_Condition $adtn_grp_Condtn");
-
-                        // while ($row = mysqli_fetch_assoc($approval_count)) {
-                        //     $approvedEmpIds[] = $row[$colfield2];
-                        // }
-
-                        // Calculate pending approvals = required - approved
-                        $emplid = array_unique($requiredEmpIds);
-
-                        // Final return as comma-separated string
-                        return implode(",", $emplid);
+                        return 0;
                     } else {
                         if ($orgn_id != '') {
                             return  getEmpIdAprv($con, $getapproval_emp->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
@@ -595,6 +892,12 @@ function checkbutton($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                     }
 
                     return $emparray = implode(",", $emparray);
+                } else if ($getapproval_final->emp_type == 'SP' || (isset($getapproval_final->is_parallel) && $getapproval_final->is_parallel == 3)) {
+                    $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
+                    if (!empty($sp_info['all_stage_pending_ids'])) {
+                        return implode(",", $sp_info['all_stage_pending_ids']);
+                    }
+                    return 0;
                 } else {
                     if ($orgn_id != '') {
                         return  getEmpIdAprv($con, $getapproval_final->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
@@ -647,6 +950,12 @@ function checkbutton($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                         }
 
                         return $emparray = implode(",", $emparray);
+                    } else if ($getapproval_final->emp_type == 'SP' || (isset($getapproval_final->is_parallel) && $getapproval_final->is_parallel == 3)) {
+                        $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
+                        if (!empty($sp_info['all_stage_pending_ids'])) {
+                            return implode(",", $sp_info['all_stage_pending_ids']);
+                        }
+                        return 0;
                     } else {
                         if ($orgn_id != '') {
                             return  getEmpIdAprv($con, $getapproval_final->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
@@ -740,54 +1049,12 @@ function checkbutton($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                         $emplid = array_diff($requiredEmpIds, $approvedEmpIds);
 
                         return $emparray = implode(",", $emplid);
-                    } else if ($getapproval_emp->emp_type == 'SP') {
-
-                        $emplid = array(); // Final output: IDs pending approval
-                        $requiredEmpIds = array(); // Required approvers
-                        //$approvedEmpIds = array(); // Approved employees
-
-                        // Get required approver IDs (from matrix)
-                        $approval_empdtls = mysqli_query($con, "SELECT * FROM module_approval_matrix_sp_details WHERE parent_id = '$dtlsparentid_emp' AND group_id = '$group_id'");
-
-                        if (!$approval_empdtls) {
-                            return "Error In checkbutton function query 27: " . mysqli_error($con);
+                    } else if ($getapproval_emp->emp_type == 'SP' || (isset($getapproval_emp->is_parallel) && $getapproval_emp->is_parallel == 3)) {
+                        $sp_info = getSpActivePendingDetails($con, $dtlsparentid_emp, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
+                        if (!empty($sp_info['all_stage_pending_ids'])) {
+                            return implode(",", $sp_info['all_stage_pending_ids']);
                         }
-
-                        while ($value = mysqli_fetch_assoc($approval_empdtls)) {
-                            $abbr_type = $value['abbr_type'];
-
-                            if ($abbr_type == "IN") {
-                                if (!empty($value['emp_id'])) {
-                                    $requiredEmpIds[] = $value['emp_id'];
-                                }
-                            } else {
-                                if (!empty($orgn_id)) {
-                                    $empList = getEmpIdAprv($con, $abbr_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
-                                } else {
-                                    $empList = getEmpIdAprv($con, $abbr_type, $project_id, $subproj_id, $dept_id, $creat_by);
-                                }
-
-                                if (!empty($empList)) {
-                                    if (!is_array($empList)) {
-                                        $empList = explode(',', $empList);
-                                    }
-                                    $requiredEmpIds = array_merge($requiredEmpIds, $empList);
-                                }
-                            }
-                        }
-
-                        // Already approved employee IDs
-                        // $approval_count = mysqli_query($con, "SELECT * FROM $gettable WHERE $colfield1 = '$refdata1' AND $colfield2 = '$sessionid' AND $colfield3 IN ('91','1','2') $additinol_Condition $adtn_grp_Condtn");
-
-                        // while ($row = mysqli_fetch_assoc($approval_count)) {
-                        //     $approvedEmpIds[] = $row[$colfield2];
-                        // }
-
-                        // Calculate pending approvals = required - approved
-                        $emplid = array_unique($requiredEmpIds);
-
-                        // Final return as comma-separated string
-                        return implode(",", $emplid);
+                        return 0;
                     } else {
                         if ($orgn_id != '') {
                             return  getEmpIdAprv($con, $getapproval_emp->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
@@ -824,606 +1091,314 @@ $stageColumnHistory  = This is name of Stage_number column in History table
 Note : stage number for history table should be passed.
 */
 function payliststatuswith($con, $menuid, $stage_no, $status, $project_id = '', $subproj_id = '', $dept_id = '', $request_amount = '', $creat_by = '', $dtlstable = "", $dtlsrefidcol = "", $dtlsapprovercol = "", $dtlsstatuscol = "", $tblid = "", $refid = "", $stageColumnHistory = '', $orgn_id = '', $group_id_nm = '', $group_id = '', $main_table_nm = '', $main_table_stat_nm = '', $main_table_stg_nm = '')
-{ // For showing pending with
-
-    // if ($dtlstable == "" || $dtlsrefidcol == "" || $dtlsapprovercol == "" || $dtlsstatuscol == "" || $tblid == "" || $refid == "" || $stageColumnHistory == '' || $orgn_id == '' || $group_id_nm == '' || $group_id == '' || $main_table_nm == '' || $main_table_stat_nm == '' || $main_table_stg_nm == '') {
-
-    //     $approver = "Error: Missing required parameters. Please check the function call.";
-
-    //     return $approver;
-    // }
-    if ($stageColumnHistory != '') {
-        $additinol_Condition  = " AND " . $stageColumnHistory . "= " . $stage_no . " ";
-    } else {
-        $additinol_Condition = " ";
+{
+    // Status pre-check for non-pending states
+    if ($status == '1') {
+        return "Approved";
+    } else if ($status == '6') {
+        return "Cancelled";
+    } else if ($status == '4') {
+        return "On Hold";
+    } else if ($status == '3') {
+        return "Rejected / Recheck";
     }
-    if ($group_id_nm != '') {
 
-        $adtn_grp_Condtn  = " AND " . $group_id_nm . " = " . $group_id . " ";
+    if (empty($menuid)) {
+        return "Pending With: Menu ID not specified";
     }
-    if ($menuid != '') {
-        $approval_sqry = mysqli_query($con, "SELECT id,financial_status,cash_range_req FROM module_approval_matrix WHERE menu_id = '" . $menuid . "'");
-        if (!$approval_sqry) {
-            return "Error In payliststatuswith function query 1: " . mysqli_error($con);
+
+    $additinol_Condition = ($stageColumnHistory != '') ? " AND " . $stageColumnHistory . " = '" . mysqli_real_escape_string($con, $stage_no) . "' " : " ";
+    $adtn_grp_Condtn = ($group_id_nm != '' && $group_id !== '' && $group_id !== null) ? " AND " . $group_id_nm . " = '" . mysqli_real_escape_string($con, $group_id) . "' " : " ";
+
+    // Step 1: Fetch approval matrix parent configuration
+    $approval_sqry = mysqli_query($con, "SELECT id, financial_status, cash_range_req FROM module_approval_matrix WHERE menu_id = '" . mysqli_real_escape_string($con, $menuid) . "'");
+    if (!$approval_sqry) {
+        return "Error In payliststatuswith function query 1: " . mysqli_error($con);
+    }
+
+    if (mysqli_num_rows($approval_sqry) == 0) {
+        return "Pending With: No approval matrix configured for Menu ID: $menuid";
+    }
+
+    $getapproval = mysqli_fetch_object($approval_sqry);
+    if (!$getapproval || empty($getapproval->id)) {
+        return "Pending With: Approval matrix record not found for Menu ID: $menuid";
+    }
+
+    $parent_id = $getapproval->id;
+    $financial_status = $getapproval->financial_status;
+    $cash_range = $getapproval->cash_range_req;
+    $is_financial_flow = ($financial_status == '1' && $cash_range == '1');
+
+    // Step 2: Fetch the matching stage detail row
+    $getapprovaldtls = null;
+    if ($is_financial_flow) {
+        $req_amt = floatval($request_amount);
+        $stg_q = mysqli_query($con, "SELECT id, stage_no, emp_type, is_parallel, remarks FROM module_approval_matrix_details WHERE '$req_amt' BETWEEN min_amt AND max_amt AND parent_id = '$parent_id' AND stage_no > '$stage_no' ORDER BY stage_no ASC LIMIT 1");
+        if (!$stg_q) {
+            return "Error In payliststatuswith function query 2: " . mysqli_error($con);
         }
-        $existCount = mysqli_num_rows($approval_sqry);
-        if ($existCount == 1) { 
-            $getapproval = mysqli_fetch_object($approval_sqry);
-            $parent_id = $getapproval->id;
-            $financial_status = $getapproval->financial_status;
-            $cash_range = $getapproval->cash_range_req;
-            if ($parent_id != '') {
-                if ($financial_status == '1' && $cash_range == '1') {
-                    if ($status == '0' || $status == '2') {
-                        $approval_sqrydtls = mysqli_query($con, "SELECT id FROM module_approval_matrix_details WHERE '$request_amount' BETWEEN min_amt AND max_amt AND parent_id = '$parent_id' AND stage_no > '$stage_no' ORDER BY stage_no ASC LIMIT 1");
-                        if (!$approval_sqrydtls) {
-                            return "Error In payliststatuswith function query 2: " . mysqli_error($con);
-                        }
-                        $stage_count = mysqli_num_rows($approval_sqrydtls);
-                        if ($stage_count == 0) {
-                            $approval_sqrydtls = mysqli_query($con, "SELECT id,emp_type FROM module_approval_matrix_details WHERE '$request_amount' BETWEEN min_amt AND max_amt AND parent_id = '$parent_id' AND Stage_no = 0");
-                            if (!$approval_sqrydtls) {
-                                return "Error In payliststatuswith function query 3: " . mysqli_error($con);
-                            }
-                            $emparray = array();
-                            $getapprovaldtls = mysqli_fetch_object($approval_sqrydtls);
-                            $dtlsparentid = $getapprovaldtls->id;
-                            if ($getapprovaldtls->emp_type == 'IN') {
-                                $approval_empdtls = mysqli_query($con, "SELECT emp_id FROM module_approval_employee_details WHERE parent_id = '$dtlsparentid'");
-                                if (!$approval_empdtls) {
-                                    return "Error In payliststatuswith function query 4: " . mysqli_error($con);
-                                }
-                                while ($getempdtls = mysqli_fetch_object($approval_empdtls)) {
-                                    $empappid = $getempdtls->emp_id;
-                                    $approval_count = mysqli_query($con, "SELECT id  FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsapprovercol = '$empappid' AND $dtlsstatuscol IN ('99','1','2') $additinol_Condition");
-                                    if (!$approval_count) {
-                                        return "Error In payliststatuswith function query 5: " . mysqli_error($con);
-                                    }
-                                    if (mysqli_num_rows($approval_count) == 0) {
-                                        $empdtlsqry = mysqli_query($con, "SELECT fullname FROM mstr_emp WHERE id = '" . $empappid . "'");
-                                        if (!$empdtlsqry) {
-                                            return "Error In payliststatuswith function query 6: " . mysqli_error($con);
-                                        }
-                                        $fetchempdtls = mysqli_fetch_object($empdtlsqry);
-                                        $emparray[] = $fetchempdtls->fullname;
-                                    } else {
-                                        continue;
-                                    }
-                                }
-                            } else {
-                                if ($orgn_id != '') {
-                                    $empdata = getEmpIdAprv($con, $getapprovaldtls->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
-                                } else {
-                                    $empdata = getEmpIdAprv($con, $getapprovaldtls->emp_type, $project_id, $subproj_id, $dept_id, $creat_by);
-                                }
 
-                                $empdata = explode(',', $empdata);
-                                $emparray = getEmpByName($con, $empdata);
-                            }
-                            return "Pending With " . $approver = implode(", ", $emparray);
-                        } else {
-                            $approval_sqrydtls = mysqli_query($con, "SELECT id,emp_type FROM module_approval_matrix_details WHERE '$request_amount' BETWEEN min_amt AND max_amt AND parent_id = '$parent_id' AND stage_no > '$stage_no' ORDER BY stage_no ASC LIMIT 1");
-                            if (!$approval_sqrydtls) {
-                                return "Error In payliststatuswith function query 7: " . mysqli_error($con);
-                            }
-                            $getapprovaldtls = mysqli_fetch_object($approval_sqrydtls);
-                            $emparray = array();
-                            $dtlsparentid = $getapprovaldtls->id;
-                            if ($getapprovaldtls->emp_type == 'IN') {
-                                $approval_empdtls = mysqli_query($con, "SELECT emp_id FROM module_approval_employee_details WHERE parent_id = '$dtlsparentid'");
-                                if (!$approval_empdtls) {
-                                    return "Error In payliststatuswith function query 8: " . mysqli_error($con);
-                                }
-
-                                $currentEmpIds = [];
-                                while ($getempdtls = mysqli_fetch_object($approval_empdtls)) {
-                                    $currentEmpIds[] = $getempdtls->emp_id;
-                                }
-                                $totalRequiredApprovers = count($currentEmpIds);
-                                if ($totalRequiredApprovers > 0) {
-                                    // Get how many of these employees have already approved
-                                    $empIdsString = implode("','", $currentEmpIds);
-
-                                    $approval_count_sql = "SELECT COUNT(id) as approved_count 
-                                                        FROM $dtlstable 
-                                                        WHERE $dtlsrefidcol = '$refid' 
-                                                        AND $dtlsapprovercol IN ('$empIdsString') 
-                                                        AND $dtlsstatuscol IN ('99','1','2') 
-                                                        $additinol_Condition";
-
-                                    $approval_count_res = mysqli_query($con, $approval_count_sql);
-                                    if (!$approval_count_res) {
-                                        return "Error In payliststatuswith function query 9: " . mysqli_error($con);
-                                    }
-                                    $approval_count_data = mysqli_fetch_object($approval_count_res);
-                                    $approvedCount = $approval_count_data->approved_count;
-
-                                    // Check if all required have approved
-                                    if ($approvedCount == $totalRequiredApprovers) {
-                                        $updatestage = $stage_no + 1;
-
-                                        // Main table update
-                                        // $result = "UPDATE `$main_table_nm` 
-                                        //         SET `$main_table_stat_nm` = '2', 
-                                        //             `$main_table_stg_nm` = '$updatestage' 
-                                        //         WHERE $tblid = '$refid'";
-
-                                        // if (mysqli_query($con, $result)) {
-                                        //     // History table update
-                                        //     $sql = "UPDATE `$dtlstable` 
-                                        //             SET `$dtlsstatuscol` = 93, 
-                                        //                 `$stageColumnHistory` = '$updatestage', 
-                                        //                 `$group_id_nm` = '1' 
-                                        //             WHERE $dtlsrefidcol = '$refid' AND $dtlsstatuscol IN (91,92,99) AND $stageColumnHistory = '$stage_no'";
-
-                                        //     mysqli_query($con, $sql);
-                                        // }
-                                    } else {
-                                        // Optional: If not yet approved by all → list pending names
-                                        foreach ($currentEmpIds as $empid) {
-                                            $check = mysqli_query($con, "SELECT id FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsapprovercol = '$empid' AND $dtlsstatuscol IN ('99','1','2') $additinol_Condition");
-
-                                            if (!$check) {
-                                                return "Error In payliststatuswith function query 10: " . mysqli_error($con);
-                                            }
-                                            if (mysqli_num_rows($check) == 0) {
-                                                $empdtlsqry = mysqli_query($con, "SELECT fullname FROM mstr_emp WHERE id = '$empid'");
-                                                $fetchempdtls = mysqli_fetch_object($empdtlsqry);
-                                                $emparray[] = $fetchempdtls->fullname;
-                                            }
-                                        }
-                                    }
-                                }
-                            } else if ($getapprovaldtls->emp_type == 'JP') {
-                                $abbrArray = [];
-
-                                // Step 1: Collect all abbr_type and emp_id into an array
-                                $approval_empdtls = mysqli_query($con, "SELECT * FROM module_approval_matrix_jp_details WHERE parent_id = '$dtlsparentid'");
-                                if (!$approval_empdtls) {
-                                    return "Error In payliststatuswith function query 11: " . mysqli_error($con);
-                                }
-                                while ($getempdtls = mysqli_fetch_object($approval_empdtls)) {
-                                    $abbrArray[] = [
-                                        'abbr_type' => $getempdtls->abbr_type,
-                                        'emp_id' => $getempdtls->emp_id
-                                    ];
-                                }
-
-                                // Step 2: Process each abbr_type
-                                foreach ($abbrArray as $entry) {
-                                    $abbrtype = $entry['abbr_type'];
-                                    $empappid = $entry['emp_id'];
-
-                                    if ($abbrtype == 'IN') {
-                                        $approval_count = mysqli_query($con, "SELECT id FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsapprovercol = '$empappid' AND $dtlsstatuscol IN ('92','1','2') $additinol_Condition");
-                                        if (!$approval_count) {
-                                            return "Error In payliststatuswith function query 12: " . mysqli_error($con);
-                                        }
-                                        if (mysqli_num_rows($approval_count) == 0) {
-                                            $empdtlsqry = mysqli_query($con, "SELECT fullname FROM mstr_emp WHERE id = '$empappid'");
-                                            $fetchempdtls = mysqli_fetch_object($empdtlsqry);
-                                            if ($fetchempdtls) {
-                                                $emparray[] = $fetchempdtls->fullname;
-                                            }
-                                        }
-                                    } else {
-                                        if ($orgn_id != '') {
-                                            $empdata = getEmpIdAprv($con, $abbrtype, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
-                                        } else {
-                                            $empdata = getEmpIdAprv($con, $abbrtype, $project_id, $subproj_id, $dept_id, $creat_by);
-                                        }
-                                        $approval_count = mysqli_query($con, "SELECT id FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsstatuscol IN ('92','1','2') AND $dtlsapprovercol = '$empdata' $additinol_Condition");
-                                        if (!$approval_count) {
-                                            return "Error In payliststatuswith function query 13: " . mysqli_error($con);
-                                        }
-                                        if (mysqli_num_rows($approval_count) == 0) {
-                                            $empdata = array_unique(explode(',', $empdata));
-                                            $emparray = array_merge($emparray, getEmpByName($con, $empdata));
-                                        }
-                                    }
-                                }
-
-                                // Final step: make sure full name results are unique
-                                $jpaprvr_count = count($emparray);
-                                if ($jpaprvr_count == 0) {
-                                    $updatestage = $stage_no + 1;
-
-                                    // Main table update
-                                    // $result = "UPDATE `$main_table_nm` 
-                                    //         SET `$main_table_stat_nm` = '2', 
-                                    //             `$main_table_stg_nm` = '$updatestage' 
-                                    //         WHERE $tblid = '$refid'";
-
-                                    // if (mysqli_query($con, $result)) {
-                                    //     // History table update
-                                    //     $sql = "UPDATE `$dtlstable` 
-                                    //             SET `$dtlsstatuscol` = 93, 
-                                    //                 `$stageColumnHistory` = '$updatestage', 
-                                    //                 `$group_id_nm` = '1' 
-                                    //             WHERE $dtlsrefidcol = '$refid' AND $dtlsstatuscol IN (91,92,99) AND $stageColumnHistory = '$stage_no'";
-
-                                    //     mysqli_query($con, $sql);
-                                    // }
-                                } else {
-                                    $emparray = array_unique($emparray);
-                                }
-                            } else if ($getapprovaldtls->emp_type == 'SP') {
-                                $abbrArray = [];
-                                // Step 1: Collect all abbr_type and emp_id into an array
-                                $approval_empdtls = mysqli_query($con, "SELECT * FROM module_approval_matrix_sp_details WHERE parent_id = '$dtlsparentid' AND group_id = '$group_id'");
-                                if (!$approval_empdtls) {
-                                    return "Error In payliststatuswith function query 14: " . mysqli_error($con);
-                                }
-                                while ($getempdtls = mysqli_fetch_object($approval_empdtls)) {
-                                    $abbrArray[] = [
-                                        'abbr_type' => $getempdtls->abbr_type,
-                                        'emp_id' => $getempdtls->emp_id
-                                    ];
-                                }
-
-                                // Step 2: Process each abbr_type
-                                foreach ($abbrArray as $entry) {
-                                    $abbrtype = $entry['abbr_type'];
-                                    $empappid = $entry['emp_id'];
-
-                                    if ($abbrtype == 'IN') {
-                                        $approval_count = mysqli_query($con, "SELECT id FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsapprovercol = '$empappid' AND $dtlsstatuscol IN ('91','1','2') $additinol_Condition $adtn_grp_Condtn");
-                                        if (!$approval_count) {
-                                            return "Error In payliststatuswith function query 15: " . mysqli_error($con);
-                                        }
-                                        if (mysqli_num_rows($approval_count) >= 0) {
-                                            $empdtlsqry = mysqli_query($con, "SELECT fullname FROM mstr_emp WHERE id = '$empappid'");
-                                            $fetchempdtls = mysqli_fetch_object($empdtlsqry);
-                                            if ($fetchempdtls) {
-                                                $emparray[] = $fetchempdtls->fullname;
-                                            }
-                                        }
-                                    } else {
-                                        if ($orgn_id != '') {
-                                            $empdata = getEmpIdAprv($con, $abbrtype, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
-                                        } else {
-                                            $empdata = getEmpIdAprv($con, $abbrtype, $project_id, $subproj_id, $dept_id, $creat_by);
-                                        }
-                                        $approval_count = mysqli_query($con, "SELECT id FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsstatuscol IN ('91','1','2') AND $dtlsapprovercol = '$empdata' $additinol_Condition $adtn_grp_Condtn");
-                                        if (!$approval_count) {
-                                            return "Error In payliststatuswith function query 16: " . mysqli_error($con);
-                                        }
-                                        if (mysqli_num_rows($approval_count) >= 0) {
-                                            $empdata = array_unique(explode(',', $empdata));
-                                            $emparray = array_merge($emparray, getEmpByName($con, $empdata));
-                                        }
-                                    }
-                                }
-
-                                // Final step: make sure full name results are unique
-                                $spaprvr_count = count($emparray);
-                                if ($spaprvr_count == 0) {
-                                    $updatestage = $stage_no + 1;
-
-                                    // Main table update
-                                    // $result = "UPDATE `$main_table_nm` 
-                                    //         SET `$main_table_stat_nm` = '2', 
-                                    //             `$main_table_stg_nm` = '$updatestage' 
-                                    //         WHERE $tblid = '$refid'";
-
-                                    // if (mysqli_query($con, $result)) {
-                                    //     // History table update
-                                    //     $sql = "UPDATE `$dtlstable` 
-                                    //             SET `$dtlsstatuscol` = 93, 
-                                    //                 `$stageColumnHistory` = '$updatestage', 
-                                    //                 `$group_id_nm` = '1' 
-                                    //             WHERE $dtlsrefidcol = '$refid' AND $dtlsstatuscol IN (91,92,99) AND $stageColumnHistory = '$stage_no'";
-
-                                    //     mysqli_query($con, $sql);
-                                    // }
-                                } else {
-                                    $emparray = $emparray;
-                                }
-                            } else {
-                                if ($orgn_id != '') {
-                                    $empdata = getEmpIdAprv($con, $getapprovaldtls->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
-                                } else {
-                                    $empdata = getEmpIdAprv($con, $getapprovaldtls->emp_type, $project_id, $subproj_id, $dept_id, $creat_by);
-                                }
-                                $empdata = explode(',', $empdata);
-                                $emparray = getEmpByName($con, $empdata);
-                            }
-                            return "Pending With " . $approver = implode(", ", $emparray);
-                        }
-                    }
+        if (mysqli_num_rows($stg_q) > 0) {
+            $getapprovaldtls = mysqli_fetch_object($stg_q);
+        } else {
+            // Check Stage 0 for financial workflow
+            $stg0_q = mysqli_query($con, "SELECT id, stage_no, emp_type, is_parallel, remarks FROM module_approval_matrix_details WHERE '$req_amt' BETWEEN min_amt AND max_amt AND parent_id = '$parent_id' AND stage_no = 0 LIMIT 1");
+            if (!$stg0_q) {
+                return "Error In payliststatuswith function query 3: " . mysqli_error($con);
+            }
+            if (mysqli_num_rows($stg0_q) > 0) {
+                $getapprovaldtls = mysqli_fetch_object($stg0_q);
+            } else {
+                $chk_all_stages = mysqli_query($con, "SELECT min_amt, max_amt FROM module_approval_matrix_details WHERE parent_id = '$parent_id'");
+                if ($chk_all_stages && mysqli_num_rows($chk_all_stages) > 0) {
+                    return "Pending With: Request Amount ($request_amount) does not fall into any configured cash range in approval matrix";
                 } else {
-                    if ($status == '0' || $status == '2') {
-                        $approval_sqrydtls = mysqli_query($con, "SELECT id FROM module_approval_matrix_details WHERE parent_id = '$parent_id' AND stage_no > '$stage_no' ORDER BY stage_no ASC LIMIT 1");
-                        if (!$approval_sqrydtls) {
-                            return "Error In payliststatuswith function query 17: " . mysqli_error($con);
+                    return "Pending With: No approval stages configured in approval matrix for Menu ID: $menuid";
+                }
+            }
+        }
+    } else {
+        // Non-financial workflow
+        $stg_q = mysqli_query($con, "SELECT id, stage_no, emp_type, is_parallel, remarks FROM module_approval_matrix_details WHERE parent_id = '$parent_id' AND stage_no > '$stage_no' ORDER BY stage_no ASC LIMIT 1");
+        if (!$stg_q) {
+            return "Error In payliststatuswith function query 2: " . mysqli_error($con);
+        }
+
+        if (mysqli_num_rows($stg_q) > 0) {
+            $getapprovaldtls = mysqli_fetch_object($stg_q);
+        } else {
+            // Check Stage 0 for non-financial workflow
+            $stg0_q = mysqli_query($con, "SELECT id, stage_no, emp_type, is_parallel, remarks FROM module_approval_matrix_details WHERE parent_id = '$parent_id' AND stage_no = 0 LIMIT 1");
+            if (!$stg0_q) {
+                return "Error In payliststatuswith function query 3: " . mysqli_error($con);
+            }
+            if (mysqli_num_rows($stg0_q) > 0) {
+                $getapprovaldtls = mysqli_fetch_object($stg0_q);
+            } else {
+                return "Pending With: No approval stage configured in matrix for Stage > $stage_no (Menu ID: $menuid)";
+            }
+        }
+    }
+
+    if (!$getapprovaldtls) {
+        return "Pending With: No active approval stage found for Menu ID: $menuid";
+    }
+
+    $dtlsparentid = $getapprovaldtls->id;
+    $emp_type = strtoupper(trim((string)$getapprovaldtls->emp_type));
+    $is_parallel = isset($getapprovaldtls->is_parallel) ? intval($getapprovaldtls->is_parallel) : 0;
+    $stage_display_no = isset($getapprovaldtls->stage_no) ? $getapprovaldtls->stage_no : $stage_no;
+
+    $emparray = array();
+    $missing_reasons = array();
+
+    // Step 3: Resolve approvers based on approval type
+
+    // -------------------------------------------------------------
+    // Type 1: Sequence Parallel (SP or is_parallel = 3)
+    // -------------------------------------------------------------
+    if ($emp_type === 'SP' || $is_parallel === 3) {
+        $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $refid, $dtlstable, $dtlsrefidcol, $dtlsapprovercol, $dtlsstatuscol, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
+
+        if (!$sp_info['has_groups']) {
+            return "Pending With: No approvers configured in Sequence Parallel matrix for Stage $stage_display_no";
+        }
+
+        if ($sp_info['all_approved']) {
+            return "Approved by all Sequence Parallel approvers for Stage $stage_display_no";
+        }
+
+        if (!empty($sp_info['all_stage_pending_names'])) {
+            return "Pending With " . implode(", ", $sp_info['all_stage_pending_names']);
+        }
+
+        if (!empty($sp_info['all_stage_missing_reasons'])) {
+            return "Pending With: " . implode("; ", array_unique($sp_info['all_stage_missing_reasons']));
+        }
+
+        return "Pending With: No valid approver found in Sequence Parallel matrix for Stage $stage_display_no";
+    }
+
+    // -------------------------------------------------------------
+    // Type 2: Joint Parallel (JP or is_parallel = 2)
+    // -------------------------------------------------------------
+    else if ($emp_type === 'JP' || $is_parallel === 2) {
+        $approval_empdtls = mysqli_query($con, "SELECT * FROM module_approval_matrix_jp_details WHERE parent_id = '$dtlsparentid' AND status = '1'");
+        if (!$approval_empdtls) {
+            return "Error In payliststatuswith function (JP query): " . mysqli_error($con);
+        }
+
+        if (mysqli_num_rows($approval_empdtls) == 0) {
+            return "Pending With: No approvers configured in Joint Parallel matrix for Stage $stage_display_no";
+        }
+
+        $has_unapproved = false;
+        $total_jp_configured = 0;
+
+        while ($getempdtls = mysqli_fetch_object($approval_empdtls)) {
+            $total_jp_configured++;
+            $abbrtype = strtoupper(trim((string)$getempdtls->abbr_type));
+            $empappid = trim((string)$getempdtls->emp_id);
+
+            if ($abbrtype === 'IN') {
+                if (empty($empappid) || $empappid === '0') {
+                    $missing_reasons[] = "Individual employee ID not set in Joint Parallel";
+                    continue;
+                }
+
+                $is_already_approved = false;
+                if (!empty($dtlstable) && !empty($refid) && !empty($dtlsapprovercol)) {
+                    $approval_count = mysqli_query($con, "SELECT id FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsapprovercol = '$empappid' AND $dtlsstatuscol IN ('92','1','2') $additinol_Condition");
+                    if ($approval_count && mysqli_num_rows($approval_count) > 0) {
+                        $is_already_approved = true;
+                    }
+                }
+
+                if (!$is_already_approved) {
+                    $has_unapproved = true;
+                    $empdtlsqry = mysqli_query($con, "SELECT fullname FROM mstr_emp WHERE id = '$empappid'");
+                    if ($empdtlsqry && mysqli_num_rows($empdtlsqry) > 0) {
+                        $fetchempdtls = mysqli_fetch_object($empdtlsqry);
+                        if ($fetchempdtls && !empty($fetchempdtls->fullname)) {
+                            $emparray[] = $fetchempdtls->fullname;
                         }
-                        $stage_count = mysqli_num_rows($approval_sqrydtls);
-                        if ($stage_count == 0) {
-                            $approval_sqrydtls = mysqli_query($con, "SELECT id,emp_type FROM module_approval_matrix_details WHERE parent_id = '$parent_id' AND Stage_no = 0");
-                            if (!$approval_sqrydtls) {
-                                return "Error In payliststatuswith function query 18: " . mysqli_error($con);
-                            }
-                            $emparray = array();
-                            $getapprovaldtls = mysqli_fetch_object($approval_sqrydtls);
-                            $dtlsparentid = $getapprovaldtls->id;
-                            if ($getapprovaldtls->emp_type == 'IN') {
-                                $approval_empdtls = mysqli_query($con, "SELECT emp_id FROM module_approval_employee_details WHERE parent_id = '$dtlsparentid'");
-                                 if (!$approval_empdtls) {
-                                    return "Error In payliststatuswith function query 19: " . mysqli_error($con);
-                                }
-                                while ($getempdtls = mysqli_fetch_object($approval_empdtls)) {
-                                    $empappid = $getempdtls->emp_id;
-
-                                    $approval_count = mysqli_query($con, "SELECT id  FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsapprovercol = '$empappid' AND $dtlsstatuscol IN ('99','1','2') $additinol_Condition");
-                                    
-                                      if (!$approval_count) {
-                                        return "Error In payliststatuswith function query 20: " . mysqli_error($con);
-                                    }
-
-                                    if (mysqli_num_rows($approval_count) == 0) {
-                                        $empdtlsqry = mysqli_query($con, "SELECT fullname FROM mstr_emp WHERE id = '" . $empappid . "'");
-                                        $fetchempdtls = mysqli_fetch_object($empdtlsqry);
-                                        $emparray[] = $fetchempdtls->fullname;
-                                    } else {
-                                        continue;
-                                    }
-                                }
-                            } else {
-                                if ($orgn_id != '') {
-                                    $empdata = getEmpIdAprv($con, $getapprovaldtls->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
-                                } else {
-                                    $empdata = getEmpIdAprv($con, $getapprovaldtls->emp_type, $project_id, $subproj_id, $dept_id, $creat_by);
-                                }
-                                $empdata = explode(',', $empdata);
-                                $emparray = getEmpByName($con, $empdata);
-                            }
-                            return "Pending With " . $approver = implode(", ", $emparray);
-                        } else {
-                            $approval_sqrydtls = mysqli_query($con, "SELECT id,emp_type FROM module_approval_matrix_details WHERE parent_id = '$parent_id' AND stage_no > '$stage_no' ORDER BY stage_no ASC LIMIT 1");
-                            $getapprovaldtls = mysqli_fetch_object($approval_sqrydtls);
-                            if (!$getapprovaldtls) {
-                                return "Error In payliststatuswith function query 21: " . mysqli_error($con);
-                            }
-                            $emparray = array();
-                            $dtlsparentid = $getapprovaldtls->id;
-                            if ($getapprovaldtls->emp_type == 'IN') {
-                                // Get all current active employees
-                                $approval_empdtls = mysqli_query($con, "SELECT * FROM module_approval_employee_details WHERE parent_id = '$dtlsparentid'");
-                                if (!$approval_empdtls) {
-                                    return "Error In payliststatuswith function query 22: " . mysqli_error($con);
-                                }
-
-                                $currentEmpIds = [];
-                                while ($getempdtls = mysqli_fetch_object($approval_empdtls)) {
-                                    $currentEmpIds[] = $getempdtls->emp_id;
-                                }
-
-                                $totalRequiredApprovers = count($currentEmpIds);
-
-                                if ($totalRequiredApprovers > 0) {
-                                    // Get how many of these employees have already approved
-                                    $empIdsString = implode("','", $currentEmpIds);
-
-                                    $approval_count_sql = "SELECT COUNT(id) as approved_count 
-                                                        FROM $dtlstable 
-                                                        WHERE $dtlsrefidcol = '$refid' 
-                                                        AND $dtlsapprovercol IN ('$empIdsString') 
-                                                        AND $dtlsstatuscol IN ('99','1','2') 
-                                                        $additinol_Condition";
-
-                                    $approval_count_res = mysqli_query($con, $approval_count_sql);
-                                    if (!$approval_count_res) {
-                                        return "Error In payliststatuswith function query 23: " . mysqli_error($con);
-                                    }
-                                    $approval_count_data = mysqli_fetch_object($approval_count_res);
-                                    $approvedCount = $approval_count_data->approved_count;
-
-                                    // Check if all required have approved
-                                    if ($approvedCount == $totalRequiredApprovers) {
-                                        $updatestage = $stage_no + 1;
-
-                                        // Main table update
-                                        // $result = "UPDATE `$main_table_nm` 
-                                        //         SET `$main_table_stat_nm` = '2', 
-                                        //             `$main_table_stg_nm` = '$updatestage' 
-                                        //         WHERE $tblid = '$refid'";
-
-                                        // if (mysqli_query($con, $result)) {
-                                        //     // History table update
-                                        //     $sql = "UPDATE `$dtlstable` 
-                                        //             SET `$dtlsstatuscol` = 93, 
-                                        //                 `$stageColumnHistory` = '$updatestage', 
-                                        //                 `$group_id_nm` = '1' 
-                                        //             WHERE $dtlsrefidcol = '$refid' AND $dtlsstatuscol IN (91,92,99) AND $stageColumnHistory = '$stage_no'";
-
-                                        //     mysqli_query($con, $sql);
-                                        // }
-                                    } else {
-                                        // Optional: If not yet approved by all → list pending names
-                                        foreach ($currentEmpIds as $empid) {
-                                            $check = mysqli_query($con, "SELECT id FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsapprovercol = '$empid' AND $dtlsstatuscol IN ('99','1','2') $additinol_Condition");
-                                            if (!$check) {
-                                                return "Error In getapprover function query 24: " . mysqli_error($con);
-                                            }
-
-                                            if (mysqli_num_rows($check) == 0) {
-                                                $empdtlsqry = mysqli_query($con, "SELECT fullname FROM mstr_emp WHERE id = '$empid'");
-                                                if (!$empdtlsqry) {
-                                                    return "Error In getapprover function query 25: " . mysqli_error($con);
-                                                }
-                                                $fetchempdtls = mysqli_fetch_object($empdtlsqry);
-                                                $emparray[] = $fetchempdtls->fullname;
-                                            }
-                                        }
-                                    }
-                                }
-                            } else if ($getapprovaldtls->emp_type == 'JP') {
-                                $abbrArray = [];
-
-                                // Step 1: Collect all abbr_type and emp_id into an array
-                                $approval_empdtls = mysqli_query($con, "SELECT * FROM module_approval_matrix_jp_details WHERE parent_id = '$dtlsparentid'");
-                                if (!$approval_empdtls) {
-                                    return "Error In payliststatuswith function query 26: " . mysqli_error($con);
-                                }
-                                while ($getempdtls = mysqli_fetch_object($approval_empdtls)) {
-                                    $abbrArray[] = [
-                                        'abbr_type' => $getempdtls->abbr_type,
-                                        'emp_id' => $getempdtls->emp_id
-                                    ];
-                                }
-
-                                // Step 2: Process each abbr_type
-                                foreach ($abbrArray as $entry) {
-                                    $abbrtype = $entry['abbr_type'];
-                                    $empappid = $entry['emp_id'];
-
-                                    if ($abbrtype == 'IN') {
-                                        $approval_count = mysqli_query($con, "SELECT id FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsapprovercol = '$empappid' AND $dtlsstatuscol IN ('92','1','2') $additinol_Condition");
-                                        if (!$approval_count) {
-                                            return "Error In payliststatuswith function query 27: " . mysqli_error($con);
-                                        }
-
-                                        if (mysqli_num_rows($approval_count) == 0) {
-                                            $empdtlsqry = mysqli_query($con, "SELECT fullname FROM mstr_emp WHERE id = '$empappid'");
-                                            $fetchempdtls = mysqli_fetch_object($empdtlsqry);
-                                            if ($fetchempdtls) {
-                                                $emparray[] = $fetchempdtls->fullname;
-                                            }
-                                        }
-                                    } else {
-                                        if ($orgn_id != '') {
-                                            $empdata = getEmpIdAprv($con, $abbrtype, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
-                                        } else {
-                                            $empdata = getEmpIdAprv($con, $abbrtype, $project_id, $subproj_id, $dept_id, $creat_by);
-                                        }
-                                        $approval_count = mysqli_query($con, "SELECT id FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsstatuscol IN ('92','1','2') AND $dtlsapprovercol = '$empdata' $additinol_Condition");
-                                        if (!$approval_count) {
-                                            return "Error In payliststatuswith function query 28: " . mysqli_error($con);
-                                        }
-                                        if (mysqli_num_rows($approval_count) == 0) {
-                                            $empdata = array_unique(explode(',', $empdata));
-                                            $emparray = array_merge($emparray, getEmpByName($con, $empdata));
-                                        }
-                                    }
-                                }
-
-                                // Final step: make sure full name results are unique
-                                $jpaprvr_count = count($emparray);
-                                if ($jpaprvr_count == 0) {
-                                    $updatestage = $stage_no + 1;
-
-                                    // Main table update
-                                    // $result = "UPDATE `$main_table_nm` 
-                                    //         SET `$main_table_stat_nm` = '2', 
-                                    //             `$main_table_stg_nm` = '$updatestage' 
-                                    //         WHERE $tblid = '$refid'";
-
-                                    // if (mysqli_query($con, $result)) {
-                                    //     // History table update
-                                    //     $sql = "UPDATE `$dtlstable` 
-                                    //             SET `$dtlsstatuscol` = 93, 
-                                    //                 `$stageColumnHistory` = '$updatestage', 
-                                    //                 `$group_id_nm` = '1' 
-                                    //             WHERE $dtlsrefidcol = '$refid' AND $dtlsstatuscol IN (91,92,99) AND $stageColumnHistory = '$stage_no'";
-
-                                    //     mysqli_query($con, $sql);
-                                    // }
-                                } else {
-                                    $emparray = array_unique($emparray);
-                                }
-                            } else if ($getapprovaldtls->emp_type == 'SP') {
-                                $abbrArray = [];
-                                // Step 1: Collect all abbr_type and emp_id into an array
-                                $approval_empdtls = mysqli_query($con, "SELECT * FROM module_approval_matrix_sp_details WHERE parent_id = '$dtlsparentid' AND group_id = '$group_id'");
-                                if (!$approval_empdtls) {
-                                    return "Error In payliststatuswith function query 29: " . mysqli_error($con);
-                                }
-                                while ($getempdtls = mysqli_fetch_object($approval_empdtls)) {
-                                    $abbrArray[] = [
-                                        'abbr_type' => $getempdtls->abbr_type,
-                                        'emp_id' => $getempdtls->emp_id
-                                    ];
-                                }
-
-                                // Step 2: Process each abbr_type
-                                foreach ($abbrArray as $entry) {
-                                    $abbrtype = $entry['abbr_type'];
-                                    $empappid = $entry['emp_id'];
-
-                                    if ($abbrtype == 'IN') {
-                                        $approval_count = mysqli_query($con, "SELECT id FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsapprovercol = '$empappid' AND $dtlsstatuscol IN ('91','1','2') $additinol_Condition $adtn_grp_Condtn");
-                                        if (!$approval_count) {
-                                            return "Error In payliststatuswith function query 30: " . mysqli_error($con);
-                                        }
-                                        if (mysqli_num_rows($approval_count) >= 0) {
-                                            $empdtlsqry = mysqli_query($con, "SELECT fullname FROM mstr_emp WHERE id = '$empappid'");
-                                            $fetchempdtls = mysqli_fetch_object($empdtlsqry);
-                                            if ($fetchempdtls) {
-                                                $emparray[] = $fetchempdtls->fullname;
-                                            }
-                                        }
-                                    } else {
-                                        if ($orgn_id != '') {
-                                            $empdata = getEmpIdAprv($con, $abbrtype, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
-                                        } else {
-                                            $empdata = getEmpIdAprv($con, $abbrtype, $project_id, $subproj_id, $dept_id, $creat_by);
-                                        }
-                                        $approval_count = mysqli_query($con, "SELECT id FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsstatuscol IN ('91','1','2') AND $dtlsapprovercol = '$empdata' $additinol_Condition $adtn_grp_Condtn");
-                                        if (mysqli_num_rows($approval_count) >= 0) {
-                                            $empdata = array_unique(explode(',', $empdata));
-                                            $emparray = array_merge($emparray, getEmpByName($con, $empdata));
-                                        }
-                                    }
-                                }
-
-                                // Final step: make sure full name results are unique
-                                $spaprvr_count = count($emparray);
-                                if ($spaprvr_count == 0) {
-                                    $updatestage = $stage_no + 1;
-
-                                    // Main table update
-                                    // $result = "UPDATE `$main_table_nm` 
-                                    //         SET `$main_table_stat_nm` = '2', 
-                                    //             `$main_table_stg_nm` = '$updatestage' 
-                                    //         WHERE $tblid = '$refid'";
-
-                                    // if (mysqli_query($con, $result)) {
-                                    //     // History table update
-                                    //     $sql = "UPDATE `$dtlstable` 
-                                    //             SET `$dtlsstatuscol` = 93, 
-                                    //                 `$stageColumnHistory` = '$updatestage', 
-                                    //                 `$group_id_nm` = '1' 
-                                    //             WHERE $dtlsrefidcol = '$refid' AND $dtlsstatuscol IN (91,92,99) AND $stageColumnHistory = '$stage_no'";
-
-                                    //     mysqli_query($con, $sql);
-                                    // }
-                                } else {
-                                    $emparray = $emparray;
-                                }
-                            } else {
-                                if ($orgn_id != '') {
-                                    $empdata = getEmpIdAprv($con, $getapprovaldtls->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
-                                } else {
-                                    $empdata = getEmpIdAprv($con, $getapprovaldtls->emp_type, $project_id, $subproj_id, $dept_id, $creat_by);
-                                }
-                                $empdata = explode(',', $empdata);
-                                $emparray = getEmpByName($con, $empdata);
-                            }
-                            return "Pending With " . $approver = implode(", ", $emparray);
-                        }
+                    } else {
+                        $missing_reasons[] = "Configured employee (ID: $empappid) not found in employee master";
                     }
                 }
             } else {
-                $approver = "No One Assign To This";
-                return $approver;
+                $role_emp_ids = getEmpIdAprv($con, $abbrtype, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+                $role_emp_ids = trim((string)$role_emp_ids);
+
+                if ($role_emp_ids === '') {
+                    $missing_reasons[] = getRoleApproverMissingReason($con, $abbrtype, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid) . " (Joint Parallel)";
+                } else {
+                    $id_list = array_filter(array_map('trim', explode(',', $role_emp_ids)));
+                    foreach ($id_list as $single_empid) {
+                        $is_already_approved = false;
+                        if (!empty($dtlstable) && !empty($refid) && !empty($dtlsapprovercol)) {
+                            $approval_count = mysqli_query($con, "SELECT id FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsapprovercol = '$single_empid' AND $dtlsstatuscol IN ('92','1','2') $additinol_Condition");
+                            if ($approval_count && mysqli_num_rows($approval_count) > 0) {
+                                $is_already_approved = true;
+                            }
+                        }
+
+                        if (!$is_already_approved) {
+                            $has_unapproved = true;
+                            $names = getEmpByName($con, array($single_empid));
+                            if (!empty($names)) {
+                                $emparray = array_merge($emparray, $names);
+                            } else {
+                                $missing_reasons[] = "Assigned $abbrtype employee (ID: $single_empid) not found in employee master";
+                            }
+                        }
+                    }
+                }
             }
-        } else {
-            $approver = "No One Assign To This";
-            return $approver;
         }
-    } else {
-        $approver = "No One Assign To This";
-        return $approver;
+
+        $emparray = array_unique(array_filter($emparray));
+
+        if (!empty($emparray)) {
+            return "Pending With " . implode(", ", $emparray);
+        }
+
+        if (!empty($dtlstable) && !empty($refid) && !$has_unapproved && $total_jp_configured > 0) {
+            return "Approved by all Joint Parallel approvers for Stage $stage_display_no";
+        }
+
+        if (!empty($missing_reasons)) {
+            return "Pending With: " . implode("; ", array_unique($missing_reasons));
+        }
+
+        return "Pending With: No valid approver found in Joint Parallel matrix for Stage $stage_display_no";
+    }
+
+    // -------------------------------------------------------------
+    // Type 3: Individual Employee (IN)
+    // -------------------------------------------------------------
+    else if ($emp_type === 'IN') {
+        $approval_empdtls = mysqli_query($con, "SELECT emp_id FROM module_approval_employee_details WHERE parent_id = '$dtlsparentid' AND status = '1'");
+        if (!$approval_empdtls) {
+            return "Error In payliststatuswith function (IN query): " . mysqli_error($con);
+        }
+
+        if (mysqli_num_rows($approval_empdtls) == 0) {
+            return "Pending With: No individual employees configured in matrix for Stage $stage_display_no";
+        }
+
+        $has_unapproved = false;
+        $total_in_configured = 0;
+
+        while ($getempdtls = mysqli_fetch_object($approval_empdtls)) {
+            $total_in_configured++;
+            $empappid = trim((string)$getempdtls->emp_id);
+
+            if (empty($empappid) || $empappid === '0') {
+                $missing_reasons[] = "Employee ID not configured in matrix details";
+                continue;
+            }
+
+            $is_already_approved = false;
+            if (!empty($dtlstable) && !empty($refid) && !empty($dtlsapprovercol)) {
+                $approval_count = mysqli_query($con, "SELECT id FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsapprovercol = '$empappid' AND $dtlsstatuscol IN ('99','1','2') $additinol_Condition");
+                if ($approval_count && mysqli_num_rows($approval_count) > 0) {
+                    $is_already_approved = true;
+                }
+            }
+
+            if (!$is_already_approved) {
+                $has_unapproved = true;
+                $empdtlsqry = mysqli_query($con, "SELECT fullname FROM mstr_emp WHERE id = '$empappid'");
+                if ($empdtlsqry && mysqli_num_rows($empdtlsqry) > 0) {
+                    $fetchempdtls = mysqli_fetch_object($empdtlsqry);
+                    if ($fetchempdtls && !empty($fetchempdtls->fullname)) {
+                        $emparray[] = $fetchempdtls->fullname;
+                    }
+                } else {
+                    $missing_reasons[] = "Configured employee (ID: $empappid) not found in employee master";
+                }
+            }
+        }
+
+        $emparray = array_unique(array_filter($emparray));
+
+        if (!empty($emparray)) {
+            return "Pending With " . implode(", ", $emparray);
+        }
+
+        if (!empty($dtlstable) && !empty($refid) && !$has_unapproved && $total_in_configured > 0) {
+            return "Approved by all approvers for Stage $stage_display_no";
+        }
+
+        if (!empty($missing_reasons)) {
+            return "Pending With: " . implode("; ", array_unique($missing_reasons));
+        }
+
+        return "Pending With: No active employee found for Stage $stage_display_no";
+    }
+
+    // -------------------------------------------------------------
+    // Type 4: Role-Based Positions (DH, VH, BH, ZH, PM, PI, RA, SM, FM, LM, OM)
+    // -------------------------------------------------------------
+    else {
+        $empdata = getEmpIdAprv($con, $emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+        $empdata = trim((string)$empdata);
+
+        if ($empdata === '') {
+            $roleReason = getRoleApproverMissingReason($con, $emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+            return "Pending With: " . $roleReason . " (Stage $stage_display_no)";
+        }
+
+        $id_list = array_filter(array_map('trim', explode(',', $empdata)));
+        $emparray = getEmpByName($con, $id_list);
+
+        if (!empty($emparray)) {
+            return "Pending With " . implode(", ", $emparray);
+        }
+
+        return "Pending With: Employee ID ($empdata) assigned as $emp_type not found in employee master (Stage $stage_display_no)";
     }
 }
 
@@ -1523,6 +1498,12 @@ function getapprover($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                         }
 
                         return $employeeid = implode(",", $emplid);
+                    } else if ($getapprovaldtls->emp_type == 'SP' || $dtls_parallel == '3' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 3)) {
+                        $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
+                        if (!empty($sp_info['all_stage_pending_ids'])) {
+                            return implode(",", $sp_info['all_stage_pending_ids']);
+                        }
+                        return "";
                     } else {
                         if ($orgn_id != '') {
                             return getEmpIdAprv($con, $getapprovaldtls->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
@@ -1584,6 +1565,12 @@ function getapprover($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                             }
 
                             return $employeeid = implode(",", $emplid);
+                        } else if ($getapprovaldtls->emp_type == 'SP' || $dtls_parallel == '3' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 3)) {
+                            $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
+                            if (!empty($sp_info['all_stage_pending_ids'])) {
+                                return implode(",", $sp_info['all_stage_pending_ids']);
+                            }
+                            return "";
                         } else {
                             if ($orgn_id != '') {
                                 return getEmpIdAprv($con, $getapprovaldtls->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
@@ -1701,73 +1688,12 @@ function getapprover($con, $menuid, $stage_no, $status, $project_id = '', $subpr
 
 
                             return $employeeid = implode(",", $emplid);
-                        } else if ($getapprovaldtls->emp_type == 'SP') {
-                            if ($dtls_parallel == '3') {
-                                $emplid = array(); // Final output: IDs pending approval
-
-                                // Step 1: Get already approved employee IDs
-                                // $approvedEmpIds = array();
-                                // $approval_count = mysqli_query($con, "SELECT * FROM `$histry_dtls` WHERE `$refcol_nm` = '$rec_id' AND `$stscolmn` IN ('91','1','2') AND `$hstg_nm` = '$stage_no' AND `$group_id_nm` = '$group_id'");
-                                // while ($row = mysqli_fetch_assoc($approval_count)) {
-                                //     $approvedEmpIds[] = $row[$dtlsapprovercol];
-                                // }
-
-                                // Step 2: Collect all abbr_types and emp_ids
-                                $abbrList = array();
-                                
-                                $approval_empdtls = mysqli_query($con, "SELECT * FROM module_approval_matrix_sp_details WHERE parent_id = '$dtlsparentid' AND `$group_id_nm` = '$group_id'");
-                                if (!$approval_empdtls) {
-                                    return "Error In getapprover function query 14: " . mysqli_error($con);
-                                }
-                                while ($value = mysqli_fetch_assoc($approval_empdtls)) {
-                                    $abbrList[] = [
-                                        'abbr_type' => $value['abbr_type'],
-                                        'emp_id'    => $value['emp_id']
-                                    ];
-                                }
-
-                                // Step 3: Process each entry
-                                $requiredEmpIds = array();
-                                foreach ($abbrList as $entry) {
-                                    $type = $entry['abbr_type'];
-                                    $empid = $entry['emp_id'];
-
-                                    if ($type == "IN") {
-                                        // Individual employee
-                                        // if (!in_array($empid, $approvedEmpIds)) {
-                                        //     $requiredEmpIds[] = $empid;
-                                        // }
-                                        $requiredEmpIds[] = $empid;
-                                        $requiredEmpIds = array_unique($requiredEmpIds);
-                                    } else {
-                                        // Get employee IDs by role
-                                        if ($orgn_id != '') {
-                                            $ids = getEmpIdAprv($con, $type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
-                                        } else {
-                                            $ids = getEmpIdAprv($con, $type, $project_id, $subproj_id, $dept_id, $creat_by);
-                                        }
-
-                                        // Ensure it's an array before merging
-                                        if (!is_array($ids)) {
-                                            $ids = explode(',', $ids); // Fallback if returned as comma-separated string
-                                        }
-
-                                        foreach ($ids as $id) {
-                                            // if (!in_array($id, $approvedEmpIds)) {
-                                            //     $requiredEmpIds[] = $id;
-                                            // }
-                                            $requiredEmpIds[] = $id;
-                                            $requiredEmpIds = array_unique($requiredEmpIds);
-                                        }
-                                    }
-                                }
-
-                                $emplid = $requiredEmpIds;
+                        } else if ($getapprovaldtls->emp_type == 'SP' || $dtls_parallel == '3' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 3)) {
+                            $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
+                            if (!empty($sp_info['all_stage_pending_ids'])) {
+                                return implode(",", $sp_info['all_stage_pending_ids']);
                             }
-
-
-
-                            return $employeeid = implode(",", $emplid);
+                            return "";
                         } else {
                             if ($orgn_id != '') {
                                 return getEmpIdAprv($con, $getapprovaldtls->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
@@ -1826,6 +1752,12 @@ function getapprover($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                             }
                         }
                         return $employeeid = implode(",", $emplid);
+                    } else if ($getapprovaldtls->emp_type == 'SP' || $dtls_parallel == '3' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 3)) {
+                        $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
+                        if (!empty($sp_info['all_stage_pending_ids'])) {
+                            return implode(",", $sp_info['all_stage_pending_ids']);
+                        }
+                        return "";
                     } else {
                         if ($orgn_id != '') {
                             return getEmpIdAprv($con, $getapprovaldtls->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
@@ -1880,6 +1812,12 @@ function getapprover($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                                 }
                             }
                             return $employeeid = implode(",", $emplid);
+                        } else if ($getapprovaldtls->emp_type == 'SP' || $dtls_parallel == '3' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 3)) {
+                            $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
+                            if (!empty($sp_info['all_stage_pending_ids'])) {
+                                return implode(",", $sp_info['all_stage_pending_ids']);
+                            }
+                            return "";
                         } else {
                             if ($orgn_id != '') {
                                 return getEmpIdAprv($con, $getapprovaldtls->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
@@ -1992,73 +1930,12 @@ function getapprover($con, $menuid, $stage_no, $status, $project_id = '', $subpr
 
 
                             return $employeeid = implode(",", $emplid);
-                        } else if ($getapprovaldtls->emp_type == 'SP') {
-                            if ($dtls_parallel == '3') {
-                                $emplid = array(); // Final output: IDs pending approval
-
-                                // Step 1: Get already approved employee IDs
-                                // $approvedEmpIds = array();
-                                // $approval_count = mysqli_query($con, "SELECT * FROM `$histry_dtls` WHERE `$refcol_nm` = '$rec_id' AND `$stscolmn` IN ('91','1','2') AND `$hstg_nm` = '$stage_no' AND `$group_id_nm` = '$group_id'");
-                                // while ($row = mysqli_fetch_assoc($approval_count)) {
-                                //     $approvedEmpIds[] = $row[$dtlsapprovercol];
-                                // }
-
-                                // Step 2: Collect all abbr_types and emp_ids
-                                $abbrList = array();
-
-                                $approval_empdtls = mysqli_query($con, "SELECT * FROM module_approval_matrix_sp_details WHERE parent_id = '$dtlsparentid' AND `$group_id_nm` = '$group_id'");
-                                if (!$approval_empdtls) {
-                                    return "Error In getapprover function query 30: " . mysqli_error($con);
-                                }
-                                while ($value = mysqli_fetch_assoc($approval_empdtls)) {
-                                    $abbrList[] = [
-                                        'abbr_type' => $value['abbr_type'],
-                                        'emp_id'    => $value['emp_id']
-                                    ];
-                                }
-
-                                // Step 3: Process each entry
-                                $requiredEmpIds = array();
-                                foreach ($abbrList as $entry) {
-                                    $type = $entry['abbr_type'];
-                                    $empid = $entry['emp_id'];
-
-                                    if ($type == "IN") {
-                                        // Individual employee
-                                        // if (!in_array($empid, $approvedEmpIds)) {
-                                        //     $requiredEmpIds[] = $empid;
-                                        // }
-                                        $requiredEmpIds[] = $empid;
-                                        $requiredEmpIds = array_unique($requiredEmpIds);
-                                    } else {
-                                        // Get employee IDs by role
-                                        if ($orgn_id != '') {
-                                            $ids = getEmpIdAprv($con, $type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
-                                        } else {
-                                            $ids = getEmpIdAprv($con, $type, $project_id, $subproj_id, $dept_id, $creat_by);
-                                        }
-
-                                        // Ensure it's an array before merging
-                                        if (!is_array($ids)) {
-                                            $ids = explode(',', $ids); // Fallback if returned as comma-separated string
-                                        }
-
-                                        foreach ($ids as $id) {
-                                            // if (!in_array($id, $approvedEmpIds)) {
-                                            //     $requiredEmpIds[] = $id;
-                                            // }
-                                            $requiredEmpIds[] = $id;
-                                            $requiredEmpIds = array_unique($requiredEmpIds);
-                                        }
-                                    }
-                                }
-
-                                $emplid = $requiredEmpIds;
+                        } else if ($getapprovaldtls->emp_type == 'SP' || $dtls_parallel == '3' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 3)) {
+                            $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
+                            if (!empty($sp_info['all_stage_pending_ids'])) {
+                                return implode(",", $sp_info['all_stage_pending_ids']);
                             }
-
-
-
-                            return $employeeid = implode(",", $emplid);
+                            return "";
                         } else {
                             if ($orgn_id != '') {
                                 return getEmpIdAprv($con, $getapprovaldtls->emp_type, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
@@ -2097,233 +1974,613 @@ $stageColNmHistory   ===  History table stage column name
 
 function gettotal_pendingcount($con, $table, $field, $field2, $menuid, $sub_prjvar = '', $crt_empid = '', $historytable = '', $typefield = "", $typevalue = "", $dtlstable = "", $dtlsrefidcol = "", $dtlsapprovercol = "", $dtlsstatuscol = "", $tblid = "", $amntfield = "", $stageColNmHistory = '', $orgnid_nm = '', $group_id_nm = '')
 {
-
     $subprj_id_arr = [];
     $emp_id = $_SESSION['ERP_SESS_ID'];
     $totpen_count = 0;
+    $curstge = "";
+
+    $deptCache = [];
+    $approverCache = [];
+    $projectCache = [];
+    $groupCache = [];
+
     if ($typefield != "" && $typevalue != "") {
-        $approval_sqrydtls = mysqli_query($con, "SELECT * FROM " . $table . " WHERE ( " . $field . "= '2' OR " . $field . "= '0') AND " . $typefield . " = '" . $typevalue . "'");
+
+        $approval_sqrydtls = mysqli_query(
+            $con,
+            "SELECT * FROM " . $table . "
+             WHERE (" . $field . " = '2' OR " . $field . " = '0')
+             AND " . $typefield . " = '" . $typevalue . "'"
+        );
+
         if (!$approval_sqrydtls) {
             return ("Error in gettotal_pendingcount function query 1 : " . mysqli_error($con));
         }
     } else {
-        $approval_sqrydtls = mysqli_query($con, "SELECT * FROM " . $table . " WHERE ( " . $field . "= '2' OR " . $field . "= '0')");
+
+        $approval_sqrydtls = mysqli_query(
+            $con,
+            "SELECT * FROM " . $table . "
+             WHERE (" . $field . " = '2' OR " . $field . " = '0')"
+        );
+
         if (!$approval_sqrydtls) {
             return ("Error in gettotal_pendingcount function query 2 : " . mysqli_error($con));
         }
     }
+
+    $approval_sqry = mysqli_query(
+        $con,
+        "SELECT id, financial_status, cash_range_req
+         FROM module_approval_matrix
+         WHERE menu_id = '" . $menuid . "'
+         LIMIT 1"
+    );
+
+    if (!$approval_sqry) {
+        return ("Error in gettotal_pendingcount function query 3 : " . mysqli_error($con));
+    }
+
+    $getapproval = mysqli_fetch_object($approval_sqry);
+
+    if (!$getapproval) {
+        return array(0, "", "");
+    }
+
+    $parent_id = $getapproval->id;
+    $financial_status = $getapproval->financial_status;
+    $cash_range = $getapproval->cash_range_req;
+
+    $totalstage = getTotalapprovalstage($con, $menuid);
+    $cond_stage = $totalstage - 1;
+
     $numchk = mysqli_num_rows($approval_sqrydtls);
+
     if ($numchk > 0) {
+
         $k = 0;
         $j = 0;
-        $subprj_id_arr = array();
+        $subprj_id_arr = [];
         $c_stsge = 0;
+
         while ($getapprovaldtls = mysqli_fetch_object($approval_sqrydtls)) {
+
+
             if ($sub_prjvar != "") {
+
                 $subprj_id = $getapprovaldtls->$sub_prjvar;
-                $where = "id='$subprj_id' LIMIT 1";
-                $prj_id = getDbResult($con, 'pid', 'prj_subproject', $where);
-                if ($orgnid_nm == '') {
-                    $where = "id='$prj_id' LIMIT 1";
-                    $orgn_id = getDbResult($con, 'ptype_org', 'prj_project', $where);
+
+                if (isset($projectCache[$subprj_id])) {
+
+                    $projectData = $projectCache[$subprj_id];
+
+                    $prj_id = $projectData['prj_id'];
+                    $orgn_id = $projectData['orgn_id'];
                 } else {
-                    $orgn_id = $getapprovaldtls->$orgnid_nm;
+
+                    $where = "id='$subprj_id' LIMIT 1";
+
+                    $prj_id = getDbResult(
+                        $con,
+                        'pid',
+                        'prj_subproject',
+                        $where
+                    );
+
+                    if ($orgnid_nm == '') {
+
+                        $where = "id='$prj_id' LIMIT 1";
+
+                        $orgn_id = getDbResult(
+                            $con,
+                            'ptype_org',
+                            'prj_project',
+                            $where
+                        );
+                    } else {
+
+                        $orgn_id = $getapprovaldtls->$orgnid_nm;
+                    }
+
+                    $projectCache[$subprj_id] = [
+                        'prj_id' => $prj_id,
+                        'orgn_id' => $orgn_id
+                    ];
                 }
             } else {
+
                 $prj_id = "";
                 $subprj_id = "";
+
                 $org_val = $getapprovaldtls->$orgnid_nm;
-                $orgn_id = (empty(trim((string)$org_val)) || $org_val === '0') ? ' ' : $org_val;
+
+                $orgn_id = (
+                    empty(trim((string)$org_val))
+                    || $org_val === '0'
+                ) ? ' ' : $org_val;
             }
+
+
+
             $stage_no = $getapprovaldtls->$field2;
             $apval_status = $getapprovaldtls->$field;
-            // $refid == All records Main table id
+
             $refid = $getapprovaldtls->$tblid;
+
+            $request_amount = '';
+
             if (!empty($amntfield)) {
                 $request_amount = $getapprovaldtls->$amntfield;
             }
 
-            $approval_sqry = mysqli_query($con, "SELECT id,financial_status,cash_range_req FROM module_approval_matrix WHERE menu_id = '" . $menuid . "'");
-            if (!$approval_sqry) {
-                return ("Error in gettotal_pendingcount function query 3 : " . mysqli_error($con));
-            }
-            $getapproval = mysqli_fetch_object($approval_sqry);
-            $parent_id = $getapproval->id;
-            $financial_status = $getapproval->financial_status;
-            $cash_range = $getapproval->cash_range_req;
+            $dtls_emp_type = "";
+            $dtls_is_aprallel = "";
+
+
             if ($financial_status == '1' && $cash_range == '1') {
-                $approval_sqrydtls1 = mysqli_query($con, "SELECT id FROM module_approval_matrix_details WHERE '$request_amount' BETWEEN min_amt AND max_amt AND parent_id = '$parent_id' AND stage_no > '$stage_no' ORDER BY stage_no ASC LIMIT 1");
-                if (!$approval_sqrydtls1) {
+
+                $approval_emp = mysqli_query(
+                    $con,
+                    "SELECT id, emp_type, is_parallel
+                     FROM module_approval_matrix_details
+                     WHERE '$request_amount' BETWEEN min_amt AND max_amt
+                     AND parent_id = '$parent_id'
+                     AND stage_no > '$stage_no'
+                     ORDER BY stage_no ASC
+                     LIMIT 1"
+                );
+
+                if (!$approval_emp) {
                     return ("Error in gettotal_pendingcount function query 4 : " . mysqli_error($con));
                 }
-                $stage_number = mysqli_num_rows($approval_sqrydtls1);
-                if ($stage_number == 0) {
-                    $approval_sqrydtls_final = mysqli_query($con, "SELECT emp_type,is_parallel FROM module_approval_matrix_details WHERE '$request_amount' BETWEEN min_amt AND max_amt AND parent_id = '$parent_id' AND stage_no = '0' LIMIT 1");
+
+                $getapproval_emp = mysqli_fetch_object($approval_emp);
+
+                if ($getapproval_emp) {
+
+                    $dtls_emp_type = $getapproval_emp->emp_type;
+                    $dtls_is_aprallel = $getapproval_emp->is_parallel;
+                } else {
+
+                    $approval_sqrydtls_final = mysqli_query(
+                        $con,
+                        "SELECT emp_type, is_parallel
+                         FROM module_approval_matrix_details
+                         WHERE '$request_amount' BETWEEN min_amt AND max_amt
+                         AND parent_id = '$parent_id'
+                         AND stage_no = '0'
+                         LIMIT 1"
+                    );
+
                     if (!$approval_sqrydtls_final) {
                         return ("Error in gettotal_pendingcount function query 5 : " . mysqli_error($con));
                     }
+
                     $getapproval_final = mysqli_fetch_object($approval_sqrydtls_final);
-                    $dtls_emp_type = $getapproval_final->emp_type;
-                    $dtls_is_aprallel = $getapproval_final->is_parallel;
-                } else {
-                    $approval_emp = mysqli_query($con, "SELECT emp_type,is_parallel FROM module_approval_matrix_details WHERE '$request_amount' BETWEEN min_amt AND max_amt AND parent_id = '$parent_id' AND stage_no > '$stage_no' ORDER BY stage_no ASC LIMIT 1");
-                    if (!$approval_emp) {
-                        return ("Error in gettotal_pendingcount function query 6 : " . mysqli_error($con));
+
+                    if ($getapproval_final) {
+
+                        $dtls_emp_type = $getapproval_final->emp_type;
+                        $dtls_is_aprallel = $getapproval_final->is_parallel;
                     }
-                    $getapproval_emp = mysqli_fetch_object($approval_emp);
-                    $dtls_emp_type = $getapproval_emp->emp_type;
-                    $dtls_is_aprallel = $getapproval_emp->is_parallel;
                 }
             } else {
-                $approval_sqrydtls1 = mysqli_query($con, "SELECT id FROM module_approval_matrix_details WHERE parent_id = '$parent_id' AND stage_no > '$stage_no' ORDER BY stage_no ASC LIMIT 1");
-                if (!$approval_sqrydtls1) {
-                    return ("Error in gettotal_pendingcount function query 7 : " . mysqli_error($con));
+
+                $approval_emp = mysqli_query(
+                    $con,
+                    "SELECT id, emp_type, is_parallel
+                     FROM module_approval_matrix_details
+                     WHERE parent_id = '$parent_id'
+                     AND stage_no > '$stage_no'
+                     ORDER BY stage_no ASC
+                     LIMIT 1"
+                );
+
+                if (!$approval_emp) {
+                    return ("Error in gettotal_pendingcount function query 6 : " . mysqli_error($con));
                 }
-                $stage_number = mysqli_num_rows($approval_sqrydtls1);
-                if ($stage_number == 0) {
-                    $approval_sqrydtls_final = mysqli_query($con, "SELECT emp_type,is_parallel FROM module_approval_matrix_details WHERE parent_id = '$parent_id' AND stage_no = '0' LIMIT 1");
-                    if (!$approval_sqrydtls_final) {
-                        return ("Error in gettotal_pendingcount function query 8 : " . mysqli_error($con));
-                    }
-                    $getapproval_final = mysqli_fetch_object($approval_sqrydtls_final);
-                    $dtls_emp_type = $getapproval_final->emp_type;
-                    $dtls_is_aprallel = $getapproval_final->is_parallel;
-                } else {
-                    $approval_emp = mysqli_query($con, "SELECT emp_type,is_parallel FROM module_approval_matrix_details WHERE parent_id = '$parent_id' AND stage_no > '$stage_no' ORDER BY stage_no ASC LIMIT 1");
-                    if (!$approval_emp) {
-                        return ("Error in gettotal_pendingcount function query 9 : " . mysqli_error($con));
-                    }
-                    $getapproval_emp = mysqli_fetch_object($approval_emp);
+
+                $getapproval_emp = mysqli_fetch_object($approval_emp);
+
+                if ($getapproval_emp) {
+
                     $dtls_emp_type = $getapproval_emp->emp_type;
                     $dtls_is_aprallel = $getapproval_emp->is_parallel;
+                } else {
+
+                    /*
+                     * No next stage.
+                     * Check stage 0.
+                     */
+                    $approval_sqrydtls_final = mysqli_query(
+                        $con,
+                        "SELECT emp_type, is_parallel
+                         FROM module_approval_matrix_details
+                         WHERE parent_id = '$parent_id'
+                         AND stage_no = '0'
+                         LIMIT 1"
+                    );
+
+                    if (!$approval_sqrydtls_final) {
+                        return ("Error in gettotal_pendingcount function query 7 : " . mysqli_error($con));
+                    }
+
+                    $getapproval_final = mysqli_fetch_object($approval_sqrydtls_final);
+
+                    if ($getapproval_final) {
+
+                        $dtls_emp_type = $getapproval_final->emp_type;
+                        $dtls_is_aprallel = $getapproval_final->is_parallel;
+                    }
                 }
             }
+
+
             $group_id = '';
+
             if ($group_id_nm != '' && $historytable != '') {
-                $where = "$dtlsrefidcol = '$refid' ORDER BY `$tblid` DESC LIMIT 1";
-                $group_id = getDbResult($con, $group_id_nm, $historytable, $where);
+
+                if (isset($groupCache[$refid])) {
+
+                    $group_id = $groupCache[$refid];
+                } else {
+
+                    $where = "$dtlsrefidcol = '$refid'
+                              ORDER BY `$tblid` DESC
+                              LIMIT 1";
+
+                    $group_id = getDbResult(
+                        $con,
+                        $group_id_nm,
+                        $historytable,
+                        $where
+                    );
+
+                    $groupCache[$refid] = $group_id;
+                }
             }
+
+
+            $approvar = "";
+
+
             if ($dtls_emp_type == "IN") {
+
                 $dept_id = "";
                 $creat_by = "";
-                if ($orgn_id != '') {
-                    $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol, $orgn_id);
-                } else {
-                    $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol);
-                }
-            } else if ($dtls_emp_type == "JP") {
-                $creat_by = $getapprovaldtls->$crt_empid;
-                $dept_id = getdeptid($con, $creat_by);
-                if ($orgn_id != '') {
-                    $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol, $orgn_id);
-                } else {
-                    $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol);
-                }
-            } else if ($dtls_emp_type == "SP") {
-                $creat_by = $getapprovaldtls->$crt_empid;
-                $dept_id = getdeptid($con, $creat_by);
-                $where = "$dtlsrefidcol = '$refid' ORDER BY `$tblid` DESC LIMIT 1";
-                $group_id = getDbResult($con, $group_id_nm, $historytable, $where);
 
-                if ($orgn_id != '') {
-                    $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol, $orgn_id, $group_id_nm, $group_id);
+                $approverCacheKey = implode('|', [
+                    $menuid,
+                    $stage_no,
+                    $apval_status,
+                    $prj_id,
+                    $subprj_id,
+                    $dept_id,
+                    $request_amount,
+                    $creat_by,
+                    $dtlstable,
+                    $dtlsrefidcol,
+                    $refid,
+                    $dtlsstatuscol,
+                    $stageColNmHistory,
+                    $dtlsapprovercol,
+                    $orgn_id
+                ]);
+
+                if (isset($approverCache[$approverCacheKey])) {
+
+                    $approvar = $approverCache[$approverCacheKey];
                 } else {
-                    $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol, '', $group_id_nm, $group_id);
-                }
-            } else {
-                if ($crt_empid != "") {
-                    $creat_by = $getapprovaldtls->$crt_empid;
-                    $dept_id = getdeptid($con, $creat_by);
+
                     if ($orgn_id != '') {
+
                         $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol, $orgn_id);
                     } else {
+
                         $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol);
                     }
+
+                    $approverCache[$approverCacheKey] = $approvar;
+                }
+            } else if ($dtls_emp_type == "JP") {
+
+                $creat_by = $getapprovaldtls->$crt_empid;
+
+                if (isset($deptCache[$creat_by])) {
+
+                    $dept_id = $deptCache[$creat_by];
                 } else {
-                    $dept_id = "";
-                    $creat_by = "";
+
+                    $dept_id = getdeptid($con, $creat_by);
+
+                    $deptCache[$creat_by] = $dept_id;
+                }
+
+
+                $approverCacheKey = implode('|', [
+                    $menuid,
+                    $stage_no,
+                    $apval_status,
+                    $prj_id,
+                    $subprj_id,
+                    $dept_id,
+                    $request_amount,
+                    $creat_by,
+                    $dtlstable,
+                    $dtlsrefidcol,
+                    $refid,
+                    $dtlsstatuscol,
+                    $stageColNmHistory,
+                    $dtlsapprovercol,
+                    $orgn_id
+                ]);
+
+
+                if (isset($approverCache[$approverCacheKey])) {
+
+                    $approvar = $approverCache[$approverCacheKey];
+                } else {
+
                     if ($orgn_id != '') {
+
                         $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol, $orgn_id);
                     } else {
+
                         $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol);
+                    }
+
+                    $approverCache[$approverCacheKey] = $approvar;
+                }
+            } else if ($dtls_emp_type == "SP" || $dtls_is_aprallel == '3' || $dtls_is_aprallel == 3) {
+
+                $creat_by = $getapprovaldtls->$crt_empid;
+
+                if (isset($deptCache[$creat_by])) {
+
+                    $dept_id = $deptCache[$creat_by];
+                } else {
+
+                    $dept_id = getdeptid($con, $creat_by);
+
+                    $deptCache[$creat_by] = $dept_id;
+                }
+
+
+                $approverCacheKey = implode('|', [
+                    $menuid,
+                    $stage_no,
+                    $apval_status,
+                    $prj_id,
+                    $subprj_id,
+                    $dept_id,
+                    $request_amount,
+                    $creat_by,
+                    $dtlstable,
+                    $dtlsrefidcol,
+                    $refid,
+                    $dtlsstatuscol,
+                    $stageColNmHistory,
+                    $dtlsapprovercol,
+                    $orgn_id,
+                    $group_id_nm,
+                    $group_id
+                ]);
+
+
+                if (isset($approverCache[$approverCacheKey])) {
+
+                    $approvar = $approverCache[$approverCacheKey];
+                } else {
+
+                    if ($orgn_id != '') {
+
+                        $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol, $orgn_id, $group_id_nm, $group_id);
+                    } else {
+
+                        $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol, $orgn_id, $group_id_nm, $group_id);
+                    }
+
+                    $approverCache[$approverCacheKey] = $approvar;
+                }
+            } else {
+
+
+                if ($crt_empid != "") {
+
+                    $creat_by = $getapprovaldtls->$crt_empid;
+
+                    if (isset($deptCache[$creat_by])) {
+
+                        $dept_id = $deptCache[$creat_by];
+                    } else {
+
+                        $dept_id = getdeptid($con, $creat_by);
+
+                        $deptCache[$creat_by] = $dept_id;
+                    }
+
+
+                    $approverCacheKey = implode('|', [
+                        $menuid,
+                        $stage_no,
+                        $apval_status,
+                        $prj_id,
+                        $subprj_id,
+                        $dept_id,
+                        $request_amount,
+                        $creat_by,
+                        $dtlstable,
+                        $dtlsrefidcol,
+                        $refid,
+                        $dtlsstatuscol,
+                        $stageColNmHistory,
+                        $dtlsapprovercol,
+                        $orgn_id
+                    ]);
+
+
+                    if (isset($approverCache[$approverCacheKey])) {
+
+                        $approvar = $approverCache[$approverCacheKey];
+                    } else {
+
+                        if ($orgn_id != '') {
+                            $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol, $orgn_id );
+                        } else {
+                            $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol);
+                        }
+
+                        $approverCache[$approverCacheKey] = $approvar;
+                    }
+                } else {
+
+                    $dept_id = "";
+                    $creat_by = "";
+
+
+                    $approverCacheKey = implode('|', [
+                        $menuid,
+                        $stage_no,
+                        $apval_status,
+                        $prj_id,
+                        $subprj_id,
+                        $dept_id,
+                        $request_amount,
+                        $creat_by,
+                        $dtlstable,
+                        $dtlsrefidcol,
+                        $refid,
+                        $dtlsstatuscol,
+                        $stageColNmHistory,
+                        $dtlsapprovercol,
+                        $orgn_id
+                    ]);
+
+
+                    if (isset($approverCache[$approverCacheKey])) {
+
+                        $approvar = $approverCache[$approverCacheKey];
+                    } else {
+
+                        if ($orgn_id != '') {
+
+                            $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol, $orgn_id);
+                        } else {
+
+                            $approvar = getapprover($con, $menuid, $stage_no, $apval_status, $prj_id, $subprj_id, $dept_id, $request_amount, $creat_by, $dtlstable, $dtlsrefidcol, $refid, $dtlsstatuscol, $stageColNmHistory, $dtlsapprovercol );
+                        }
+
+                        $approverCache[$approverCacheKey] = $approvar;
                     }
                 }
             }
+
             $appr_arr = explode(",", $approvar);
-            //print_r($appr_arr);
+
+
             if (in_array($emp_id, $appr_arr)) {
-                $totalstage = getTotalapprovalstage($con, $menuid);
-                $cond_stage = $totalstage - 1;
-                //echo $stage_no;
+
+                /*
+                 * Total stage is already calculated above.
+                 * No need to call getTotalapprovalstage() again.
+                 */
                 if ($stage_no == $cond_stage) {
+
                     $c_stsge = $totalstage - 1;
                 } else {
+
                     $c_stsge = $stage_no;
                 }
+
+
                 $subprj_id_arr[] = $subprj_id;
 
                 $k++;
 
+
+                /*
+                 * -------------------------------------------------
+                 * CHECK APPROVAL HISTORY
+                 * -------------------------------------------------
+                 */
                 $additinol_Condition = '';
+
 
                 if ($dtls_is_aprallel == '1') {
 
                     if ($stageColNmHistory != '') {
 
-                        $additinol_Condition  = " AND " . $stageColNmHistory . "= " . $stage_no . " ";
+                        $additinol_Condition =
+                            " AND " . $stageColNmHistory . " = " . $stage_no . " ";
                     }
 
-                    $approval_count = mysqli_query($con, "SELECT id  FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsapprovercol = '$emp_id' AND $dtlsstatuscol IN ('99','1','2') $additinol_Condition ");
+
+                    $approval_count = mysqli_query(
+                        $con,
+                        "SELECT id
+                         FROM $dtlstable
+                         WHERE $dtlsrefidcol = '$refid'
+                         AND $dtlsapprovercol = '$emp_id'
+                         AND $dtlsstatuscol IN ('99','1','2')
+                         $additinol_Condition
+                         LIMIT 1"
+                    );
+
                     if (!$approval_count) {
                         return ("Error in gettotal_pendingcount function query 10 : " . mysqli_error($con));
                     }
+
+
                     if (mysqli_num_rows($approval_count) > 0) {
                         $k--;
                     }
                 } else if ($dtls_is_aprallel == '2') {
+
                     if ($stageColNmHistory != '') {
 
-                        $additinol_Condition  = " AND " . $stageColNmHistory . "= " . $stage_no . " ";
+                        $additinol_Condition =
+                            " AND " . $stageColNmHistory . " = " . $stage_no . " ";
                     }
 
-                    $approval_count = mysqli_query($con, "SELECT id  FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsapprovercol = '$emp_id' AND $dtlsstatuscol IN ('92','1','2') $additinol_Condition ");
+
+                    $approval_count = mysqli_query(
+                        $con,
+                        "SELECT id
+                         FROM $dtlstable
+                         WHERE $dtlsrefidcol = '$refid'
+                         AND $dtlsapprovercol = '$emp_id'
+                         AND $dtlsstatuscol IN ('92','1','2')
+                         $additinol_Condition
+                         LIMIT 1"
+                    );
+
                     if (!$approval_count) {
                         return ("Error in gettotal_pendingcount function query 11 : " . mysqli_error($con));
                     }
+
+
                     if (mysqli_num_rows($approval_count) > 0) {
                         $k--;
                     }
-                } else if ($dtls_is_aprallel == '3') {
-                    if ($stageColNmHistory != '') {
-
-                        $additinol_Condition  = " AND " . $stageColNmHistory . "= " . $stage_no . " ";
-                    }
-                    $adtn_grp_Condtn = '';
-                    if ($group_id_nm != '' && $group_id !== '') {
-
-                        $adtn_grp_Condtn  = " AND " . $group_id_nm . " = " . $group_id . " ";
-                    }
-
-                    $approval_count = mysqli_query($con, "SELECT id  FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsapprovercol = '$emp_id' AND $dtlsstatuscol IN ('91','1','2') $additinol_Condition $adtn_grp_Condtn");
-                    if (!$approval_count) {
-                        return ("Error in gettotal_pendingcount function query 12 : " . mysqli_error($con));
-                    }
-                    if (mysqli_num_rows($approval_count) > 0) {
-                        $k--;
-                    }
+                } else if ($dtls_is_aprallel == '3' || $dtls_emp_type == 'SP') {
+                    // getapprover() already excludes completed SP groups (including remaining members of the same group)
                 }
             }
+
             $totpen_count = $k;
             $curstge = $c_stsge;
         }
     } else {
+
         $totpen_count = 0;
         $curstge = "";
         $subcond = "";
     }
-    //echo $curstge;
+
     $sub_project_string = implode(",", $subprj_id_arr);
+
     $subcond = "and " . $sub_prjvar . " IN (" . $sub_project_string . ")";
+
     return array($totpen_count, $curstge, $subcond);
 }
 
@@ -2487,30 +2744,48 @@ function getapcount($con, $gettable, $colfield1, $colfield2, $colfield3, $refdat
 */
 function checkisparallel($con, $mainparent_id, $emp_id)
 {
+    $parent_detail_id = null;
 
-    $getparentid = mysqli_query($con, "SELECT * FROM module_approval_employee_details WHERE main_parent_id = '$mainparent_id' AND emp_id = '$emp_id'");
-    if (!$getparentid) {
-        return "Error In checkisparallel function query 1: " . mysqli_error($con);
+    // 1. Check module_approval_employee_details (IN)
+    $getparentid = mysqli_query($con, "SELECT parent_id FROM module_approval_employee_details WHERE main_parent_id = '$mainparent_id' AND emp_id = '$emp_id' LIMIT 1");
+    if ($getparentid && mysqli_num_rows($getparentid) > 0) {
+        $fetchparentid = mysqli_fetch_object($getparentid);
+        $parent_detail_id = $fetchparentid ? $fetchparentid->parent_id : null;
     }
-    $fetchparentid = mysqli_fetch_object($getparentid);
 
-    $approval_sqrydtls = mysqli_query($con, "SELECT * FROM module_approval_matrix_details WHERE id = '" . $fetchparentid->parent_id . "'");
+    // 2. Check module_approval_matrix_sp_details (SP)
+    if (!$parent_detail_id) {
+        $getsp = mysqli_query($con, "SELECT parent_id FROM module_approval_matrix_sp_details WHERE emp_id = '$emp_id' AND parent_id IN (SELECT id FROM module_approval_matrix_details WHERE parent_id = '$mainparent_id') LIMIT 1");
+        if ($getsp && mysqli_num_rows($getsp) > 0) {
+            $fetchsp = mysqli_fetch_object($getsp);
+            $parent_detail_id = $fetchsp ? $fetchsp->parent_id : null;
+        }
+    }
+
+    // 3. Check module_approval_matrix_jp_details (JP)
+    if (!$parent_detail_id) {
+        $getjp = mysqli_query($con, "SELECT parent_id FROM module_approval_matrix_jp_details WHERE emp_id = '$emp_id' AND parent_id IN (SELECT id FROM module_approval_matrix_details WHERE parent_id = '$mainparent_id') LIMIT 1");
+        if ($getjp && mysqli_num_rows($getjp) > 0) {
+            $fetchjp = mysqli_fetch_object($getjp);
+            $parent_detail_id = $fetchjp ? $fetchjp->parent_id : null;
+        }
+    }
+
+    if (!$parent_detail_id) {
+        return array(0, 0);
+    }
+
+    $approval_sqrydtls = mysqli_query($con, "SELECT id, emp_type, is_parallel FROM module_approval_matrix_details WHERE id = '$parent_detail_id' LIMIT 1");
     if (!$approval_sqrydtls) {
         return "Error In checkisparallel function query 2: " . mysqli_error($con);
     }
     $getapprovaldtls = mysqli_fetch_object($approval_sqrydtls);
+    if (!$getapprovaldtls) {
+        return array(0, 0);
+    }
 
     $dtlsparentid = $getapprovaldtls->id;
-
-    if ($getapprovaldtls->emp_type == 'IN') {
-        $is_parallel = $getapprovaldtls->is_parallel;
-    } else if ($getapprovaldtls->emp_type == 'JP') {
-        $is_parallel = $getapprovaldtls->is_parallel;
-    } else if ($getapprovaldtls->emp_type == 'SP') {
-        $is_parallel = $getapprovaldtls->is_parallel;
-    } else {
-        $is_parallel = $getapprovaldtls->is_parallel;
-    }
+    $is_parallel = isset($getapprovaldtls->is_parallel) ? $getapprovaldtls->is_parallel : 0;
 
     return array($dtlsparentid, $is_parallel);
 }
@@ -2850,7 +3125,7 @@ function getapprovaldetails($con, $menuid, $stage_no, $request_amount, $mainid, 
             $apprvstageno = $resultstarray[1];
             $apstatus = $resultstarray[2];
             $grpcheck_id = 1;
-        } else if ($checkisparallel == 3) {
+        } else if ($checkisparallel == 3 || strtoupper(trim((string)$getapproval_dtls->emp_type)) === 'SP') {
             $resultstarray = getstageno($con, $mainid, $dtlstableid, $stage_no, $table, $refidcol, $approvercol, $statuscol, $project_id, $subproj_id, $dept_id, $reqby_id, $orgn_id, $menuid, $stageNoCol, $group_id_nm, $group_id);
             if (($resultstarray[0]) == '') {
                 $nstatus = $status;
@@ -2890,7 +3165,7 @@ $statuscol :- status column name of history table
 */
 function getstageno($con, $refid, $parentid, $stage_no, $table, $refidcol, $approvercol, $statuscol, $project_id = '', $subproj_id = '', $dept_id = '', $reqby_id = '', $orgn_id = '', $menuid = '', $stageNoCol = '', $group_id_nm = '', $group_id = '')
 {
-    $approval_dtls = mysqli_query($con, "SELECT stage_no, emp_type FROM module_approval_matrix_details WHERE id = '" . $parentid . "'");
+    $approval_dtls = mysqli_query($con, "SELECT stage_no, emp_type, is_parallel FROM module_approval_matrix_details WHERE id = '" . $parentid . "'");
     if (!$approval_dtls) {
         return "Error In getstageno function: " . mysqli_error($con);
     }
@@ -2904,7 +3179,6 @@ function getstageno($con, $refid, $parentid, $stage_no, $table, $refidcol, $appr
     if ($aprvemp_type == 'JP') {
 
         $emparr = [];   // Initialize final list of employee IDs
-        $emparry = [];  // Temporary holder for fetched employee IDs
 
         $approval_empdtls = mysqli_query($con, "SELECT id, emp_id, abbr_type FROM module_approval_matrix_jp_details WHERE parent_id = '$parentid'");
         if (!$approval_empdtls) {
@@ -2917,20 +3191,23 @@ function getstageno($con, $refid, $parentid, $stage_no, $table, $refidcol, $appr
                 $emp_type = $getempdtls->abbr_type;
 
                 if ($orgn_id != '') {
-                    $emparry[] = getEmpIdAprv($con, $emp_type, $project_id, $subproj_id, $dept_id, $reqby_id, $orgn_id, $menuid);
+                    $empids = getEmpIdAprv($con, $emp_type, $project_id, $subproj_id, $dept_id, $reqby_id, $orgn_id, $menuid);
                 } else {
-                    $emparry[] = getEmpIdAprv($con, $emp_type, $project_id, $subproj_id, $dept_id, $reqby_id);
+                    $empids = getEmpIdAprv($con, $emp_type, $project_id, $subproj_id, $dept_id, $reqby_id);
                 }
 
-                // Ensure the returned value is an array and merge it
-                if (!empty($emparry) && is_array($emparry)) {
-                    $emparr = array_unique(array_merge($emparr, $emparry));
+                if (!is_array($empids)) {
+                    $empids = explode(',', (string) $empids);
                 }
+
+                $empids = array_filter(array_map('trim', $empids), static function ($empid) {
+                    return $empid !== '';
+                });
+                $emparr = array_merge($emparr, $empids);
             }
         }
-        $nemparray = $emparr;
-        $filteredArray = array_filter($nemparray);  // removes empty values
-        $aprvcount = count($filteredArray);
+        $nemparray = array_values(array_unique(array_filter($emparr)));
+        $aprvcount = count($nemparray);
 
         foreach ($nemparray as $empid) {
             $approval_count = mysqli_query($con, "SELECT id FROM $table WHERE $refidcol = '$refid' AND $approvercol = '$empid' AND $statuscol IN ('92','1','2') AND $stageNoCol = '$stage_no' ");
@@ -2941,30 +3218,71 @@ function getstageno($con, $refid, $parentid, $stage_no, $table, $refidcol, $appr
                 $apcount++;
             }
         }
-    } else if ($aprvemp_type == 'SP') {
+    } else if ($aprvemp_type == 'SP' || (isset($getstgdtls->is_parallel) && $getstgdtls->is_parallel == 3)) {
+        $sp_info = getSpActivePendingDetails(
+            $con, $parentid, $refid, $table, $refidcol, $approvercol, $statuscol, 
+            $stage_no, $stageNoCol, $project_id, $subproj_id, $dept_id, $reqby_id, $orgn_id, $menuid, $group_id_nm
+        );
+        $all_groups        = $sp_info['all_groups'];
+        $unapproved_groups = $sp_info['unapproved_groups'];
+        $group_members_map = $sp_info['group_members_map'];
+        $active_grp        = $sp_info['active_group_id'];
 
-        $emparr = [];   // Initialize final list of employee IDs
-        $emparry = [];  // Temporary holder for fetched employee IDs
-        $group_id_found = ''; // Will hold group_id value
+        // Determine the approving user's specific group in this stage (preferring unapproved groups first)
+        $current_user_id = isset($_SESSION['ERP_SESS_ID']) ? trim((string)$_SESSION['ERP_SESS_ID']) : '';
+        $emp_group = null;
+        if ($current_user_id !== '') {
+            foreach ($unapproved_groups as $ug) {
+                $members = isset($group_members_map[$ug]) ? $group_members_map[$ug] : [];
+                $members_str = array_map('strval', $members);
+                if (in_array((string)$current_user_id, $members_str, true)) {
+                    $emp_group = $ug;
+                    break;
+                }
+            }
+            if ($emp_group === null) {
+                foreach ($all_groups as $ag) {
+                    $members = isset($group_members_map[$ag]) ? $group_members_map[$ag] : [];
+                    $members_str = array_map('strval', $members);
+                    if (in_array((string)$current_user_id, $members_str, true)) {
+                        $emp_group = $ag;
+                        break;
+                    }
+                }
+            }
+        }
 
-        $approval_empdtls_count = mysqli_query($con, "SELECT id, emp_id, abbr_type, group_id FROM module_approval_matrix_sp_details WHERE parent_id = '$parentid' AND stage_id = '$aprvstageno' GROUP BY group_id");
-        $aprvcount = mysqli_num_rows($approval_empdtls_count);
-        if (!$approval_empdtls_count) {
-            return "Error In getstageno function query 4: " . mysqli_error($con);
+        $curr_group = ($emp_group !== null) ? $emp_group : ((!empty($group_id)) ? $group_id : ($active_grp !== null ? $active_grp : (!empty($all_groups) ? $all_groups[0] : '1')));
+
+        // Each group needs ANY 1 approver from that group.
+        // Check if approving $curr_group leaves 0 unapproved groups in this stage.
+        $remaining_groups_after = array_values(array_filter($unapproved_groups, function ($g) use ($curr_group) {
+            return (string)$g !== (string)$curr_group;
+        }));
+        $stage_completing = (count($remaining_groups_after) === 0);
+
+        if ($stage_completing) {
+            // Last pending group of this SP stage just approved -> stage completes!
+            if ($aprvstageno == 0) {
+                $custage = 11;
+                $apstatus = '1';
+                $nstatus = '1';
+                $grpchk_id = '0';
+            } else {
+                $custage = $stage_no + 1;
+                $apstatus = '93';
+                $nstatus = '2';
+                $grpchk_id = '1';
+            }
+        } else {
+            // Stage still has remaining unapproved groups
+            $custage = $stage_no;
+            $apstatus = 91;
+            $nstatus = 2;
+            $grpchk_id = $curr_group;
         }
-        $approval_empdtls = mysqli_query($con, "SELECT id, emp_id, abbr_type, group_id FROM module_approval_matrix_sp_details WHERE parent_id = '$parentid' AND stage_id = '$aprvstageno' AND group_id = '$group_id'");
-        if (!$approval_empdtls) {
-            return "Error In getstageno function query 5: " . mysqli_error($con);
-        }
-        $getempdtls = mysqli_fetch_object($approval_empdtls);
-        // Set group_id once
-        $group_id_found = $getempdtls->group_id;
-        $current_group_id = ($group_id_found != '') ? $group_id_found : '';
-        $approval_count = mysqli_query($con, "SELECT id FROM $table WHERE $refidcol = '$refid' AND $statuscol IN ('91','1','2') AND $stageNoCol = '$stage_no'");
-        if (!$approval_count) {
-            return "Error In getstageno function query 6: " . mysqli_error($con);
-        }
-        $apcount = mysqli_num_rows($approval_count);
+
+        return array($nstatus, $custage, $apstatus, $grpchk_id);
     } else {
         $approval_empdtls = mysqli_query($con, "SELECT id, emp_id FROM module_approval_employee_details WHERE parent_id = '$parentid'");
         if (!$approval_empdtls) {
@@ -2987,7 +3305,6 @@ function getstageno($con, $refid, $parentid, $stage_no, $table, $refidcol, $appr
             }
         }
     }
-    //echo $aprvcount; echo "-"; echo $apcount;
     if (($aprvcount - $apcount) == 1) {
         if ($aprvstageno == 0) {
             $custage = 11;
@@ -3002,9 +3319,9 @@ function getstageno($con, $refid, $parentid, $stage_no, $table, $refidcol, $appr
         }
     } else {
         $custage = $stage_no;
-        $apstatus = ($aprvemp_type == 'JP') ? 92 : (($aprvemp_type == 'SP') ? 91 : 99);
+        $apstatus = ($aprvemp_type == 'JP') ? 92 : 99;
         $nstatus = '';
-        $grpchk_id = ($aprvemp_type === 'SP' && is_numeric($current_group_id)) ? ((int)$current_group_id + 1) : '';
+        $grpchk_id = 1;
     }
 
     return array($nstatus, $custage, $apstatus, $grpchk_id);
@@ -3347,7 +3664,6 @@ function gettotal_otherpaymentcount($con, $table, $field, $field2, $menuid, $sub
     $emp_id = $_SESSION['ERP_SESS_ID'];
     if ($typefield != "" && $typevalue != "") {
         $approval_sqrydtls = mysqli_query($con, "SELECT * FROM " . $table . " WHERE ( " . $field . "= '2' OR " . $field . "= '0') AND " . $typefield . " = '" . $typevalue . "' " . $condition);
-
     } else {
 
         $approval_sqrydtls = mysqli_query($con, "SELECT * FROM " . $table . " WHERE ( " . $field . "= '2' OR " . $field . "= '0')");
@@ -3571,15 +3887,18 @@ function getemployeeid($con, $empid)
 
 
 // START: 19-09-2026 - Function to generate approval history table with turnaround time difference
-function getApprovalHistoryTable($con, $tableName, $foreignKeyName, $id,$created_on, $order = 'DESC') {
-    
+function getApprovalHistoryTable($con, $tableName, $foreignKeyName, $id, $createdOnColumn, $order = 'DESC')
+{
     $tableName = preg_replace('/[^a-zA-Z0-9_]/', '', $tableName);
     $foreignKeyName = preg_replace('/[^a-zA-Z0-9_]/', '', $foreignKeyName);
+    $allowedDateColumns = ['created_on', 'approve_date', 'created_date'];
+    $createdOnColumn = in_array($createdOnColumn, $allowedDateColumns, true)
+        ? $createdOnColumn
+        : 'created_on';
     $id = mysqli_real_escape_string($con, $id);
     $order = strtoupper($order) === 'ASC' ? 'ASC' : 'DESC';
 
-
-    $query = "SELECT * FROM `$tableName` WHERE `$foreignKeyName` = '$id' ORDER BY $created_on $order, `id` $order";
+    $query = "SELECT * FROM `$tableName` WHERE `$foreignKeyName` = '$id' ORDER BY `$createdOnColumn` $order, `id` $order";
     $result = mysqli_query($con, $query);
     if (!$result) {
         return '<div class="alert alert-danger">Error fetching data: ' . htmlspecialchars(mysqli_error($con)) . '</div>';
@@ -3617,10 +3936,10 @@ function getApprovalHistoryTable($con, $tableName, $foreignKeyName, $id,$created
         $prevIndex = ($order === 'DESC') ? ($i + 1) : ($i - 1);
         $timeDiff = '-';
 
-        if (isset($rows[$prevIndex]) && !empty($row['created_on']) && !empty($rows[$prevIndex]['created_on'])) {
+        if (isset($rows[$prevIndex]) && !empty($row[$createdOnColumn]) && !empty($rows[$prevIndex][$createdOnColumn])) {
             try {
-                $dCurrent = new DateTime($row['created_on']);
-                $dPrev    = new DateTime($rows[$prevIndex]['created_on']);
+                $dCurrent = new DateTime($row[$createdOnColumn]);
+                $dPrev    = new DateTime($rows[$prevIndex][$createdOnColumn]);
                 $interval = $dPrev->diff($dCurrent);
 
                 $days  = $interval->days; // Total days elapsed
@@ -3635,7 +3954,7 @@ function getApprovalHistoryTable($con, $tableName, $foreignKeyName, $id,$created
 
         $remark  = $row['stage_remark'] ?? $row['remark'] ?? $row['sts_remark'] ?? '-';
         $message = $row['reqaprvlmsg'] ?? $row['aprvl_msg'] ?? $row['msg'] ?? $row['message'] ?? '-';
-        
+
         $stage = $row['reqaprvstg'] ?? $row['stage_no'] ?? $row['stage'] ?? '-';
         if (is_numeric($stage)) {
             $stage = ($stage == 0) ? 'Initial' : ('Stage ' . $stage);
@@ -3652,7 +3971,7 @@ function getApprovalHistoryTable($con, $tableName, $foreignKeyName, $id,$created
             $actionBy = '-';
         }
 
-        $createdOn = $row['created_on'] ?? $row['approve_date'] ?? $row['created_date'] ?? '-';
+        $createdOn = $row[$createdOnColumn] ?? '-';
         if ($createdOn !== '-' && strtotime($createdOn)) {
             $createdOn = date('d-m-Y h:i A', strtotime($createdOn));
         }
@@ -3678,9 +3997,9 @@ function getApprovalHistoryTable($con, $tableName, $foreignKeyName, $id,$created
 
 ?>
 
-<?php  
+<?php
 
-  /*
+/*
     $histrytable            : History table name
     $history_refclmn_name   : History table reference column name (linked to the main table)
     $history_approve_status : History table approval status column name
@@ -3692,12 +4011,13 @@ function getApprovalHistoryTable($con, $tableName, $foreignKeyName, $id,$created
     $approver_array         : Return value of the getApprover_delay() function
     $maxStage               : Return value of the getmaxStage() function 
     $maxApprover            : Return value of the getmaxapprover() function
-  */ 
+  */
 
-  // getApprover_delay() This function for get the all approver stage wise in a array
-    function getApprover_delay($con,$histrytable,$history_refclmn_name,$history_approve_status,$history_stage,$history_action_by,$history_action_date,$maintable_id_value) {
-    
-        $qry = "
+// getApprover_delay() This function for get the all approver stage wise in a array
+function getApprover_delay($con, $histrytable, $history_refclmn_name, $history_approve_status, $history_stage, $history_action_by, $history_action_date, $maintable_id_value)
+{
+
+    $qry = "
             SELECT
                 h.id,
                 h.`$history_refclmn_name` AS ref_id,
@@ -3721,234 +4041,236 @@ function getApprovalHistoryTable($con, $tableName, $foreignKeyName, $id,$created
               AND h.id >r.id
             ORDER BY h.id ASC
         ";
-    
-        $stmt = $con->prepare($qry);
-    
-        if (!$stmt) {
-            die("SQL Prepare Error: " . $con->error);
-        }
-    
-        $stmt->bind_param("s", $maintable_id_value);
-    
-        if (!$stmt->execute()) {
-            die("SQL Execute Error: " . $stmt->error);
-        }
-    
-        $result = $stmt->get_result();
-    
-        if ($result->num_rows == 0) {
-            $stmt->close();
-            return array();
-        }
-    
-        $approvalTrail = array();
-    
-        $displayStage = 1;
-        $previousStatus = null;
-        $previousActionTimestamp = null;
-    
-        while ($row = $result->fetch_assoc()) {
-            $dbStage = (int)$row['workflow_stage'];
-            $status  = (int)$row['approval_status'];
-    
-            if ($previousActionTimestamp === null) {
-                if (!empty($row['raise_date'])) {
-                    $previousActionTimestamp =
-                        strtotime($row['raise_date']);
-                }
-            }
-    
-            if ($previousStatus === null) {
-                $displayStage = 1;
-            } elseif ($previousStatus == 93) {
-                $displayStage++;
-            }
-    
-            if ($status == 1 || $dbStage == 11) {
-                $displayStage = 11;
-            }
-    
-            $employeeId = $row['action_by_col'];
-            $approverName = getAllemployeedetails($con,$employeeId,true);
-    
-            $approverName = str_replace(',', '', $approverName);
-            if (empty($approverName)) {
-                $approverName = 'N/A';
-            }
-    
-            $approvalDate = '';
-            $approvalTimestamp = false;
-    
-            if (!empty($row['action_date_col'])) {
-                $approvalTimestamp = strtotime($row['action_date_col']);
-    
-                if ($approvalTimestamp !== false) {
-                    $approvalDate = date('d-m-Y H:i:s',$approvalTimestamp);
-                }
-            } 
-    
-            $delay = '0m';
-            $over_delay = 0;
-    
-            if ($previousActionTimestamp !== null && $approvalTimestamp !== false) {
-    
-                $difference = $approvalTimestamp - $previousActionTimestamp;
-    
-                if ($difference < 0) {
-                    $difference = 0;
-                }
-                
-                $fiveDaysInSeconds = 5 * 24 * 60 * 60;
-                if ($difference > $fiveDaysInSeconds) {
-                    $over_delay = 1;
-                }
-                
-                $days = floor($difference / 86400);
-                $hours = floor(
-                    ($difference % 86400) / 3600
-                );
-    
-                $minutes = floor(
-                    ($difference % 3600) / 60
-                );
-    
-                $delayParts = array();
-    
-                if ($days > 0) {
-                    $delayParts[] = $days . 'd';
-                }
-    
-                if ($hours > 0) {
-                    $delayParts[] = $hours . 'h';
-                }
-    
-                if ($minutes > 0) {
-                    $delayParts[] = $minutes . 'm';
-                }
-    
-    
-                $delay = !empty($delayParts)
-                    ? implode(' ', $delayParts)
-                    : '0m';
-            }
-    
-            if ($displayStage >= 1 && $displayStage <= 11) {
-    
-                $approvalTrail[$displayStage][] = array(
-                    'id' => $row['id'],
-                    'name' => $approverName,
-                    'date' => $approvalDate,
-                    'delay' => $delay,
-                    'over_delay' => $over_delay,
-                    'stage' => $dbStage,
-                    'status' => $status
-                );
-            }
-    
-            if ($approvalTimestamp !== false) {
-                $previousActionTimestamp =
-                    $approvalTimestamp;
-            }
-    
-            $previousStatus = $status;
-        }
-    
-        $stmt->close();
-        return $approvalTrail;
+
+    $stmt = $con->prepare($qry);
+
+    if (!$stmt) {
+        die("SQL Prepare Error: " . $con->error);
     }
 
-  // getmaxStage() This function for Max stages have on history table
-    function getmaxStage($con,$histrytable,$history_stage) {
-        $qry = "
+    $stmt->bind_param("s", $maintable_id_value);
+
+    if (!$stmt->execute()) {
+        die("SQL Execute Error: " . $stmt->error);
+    }
+
+    $result = $stmt->get_result();
+
+    if ($result->num_rows == 0) {
+        $stmt->close();
+        return array();
+    }
+
+    $approvalTrail = array();
+
+    $displayStage = 1;
+    $previousStatus = null;
+    $previousActionTimestamp = null;
+
+    while ($row = $result->fetch_assoc()) {
+        $dbStage = (int)$row['workflow_stage'];
+        $status  = (int)$row['approval_status'];
+
+        if ($previousActionTimestamp === null) {
+            if (!empty($row['raise_date'])) {
+                $previousActionTimestamp =
+                    strtotime($row['raise_date']);
+            }
+        }
+
+        if ($previousStatus === null) {
+            $displayStage = 1;
+        } elseif ($previousStatus == 93) {
+            $displayStage++;
+        }
+
+        if ($status == 1 || $dbStage == 11) {
+            $displayStage = 11;
+        }
+
+        $employeeId = $row['action_by_col'];
+        $approverName = getAllemployeedetails($con, $employeeId, true);
+
+        $approverName = str_replace(',', '', $approverName);
+        if (empty($approverName)) {
+            $approverName = 'N/A';
+        }
+
+        $approvalDate = '';
+        $approvalTimestamp = false;
+
+        if (!empty($row['action_date_col'])) {
+            $approvalTimestamp = strtotime($row['action_date_col']);
+
+            if ($approvalTimestamp !== false) {
+                $approvalDate = date('d-m-Y H:i:s', $approvalTimestamp);
+            }
+        }
+
+        $delay = '0m';
+        $over_delay = 0;
+
+        if ($previousActionTimestamp !== null && $approvalTimestamp !== false) {
+
+            $difference = $approvalTimestamp - $previousActionTimestamp;
+
+            if ($difference < 0) {
+                $difference = 0;
+            }
+
+            $fiveDaysInSeconds = 5 * 24 * 60 * 60;
+            if ($difference > $fiveDaysInSeconds) {
+                $over_delay = 1;
+            }
+
+            $days = floor($difference / 86400);
+            $hours = floor(
+                ($difference % 86400) / 3600
+            );
+
+            $minutes = floor(
+                ($difference % 3600) / 60
+            );
+
+            $delayParts = array();
+
+            if ($days > 0) {
+                $delayParts[] = $days . 'd';
+            }
+
+            if ($hours > 0) {
+                $delayParts[] = $hours . 'h';
+            }
+
+            if ($minutes > 0) {
+                $delayParts[] = $minutes . 'm';
+            }
+
+
+            $delay = !empty($delayParts)
+                ? implode(' ', $delayParts)
+                : '0m';
+        }
+
+        if ($displayStage >= 1 && $displayStage <= 11) {
+
+            $approvalTrail[$displayStage][] = array(
+                'id' => $row['id'],
+                'name' => $approverName,
+                'date' => $approvalDate,
+                'delay' => $delay,
+                'over_delay' => $over_delay,
+                'stage' => $dbStage,
+                'status' => $status
+            );
+        }
+
+        if ($approvalTimestamp !== false) {
+            $previousActionTimestamp =
+                $approvalTimestamp;
+        }
+
+        $previousStatus = $status;
+    }
+
+    $stmt->close();
+    return $approvalTrail;
+}
+
+// getmaxStage() This function for Max stages have on history table
+function getmaxStage($con, $histrytable, $history_stage)
+{
+    $qry = "
             SELECT MAX(`$history_stage`) AS max_stage
             FROM `$histrytable`
             WHERE `$history_stage` <> 11
         ";
-    
-        $result = mysqli_query($con, $qry);
-    
-        if (!$result) {
-            return 1;
-        }
-    
-        $row = mysqli_fetch_assoc($result);
-    
-        $max_stage = (int)($row['max_stage'] ?? 0);
-    
-        return $max_stage + 1;
+
+    $result = mysqli_query($con, $qry);
+
+    if (!$result) {
+        return 1;
     }
 
-  // getApprover_delay_dynamic_th() This function for Dynamic Table Heading
-    function getApprover_delay_dynamic_th($con, $histrytable, $history_stage){
-        $maxStage = getmaxStage($con,$histrytable,$history_stage);
-        $html = '';
-        for ($stage = 1; $stage <= $maxStage; $stage++) {
-            $is_final = ($stage == $maxStage);
-            $stage_name = $is_final
-                ? 'Final Stage'
-                : 'Stage ' . $stage;
-    
-            $stage_id = $is_final
-                ? 'stage_11'
-                : 'stage_' . $stage;
-    
-            $html .= '
+    $row = mysqli_fetch_assoc($result);
+
+    $max_stage = (int)($row['max_stage'] ?? 0);
+
+    return $max_stage + 1;
+}
+
+// getApprover_delay_dynamic_th() This function for Dynamic Table Heading
+function getApprover_delay_dynamic_th($con, $histrytable, $history_stage)
+{
+    $maxStage = getmaxStage($con, $histrytable, $history_stage);
+    $html = '';
+    for ($stage = 1; $stage <= $maxStage; $stage++) {
+        $is_final = ($stage == $maxStage);
+        $stage_name = $is_final
+            ? 'Final Stage'
+            : 'Stage ' . $stage;
+
+        $stage_id = $is_final
+            ? 'stage_11'
+            : 'stage_' . $stage;
+
+        $html .= '
                 <th id="' . $stage_id . '" class="text-center">
                     ' . $stage_name . '
                 </th>
             ';
-        }
-    
-        return $html;
     }
 
+    return $html;
+}
 
-  // getApprover_delay_dynamic_td() This function for Dynamic Table Data
-    function getApprover_delay_dynamic_td($approver_array, $maxStage){
-        $html = '';
-    
-        for ($td = 1; $td <= $maxStage; $td++) {
-    
-            $html .= '<td class="approval-stage">';
-    
-            $approvers = [];
-    
-            if ($td == $maxStage) {
-                
-                $approvers = $approver_array[11] ?? [];
-    
-            } else {
-                $approvers = $approver_array[$td] ?? [];
-            }
-    
-            if (!empty($approvers)) {
-    
-                foreach ($approvers as $approver) {
-    
-                    $name = htmlspecialchars(
-                        $approver['name'] ?? '',
-                        ENT_QUOTES,
-                        'UTF-8'
-                    );
-    
-                    $date = htmlspecialchars(
-                        $approver['date'] ?? '',
-                        ENT_QUOTES,
-                        'UTF-8'
-                    );
-    
-                    $delay = htmlspecialchars(
-                        $approver['delay'] ?? '',
-                        ENT_QUOTES,
-                        'UTF-8'
-                    );
-    
-                    $stage = (int)($approver['stage'] ?? 0);
-                    $delayClass = (($approver['over_delay'] ?? 0) == 1)
-                        ? 'bg-danger'
-                        : 'bg-secondary';
-                
-                    $html .= '
+
+// getApprover_delay_dynamic_td() This function for Dynamic Table Data
+function getApprover_delay_dynamic_td($approver_array, $maxStage)
+{
+    $html = '';
+
+    for ($td = 1; $td <= $maxStage; $td++) {
+
+        $html .= '<td class="approval-stage">';
+
+        $approvers = [];
+
+        if ($td == $maxStage) {
+
+            $approvers = $approver_array[11] ?? [];
+        } else {
+            $approvers = $approver_array[$td] ?? [];
+        }
+
+        if (!empty($approvers)) {
+
+            foreach ($approvers as $approver) {
+
+                $name = htmlspecialchars(
+                    $approver['name'] ?? '',
+                    ENT_QUOTES,
+                    'UTF-8'
+                );
+
+                $date = htmlspecialchars(
+                    $approver['date'] ?? '',
+                    ENT_QUOTES,
+                    'UTF-8'
+                );
+
+                $delay = htmlspecialchars(
+                    $approver['delay'] ?? '',
+                    ENT_QUOTES,
+                    'UTF-8'
+                );
+
+                $stage = (int)($approver['stage'] ?? 0);
+                $delayClass = (($approver['over_delay'] ?? 0) == 1)
+                    ? 'bg-danger'
+                    : 'bg-secondary';
+
+                $html .= '
                         <div class="mb-1">
                 
                             ' . str_replace('(', '<br>(', htmlspecialchars($approver['name'])) . '
@@ -3965,24 +4287,23 @@ function getApprovalHistoryTable($con, $tableName, $foreignKeyName, $id,$created
                 
                         </div>
                     ';
-                }
-    
-            } else {
-    
-                $html .= '
+            }
+        } else {
+
+            $html .= '
                     <span class="text-muted">
                         N/A
                     </span>
                 ';
-            }
-
-            $html .= '</td>';
         }
-    
-        return $html;
+
+        $html .= '</td>';
     }
 
-  /*
+    return $html;
+}
+
+/*
     Call the functions like this
 
     This one is for the table heading
@@ -4009,11 +4330,12 @@ function getApprovalHistoryTable($con, $tableName, $foreignKeyName, $id,$created
   */
 
 
-  //Function for CSV download
-    // getmaxapprover() This function for get max approver
-    function getmaxapprover($con,$histrytable,$history_action_by,$history_refclmn_name,$history_approve_status,$history_stage) {
+//Function for CSV download
+// getmaxapprover() This function for get max approver
+function getmaxapprover($con, $histrytable, $history_action_by, $history_refclmn_name, $history_approve_status, $history_stage)
+{
 
-        $qry = "
+    $qry = "
             SELECT MAX(approver_count) AS max_approver
             FROM (
                 SELECT
@@ -4042,53 +4364,55 @@ function getApprovalHistoryTable($con, $tableName, $foreignKeyName, $id,$created
                 GROUP BY h.`$history_refclmn_name`
             ) AS approval_counts
         ";
-    
-        $result = mysqli_query($con, $qry);
-    
-        if (!$result) {
-            return 0;
-        }
-    
-        $row = mysqli_fetch_assoc($result);
-    
-        return (int)($row['max_approver'] ?? 0);
+
+    $result = mysqli_query($con, $qry);
+
+    if (!$result) {
+        return 0;
     }
 
-    // getApprovalCsvHeaders() This function for CSV Header
-    function getApprovalCsvHeaders($maxApprover){
-        $headers = [];
-    
-        for ($person = 1; $person <= $maxApprover; $person++) {
-            $headers[] = "P-$person" . "_action_by";
-            $headers[] = "P-$person" . "_action_date";
-            $headers[] = "P-$person" . "_delay";
-        }
-    
-        return $headers;
-    }
-     
-    // getApprovalCsvData() This function for CSV data 
-    function getApprovalCsvData($approver_array, $maxApprover){
-        $data = [];
-        
-        $allApprovers = !empty($approver_array)
-            ? array_merge(...array_values($approver_array))
-            : [];
-    
-        for ($person = 0; $person < $maxApprover; $person++) {
-    
-            $approver = $allApprovers[$person] ?? [];
-    
-            $data[] = $approver['name'] ?? '';
-            $data[] = $approver['date'] ?? '';
-            $data[] = $approver['delay'] ?? '';
-        }
-    
-        return $data;
+    $row = mysqli_fetch_assoc($result);
+
+    return (int)($row['max_approver'] ?? 0);
+}
+
+// getApprovalCsvHeaders() This function for CSV Header
+function getApprovalCsvHeaders($maxApprover)
+{
+    $headers = [];
+
+    for ($person = 1; $person <= $maxApprover; $person++) {
+        $headers[] = "P-$person" . "_action_by";
+        $headers[] = "P-$person" . "_action_date";
+        $headers[] = "P-$person" . "_delay";
     }
 
+    return $headers;
+}
 
-    /*
+// getApprovalCsvData() This function for CSV data 
+function getApprovalCsvData($approver_array, $maxApprover)
+{
+    $data = [];
+
+    $allApprovers = !empty($approver_array)
+        ? array_merge(...array_values($approver_array))
+        : [];
+
+    for ($person = 0; $person < $maxApprover; $person++) {
+
+        $approver = $allApprovers[$person] ?? [];
+
+        $data[] = $approver['name'] ?? '';
+        $data[] = $approver['date'] ?? '';
+        $data[] = $approver['delay'] ?? '';
+    }
+
+    return $data;
+}
+
+
+/*
     Call the functions like this
 
     This one is for the CSV heading
@@ -4107,212 +4431,212 @@ function getApprovalHistoryTable($con, $tableName, $foreignKeyName, $id,$created
 
     
   */
-  
-  
-    function convertAmountToWords($amount, $currency = 'INR')
-    {
-        // [main name, small unit name, number system]
-        $currencies = [
-            'INR'  => ['Rupees',  'Paise',  'indian'],
-            'USD'  => ['Dollars', 'Cents',  'intl'],
-            'EURO' => ['Euros',   'Cents',  'intl'],
-            'GBP'  => ['Pounds',  'Pence',  'intl'],
-            'CNY'  => ['Yuan',    'Fen',    'intl'],
-            'RUB'  => ['Rubles',  'Kopeks', 'intl'],
-        ];
-    
-        $key = strtoupper(trim((string) $currency));
-        if ($key === '') {
-            $key = 'INR';                      // blank currency means INR
-        }
-        [$major, $minor, $system] = $currencies[$key] ?? [$key, '', 'intl'];
-    
-        // Truncate to 2 decimals like the old code, without float errors
-        $cents = (int) floor(round(abs((float) $amount) * 100, 4));
-        $no    = intdiv($cents, 100);   // whole part
-        $point = $cents % 100;          // paise / cents
-    
-        $digits_1 = strlen((string) $no);
-        $i        = 0;
-        $str      = array();
-        $words    = array(
-            0  => '',
-            1  => 'One',
-            2  => 'Two',
-            3  => 'Three',
-            4  => 'Four',
-            5  => 'Five',
-            6  => 'Six',
-            7  => 'Seven',
-            8  => 'Eight',
-            9  => 'Nine',
-            10 => 'Ten',
-            11 => 'Eleven',
-            12 => 'Twelve',
-            13 => 'Thirteen',
-            14 => 'Fourteen',
-            15 => 'Fifteen',
-            16 => 'Sixteen',
-            17 => 'Seventeen',
-            18 => 'Eighteen',
-            19 => 'Nineteen',
-            20 => 'Twenty',
-            30 => 'Thirty',
-            40 => 'Forty',
-            50 => 'Fifty',
-            60 => 'Sixty',
-            70 => 'Seventy',
-            80 => 'Eighty',
-            90 => 'Ninety'
-        );
-    
-        // Names by position (counter)
-        if ($system === 'indian') {
-            $digits = array('', 'Hundred', 'Thousand', 'Lakh', 'Crore');
-        } else {
-            $digits = array('', 'Hundred', 'Thousand', 'Hundred', 'Million', 'Hundred', 'Billion');
-        }
-    
-        while ($i < $digits_1) {
-            // Indian: 2 digits, 1 digit, then 2 digits each time
-            // International: 2 digits, 1 digit, repeated (groups of 3)
-            if ($system === 'indian') {
-                $divider = ($i == 2) ? 10 : 100;
-            } else {
-                $divider = ($i % 3 == 2) ? 10 : 100;
-            }
-    
-            $number = $no % $divider;
-            $no     = intdiv($no, $divider);
-            $i     += ($divider == 10) ? 1 : 2;
-    
-            if ($number) {
-                $counter = count($str);
-                $scale   = $digits[$counter];
-    
-                // International: hundreds digit of a thousand/million group
-                // when the two digits before it are 00 (example 100,000)
-                if ($system !== 'indian' && $counter > 1 && $counter % 2 == 1 && empty($str[$counter - 1])) {
-                    $scale .= ' ' . $digits[$counter + 1];
-                }
-    
-                if ($number < 21) {
-                    $text = $words[$number];
-                } else {
-                    $text = $words[intdiv($number, 10) * 10] . ' ' . $words[$number % 10];
-                }
-    
-                $entry = trim($text . ' ' . $scale);
-    
-                // "and" after Hundred when the last two digits are not zero
-                if ($counter == 1 && $str[0]) {
-                    $entry .= ' and';
-                }
-    
-                $str[] = $entry;
-            } else {
-                $str[] = null;
-            }
-        }
-    
-        $whole_words = trim(implode(' ', array_reverse(array_filter($str))));
-        if ($whole_words === '') {
-            $whole_words = 'Zero';
-        }
-    
-        $result = $whole_words . ' ' . $major;
-    
-        // Paise / cents
-        if ($point > 0 && $minor !== '') {
-            if ($point < 21) {
-                $point_words = $words[$point];
-            } else {
-                $point_words = $words[intdiv($point, 10) * 10] . ' ' . $words[$point % 10];
-            }
-            $result .= ' and ' . trim($point_words) . ' ' . $minor;
-        }
-    
-        return trim($result);
+
+function convertAmountToWords($amount, $currency = 'INR')
+{
+    // [main name, small unit name, number system]
+    $currencies = [
+        'INR'  => ['Rupees',  'Paise',  'indian'],
+        'USD'  => ['Dollars', 'Cents',  'intl'],
+        'EURO' => ['Euros',   'Cents',  'intl'],
+        'GBP'  => ['Pounds',  'Pence',  'intl'],
+        'CNY'  => ['Yuan',    'Fen',    'intl'],
+        'RUB'  => ['Rubles',  'Kopeks', 'intl'],
+    ];
+
+    $key = strtoupper(trim((string) $currency));
+    if ($key === '') {
+        $key = 'INR';                      // blank currency means INR
     }
-    
-    //
-    
-    function getLatestChildOrganisation($con, $org_id, $created_date) {
-        
-        $org_id       = $org_id;
-        $created_date = mysqli_real_escape_string($con, $created_date);
-        $max          = 200;
-        $counter      = 0;
-            
-        $chain   = [];     
-        $queue   = [$org_id];
-        $visited = [];
-            
-        while (!empty($queue) && $counter < $max) {
-            $current_id = array_shift($queue);
-            if (isset($visited[$current_id])) continue;
-                    
-                $visited[$current_id] = true;
-                $query = "SELECT `id`, `organisation`, `org_type`, `parent_org_id`, `effective_from`
+    [$major, $minor, $system] = $currencies[$key] ?? [$key, '', 'intl'];
+
+    // Truncate to 2 decimals like the old code, without float errors
+    $cents = (int) floor(round(abs((float) $amount) * 100, 4));
+    $no    = intdiv($cents, 100);   // whole part
+    $point = $cents % 100;          // paise / cents
+
+    $digits_1 = strlen((string) $no);
+    $i        = 0;
+    $str      = array();
+    $words    = array(
+        0  => '',
+        1  => 'One',
+        2  => 'Two',
+        3  => 'Three',
+        4  => 'Four',
+        5  => 'Five',
+        6  => 'Six',
+        7  => 'Seven',
+        8  => 'Eight',
+        9  => 'Nine',
+        10 => 'Ten',
+        11 => 'Eleven',
+        12 => 'Twelve',
+        13 => 'Thirteen',
+        14 => 'Fourteen',
+        15 => 'Fifteen',
+        16 => 'Sixteen',
+        17 => 'Seventeen',
+        18 => 'Eighteen',
+        19 => 'Nineteen',
+        20 => 'Twenty',
+        30 => 'Thirty',
+        40 => 'Forty',
+        50 => 'Fifty',
+        60 => 'Sixty',
+        70 => 'Seventy',
+        80 => 'Eighty',
+        90 => 'Ninety'
+    );
+
+    // Names by position (counter)
+    if ($system === 'indian') {
+        $digits = array('', 'Hundred', 'Thousand', 'Lakh', 'Crore');
+    } else {
+        $digits = array('', 'Hundred', 'Thousand', 'Hundred', 'Million', 'Hundred', 'Billion');
+    }
+
+    while ($i < $digits_1) {
+        // Indian: 2 digits, 1 digit, then 2 digits each time
+        // International: 2 digits, 1 digit, repeated (groups of 3)
+        if ($system === 'indian') {
+            $divider = ($i == 2) ? 10 : 100;
+        } else {
+            $divider = ($i % 3 == 2) ? 10 : 100;
+        }
+
+        $number = $no % $divider;
+        $no     = intdiv($no, $divider);
+        $i     += ($divider == 10) ? 1 : 2;
+
+        if ($number) {
+            $counter = count($str);
+            $scale   = $digits[$counter];
+
+            // International: hundreds digit of a thousand/million group
+            // when the two digits before it are 00 (example 100,000)
+            if ($system !== 'indian' && $counter > 1 && $counter % 2 == 1 && empty($str[$counter - 1])) {
+                $scale .= ' ' . $digits[$counter + 1];
+            }
+
+            if ($number < 21) {
+                $text = $words[$number];
+            } else {
+                $text = $words[intdiv($number, 10) * 10] . ' ' . $words[$number % 10];
+            }
+
+            $entry = trim($text . ' ' . $scale);
+
+            // "and" after Hundred when the last two digits are not zero
+            if ($counter == 1 && $str[0]) {
+                $entry .= ' and';
+            }
+
+            $str[] = $entry;
+        } else {
+            $str[] = null;
+        }
+    }
+
+    $whole_words = trim(implode(' ', array_reverse(array_filter($str))));
+    if ($whole_words === '') {
+        $whole_words = 'Zero';
+    }
+
+    $result = $whole_words . ' ' . $major;
+
+    // Paise / cents
+    if ($point > 0 && $minor !== '') {
+        if ($point < 21) {
+            $point_words = $words[$point];
+        } else {
+            $point_words = $words[intdiv($point, 10) * 10] . ' ' . $words[$point % 10];
+        }
+        $result .= ' and ' . trim($point_words) . ' ' . $minor;
+    }
+
+    return trim($result);
+}
+
+//
+
+function getLatestChildOrganisation($con, $org_id, $created_date)
+{
+
+    $org_id       = $org_id;
+    $created_date = mysqli_real_escape_string($con, $created_date);
+    $max          = 200;
+    $counter      = 0;
+
+    $chain   = [];
+    $queue   = [$org_id];
+    $visited = [];
+
+    while (!empty($queue) && $counter < $max) {
+        $current_id = array_shift($queue);
+        if (isset($visited[$current_id])) continue;
+
+        $visited[$current_id] = true;
+        $query = "SELECT `id`, `organisation`, `org_type`, `parent_org_id`, `effective_from`
                               FROM `prj_organisation`
                               WHERE (`id` = '$current_id' OR `parent_org_id` = '$current_id')
                               AND `status` IN ('1','25')";
-                $result = mysqli_query($con, $query);
-            
-                 if ($result) {
-                        while ($row = mysqli_fetch_assoc($result)) {
-                            $chain[$row['id']] = $row;
-                            // queue up children for further traversal, unless it's the same node
-                            if ($row['id'] != $current_id && !isset($visited[$row['id']])) {
-                                $queue[] = $row['id'];
-                            }
-                        }
-                    }
-                    $counter++;
-                }
-            
-                if (empty($chain)) {
-                    return null;
-                }
-            
-                $candidates = array_filter($chain, function ($row) use ($created_date) {
-                    return $row['effective_from'] === null || $row['effective_from'] <= $created_date;
-                });
-            
-                if (empty($candidates)) {
-                    return null; 
-                }
-            
-                $best = null;
-                foreach ($candidates as $row) {
-                    if ($best === null) {
-                        $best = $row;
-                        continue;
-                    }
-                    $bestDate = $best['effective_from'];
-                    $rowDate  = $row['effective_from'];
-            
-                    if ($rowDate !== null && ($bestDate === null || $rowDate > $bestDate)) {
-                        $best = $row;
-                    }
-                }
-            
-        return $best;
-    }
-    
-    function createOrgView($id, $con){                         
+        $result = mysqli_query($con, $query);
 
-        $query = mysqli_query($con, "SELECT * FROM prj_organisation WHERE id=" . $id);              
-        $sql = mysqli_fetch_object($query);
-        if ($sql->parent_org_id==NULL){
-            $org_id = $sql->id;                         
+        if ($result) {
+            while ($row = mysqli_fetch_assoc($result)) {
+                $chain[$row['id']] = $row;
+                // queue up children for further traversal, unless it's the same node
+                if ($row['id'] != $current_id && !isset($visited[$row['id']])) {
+                    $queue[] = $row['id'];
+                }
+            }
         }
-        if (!$sql->parent_org_id==NULL){  
-            $org_id = createOrgView($sql->parent_org_id, $con);     
-        }       
-        return $org_id;
+        $counter++;
     }
 
-      
+    if (empty($chain)) {
+        return null;
+    }
+
+    $candidates = array_filter($chain, function ($row) use ($created_date) {
+        return $row['effective_from'] === null || $row['effective_from'] <= $created_date;
+    });
+
+    if (empty($candidates)) {
+        return null;
+    }
+
+    $best = null;
+    foreach ($candidates as $row) {
+        if ($best === null) {
+            $best = $row;
+            continue;
+        }
+        $bestDate = $best['effective_from'];
+        $rowDate  = $row['effective_from'];
+
+        if ($rowDate !== null && ($bestDate === null || $rowDate > $bestDate)) {
+            $best = $row;
+        }
+    }
+
+    return $best;
+}
+
+function createOrgView($id, $con)
+{
+
+    $query = mysqli_query($con, "SELECT * FROM prj_organisation WHERE id=" . $id);
+    $sql = mysqli_fetch_object($query);
+    if ($sql->parent_org_id == NULL) {
+        $org_id = $sql->id;
+    }
+    if (!$sql->parent_org_id == NULL) {
+        $org_id = createOrgView($sql->parent_org_id, $con);
+    }
+    return $org_id;
+}
+
 ?>
 

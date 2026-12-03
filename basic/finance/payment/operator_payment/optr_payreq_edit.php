@@ -418,6 +418,8 @@ if(isset($_GET['prid']) && isset($_GET['id'])){
                   </div>
                 </div>
               
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
   <!-- Paid Breakdown Modal -->
   <div class="modal fade" id="paidBreakdownModal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
@@ -765,6 +767,8 @@ $(document).ready(function() {
 function onPaymentTypeChange(slid) {
   var pType = $('#payment_type' + slid).val();
   var monthBalance = parseFloat($('#month_balance' + slid).val()) || 0;
+  var baseRate = parseFloat($('#permonthrate' + slid).val()) || 0;
+  var advBalance = parseFloat($('#adv_balance' + slid).val()) || 0;
   var rqstAmtInput = $('#rqstamount' + slid);
 
   if (pType === 'Full') {
@@ -779,6 +783,20 @@ function onPaymentTypeChange(slid) {
     }
     $('#err_part_msg' + slid).text('');
     rqstAmtInput.focus().select();
+  } else if (pType === 'Advance') {
+    rqstAmtInput.prop('readonly', false);
+    var curVal = parseFloat(rqstAmtInput.val()) || 0;
+    if (curVal <= 0) {
+      var defVal = (monthBalance > 0) ? monthBalance : baseRate;
+      rqstAmtInput.val(defVal.toFixed(2));
+    }
+    var entered = parseFloat(rqstAmtInput.val()) || 0;
+    if (advBalance <= 0 || entered > advBalance) {
+      $('#err_part_msg' + slid).text('Max Avl Balance: ' + advBalance.toFixed(2));
+    } else {
+      $('#err_part_msg' + slid).text('');
+    }
+    rqstAmtInput.focus().select();
   }
 
   updateTotalAmount();
@@ -789,11 +807,15 @@ function onAdvanceDeductInput(slid) {
   updateTotalAmount();
 }
 
-// Partial Amount Input Handler
+// Partial / Advance Amount Input Handler
 function onPartialAmountInput(slid) {
   var pType = $('#payment_type' + slid).val();
   var inputEl = $('#rqstamount' + slid);
-  var rawVal = inputEl.val().replace(/[^0-9.]/g, '').replace(/(\..*?)\..*/g, '');
+  var rawVal = inputEl.val().replace(/[^0-9.]/g, '');
+  var parts = rawVal.split('.');
+  if (parts.length > 2) {
+    rawVal = parts[0] + '.' + parts.slice(1).join('');
+  }
   inputEl.val(rawVal);
   var entered = parseFloat(rawVal);
 
@@ -807,11 +829,73 @@ function onPartialAmountInput(slid) {
     } else {
       $('#err_part_msg' + slid).text('');
     }
+  } else if (pType === 'Advance') {
+    var advBalance = parseFloat($('#adv_balance' + slid).val()) || 0;
+
+    if (isNaN(entered) || entered <= 0) {
+      $('#err_part_msg' + slid).text('Enter amount > 0');
+    } else if (advBalance <= 0 || entered > advBalance) {
+      $('#err_part_msg' + slid).text('Max Avl Balance: ' + advBalance.toFixed(2));
+    } else {
+      $('#err_part_msg' + slid).text('');
+    }
   } else {
     $('#err_part_msg' + slid).text('');
   }
 
   updateTotalAmount();
+}
+
+function showAdvanceCalculationModal(slid, reqAmount) {
+  var opName = $('#optr_name' + slid).val() || '';
+  var opId = $('#optrID' + slid).val() || '';
+  var rateSource = $('#rate_source' + slid).val() || 'Rate';
+  var fromDt = $('#rate_fromdate' + slid).val() || 'NA';
+  var toDt = $('#rate_todate' + slid).val() || 'NA';
+  var months = parseInt($('#assigned_months' + slid).val(), 10) || 0;
+  var monthlyRate = parseFloat($('#permonthrate' + slid).val()) || 0;
+  var totalPayable = parseFloat($('#adv_total_payable' + slid).val()) || 0;
+  var totalPaid = parseFloat($('#total_paid_all' + slid).val()) || 0;
+  var totalInp = parseFloat($('#total_inp_all' + slid).val()) || 0;
+  var advBalance = parseFloat($('#adv_balance' + slid).val()) || 0;
+
+  var reasonText = (months <= 0 || advBalance <= 0)
+    ? 'No remaining contract balance available for Advance Payment.'
+    : 'Requested Advance Amount exceeds the Remaining Assigned Balance.';
+
+  var htmlContent =
+    '<div style="text-align:left; font-size:13px;">' +
+      '<p style="color:#c0392b; font-weight:bold; margin-bottom:10px;">' + reasonText + '</p>' +
+      '<table class="table table-bordered table-condensed" style="margin-bottom:0; font-size:12px;">' +
+        '<tr><th style="width:52%; background:#f7f7f7;">Operator</th><td><strong>' + opName + '</strong> (' + opId + ')</td></tr>' +
+        '<tr><th style="background:#f7f7f7;">Rate Source</th><td>' + rateSource + '</td></tr>' +
+        '<tr><th style="background:#f7f7f7;">Assigned Duration</th><td>' + fromDt + ' to ' + toDt + ' (<strong>' + months + ' Month(s)</strong>)</td></tr>' +
+        '<tr><th style="background:#f7f7f7;">Monthly Rate</th><td>Rs. ' + monthlyRate.toFixed(2) + '</td></tr>' +
+        '<tr><th style="background:#f7f7f7;">Total Payable (' + months + ' &times; ' + monthlyRate.toFixed(2) + ')</th><td><strong>Rs. ' + totalPayable.toFixed(2) + '</strong></td></tr>' +
+        '<tr><th style="background:#f7f7f7;">Till Now Paid Amount</th><td class="text-success">Rs. ' + totalPaid.toFixed(2) + '</td></tr>' +
+        '<tr><th style="background:#f7f7f7;">Till Now In-Process Amount</th><td class="text-warning">Rs. ' + totalInp.toFixed(2) + '</td></tr>' +
+        '<tr><th style="background:#eef5ff;">Available Advance Balance</th><td style="background:#eef5ff; color:#2980b9; font-weight:bold;">Rs. ' + advBalance.toFixed(2) + '</td></tr>' +
+        '<tr><th style="background:#fdecea;">Requested Advance Amount</th><td style="background:#fdecea; color:#c0392b; font-weight:bold;">Rs. ' + reqAmount.toFixed(2) + '</td></tr>' +
+      '</table>' +
+    '</div>';
+
+  if (typeof Swal !== 'undefined') {
+    Swal.fire({
+      icon: 'error',
+      title: 'Advance Request Blocked',
+      html: htmlContent,
+      confirmButtonText: 'OK',
+      width: '560px'
+    });
+  } else if (typeof swal !== 'undefined') {
+    swal({
+      title: 'Advance Request Blocked',
+      text: reasonText + '\nDuration: ' + fromDt + ' to ' + toDt + ' (' + months + ' months)\nMonthly Rate: Rs. ' + monthlyRate.toFixed(2) + '\nTotal Payable: Rs. ' + totalPayable.toFixed(2) + '\nPaid: Rs. ' + totalPaid.toFixed(2) + ' | In-Process: Rs. ' + totalInp.toFixed(2) + '\nAvailable Balance: Rs. ' + advBalance.toFixed(2) + '\nRequested: Rs. ' + reqAmount.toFixed(2),
+      type: 'error'
+    });
+  } else {
+    alert(reasonText + '\nAvailable Balance: Rs. ' + advBalance.toFixed(2) + ' | Requested: Rs. ' + reqAmount.toFixed(2));
+  }
 }
 
 // Checkbox All Toggle
@@ -947,6 +1031,7 @@ $(document).off('click', '#uppaysbmt').on('click', '#uppaysbmt', function(e) {
     var advAdjusted = 0.00;
     var reqAmount = parseFloat($('#rqstamount' + slno).val()) || 0;
     var monthBalance = parseFloat($('#month_balance' + slno).val()) || 0;
+    var advBalance = parseFloat($('#adv_balance' + slno).val()) || 0;
 
     if (isNaN(reqAmount) || reqAmount <= 0) {
       alert('Please enter a valid requested amount for Operator (' + opid + ')');
@@ -963,6 +1048,14 @@ $(document).off('click', '#uppaysbmt').on('click', '#uppaysbmt', function(e) {
         return false;
       }
       var balAmount = Math.max(0, monthBalance - reqAmount);
+    } else if (pType === 'Advance') {
+      if (advBalance <= 0 || reqAmount > advBalance) {
+        showAdvanceCalculationModal(slno, reqAmount);
+        $('#rqstamount' + slno).focus();
+        hasValidationError = true;
+        return false;
+      }
+      var balAmount = Math.max(0, advBalance - reqAmount);
     } else {
       var balAmount = 0.00;
     }

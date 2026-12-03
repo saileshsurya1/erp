@@ -619,6 +619,90 @@ class clsOperatorPayment{
 
 	// 11-10-2026 start by sailesh
 	
+	/**
+	 * Calculate inclusive calendar months between two rate boundary dates.
+	 */
+	public function calculateAssignedMonths($fromStr, $toStr){
+		if (empty($fromStr) || empty($toStr) || $fromStr === '0000-00-00' || $toStr === '0000-00-00') {
+			return 0;
+		}
+		if (function_exists('parseMonthYearYm')) {
+			$fromYm = parseMonthYearYm($fromStr);
+			$toYm   = parseMonthYearYm($toStr);
+			if ($fromYm !== '' && $toYm !== '') {
+				list($fy, $fm) = array_map('intval', explode('-', $fromYm));
+				list($ty, $tm) = array_map('intval', explode('-', $toYm));
+				$months = (($ty - $fy) * 12) + ($tm - $fm) + 1;
+				return ($months > 0) ? $months : 0;
+			}
+		}
+		$ts1 = strtotime($fromStr);
+		$ts2 = strtotime($toStr);
+		if ($ts1 !== false && $ts2 !== false && $ts2 >= $ts1) {
+			$fy = (int)date('Y', $ts1);
+			$fm = (int)date('n', $ts1);
+			$ty = (int)date('Y', $ts2);
+			$tm = (int)date('n', $ts2);
+			return (($ty - $fy) * 12) + ($tm - $fm) + 1;
+		}
+		return 0;
+	}
+
+	/**
+	 * Fetch project/subproject rate and operator assignment duration as fallback.
+	 */
+	private function fetchProjectRateWithDuration($optrid, $projid, $subprojid, $optr_master_id=''){
+		$sql1 = "SELECT optrrate FROM `prj_optr_rate` 
+			WHERE projectid='$projid' AND subprojectid='$subprojid' AND aprvstatus='2'";
+		$result1 = $this->conn->query($sql1);
+		$rate = "0";
+		if($result1 && $result1->num_rows > 0){
+			$optrdata = mysqli_fetch_object($result1);
+			$optrrate = $optrdata->optrrate;
+			$rate = ($optrrate != "" && $optrrate != null && $optrrate > 0) ? $optrrate : "0";
+		}
+
+		$fromdate = '';
+		$todate = '';
+		$assigned_months = 0;
+
+		if($optrid != '' || $optr_master_id != ''){
+			$optrCond = ($optr_master_id != '') ? "(optrid='$optrid' OR optrmstrid='$optr_master_id')" : "optrid='$optrid'";
+			$durSql = "SELECT fromdate, todate FROM `prj_optr_prjdetails` WHERE $optrCond AND prjid='$projid' AND subprjid='$subprojid' ORDER BY id DESC LIMIT 1";
+			$durRes = $this->conn->query($durSql);
+			if(!$durRes || $durRes->num_rows == 0){
+				$durSql = "SELECT fromdate, todate FROM `prj_optr_prjdetails` WHERE $optrCond ORDER BY id DESC LIMIT 1";
+				$durRes = $this->conn->query($durSql);
+			}
+			if($durRes && $durRes->num_rows > 0){
+				$durRow = mysqli_fetch_object($durRes);
+				$fromdate = $durRow->fromdate;
+				$todate = $durRow->todate;
+				$assigned_months = $this->calculateAssignedMonths($fromdate, $todate);
+			}
+			if($assigned_months <= 0 && $optrid != ''){
+				$emiSql = "SELECT COUNT(*) AS cnt, MIN(payment_date) AS mn, MAX(payment_date) AS mx FROM `fin_optr_emi_details` WHERE optr_id='$optrid' AND status='1'";
+				$emiRes = $this->conn->query($emiSql);
+				if($emiRes && $emiRes->num_rows > 0){
+					$emiRow = mysqli_fetch_object($emiRes);
+					if((int)$emiRow->cnt > 0){
+						$assigned_months = (int)$emiRow->cnt;
+						$fromdate = $emiRow->mn;
+						$todate = $emiRow->mx;
+					}
+				}
+			}
+		}
+
+		return [
+			'rate' => $rate,
+			'source' => 'Project / Subproject Rate',
+			'fromdate' => $fromdate,
+			'todate' => $todate,
+			'assigned_months' => $assigned_months
+		];
+	}
+
 	public function fetchOperatorCostDetails($optrid='', $projid='', $subprojid='', $stateid='', $distid='', $blockid='', $gpid='', $from_date=null, $to_date=null, $optr_master_id=''){
 		try{
 			if($optrid != '' || $optr_master_id != ''){
@@ -650,44 +734,150 @@ class clsOperatorPayment{
 							$indToTs   = function_exists('parseRateBoundaryTimestamp') ? parseRateBoundaryTimestamp($indData->todate, true) : strtotime($indData->todate);
 							if($reqFromTs !== false && $reqToTs !== false && $indFromTs !== false && $indToTs !== false && $reqFromTs <= $reqToTs && $reqFromTs >= $indFromTs && $reqToTs <= $indToTs){
 								$rate = ($indData->optrrate != "" && $indData->optrrate != null && $indData->optrrate > 0) ? $indData->optrrate : "0";
-								return ['rate' => $rate, 'source' => 'Individual Operator Rate'];
+								$months = $this->calculateAssignedMonths($indData->fromdate, $indData->todate);
+								return [
+									'rate' => $rate,
+									'source' => 'Individual Operator Rate',
+									'fromdate' => $indData->fromdate,
+									'todate' => $indData->todate,
+									'assigned_months' => $months
+								];
 							}else{
-								$sql1 = "SELECT optrrate FROM `prj_optr_rate` 
-									WHERE projectid='$projid' AND subprojectid='$subprojid' AND aprvstatus='2'";
-								$result1 = $this->conn->query($sql1);
-								if($result1 && $result1->num_rows > 0){
-									$optrdata = mysqli_fetch_object($result1);
-									$optrrate = $optrdata->optrrate;
-									$rate = ($optrrate != "" && $optrrate != null && $optrrate > 0) ? $optrrate : "0";
-									return ['rate' => $rate, 'source' => 'Project / Subproject Rate'];
-								}else{
-									return ['rate' => "0", 'source' => 'Project / Subproject Rate'];
-								}
+								return $this->fetchProjectRateWithDuration($optrid, $projid, $subprojid, $optr_master_id);
 							}
 						}else{
-							return ['rate' => "0", 'source' => 'Project / Subproject Rate'];
+							return $this->fetchProjectRateWithDuration($optrid, $projid, $subprojid, $optr_master_id);
 						}
 					}
 					$rate = ($indData->optrrate != "" && $indData->optrrate != null && $indData->optrrate > 0) ? $indData->optrrate : "0";
-					return ['rate' => $rate, 'source' => 'Individual Operator Rate'];
+					$months = $this->calculateAssignedMonths($indData->fromdate, $indData->todate);
+					return [
+						'rate' => $rate,
+						'source' => 'Individual Operator Rate',
+						'fromdate' => $indData->fromdate,
+						'todate' => $indData->todate,
+						'assigned_months' => $months
+					];
 				}
 			}
 
-			$sql1 = "SELECT optrrate FROM `prj_optr_rate` 
-			WHERE projectid='$projid' AND subprojectid='$subprojid' AND aprvstatus='2'";
-			$result1 = $this->conn->query($sql1);
-			if($result1 && $result1->num_rows > 0){
-				$optrdata = mysqli_fetch_object($result1);
-				$optrrate = $optrdata->optrrate;
-				$rate = ($optrrate != "" && $optrrate != null && $optrrate > 0) ? $optrrate : "0";
-				return ['rate' => $rate, 'source' => 'Project / Subproject Rate'];
-			}else{
-				return ['rate' => "0", 'source' => 'Project / Subproject Rate'];
-			}
+			return $this->fetchProjectRateWithDuration($optrid, $projid, $subprojid, $optr_master_id);
 		}
 		catch(Exception $ex){
-			return ['rate' => "0", 'source' => 'Project / Subproject Rate'];
+			return ['rate' => "0", 'source' => 'Project / Subproject Rate', 'fromdate' => '', 'todate' => '', 'assigned_months' => 0];
 		}
+	}
+
+	/**
+	 * Build SQL condition matching operatorid or master id on prj_optr_payrqst.
+	 */
+	private function buildPayReqOperatorCond($optr_ID, $optr_master_id=''){
+		$optr_esc = mysqli_real_escape_string($this->conn, $optr_ID);
+		if(!empty($optr_master_id)){
+			$m_esc = mysqli_real_escape_string($this->conn, $optr_master_id);
+			return "(u.operatorid = '$optr_esc' OR u.operatorid = '$m_esc')";
+		}
+		return "(u.operatorid = '$optr_esc' OR u.operatorid IN (SELECT id FROM `prj_optr_master` WHERE operatorid = '$optr_esc'))";
+	}
+
+	/**
+	 * Get overall till-now Paid and In-Progress totals for an operator (Full, Partial, Advance).
+	 */
+	public function getOperatorPaymentTotals($optr_ID, $optr_master_id='', $exclude_pay_request_id=''){
+		$optrCond = $this->buildPayReqOperatorCond($optr_ID, $optr_master_id);
+		$exclCond = (!empty($exclude_pay_request_id)) ? " AND u.pay_request_id != '" . mysqli_real_escape_string($this->conn, $exclude_pay_request_id) . "' " : "";
+
+		$qPaid = $this->conn->query("SELECT COALESCE(SUM(u.totalamnt), 0) AS total_paid
+			FROM prj_optr_payrqst u
+			INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
+			WHERE $optrCond
+			  AND z.payreq_status = '1'
+			  AND (u.payment_status = '2' OR u.opr_bank_payment_sts = '1' OR z.bank_payment_sts = '1' OR z.payment_status = '2')
+			  AND z.payreq_status != '6'");
+		$rPaid = $qPaid ? mysqli_fetch_object($qPaid) : null;
+		$total_paid = $rPaid ? (float)$rPaid->total_paid : 0.00;
+
+		$qInp = $this->conn->query("SELECT COALESCE(SUM(u.totalamnt), 0) AS total_inprogress
+			FROM prj_optr_payrqst u
+			INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
+			WHERE $optrCond
+			  $exclCond
+			  AND z.payreq_status != '6'
+			  AND (
+			      z.payreq_status IN ('0', '3')
+			      OR (z.payreq_status = '1' AND u.payment_status != '2' AND u.opr_bank_payment_sts != '1' AND z.bank_payment_sts != '1' AND z.payment_status != '2')
+			  )");
+		$rInp = $qInp ? mysqli_fetch_object($qInp) : null;
+		$total_inp = $rInp ? (float)$rInp->total_inprogress : 0.00;
+
+		return ['total_paid' => $total_paid, 'total_inprogress' => $total_inp];
+	}
+
+	/**
+	 * Get Paid and In-Progress totals for a specific selected month and year.
+	 */
+	public function getOperatorMonthTotals($optr_ID, $optr_master_id='', $req_year='', $req_month='', $exclude_pay_request_id=''){
+		$month_paid = 0.00;
+		$month_inp  = 0.00;
+		if(empty($req_year) || empty($req_month)){
+			return ['month_paid' => 0.00, 'month_inprocess' => 0.00];
+		}
+
+		$optrCond = $this->buildPayReqOperatorCond($optr_ID, $optr_master_id);
+		$exclCond = (!empty($exclude_pay_request_id)) ? " AND u.pay_request_id != '" . mysqli_real_escape_string($this->conn, $exclude_pay_request_id) . "' " : "";
+
+		$yInt = (int)$req_year;
+		$mInt = (int)$req_month;
+		$mPad = str_pad($mInt, 2, '0', STR_PAD_LEFT);
+		$dateObj = DateTime::createFromFormat('!m', $mInt);
+		$mName = $dateObj ? $dateObj->format('F') : '';
+		$mFrom = sprintf('%04d-%02d-01', $yInt, $mInt);
+		$mTo   = sprintf('%04d-%02d-%02d', $yInt, $mInt, date('t', strtotime($mFrom)));
+
+		$monthCond = "(
+			(u.payment_year = '$yInt' AND (
+				u.payment_month = '$req_month'
+				OR u.payment_month = '$mPad'
+				OR u.payment_month = '$mInt'
+				OR LOWER(u.payment_month) = LOWER('$mName')
+			))
+			OR (
+				(u.payment_year IS NULL OR u.payment_year = '' OR u.payment_year = '0')
+				AND u.fromdate IS NOT NULL AND u.fromdate != '' AND u.fromdate != '0000-00-00'
+				AND (
+					(YEAR(u.fromdate) = '$yInt' AND MONTH(u.fromdate) = '$mInt')
+					OR (u.todate IS NOT NULL AND u.todate != '' AND u.todate != '0000-00-00' AND u.fromdate <= '$mTo' AND u.todate >= '$mFrom')
+				)
+			)
+		)";
+
+		$qMPaid = $this->conn->query("SELECT COALESCE(SUM(u.totalamnt), 0) AS m_paid
+			FROM prj_optr_payrqst u
+			INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
+			WHERE $optrCond
+			  $exclCond
+			  AND $monthCond
+			  AND z.payreq_status = '1'
+			  AND (u.payment_status = '2' OR u.opr_bank_payment_sts = '1' OR z.bank_payment_sts = '1' OR z.payment_status = '2')
+			  AND z.payreq_status != '6'");
+		$rMPaid = $qMPaid ? mysqli_fetch_object($qMPaid) : null;
+		$month_paid = $rMPaid ? (float)$rMPaid->m_paid : 0.00;
+
+		$qMInp = $this->conn->query("SELECT COALESCE(SUM(u.totalamnt), 0) AS m_inp
+			FROM prj_optr_payrqst u
+			INNER JOIN fin_all_pay_request z ON z.pay_request_id = u.pay_request_id
+			WHERE $optrCond
+			  $exclCond
+			  AND $monthCond
+			  AND z.payreq_status != '6'
+			  AND (
+			      z.payreq_status IN ('0', '3')
+			      OR (z.payreq_status = '1' AND u.payment_status != '2' AND u.opr_bank_payment_sts != '1' AND z.bank_payment_sts != '1' AND z.payment_status != '2')
+			  )");
+		$rMInp = $qMInp ? mysqli_fetch_object($qMInp) : null;
+		$month_inp = $rMInp ? (float)$rMInp->m_inp : 0.00;
+
+		return ['month_paid' => $month_paid, 'month_inprocess' => $month_inp];
 	}
 
 	public function fetchOperatorCost($optrid='', $projid='', $subprojid='', $stateid='', $distid='', $blockid='', $gpid='', $from_date=null, $to_date=null, $optr_master_id=''){
