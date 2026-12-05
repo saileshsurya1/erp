@@ -1,6 +1,7 @@
 <?php
 require_once('../../config.php');
 require_once('../../auth.php');
+
 include_once('../../approvalmatrixfunction.php');
 
 ?>
@@ -211,11 +212,14 @@ if ($pageName == "mngrent") {
             $noRes = "No Records Found";
             $output .= '<tr>';
 
-            $output .= '<td class="text-center" colspan="15">' . $noRes . '</td>
+            $output .= '<td class="text-center" colspan="16">' . $noRes . '</td>
           
                       </tr>';
         }
     } else {
+        $stageColumnHistory = "stage_no";
+        $dtlstable = "rent_apprvl_stgs";
+        $maxStage = getmaxStage($con, $dtlstable, $stageColumnHistory);
         if ($total_data > 0) {
             $i = $start + 1;
             while ($fetch = mysqli_fetch_object($statement)) {
@@ -250,7 +254,7 @@ if ($pageName == "mngrent") {
                 $where = "$fieldname = '$refid' ORDER BY `$tblid` DESC LIMIT 1";
                 $hist_status = getDbResult($con, $statuscol, $table, $where);
                 $group_id = getDbResult($con,$group_id_nm , $table, $where);
-
+                $approver_array = getApprover_delay($con,$table,$fieldname,'check_status',$stageColumnHistory,$getfield_id,'created_on',$refid);
                 /* function to get next approver */
                 if ($stat == 1) {
                     $data = statuswithother($con, $table, $fieldname, $refid, $stat, $getfield_id, $refcolmn);
@@ -301,8 +305,9 @@ if ($pageName == "mngrent") {
                               <td class="text-center">' . $fetch->mode . '</td>
                               <td class="text-center"><span class="' . $badgeClass . '" style="--bg-clr: ' . $bgColor . '; --font-clr-white-rglr: ' . $fontColor . '; --width100;">' . $status . '</span></td>
                               <td class="text-center"><font color="' . $color1 . '">' . $data . '</font></td>
-                              <td class="text-center"><font color="#fc032d">' . $parallel_stageremark . '</font></td>
-                              <td class="text-center">';
+                              <td class="text-center"><font color="#fc032d">' . $parallel_stageremark . '</font></td>';
+                        $output .= getApprover_delay_dynamic_td($approver_array, $maxStage);
+                        $output .= '<td class="text-center">';
                               if (($fetch->check_status == '0' || $fetch->check_status == '3') && $fetch->req_no_rt_by == $sessionid && ($hist_status != '99' && $hist_status != '92' && $hist_status != '91')) {
                                     $output .= '<a href="add_rent_apprvl.php?id=' . $fetch->id . '" style="text-decoration:none;" class="btn btn-primary btn-xs mb-1 mr-1"><i class="fa fa-pencil"></i> <b>Edit</b></a>';
                               }else if($fetch->check_status == '1' && $hist_status == '1'){
@@ -321,7 +326,7 @@ if ($pageName == "mngrent") {
             $noRes = "No Records Found";
             $output .= '<tr>';
 
-            $output .= '<td class="text-center" colspan="15">' . $noRes . '</td>
+            $output .= '<td class="text-center" colspan="' . (16 + (int)$maxStage) . '">' . $noRes . '</td>
           
             </tr>';
         }

@@ -4,6 +4,7 @@ require_once('../../config.php');
 require_once('../../new_header.php');
 include('../../approvalmatrixfunction.php');
 include_once('../../workflownotif.php');
+require_once('../../finance/reverseMaping/RentEmiFinanceService.php');
 $sessionid = $_SESSION['ERP_SESS_ID'];
 
 error_reporting(E_ALL);
@@ -449,10 +450,24 @@ if (isset($_GET['id'])) // Fetch query w.r.t `id`
                                 :</strong><?php echo $rent_ends_dt; ?></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span><strong>Payment
                                 Start From :</strong><?php echo $pymnt_dt; ?></span>
                         <?php
-                        // Your SQL query
-                        $query2 = "SELECT rent_code,rent_emi_code, payment_date,day,month,year, emi_Status, tot_EMI_Value,emi_blnce,paid_Amount FROM rent_emi_details WHERE unique_id = '$fetch->unique_id'";
+                        $query2 = "SELECT id, rent_code, rent_emi_code, payment_date, day, month, year, emi_Status, tot_EMI_Value, emi_blnce, paid_Amount
+                                   FROM rent_emi_details
+                                   WHERE unique_id = '" . mysqli_real_escape_string($con, $fetch->unique_id ?? '') . "'
+                                   ORDER BY payment_date ASC, id ASC";
                         $result2 = mysqli_query($con, $query2);
                         $sl = 1;
+                        $owner_id = $fetch->owner_id ?? '';
+                        $statusMap = [
+                            0 => 'Open',
+                            1 => 'Assigned',
+                            2 => 'Partially Requested',
+                            3 => 'Closed (Fully Requested)',
+                            4 => 'Partially Assigned'
+                        ];
+                        $sumAmount = 0.0;
+                        $sumInProcess = 0.0;
+                        $sumPaid = 0.0;
+                        $sumBalance = 0.0;
                         ?>
                         <table class="table table-striped table-bordered table-hover">
                             <thead class="bg-dark text-white">
@@ -461,50 +476,84 @@ if (isset($_GET['id'])) // Fetch query w.r.t `id`
                                     <th>EMI Code</th>
                                     <th>Due Date</th>
                                     <th>Amount</th>
+                                    <th>In Process</th>
                                     <th>Paid</th>
                                     <th>Balance</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php
-                                if (mysqli_num_rows($result2) > 0) {
-                                    while ($row = mysqli_fetch_assoc($result2)) {
-                                        $statusMap = [
-                                            0 => 'Open',
-                                            1 => 'Assigned',
-                                            2 => 'Partially Requested',
-                                            3 => 'Closed (Fully Requested)',
-                                            4 => 'Partially Assigned'
-                                        ];
-                                        $paymentdate = $row['day'] . '-' . $row['month'] . '-' . $row['year'];
-                                ?>
-                                        <tr>
-                                            <td><?php echo $sl++; ?></td>
-                                            <!--<td><?php echo htmlspecialchars($row['rent_emi_code']); ?></td>-->
-                                            <td>
-                                                <?php
-                                                $rentEmiCode = trim($row['rent_emi_code'] ?? '');
-                                                echo htmlspecialchars(
-                                                    $rentEmiCode === ''
-                                                        ? $row['rent_code'] . '_' . $paymentdate
-                                                        : $rentEmiCode
-                                                );
-                                                ?>
-                                            </td>
-                                            <td><?php echo $paymentdate; ?></td>
-                                            <td><?php echo number_format($row['tot_EMI_Value'], 2); ?></td>
-                                            <td><?php echo number_format($row['paid_Amount'], 2); ?></td>
-                                            <td><?php echo number_format($row['emi_blnce'], 2); ?></td>
-                                            <td><?php echo $statusMap[$row['emi_Status']] ?? 'Unknown'; ?></td>
-                                        </tr>
-                                    <?php }
-                                } else { ?>
+                            <?php
+                            if ($result2 && mysqli_num_rows($result2) > 0) {
+                                while ($row = mysqli_fetch_assoc($result2)) {
+                                    $emiId = (int)$row['id'];
+                                    $paymentdate = $row['day'] . '-' . $row['month'] . '-' . $row['year'];
+                                    $rentEmiCode = trim($row['rent_emi_code'] ?? '');
+                                    $displayEmiCode = ($rentEmiCode === '')
+                                        ? $row['rent_code'] . '_' . $row['day'] . '/' . $row['month'] . '/' . $row['year']
+                                        : $rentEmiCode;
+
+                                    $summary = [
+                                        'totalEmiValue' => (float)($row['tot_EMI_Value'] ?? 0),
+                                        'TotRntCodeWiseImpsAmnt' => 0.0,
+                                        'AssignApvAmountRnetEMi' => (float)($row['paid_Amount'] ?? 0),
+                                        'balanceamntRentEmiWise' => (float)($row['emi_blnce'] ?? 0)
+                                    ];
+
+                                    if ($owner_id !== '' && $rentEmiCode !== '') {
+                                        try {
+                                            $summary = getInvoiceAndJoAmountsCashWise($con, $owner_id, $rentEmiCode, $emiId, '', '');
+                                        } catch (Exception $e) {
+                                            // Keep fallback values from rent_emi_details on legacy/unlinked records
+                                        }
+                                    }
+
+                                    $sumAmount += (float)$summary['totalEmiValue'];
+                                    $sumInProcess += (float)$summary['TotRntCodeWiseImpsAmnt'];
+                                    $sumPaid += (float)$summary['AssignApvAmountRnetEMi'];
+                                    $sumBalance += (float)$summary['balanceamntRentEmiWise'];
+                            ?>
                                     <tr>
-                                        <td colspan="5">No EMI records found.</td>
+                                        <td><?php echo $sl++; ?></td>
+                                        <td><?php echo htmlspecialchars($displayEmiCode); ?></td>
+                                        <td><?php echo htmlspecialchars($paymentdate); ?></td>
+                                        <td class="text-primary fw-bold"><?php echo number_format((float)$summary['totalEmiValue'], 2); ?></td>
+                                        <?php if ($owner_id !== '' && $rentEmiCode !== '') { ?>
+                                            <td class="text-warning fw-bold cursor-pointer view-breakdown-btn"
+                                                data-owner="<?php echo htmlspecialchars($owner_id); ?>"
+                                                data-emicode="<?php echo htmlspecialchars($rentEmiCode); ?>"
+                                                data-emiid="<?php echo $emiId; ?>"
+                                                data-editid=""
+                                                style="text-decoration: underline; text-underline-offset: 3px; cursor: pointer;"
+                                                title="Click to view breakdown">
+                                                <?php echo number_format((float)$summary['TotRntCodeWiseImpsAmnt'], 2); ?>
+                                            </td>
+                                        <?php } else { ?>
+                                            <td class="text-warning fw-bold"><?php echo number_format((float)$summary['TotRntCodeWiseImpsAmnt'], 2); ?></td>
+                                        <?php } ?>
+                                        <td class="text-success"><?php echo number_format((float)$summary['AssignApvAmountRnetEMi'], 2); ?></td>
+                                        <td class="text-danger fw-bold"><?php echo number_format((float)$summary['balanceamntRentEmiWise'], 2); ?></td>
+                                        <td><?php echo htmlspecialchars($statusMap[$row['emi_Status']] ?? 'Unknown'); ?></td>
                                     </tr>
-                                <?php } ?>
+                            <?php
+                                }
+                            } else {
+                                echo '<tr><td colspan="8" class="text-center text-muted">No EMI records found.</td></tr>';
+                            }
+                            ?>
                             </tbody>
+                            <?php if ($result2 && mysqli_num_rows($result2) > 0) { ?>
+                            <tfoot>
+                                <tr class="bg-light fw-bold">
+                                    <th colspan="3" class="text-right">Total</th>
+                                    <th class="text-primary"><?php echo number_format($sumAmount, 2); ?></th>
+                                    <th class="text-warning"><?php echo number_format($sumInProcess, 2); ?></th>
+                                    <th class="text-success"><?php echo number_format($sumPaid, 2); ?></th>
+                                    <th class="text-danger"><?php echo number_format($sumBalance, 2); ?></th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                            <?php } ?>
                         </table>
 
 
@@ -751,6 +800,48 @@ if (isset($_GET['id'])) // Fetch query w.r.t `id`
     </section>
 </div>
 <?php require_once('../../new_footer.php'); ?>
+<div id="Loader"></div>
+<div class="modal fade" id="ajaxBreakdownModal" tabindex="-1" role="dialog" aria-labelledby="breakdownModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h5 class="modal-title" id="breakdownModalLabel">Total In-Process Breakdown</h5>
+            </div>
+            <div class="modal-body" id="breakdownModalBody">
+                ...
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="myModal69" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-dark text-white">
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+                <h5 class="modal-title" id="modal69Title">Breakdown Details</h5>
+            </div>
+            <div class="modal-body bg-light" id="modal69Body">
+                <div class="text-center p-4">
+                    <i class="fa fa-spinner fa-spin fa-2x text-primary"></i>
+                    <p class="mt-2">Fetching records...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script type="text/javascript">
     $(document).ready(function() {
 
@@ -764,7 +855,62 @@ if (isset($_GET['id'])) // Fetch query w.r.t `id`
             },
         });
 
+        $(document).on('click', '.view-breakdown-btn', function() {
+            var owner_id = $(this).data('owner');
+            var rent_emi_code = $(this).data('emicode');
+            var rent_emi_id = $(this).data('emiid');
+            var edit_id = $(this).data('editid') || '';
+
+            $('#breakdownModalBody').html('<div class="text-center p-5"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i><p class="mt-2">Fetching Breakdown...</p></div>');
+            $('#ajaxBreakdownModal').modal('show');
+
+            $.ajax({
+                url: "<?php echo SITE_URL; ?>/basic/finance/reverseMaping/getDtlsRentCodeWiseReport.php",
+                type: 'POST',
+                data: {
+                    action: 'getInProcessBreakdown',
+                    owner_id: owner_id,
+                    rent_emi_code: rent_emi_code,
+                    rent_emi_id: rent_emi_id,
+                    edit_id: edit_id
+                },
+                beforeSend: function() {
+                    $("#Loader").html('<div id="preloader-background"><div id="circle-loader" style="position: fixed; left:0; right:0; margin:0 auto;"></div><svg id="centre-logo" width="0.833in" height="0.931in"><image x="0px" y="0px" width="70px" height="70px" xlink:href="<?php echo SITE_URL; ?>/basic/settings/images/logo2.png" /></svg></div>');
+                },
+                success: function(response) {
+                    $('#breakdownModalBody').html(response);
+                    $("#Loader").html('');
+                },
+                error: function() {
+                    $("#Loader").html('');
+                    $('#breakdownModalBody').html('<div class="alert alert-danger">Failed to fetch data from the server.</div>');
+                }
+            });
+        });
+
     });
+
+    function DetailsViewofThisRent(owner_id, title, type, rent_emi_code) {
+        $('#modal69Title').text(title + ' (Code: ' + rent_emi_code + ')');
+        $('#modal69Body').html('<div class="text-center p-4"><i class="fa fa-spinner fa-spin fa-2x text-primary"></i><p class="mt-2">Fetching records...</p></div>');
+
+        $.ajax({
+            url: '<?php echo SITE_URL; ?>/basic/finance/reverseMaping/getDtlsRentCodeWiseReport.php',
+            type: 'POST',
+            data: {
+                action: 'getSpecificBreakdownDetails',
+                owner_id: owner_id,
+                rent_emi_code: rent_emi_code,
+                type: type
+            },
+            success: function(response) {
+                $('#modal69Body').html(response);
+            },
+            error: function() {
+                $('#modal69Body').html('<div class="alert alert-danger">Failed to fetch data from the server.</div>');
+            }
+        });
+    }
 
     function tab_submit(tab_name) {
         var msg = $('#' + tab_name).val();

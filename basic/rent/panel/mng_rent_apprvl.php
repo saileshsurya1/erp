@@ -14,28 +14,55 @@ $(document).ready(function() {
 })
 </script>
 
+<link href="<?php echo SITE_URL; ?>/basic/finance/css/common_css.css" rel="stylesheet">
 <style type="text/css">
-    #alltab .table-responsive {
-        overflow-x: unset !important;
+    #page-wrapper,
+    #pageContent,
+    .tabbed-panel,
+    #alltab {
+        max-width: 100%;
     }
 
-    #pro_id thead {
+    #alltab #listing_reqtab.table-responsive {
+        width: 100%;
+        max-width: 100%;
+        max-height: 68vh;
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        display: block;
+    }
+
+    #pro_id {
+        width: 100%;
+        margin-bottom: 0;
+    }
+
+    #pro_id th,
+    #pro_id td {
+        white-space: nowrap;
+        vertical-align: middle;
+    }
+
+    #pro_id td.approval-stage {
+        white-space: normal;
+        min-width: 190px;
+    }
+
+    #pro_id thead,
+    #pro_id thead th {
         position: sticky;
-        top: 50px;
-        z-index: 999;
-        background: #f9f9f9;
+        top: 0;
+        z-index: 2;
+        background: #cccaca;
     }
 
     @media (min-width: 320px) and (max-width: 767px) {
-        #pro_id thead {
-            position: sticky;
+        #pro_id thead,
+        #pro_id thead th {
             top: 0px;
-            z-index: 999;
-            background: #f9f9f9;
         }
     }
 </style>
-<link href="<?php echo SITE_URL; ?>/basic/finance/css/common_css.css" rel="stylesheet">
 <title>RENT APPROVAL : Suryam Group</title>
 <?php
 
@@ -73,7 +100,7 @@ if ($pending_count[0] > 0) {
             <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 mt-1">
                 <div class="panel tabbed-panel panel-info">
                     <div class="panel-heading clearfix p-0">
-                        <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12 pull-left px-2">
+                        <div class="col-lg-5 col-md-12 col-sm-12 col-xs-12 pull-left px-2">
                         <input type="hidden" name="pg_type" id="pg_type" value="<?php echo $_GET['pg_type']?>">
 
                         <?php
@@ -109,10 +136,10 @@ if ($pending_count[0] > 0) {
                             </ul>
 
                         </div>
-                        <div class="col-lg-4 col-md-4 col-sm-6 col-xs-12">
+                        <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
                             <h4 class="fw-bolder text-center">Manage Rent Approval</h4>
                         </div>
-                        <div lass="col-lg-4 col-md-4 col-sm-6 col-xs-12">
+                        <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
                             <div class="list_icon text-right mt-1" id="currentstatus">
                                 <input type="hidden" id="current_status" name="current_status" value="">
                                 <input type="hidden" name="session_id" id="session_id"
@@ -135,7 +162,7 @@ if ($pending_count[0] > 0) {
                         <div class="tab-content">
                             <div class="tab-pane fade active in" id="alltab">
                                 <div class="panel-heading p-0">
-                                    <div class="row">
+                                    <div class="row" style="margin-left: 0; margin-right: 0; padding: 10px 5px 0 5px;">
                                         <input type="hidden" id="currentstatus" value="">
                                         <input type="hidden" id="sess_id" value="<?php echo $empid; ?>">
                                         <div class="col-lg-2 col-md-2 col-sm-4 col-xs-12">
@@ -330,7 +357,7 @@ if ($pending_count[0] > 0) {
                                                 </select>
                                             </div>
                                         </div>
-                                        <div class="col-lg-6 col-md-6 col-sm-2 col-xs-4">
+                                        <div class="col-lg-6 col-md-6 col-sm-2 col-xs-4" style="position: relative;">
                                             <a class="btn btn-bitbucket pull-left"
                                                     onclick="window.location.reload();">
                                                     <i class="fa-duotone fa-arrows-rotate"></i>
@@ -372,6 +399,17 @@ if ($pending_count[0] > 0) {
                                             <th class="text-center" id="status">Status</th>
                                             <th class="text-center" id="status_details">Status Details</th>
                                             <th class="text-center" id="status_details">Stage Remark</th>
+                                            <!-- 05/12/2026 start sailesh -->
+                                                <?php 
+                                                if($_GET['pg_type'] != 'pending'){
+                                                   $histrytable = "rent_apprvl_stgs";
+                                                    $history_stage = "stage_no";
+                                                    echo getApprover_delay_dynamic_th($con, $histrytable, $history_stage);
+                                                }
+                                                
+ 
+                                                ?>
+                                            <!-- 05/12/2026 end sailesh -->
                                             <th class="text-center">Operations</th>
                                             </tr>
                                         </thead>

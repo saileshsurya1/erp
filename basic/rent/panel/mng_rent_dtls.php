@@ -6,6 +6,7 @@ include_once('../../approvalmatrixfunction.php');
 include_once('../../workflownotif.php');
 include "rentfunction.php";
 include "Rentfunctions.php";
+require_once("includes/rent_emi_helpers.php");
 
 $db = new Rentfunctions($con);
 $empid = $_SESSION['ERP_SESS_ID'];
@@ -63,6 +64,12 @@ if (isset($_POST['rentdtls'])) {
         $increment      = mysqli_real_escape_string($con, $_POST['increment']);
         $agrmnt_no      = mysqli_real_escape_string($con, $_POST['agrmnt_no']);
         $agrmnt_dt      = mysqli_real_escape_string($con, $_POST['agrmnt_dt']);
+
+        $dateError = rentValidateDates($rent_start_dt, $rent_end_dt, $pymnt_dt, $pay_mode);
+        if ($dateError !== null) {
+            throw new Exception($dateError);
+        }
+
         $agrmnt_attach  = $db->MultipleImageUpload("agrmnt_attach");
 
         $created_by     = $_SESSION['ERP_SESS_ID'];
@@ -70,29 +77,9 @@ if (isset($_POST['rentdtls'])) {
         
         $rent_rate = $old_rent_rate + $increment;
 
-        /* EMI Duration Calculation */
-        if ($pay_mode == 'Hour')            $emiduration = 12;
-        else if ($pay_mode == 'Day')        $emiduration = 1;
-        else if ($pay_mode == 'Week')       $emiduration = 1;
-        else if ($pay_mode == 'Month')      $emiduration = 1;
-        else if ($pay_mode == 'Quarterly')  $emiduration = 3;
-        else if ($pay_mode == 'Half Yearly')$emiduration = 6;
-        else if ($pay_mode == 'Annually')   $emiduration = 12;
-
-        /* EMI Period Create */
-        $start = new DateTime($pymnt_dt);
-        $start->modify('first day of this month');
-        $end   = new DateTime($rent_end_dt);
-        $end->modify('first day of next month');
-        $interval = DateInterval::createFromDateString($emiduration . ' month');
-        $period   = new DatePeriod($start, $interval, $end);
-
-        /* EMI Month List */
-        $monthdt = [];
-        foreach ($period as $dt) {
-            $monthdt[] = $dt->format("m-Y");
-        }
-        $emidetails = implode(",", $monthdt);
+        /* EMI Period & Month List */
+        $emiSchedule = rentGenerateEmiSchedule($rent_start_dt, $rent_end_dt, $pymnt_dt, $pay_mode);
+        $emidetails  = implode(",", $emiSchedule['months']);
 
         /* New Unique ID */
         $unique_id  = date('ymdhis');
@@ -147,16 +134,13 @@ if (isset($_POST['rentdtls'])) {
         }
 
         /* 5. Insert EMI Details */
-        $period2 = new DatePeriod($start, $interval, $end);
-
-        foreach ($period2 as $dt) {
-            $date  = DateTime::createFromFormat("Y-m-d", $pymnt_dt);
-            $day   = $date->format("d");
-            $month = $dt->format("m");
-            $year  = $dt->format("Y");
+        foreach ($emiSchedule['emis'] as $emi) {
+            $day   = $emi['day'];
+            $month = $emi['month'];
+            $year  = $emi['year'];
 
             $RentEMICode = $rent_code . '_' . $day . '/' . $month . '/' . $year;
-            $emi_dt      = date("Y-m-d", strtotime("$year-$month-$day"));
+            $emi_dt      = $emi['payment_date'];
 
             mysqli_query($con, "
                 INSERT INTO `rent_emi_details`
@@ -244,6 +228,11 @@ if ($pending_count[0] > 0) {
     #pro_id th,
     #pro_id td {
         white-space: nowrap;
+    }
+
+    #pro_id td.approval-stage {
+        white-space: normal;
+        min-width: 190px;
     }
 
     #pro_id th.sorting:after,
@@ -628,6 +617,17 @@ if ($pending_count[0] > 0) {
                                                 <th class="text-center" id="crt_on">Created On</th>
                                                 <th class="text-center">Status</th>
                                                 <th class="text-center"> Approval Status Details</th>
+                                                <!-- 05/12/2026 start sailesh -->
+                                                <?php 
+                                                if($_GET['emp_type'] != 'pending'){
+                                                   $histrytable = "rent_details_approval_history";
+                                                    $history_stage = "stage_no";
+                                                    echo getApprover_delay_dynamic_th($con,$histrytable, $history_stage);
+                                                }
+                                                
+ 
+                                                ?>
+                                            <!-- 05/12/2026 end sailesh -->
                                                 <th class="text-center"> Operations </th>
                                             </tr>
                                         </thead>
@@ -846,9 +846,9 @@ if ($pending_count[0] > 0) {
             field = descsortfield;
         } else {
             if (emp_type == "hold") {
-                sortby = "GROUP BY id DESC"
+                sortby = " GROUP BY x.`id` ORDER BY x.`id` DESC";
             } else if (emp_type == "pending") {
-                sortby = " ORDER BY `id` DESC";
+                sortby = " ORDER BY x.`id` DESC";
             } else {
                 sortby = " ORDER BY x.`id` DESC";
             }
@@ -946,6 +946,7 @@ if ($pending_count[0] > 0) {
     }
 
     function downloadexcel() {
+        var emp_type = $('#emp_type').val();
         var query = "<?php echo $result; ?>";
         var fdt = $('#from_date').val();
         var tdt = $('#to_date').val();
@@ -996,9 +997,9 @@ if ($pending_count[0] > 0) {
             field = descsortfield;
         } else {
             if (emp_type == "hold") {
-                sortby = "GROUP BY id DESC"
+                sortby = " GROUP BY x.`id` ORDER BY x.`id` DESC";
             } else if (emp_type == "pending") {
-                sortby = " ORDER BY `id` DESC";
+                sortby = " ORDER BY x.`id` DESC";
             } else {
                 sortby = " ORDER BY x.`id` DESC";
             }
@@ -1041,6 +1042,7 @@ if ($pending_count[0] > 0) {
     }
 
     function downloadexcel_all() {
+        var emp_type = $('#emp_type').val();
         var query = "<?php echo $result; ?>";
         var fdt = $('#from_date').val();
         var tdt = $('#to_date').val();
@@ -1093,9 +1095,9 @@ if ($pending_count[0] > 0) {
             field = descsortfield;
         } else {
             if (emp_type == "hold") {
-                sortby = "GROUP BY id DESC";
+                sortby = " GROUP BY x.`id` ORDER BY x.`id` DESC";
             } else if (emp_type == "pending") {
-                sortby = " ORDER BY `id` DESC";
+                sortby = " ORDER BY x.`id` DESC";
             } else {
                 sortby = " ORDER BY x.`id` DESC";
             }
@@ -1216,74 +1218,90 @@ if ($pending_count[0] > 0) {
     }
     
     
+    function showModalFieldError($form, fieldId, message) {
+        $form.find("#" + fieldId + "msg").html(message);
+        $form.find("#error" + fieldId).show().delay(6000).fadeOut();
+        $form.find("#" + fieldId).css("border", "1px solid #ec1313");
+    }
+
+    $(document).on("change", "#newModalForm #rent_start_dt, #newModalForm #rent_end_dt, #newModalForm #pymnt_dt", function() {
+        var $form = $(this).closest("form");
+        var id = $(this).attr("id");
+        $form.find("#" + id).css("border", "");
+        $form.find("#error" + id).hide();
+
+        var pay_mode      = $.trim($form.find("#pay_mode").val() || "");
+        var rent_start_dt = $.trim($form.find("#rent_start_dt").val() || "");
+        var rent_end_dt   = $.trim($form.find("#rent_end_dt").val() || "");
+        var pymnt_dt      = $.trim($form.find("#pymnt_dt").val() || "");
+        var todayStr      = RentDateValidator.getTodayYmd();
+
+        if (id === "rent_start_dt" && rent_start_dt !== "") {
+            var s = RentDateValidator.parseYmd(rent_start_dt);
+            if (!s) {
+                showModalFieldError($form, "rent_start_dt", "! Invalid Rent Start Date format (YYYY-MM-DD).");
+                return;
+            }
+        }
+        if ((id === "rent_start_dt" || id === "rent_end_dt") && rent_end_dt !== "") {
+            var e = RentDateValidator.parseYmd(rent_end_dt);
+            var t2 = RentDateValidator.parseYmd(todayStr);
+            if (!e) {
+                showModalFieldError($form, "rent_end_dt", "! Invalid Rent End Date format (YYYY-MM-DD).");
+                return;
+            }
+            if (e < t2) {
+                showModalFieldError($form, "rent_end_dt", "! Rent End Date cannot be in the past.");
+                return;
+            }
+            if (rent_start_dt !== "" && rent_start_dt >= rent_end_dt) {
+                showModalFieldError($form, "rent_end_dt", "! Rent End Date must be after Rent Start Date.");
+                return;
+            }
+        }
+        if (pymnt_dt !== "" && rent_start_dt !== "" && rent_end_dt !== "") {
+            var dateErr = RentDateValidator.validate({
+                rentStartDt: rent_start_dt,
+                rentEndDt: rent_end_dt,
+                pymntDt: pymnt_dt,
+                payMode: pay_mode
+            });
+            if (dateErr) {
+                showModalFieldError($form, dateErr.field, dateErr.message);
+            }
+        }
+    });
+
     $(document).on("click", "#rentdtls", function(e) {
         var $form = $(this).closest("form");
-        var pay_mode      = $form.find("#pay_mode").val();
-        var rent_start_dt = $form.find("#rent_start_dt").val();
-        var pymnt_dt      = $form.find("#pymnt_dt").val();
-    
+        $form.find("#rent_start_dt, #rent_end_dt, #pymnt_dt").css("border", "");
+        $form.find("#errorrent_start_dt, #errorrent_end_dt, #errorpymnt_dt").hide();
+
+        var pay_mode      = $.trim($form.find("#pay_mode").val() || "");
+        var rent_start_dt = $.trim($form.find("#rent_start_dt").val() || "");
+        var rent_end_dt   = $.trim($form.find("#rent_end_dt").val() || "");
+        var pymnt_dt      = $.trim($form.find("#pymnt_dt").val() || "");
+
         if (pay_mode == "") {
             alert("Please select Payment Mode");
             e.preventDefault();
             return false;
         }
-        if (rent_start_dt == "") {
-            alert("Please select Rent Start Date");
-            $form.find("#rent_start_dt").focus();
+
+        var dateErr = RentDateValidator.validate({
+            rentStartDt: rent_start_dt,
+            rentEndDt: rent_end_dt,
+            pymntDt: pymnt_dt,
+            payMode: pay_mode
+        });
+
+        if (dateErr) {
+            showModalFieldError($form, dateErr.field, dateErr.message);
+            $form.find("#" + dateErr.field).focus();
             e.preventDefault();
             return false;
         }
-        if (pymnt_dt == "") {
-            alert("Please select Payment Date");
-            $form.find("#pymnt_dt").focus();
-            e.preventDefault();
-            return false;
-        }
-    
-        var startDate = new Date(rent_start_dt);
-        var expectedDate = new Date(startDate);
-    
-        switch (pay_mode) {
-    
-            case "Hour":
-                expectedDate.setDate(expectedDate.getDate() + 1);
-                break;
-            case "Day":
-                expectedDate.setDate(expectedDate.getDate() + 1);
-                break;
-            case "Week":
-                expectedDate.setDate(expectedDate.getDate() + 7);
-                break;
-            case "Month":
-                expectedDate.setMonth(expectedDate.getMonth() + 1);
-                break;
-            case "Quarterly":
-                expectedDate.setMonth(expectedDate.getMonth() + 3);
-                break;
-            case "Half Yearly":
-                expectedDate.setMonth(expectedDate.getMonth() + 6);
-                break;
-            case "Annually":
-                expectedDate.setFullYear(expectedDate.getFullYear() + 1);
-                break;
-        }
-    
-        var yyyy = expectedDate.getFullYear();
-        var mm = ("0" + (expectedDate.getMonth() + 1)).slice(-2);
-        var dd = ("0" + expectedDate.getDate()).slice(-2);
-        var correctDate = yyyy + "-" + mm + "-" + dd;
-    
-        if (pymnt_dt != correctDate) {
-            $form.find("#pymnt_dtmsg").html(
-                "! For " + pay_mode + " payment mode, Payment Date should be " + correctDate
-            );
-            $form.find("#errorpymnt_dt").show().delay(6000).fadeOut();
-            $form.find("#pymnt_dt").css("border", "1px solid #ec1313");
-            $form.find("#pymnt_dt").focus();
-            e.preventDefault();
-            return false;
-        }
-    
+
         return true;
     });
 </script>

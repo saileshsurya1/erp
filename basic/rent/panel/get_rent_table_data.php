@@ -40,15 +40,16 @@ $_SESSION['emp_type'] = $emp_type;
 $filter_query = $query . ' LIMIT ' . $start . ', ' . $limit . '';
 $statement = mysqli_query($con, $query);
 //$statement->execute(); 
-$total_data = mysqli_num_rows($statement);
+$total_data = $statement ? mysqli_num_rows($statement) : 0;
 
 $statement = mysqli_query($con, $filter_query);
 //$statement->execute();
-$total_filter_data = mysqli_num_rows($statement);
+$total_filter_data = $statement ? mysqli_num_rows($statement) : 0;
 
 $output = "";
 $output1 = "";
 if ($pageName == "mng_rent_dtls") {
+  $maxStage = getmaxStage($con, 'rent_details_approval_history', 'stage_no');
 
   if ($total_data > 0) {
     $i = $start + 1;
@@ -81,7 +82,7 @@ if ($pageName == "mng_rent_dtls") {
       $tblid = "id";
       $orgn_id =  $fetch->org_id;
       $stage_nm = "stage_no";
-
+      $approver_delay_array = getApprover_delay($con,$table,$fieldname,'approve_status','stage_no',$getfield_id,'created_at',$refid);
       $getfield = "remark";
       $status = getstatus($con, $table, $fieldname, $refid, $getfield, $refcolmn);
       if ($stat == 1) {
@@ -184,8 +185,9 @@ if ($pageName == "mng_rent_dtls") {
         <td class="text-center">' . $fetch->fullname . '</td>
         <td class="text-center">' . $rent_dtls_dt . '</td>
         <td class="text-center"><span class="' . $badgeClass . '" style="--bg-clr: ' . $bgColor . '; --font-clr-white-rglr: ' . $fontColor . '; --width100;">' . $status . '</span></td>
-        <td class="text-center"><font color="' . $color1 . '">' . $data . '</font></td>
-        <td class="text-center">';
+        <td class="text-center"><font color="' . $color1 . '">' . $data . '</font></td>';
+        $output .= getApprover_delay_dynamic_td($approver_delay_array, $maxStage);
+        $output .= '<td class="text-center">';
         if (($fetch->ent_status == '0' || $fetch->ent_status == '3') && $fetch->created_by == $sessionid) {
           $output .= '<a href="add_rent_dtls.php?id=' . $fetch->id . '" style="text-decoration:none;" class="btn btn-warning btn-xs mb-1"><i class="fa-solid fa-pen-to-square"></i> <b>Edit</b></a>&nbsp;';
         }
@@ -208,7 +210,6 @@ if ($pageName == "mng_rent_dtls") {
       <div class="modal-body">
         <form name="form" id="newModalForm" method="POST" class="forms-sample" action="" enctype="multipart/form-data">
           <input type="hidden" name="rent_id" id="rent_id" value="' . $fetch->id . '">
-          <input type="hidden" name="pay_mode" id="pay_mode" value="' . $fetch->pay_mode . '">
           <div class="form-row" >
             <div class="col-lg-4 col-md-6 col-sm-6 col-xs-12">
               <div class="form-group">
@@ -370,14 +371,16 @@ if ($pageName == "mng_rent_dtls") {
 
     }
     if ($i == 1 || $i == 0 ) {
+      $colspan = ($emp_type == 'pending') ? 14 : (14 + (int)$maxStage);
       $output .= '<tr>';
-      $output .= '<td class="text-center"  colspan="14"><b style="color:red;">No data Found</b></td>';
+      $output .= '<td class="text-center" colspan="' . $colspan . '"><b style="color:red;">No data Found</b></td>';
       $output .= '</tr>';
     }
   }
   else  {
+    $colspan = ($emp_type == 'pending') ? 14 : (14 + (int)$maxStage);
     $output .= '<tr>';
-    $output .= '<td class="text-center"  colspan="14"><b style="color:red;>No data Found</b></td>';
+    $output .= '<td class="text-center" colspan="' . $colspan . '"><b style="color:red;">No data Found</b></td>';
     $output .= '</tr>';
   }
 }
@@ -480,3 +483,5 @@ if ($pageName == "PTI Apprv") {
 }
 echo json_encode($response);
 ?>
+
+

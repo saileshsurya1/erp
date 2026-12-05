@@ -1,3 +1,4 @@
+<script src="includes/rent_date_validation.js"></script>
 <script>
 <?php if(!isset($_GET['id'])) { ?>
 
@@ -584,6 +585,58 @@ $(document).ready(function() {
     });
 
     //rent details required validation
+    function showRentFieldError(fieldId, message) {
+        $("#" + fieldId + "msg").html(message);
+        $("#error" + fieldId).show().delay(6000).fadeOut();
+        $("#" + fieldId).css("border", "1px solid #ec1313");
+    }
+
+    $("#rent_start_dt, #rent_end_dt, #pymnt_dt").on("change dp.change", function() {
+        var id = $(this).attr("id");
+        $("#" + id).css("border", "");
+        $("#error" + id).hide();
+
+        var rent_start_dt = $.trim($("#rent_start_dt").val() || "");
+        var rent_end_dt = $.trim($("#rent_end_dt").val() || "");
+        var pymnt_dt = $.trim($("#pymnt_dt").val() || "");
+        var pay_mode = $.trim($("#pay_mode").val() || "");
+        var todayStr = RentDateValidator.getTodayYmd();
+
+        if (id === "rent_start_dt" && rent_start_dt !== "") {
+            var s = RentDateValidator.parseYmd(rent_start_dt);
+            if (!s) {
+                showRentFieldError("rent_start_dt", "! Invalid Rent Start Date format (YYYY-MM-DD).");
+                return;
+            }
+        }
+        if ((id === "rent_start_dt" || id === "rent_end_dt") && rent_end_dt !== "") {
+            var e = RentDateValidator.parseYmd(rent_end_dt);
+            var t2 = RentDateValidator.parseYmd(todayStr);
+            if (!e) {
+                showRentFieldError("rent_end_dt", "! Invalid Rent End Date format (YYYY-MM-DD).");
+                return;
+            }
+            if (e < t2) {
+                showRentFieldError("rent_end_dt", "! Rent End Date cannot be in the past.");
+                return;
+            }
+            if (rent_start_dt !== "" && rent_start_dt >= rent_end_dt) {
+                showRentFieldError("rent_end_dt", "! Rent End Date must be after Rent Start Date.");
+                return;
+            }
+        }
+        if (pymnt_dt !== "" && rent_start_dt !== "" && rent_end_dt !== "") {
+            var dateErr = RentDateValidator.validate({
+                rentStartDt: rent_start_dt,
+                rentEndDt: rent_end_dt,
+                pymntDt: pymnt_dt,
+                payMode: pay_mode
+            });
+            if (dateErr) {
+                showRentFieldError(dateErr.field, dateErr.message);
+            }
+        }
+    });
 
     $("#rentdtls").click(function() {
 
@@ -598,6 +651,8 @@ $(document).ready(function() {
             return adharPattern.test(adhar);
         }
 
+        $("#org_id, #projectj_id, #sp_id, #req_no, #owner_id, #rent_start_dt, #rent_end_dt, #sd_amount, #shape, #pymnt_dt, #due_dt, #rent_place, #increment, #agrmnt_no, #agrmnt_dt, #agrmnt_attach, #pan_no, #pan_attach, #aadhar_no, #aadhar_attach, #terms_condtn").css("border", "");
+
         var org_id = $("#org_id").val();
 
         var prj_id = $("#projectj_id").val();
@@ -608,15 +663,15 @@ $(document).ready(function() {
 
         var owner_id = $("#owner_id").val();
 
-        var rent_start_dt = $("#rent_start_dt").val();
+        var rent_start_dt = $.trim($("#rent_start_dt").val() || "");
 
-        var rent_end_dt = $("#rent_end_dt").val();
+        var rent_end_dt = $.trim($("#rent_end_dt").val() || "");
 
         var sd_amount = $("#sd_amount").val();
 
         var shape = $("#shape").val();
 
-        var pymnt_dt = $("#pymnt_dt").val();
+        var pymnt_dt = $.trim($("#pymnt_dt").val() || "");
 
         var due_dt = $("#due_dt").val();
 
@@ -629,7 +684,12 @@ $(document).ready(function() {
         var agrmnt_dt = $("#agrmnt_dt").val();
 
         var terms_condtn = $("#terms_condtn").val();
-        var pay_mode = $("#pay_mode").val();
+        var pay_mode = $.trim($("#pay_mode").val() || "");
+
+        var todayStr = RentDateValidator.getTodayYmd();
+        var parsedStart = RentDateValidator.parseYmd(rent_start_dt);
+        var parsedEnd = RentDateValidator.parseYmd(rent_end_dt);
+        var parsedToday = RentDateValidator.parseYmd(todayStr);
 
         <?php if(!isset($_GET['id'])) {?>
 
@@ -714,11 +774,15 @@ $(document).ready(function() {
 
         } else if (rent_start_dt == '') {
 
-            $("#rent_start_dtmsg").html("! Select Rent Start Date.");
+            showRentFieldError("rent_start_dt", "! Select Rent Start Date.");
 
-            $("#errorrent_start_dt").show().delay(6000).fadeOut();
+            $('#rent_start_dt').focus();
 
-            $('#rent_start_dt').css("border", "1px solid #ec1313");
+            return false;
+
+        } else if (!parsedStart) {
+
+            showRentFieldError("rent_start_dt", "! Invalid Rent Start Date format (YYYY-MM-DD).");
 
             $('#rent_start_dt').focus();
 
@@ -726,23 +790,31 @@ $(document).ready(function() {
 
         } else if (rent_end_dt == '') {
 
-            $("#rent_end_dtmsg").html("! Select Rent End Date.");
-
-            $("#errorrent_end_dt").show().delay(6000).fadeOut();
-
-            $('#rent_end_dt').css("border", "1px solid #ec1313");
+            showRentFieldError("rent_end_dt", "! Select Rent End Date.");
 
             $('#rent_end_dt').focus();
 
             return false;
 
-        } else if (Date.parse(rent_start_dt) > Date.parse(rent_end_dt)) {
+        } else if (!parsedEnd) {
 
-            $("#rent_end_dtmsg").html("! Rent End Date should be greater than Rent Start Date");
+            showRentFieldError("rent_end_dt", "! Invalid Rent End Date format (YYYY-MM-DD).");
 
-            $("#errorrent_end_dt").show().delay(6000).fadeOut();
+            $('#rent_end_dt').focus();
 
-            $('#rent_end_dt').css("border", "1px solid #ec1313");
+            return false;
+
+        } else if (parsedEnd < parsedToday) {
+
+            showRentFieldError("rent_end_dt", "! Rent End Date cannot be in the past.");
+
+            $('#rent_end_dt').focus();
+
+            return false;
+
+        } else if (parsedStart >= parsedEnd) {
+
+            showRentFieldError("rent_end_dt", "! Rent End Date must be after Rent Start Date.");
 
             $('#rent_end_dt').focus();
 
@@ -772,16 +844,21 @@ $(document).ready(function() {
 
             return false;
 
-        } else if (pymnt_dt == '') {
+        } else if (RentDateValidator.validate({
+            rentStartDt: rent_start_dt,
+            rentEndDt: rent_end_dt,
+            pymntDt: pymnt_dt,
+            payMode: pay_mode
+        })) {
 
-            $("#pymnt_dtmsg").html("! Select Payment Date.");
-
-            $("#errorpymnt_dt").show().delay(6000).fadeOut();
-
-            $('#pymnt_dt').css("border", "1px solid #ec1313");
-
-            $('#pymnt_dt').focus();
-
+            var dateErr = RentDateValidator.validate({
+                rentStartDt: rent_start_dt,
+                rentEndDt: rent_end_dt,
+                pymntDt: pymnt_dt,
+                payMode: pay_mode
+            });
+            showRentFieldError(dateErr.field, dateErr.message);
+            $('#' + dateErr.field).focus();
             return false;
 
         } else if (due_dt == '') {
@@ -940,72 +1017,6 @@ $(document).ready(function() {
 
             return false;
 
-        }else if(pay_mode != ''){
-            var pymnt_dt = $("#pymnt_dt").val();
-            var rent_start_dt = $("#rent_start_dt").val();
-        
-            if (rent_start_dt == "" || pymnt_dt == "") {
-        
-                $("#pymnt_dtmsg").html("! Please select Rent Start Date and Payment Date.");
-                $("#errorpymnt_dt").show().delay(6000).fadeOut();
-                $('#pymnt_dt').focus();
-        
-                return false;
-            }
-        
-            var startDate = new Date(rent_start_dt);
-            var expectedDate = new Date(startDate);
-        
-            switch (pay_mode) {
-                
-                case "Hour":
-                    expectedDate.setDate(expectedDate.getDate() + 1);
-                    break;
-
-                case "Day":
-                    expectedDate.setDate(expectedDate.getDate() + 1);
-                    break;
-        
-                case "Week":
-                    expectedDate.setDate(expectedDate.getDate() + 7);
-                    break;
-        
-                case "Month":
-                    expectedDate.setMonth(expectedDate.getMonth() + 1);
-                    break;
-        
-                case "Quarterly":
-                    expectedDate.setMonth(expectedDate.getMonth() + 3);
-                    break;
-        
-                case "Half Yearly":
-                    expectedDate.setMonth(expectedDate.getMonth() + 6);
-                    break;
-        
-                case "Annually":
-                    expectedDate.setFullYear(expectedDate.getFullYear() + 1);
-                    break;
-            }
-        
-            var yyyy = expectedDate.getFullYear();
-            var mm = ("0" + (expectedDate.getMonth() + 1)).slice(-2);
-            var dd = ("0" + expectedDate.getDate()).slice(-2);
-        
-            var correctDate = yyyy + "-" + mm + "-" + dd;
-        
-            if (pymnt_dt != correctDate) {
-        
-                $("#pymnt_dtmsg").html(
-                    "! For " + pay_mode + " payment mode, Payment Date should be " + correctDate
-                );
-        
-                $("#errorpymnt_dt").show().delay(6000).fadeOut();
-        
-                $('#pymnt_dt').css("border", "1px solid #ec1313");
-                $('#pymnt_dt').focus();
-        
-                return false;
-            }
         } else {
 
             return true;

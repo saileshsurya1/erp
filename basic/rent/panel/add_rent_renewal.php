@@ -1,6 +1,8 @@
 <?php require_once('../../auth.php'); ?>
 <?php require_once('../../config.php'); 
 include_once "../../erp_reports/all_activity/function.php";
+require_once("includes/rent_emi_helpers.php");
+date_default_timezone_set('Asia/Kolkata');
 ?>
 
 
@@ -11,6 +13,22 @@ include_once "../../erp_reports/all_activity/function.php";
 if(isset($_POST['rent_renwal'])){
 $id = $_GET['id'];
 $unique_id= $_GET['u_id'];
+
+$chk_req_no = mysqli_real_escape_string($con,$_POST['req_no']);
+$chk_start_dt = mysqli_real_escape_string($con,$_POST['rent_start_dt']);
+$chk_end_dt = mysqli_real_escape_string($con,$_POST['rent_end_dt']);
+$chk_pymnt_dt = mysqli_real_escape_string($con,$_POST['pymnt_dt']);
+$chk_pay_mode = isset($_POST['pay_mode']) ? trim($_POST['pay_mode']) : '';
+if ($chk_pay_mode === '' && $chk_req_no !== '') {
+    $pmQry = mysqli_query($con, "SELECT mode FROM rent_approval WHERE req_no_rt='$chk_req_no' LIMIT 1");
+    if ($pmQry && ($pmRow = mysqli_fetch_object($pmQry))) {
+        $chk_pay_mode = $pmRow->mode;
+    }
+}
+$dateError = rentValidateDates($chk_start_dt, $chk_end_dt, $chk_pymnt_dt, $chk_pay_mode);
+if ($dateError !== null) {
+    $errmsg = $dateError;
+} else {
 $main_sql = mysqli_query($con,"INSERT INTO `rent_entry_details_archive` SELECT * FROM `rent_entry_details` WHERE `id`='$id'");
 $sub_sql = mysqli_query($con,"INSERT INTO `rent_entry_terms_cndtn_archive` SELECT * FROM `rent_entry_terms_cndtn` WHERE `unique_id`='$unique_id'");
 
@@ -126,6 +144,7 @@ $msg = "Rent Renewed Successfully.";
 }
 
 }
+}
 
  ?>
 
@@ -186,6 +205,7 @@ $fetch = mysqli_fetch_object($up_ftch);
           <link rel="shortcut icon" href="images/favicon.png" />
 <!--Clock-->
 <script src="../../js/clock.js" type="text/javascript"></script>
+<script src="includes/rent_date_validation.js"></script>
 <!--//Clock-->
 <script>
   $(document).ready(function() { 
@@ -213,11 +233,12 @@ $fetch = mysqli_fetch_object($up_ftch);
   var sp_id             = $("#sp_id").val(); 
   var req_no            = $("#req_no").val(); 
   var owner_id          = $("#owner_id").val(); 
-  var rent_start_dt     = $("#rent_start_dt").val(); 
-  var rent_end_dt       = $("#rent_end_dt").val(); 
+  var rent_start_dt     = $.trim($("#rent_start_dt").val() || ""); 
+  var rent_end_dt       = $.trim($("#rent_end_dt").val() || ""); 
   var sd_amount         = $("#sd_amount").val(); 
   var shape             = $("#shape").val(); 
-  var pymnt_dt          = $("#pymnt_dt").val(); 
+  var pymnt_dt          = $.trim($("#pymnt_dt").val() || ""); 
+  var pay_mode          = $.trim($("#pay_mode").val() || "");
   var due_dt            = $("#due_dt").val(); 
   var rent_place        = $("#rent_place").val(); 
   var increment         = $("#increment").val(); 
@@ -274,7 +295,17 @@ $fetch = mysqli_fetch_object($up_ftch);
            $('#org_id,#prj_id,#sp_id,#req_no,#owner_id').css("border","1px solid #D3D3D3");
 
             $('#rent_start_dt').css("border","2px solid #ec1313");
+            $("#rent_start_dtmsg").html("! Select Rent Start Date.");
+            $("#errorrent_start_dt").show().delay(6000).fadeOut();
             alert("Select Rent Start Date.");
+            $('#rent_start_dt').focus();
+            return false;
+            }
+            else if(!RentDateValidator.parseYmd(rent_start_dt)){
+            $('#rent_start_dt').css("border","2px solid #ec1313");
+            $("#rent_start_dtmsg").html("! Invalid Rent Start Date format (YYYY-MM-DD).");
+            $("#errorrent_start_dt").show().delay(6000).fadeOut();
+            alert("Invalid Rent Start Date format (YYYY-MM-DD).");
             $('#rent_start_dt').focus();
             return false;
             }
@@ -282,7 +313,33 @@ $fetch = mysqli_fetch_object($up_ftch);
            $('#org_id,#prj_id,#sp_id,#req_no,#owner_id,#rent_start_dt').css("border","1px solid #D3D3D3");
 
             $('#rent_end_dt').css("border","2px solid #ec1313");
+            $("#rent_end_dtmsg").html("! Select Rent End Date.");
+            $("#errorrent_end_dt").show().delay(6000).fadeOut();
             alert("Select Rent End Date.");
+            $('#rent_end_dt').focus();
+            return false;
+            }
+            else if(!RentDateValidator.parseYmd(rent_end_dt)){
+            $('#rent_end_dt').css("border","2px solid #ec1313");
+            $("#rent_end_dtmsg").html("! Invalid Rent End Date format (YYYY-MM-DD).");
+            $("#errorrent_end_dt").show().delay(6000).fadeOut();
+            alert("Invalid Rent End Date format (YYYY-MM-DD).");
+            $('#rent_end_dt').focus();
+            return false;
+            }
+            else if(RentDateValidator.parseYmd(rent_end_dt) < RentDateValidator.parseYmd(RentDateValidator.getTodayYmd())){
+            $('#rent_end_dt').css("border","2px solid #ec1313");
+            $("#rent_end_dtmsg").html("! Rent End Date cannot be in the past.");
+            $("#errorrent_end_dt").show().delay(6000).fadeOut();
+            alert("Rent End Date cannot be in the past.");
+            $('#rent_end_dt').focus();
+            return false;
+            }
+            else if(RentDateValidator.parseYmd(rent_start_dt) >= RentDateValidator.parseYmd(rent_end_dt)){
+            $('#rent_end_dt').css("border","2px solid #ec1313");
+            $("#rent_end_dtmsg").html("! Rent End Date must be after Rent Start Date.");
+            $("#errorrent_end_dt").show().delay(6000).fadeOut();
+            alert("Rent End Date must be after Rent Start Date.");
             $('#rent_end_dt').focus();
             return false;
             }
@@ -304,13 +361,25 @@ $fetch = mysqli_fetch_object($up_ftch);
             return false;
             }
 
-                                                              else if(pymnt_dt ==''){
+                                                              else if(RentDateValidator.validate({
+            rentStartDt: rent_start_dt,
+            rentEndDt: rent_end_dt,
+            pymntDt: pymnt_dt,
+            payMode: pay_mode
+           })){
+           var dateErr = RentDateValidator.validate({
+            rentStartDt: rent_start_dt,
+            rentEndDt: rent_end_dt,
+            pymntDt: pymnt_dt,
+            payMode: pay_mode
+           });
            $('#org_id,#prj_id,#sp_id,#req_no,#owner_id,#rent_start_dt,#rent_end_dt,#sd_amount,#shape').css("border","1px solid #D3D3D3");
-
-            $('#pymnt_dt').css("border","2px solid #ec1313");
-            alert("Select Payment Date.");
-            $('#pymnt_dt').focus();
-            return false;
+           $('#' + dateErr.field).css("border","2px solid #ec1313");
+           $('#' + dateErr.field + 'msg').html(dateErr.message);
+           $('#error' + dateErr.field).show().delay(6000).fadeOut();
+           alert(dateErr.message.replace(/^!\s*/, ''));
+           $('#' + dateErr.field).focus();
+           return false;
             }
                                                                         else if(due_dt ==''){
            $('#org_id,#prj_id,#sp_id,#req_no,#owner_id,#rent_start_dt,#rent_end_dt,#sd_amount,#shape,#pymnt_dt').css("border","1px solid #D3D3D3");
@@ -432,6 +501,7 @@ $fetch = mysqli_fetch_object($up_ftch);
 
         <?php 
           if(isset($msg)) { echo "<b style=color:green;>".$msg."</b>";echo "<br>"; }
+          if(isset($errmsg)) { echo "<div class='alert alert-danger'><b>".htmlspecialchars($errmsg)."</b></div>"; }
         ?>
       <form name="form" method="post" class="forms-sample" enctype="multipart/form-data">
         <fieldset> 
@@ -682,6 +752,9 @@ echo "<option value='" . $fetch->owner_id ."'>" . $fetch->companynm."</option>";
                     <span class="glyphicon glyphicon-calendar"></span>
                   </span>
                 </div>
+                <div class="col-md-12" id="errorrent_start_dt" style="display:none;" align="center">
+                  <strong style="color:red;font-size: 12px;" id="rent_start_dtmsg"></strong>
+                </div>
               </div>
             </div>
                           <div class="col-lg-3">
@@ -692,6 +765,9 @@ echo "<option value='" . $fetch->owner_id ."'>" . $fetch->companynm."</option>";
                   <span class="input-group-addon">
                     <span class="glyphicon glyphicon-calendar"></span>
                   </span>
+                </div>
+                <div class="col-md-12" id="errorrent_end_dt" style="display:none;" align="center">
+                  <strong style="color:red;font-size: 12px;" id="rent_end_dtmsg"></strong>
                 </div>
               </div>
             </div>
@@ -731,6 +807,9 @@ echo "<option value='" . $fetch->shape ."'>" . $fetch->shape."</option>";
                   <span class="input-group-addon">
                     <span class="glyphicon glyphicon-calendar"></span>
                   </span>
+                </div>
+                <div class="col-md-12" id="errorpymnt_dt" style="display:none;" align="center">
+                  <strong style="color:red;font-size: 12px;" id="pymnt_dtmsg"></strong>
                 </div>
               </div>
             </div>

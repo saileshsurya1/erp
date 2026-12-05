@@ -5,6 +5,7 @@ include('../../workflownotif.php');
 include('../../approvalmatrixfunction.php');
 require_once('../../new_header.php');
 include "Rentfunctions.php";
+require_once("includes/rent_emi_helpers.php");
 include_once "../../erp_reports/all_activity/function.php";
 $db = new Rentfunctions($con);
 date_default_timezone_set('Asia/Kolkata');
@@ -79,6 +80,11 @@ if (isset($_POST['rentdtls'])) {
         $pan_no         = mysqli_real_escape_string($con, $_POST['pan_no']);
         $aadhar_no      = mysqli_real_escape_string($con, $_POST['aadhar_no']);
 
+        $dateError = rentValidateDates($rent_start_dt, $rent_end_dt, $pymnt_dt, $pay_mode);
+        if ($dateError !== null) {
+            throw new Exception($dateError);
+        }
+
         $pan_attach     = $db->SingleImageUpload("pan_attach");
         $aadhar_attach  = $db->MultipleImageUpload("aadhar_attach");
         $other_attach   = $db->MultipleImageUpload("other_attach");
@@ -89,29 +95,9 @@ if (isset($_POST['rentdtls'])) {
         $unique_id      = date('ymdhis');
 
         // --- Calculate EMI Periods ---
-        if ($pay_mode == 'Hour')            $emiduration = 365 * 24;
-        else if ($pay_mode == 'Day')        $emiduration = 365;
-        else if ($pay_mode == 'Week')       $emiduration = 12 * 4;
-        else if ($pay_mode == 'Month')      $emiduration = 1;
-        else if ($pay_mode == 'Quarterly')  $emiduration = 3;
-        else if ($pay_mode == 'Half Yearly')$emiduration = 6;
-        else if ($pay_mode == 'Annually')   $emiduration = 12;
-
-        $start = new DateTime($pymnt_dt);
-        $start->modify('first day of this month');
-        $end = new DateTime($rent_end_dt);
-        $end->modify('first day of next month');
-
-        $interval = DateInterval::createFromDateString($emiduration . ' month');
-        $period   = new DatePeriod($start, $interval, $end);
-
-        $monthdt = [];
-        foreach ($period as $dt) {
-            $monthdt[] = $dt->format("m-Y");
-        }
-
-        $emidetails = implode(",", $monthdt);
-        $ip_address = getUserIpAddr();
+        $emiSchedule = rentGenerateEmiSchedule($rent_start_dt, $rent_end_dt, $pymnt_dt, $pay_mode);
+        $emidetails  = implode(",", $emiSchedule['months']);
+        $ip_address  = getUserIpAddr();
 
         // --- 1. Insert Main Rent Entry ---
         mysqli_query($con, "
@@ -156,16 +142,13 @@ if (isset($_POST['rentdtls'])) {
         }
 
         // --- 4. Insert EMI Details ---
-        $period_emi = new DatePeriod($start, $interval, $end);
-
-        foreach ($period_emi as $dt) {
-            $date  = DateTime::createFromFormat("Y-m-d", $pymnt_dt);
-            $day   = $date->format("d");
-            $month = $dt->format("m");
-            $year  = $dt->format("Y");
+        foreach ($emiSchedule['emis'] as $emi) {
+            $day   = $emi['day'];
+            $month = $emi['month'];
+            $year  = $emi['year'];
 
             $RentEMICode = $rent_code . '_' . $day . '/' . $month . '/' . $year;
-            $emi_dt      = date("Y-m-d", strtotime("$year-$month-$day"));
+            $emi_dt      = $emi['payment_date'];
 
             mysqli_query($con, "
                 INSERT INTO rent_emi_details
@@ -276,6 +259,16 @@ if (isset($_POST['uprentdtls'])) {
         $agrmnt_no     = mysqli_real_escape_string($con, $_POST['agrmnt_no']);
         $agrmnt_dt     = mysqli_real_escape_string($con, $_POST['agrmnt_dt']);
 
+        // --- Fetch Payment Mode & Validate Dates ---
+        $pamodess = mysqli_query($con, "SELECT mode FROM rent_approval WHERE req_no_rt='$req_no'");
+        $paymodes = mysqli_fetch_object($pamodess);
+        $pay_mode = $paymodes ? $paymodes->mode : '';
+
+        $dateError = rentValidateDates($rent_start_dt, $rent_end_dt, $pymnt_dt, $pay_mode);
+        if ($dateError !== null) {
+            throw new Exception($dateError);
+        }
+
         // Attachments
         $agrmnt_attach = (!empty($_FILES['agrmnt_attach']['name'][0])) ?
             $db->MultipleImageUpload("agrmnt_attach") : $_POST['old_agrmnt_attach'];
@@ -292,31 +285,9 @@ if (isset($_POST['uprentdtls'])) {
             $db->MultipleImageUpload("other_attach") : $_POST['old_other_attach'];
 
         // --- Calculate EMI Duration ---
-        $pamodess = mysqli_query($con, "SELECT mode FROM rent_approval WHERE req_no_rt='$req_no'");
-        $paymodes = mysqli_fetch_object($pamodess);
-        $pay_mode = $paymodes->mode;
-
-        if ($pay_mode == 'Hour')            $emiduration = 24 * 365;
-        else if ($pay_mode == 'Day')        $emiduration = 365;
-        else if ($pay_mode == 'Week')       $emiduration = 4 * 12;
-        else if ($pay_mode == 'Month')      $emiduration = 1;
-        else if ($pay_mode == 'Quarterly')  $emiduration = 3;
-        else if ($pay_mode == 'Half Yearly')$emiduration = 6;
-        else if ($pay_mode == 'Annually')   $emiduration = 12;
-
-        $start    = new DateTime($pymnt_dt);
-        $start->modify('first day of this month');
-        $end      = new DateTime($rent_end_dt);
-        $end->modify('first day of next month');
-        $interval = DateInterval::createFromDateString($emiduration . ' month');
-        $period   = new DatePeriod($start, $interval, $end);
-
-        $monthdt = [];
-        foreach ($period as $dt) {
-            $monthdt[] = $dt->format("m-Y");
-        }
-        $emidetails = implode(",", $monthdt);
-        $ip_address = getUserIpAddr();
+        $emiSchedule = rentGenerateEmiSchedule($rent_start_dt, $rent_end_dt, $pymnt_dt, $pay_mode);
+        $emidetails  = implode(",", $emiSchedule['months']);
+        $ip_address  = getUserIpAddr();
 
         // --- 1. Update Main Table ---
         mysqli_query($con, "
@@ -365,16 +336,13 @@ if (isset($_POST['uprentdtls'])) {
         $rent_code = $fetch->rent_code;
         $rent_rate = $fetch->rent_rate;
 
-        $period2   = new DatePeriod($start, $interval, $end);
-
-        foreach ($period2 as $dt) {
-            $date  = DateTime::createFromFormat("Y-m-d", $pymnt_dt);
-            $day   = $date->format("d");
-            $month = $dt->format("m");
-            $year  = $dt->format("Y");
+        foreach ($emiSchedule['emis'] as $emi) {
+            $day   = $emi['day'];
+            $month = $emi['month'];
+            $year  = $emi['year'];
 
             $rent_emi_code = $rent_code . '_' . $day . '/' . $month . '/' . $year;
-            $emi_dt        = date("Y-m-d", strtotime("$year-$month-$day"));
+            $emi_dt        = $emi['payment_date'];
 
             mysqli_query($con, "
                 INSERT INTO rent_emi_details
@@ -647,7 +615,7 @@ if(isset($_GET['id'])) {
                     <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
                         <div class="form-group">
                             <label for="rent_end_dt">Rent End Date</label>
-                            <div class='input-group date' id='datetimepicker1'>
+                            <div class='input-group date' id='datetimepicker2'>
                                 <input type="text" class="form-control" name="rent_end_dt" id="rent_end_dt"
                                     autocomplete="off" placeholder="Rent End Date"
                                     value="<?php if(isset($_GET['id'])){ echo $fetch->rent_end_dt;} ?>">
@@ -694,7 +662,7 @@ if(isset($_GET['id'])) {
                     <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
                         <div class="form-group">
                             <label for="pymnt_dt">Payment Started From</label>
-                            <div class='input-group date' id='datetimepicker1'>
+                            <div class='input-group date' id='datetimepicker3'>
                                 <input type="text" class="form-control" name="pymnt_dt" id="pymnt_dt" autocomplete="off"
                                     placeholder="Payment Date"
                                     value="<?php if(isset($_GET['id'])){ echo $fetch->pymnt_dt;} ?>">
@@ -710,7 +678,7 @@ if(isset($_GET['id'])) {
                     <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
                         <div class="form-group">
                             <label for="due_dt">Due Date</label>
-                            <div class='input-group date' id='datetimepicker1'>
+                            <div class='input-group date' id='datetimepicker4'>
                                 <input type="text" class="form-control" name="due_dt" id="due_dt" autocomplete="off"
                                     placeholder="Rent End Date"
                                     value="<?php if(isset($_GET['id'])){ echo $fetch->due_dt; } ?>">
@@ -761,7 +729,7 @@ if(isset($_GET['id'])) {
                     <div class="col-lg-3 col-md-6 col-sm-6 col-xs-12">
                         <div class="form-group">
                             <label for="agrmnt_dt">Agreement Date</label>
-                            <div class='input-group date' id='datetimepicker1'>
+                            <div class='input-group date' id='datetimepicker5'>
                                 <input type="text" class="form-control" name="agrmnt_dt" id="agrmnt_dt"
                                     autocomplete="off" placeholder="Agreement Date"
                                     value="<?php if(isset($_GET['id'])){ echo $fetch->agrmnt_dt;} ?>">
@@ -956,3 +924,7 @@ if(isset($_GET['id'])) {
       return $ip;
    }
 ?>
+
+
+
+
