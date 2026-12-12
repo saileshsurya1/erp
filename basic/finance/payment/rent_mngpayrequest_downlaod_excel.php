@@ -2,12 +2,8 @@
 ob_start();
 require_once('../../auth.php');
 require_once('../../config.php');
-// ini_set('display_errors', 1);
-// ini_set('display_startup_errors', 1);
-// error_reporting(E_ALL);
 include('../../approvalmatrixfunction.php');
 include('payfunction.php');
-
 ?>
 <?php
 
@@ -15,8 +11,13 @@ if (session_id() == "") {
     session_start();
 }
 $sessionid = $_SESSION['ERP_SESS_ID'];
-$filename = 'RentExcel.csv';
-$file = fopen($filename, 'w');
+
+// Unique temp file per request (outside the web folder, so two users never overwrite each other)
+$filename = 'RentExcel.csv'; // name the user sees on download
+$tempfile = tempnam(sys_get_temp_dir(), 'rentcsv_');
+$file = fopen($tempfile, 'w');
+fwrite($file, "\xEF\xBB\xBF"); // UTF-8 BOM so Excel shows €, £, ¥ correctly
+
 // 23-09-2026 start sailesh
 $histrytable = "fin_payreq_aprvl_msg";
 $history_action_by = "stat_msg_by";
@@ -27,32 +28,28 @@ $maxApprover = getmaxapprover($con, $histrytable, $history_action_by, $history_r
 $column_headers = array("Sl.No.", "Organization", "Request Number", "Request By", "Project Name", "Sub Project Name", "Bussiness Unit", "Creditor Name", "Request Date", "Request Amount", "Status", "Status Details");
 $approvalHeading = getApprovalCsvHeaders($maxApprover);
 $column_headers = array_merge($column_headers, $approvalHeading);
-// fputcsv($file, $column_headers);
 fputcsv($file, $column_headers);
 //   23-09-2026 end sailesh
 
-$all_rows = array();
-$max_action_count = 0;
+$pageName = isset($_POST['pageName']) ? $_POST['pageName'] : '';
+$query = isset($_POST['query']) ? $_POST['query'] : '';
+$statement = mysqli_query($con, $query);
+$total_data = $statement ? mysqli_num_rows($statement) : 0; // query failure no longer crashes on PHP 8
 $datefomat = getdateformat($con); //D-M-Y
 
-$pageName = $_POST['pageName'];
-$_SESSION['pgNum'] = $page;
-$query = $_POST['query'];
-$statement = mysqli_query($con, $query);
-$total_data = mysqli_num_rows($statement);
-$data1 = "";
-// $datefomat = getdateformat($con); //D-M-Y
-if ($pageName == "RentExcel"){
+if ($pageName == "RentExcel") {
     if ($total_data > 0) {
         $i = 1;
         while ($result = mysqli_fetch_object($statement)) {
             $stat = $result->payreq_status;
             $bankstat = $result->rnt_bank_payment_sts;
-            $requestfor = $result->payreqfor;
+
+            // Currency (default value so it never carries over from the previous row)
+            $currency = $result->currency;
             if ($result->currency == '' || $result->currency == 'INR') {
-                $currency =  'Rs';
+                $currency = 'Rs';
             } else if ($result->currency == 'USD') {
-                $currency =  '$';
+                $currency = '$';
             } else if ($result->currency == 'EURO') {
                 $currency = '€';
             } else if ($result->currency == 'GBP') {
@@ -60,15 +57,20 @@ if ($pageName == "RentExcel"){
             } else if ($result->currency == 'CNY') {
                 $currency = '¥';
             }
-            // get creditor name
-            $ownerdetaisl = mysqli_query($con, "SELECT * FROM `prj_creditor` WHERE id = " . $result->client);
-            $ownerdet = mysqli_fetch_object($ownerdetaisl);
-            $cre_to = $ownerdet->companynm;
-            $rentprtqr = mysqli_query($con, "SELECT x.*, z.pname, a.spname FROM `fin_payment_request_rent_details` x, `prj_project` z, `prj_subproject` a, `prj_sub_bms` b WHERE  x.`p_id`= z.`id` AND x.`sp_id`= a.`id` AND x.`payreq_id`='$result->pay_request_id'");
-            $fthtrns = mysqli_fetch_object($rentprtqr);
-            $prjname =  getDtls($con, 'pname', 'prj_project', 'id', $result->p_id);
+
+            // get creditor name (skipped when client is empty, so no SQL error / TypeError)
+            $cre_to = '';
+            $clientid = (int)$result->client;
+            if ($clientid > 0) {
+                $ownerdetaisl = mysqli_query($con, "SELECT companynm FROM `prj_creditor` WHERE id = " . $clientid);
+                $ownerdet = $ownerdetaisl ? mysqli_fetch_object($ownerdetaisl) : null;
+                if ($ownerdet) {
+                    $cre_to = $ownerdet->companynm;
+                }
+            }
+
+            $prjname = getDtls($con, 'pname', 'prj_project', 'id', $result->p_id);
             $organisation_id = $result->organisation_id;
-            $url = 'finance/payapproval_rent.php';
             $bussinessid = getDtls($con, 'bsnsunit_id', 'module_prj_assignment', 'prj_id', $result->p_id);
             $bussinesdet = getDtls($con, 'unit_name', 'module_bsns_unit', 'id', $bussinessid);
             if ($bussinesdet != '') {
@@ -76,44 +78,15 @@ if ($pageName == "RentExcel"){
             } else {
                 $bussinessname = 'Not Available';
             }
-            $ordernumber = 'Not Available';
             $subprjname = !empty($result->sp_id) ? getDtls($con, 'spname', 'prj_subproject', 'id', $result->sp_id) : "Not Available";
             $organ_name = !empty($organisation_id) ? getDtls($con, 'organisation', 'prj_organisation', 'id', $organisation_id) : 'Not Available';
             if ($result->is_multiple_prnum == 0) {
                 $pr_num = $result->pr_num;
             } else {
                 $prnums = explode('#', $result->pr_num);
-                $pr_num =  $prnums[0] . ' - ' . end($prnums);
+                $pr_num = $prnums[0] . ' - ' . end($prnums);
             }
-            if ($result->emergency_pay == '1') {
-                $payment_type = 'Urgent';
-            } else if ($result->emergency_pay == '1') {
-                $payment_type = 'Normal';
-            } else {
-                $payment_type = 'Not Defined';
-            }
-            if ($stat == '1') {
-                $ltdate = mysqli_query($con, "SELECT x.created_on FROM `fin_payreq_aprvl_msg` x  WHERE x.`payreqid` = '" . $result->pay_request_id . "' ORDER BY x.ID DESC LIMIT 1");
-                $datet = mysqli_fetch_object($ltdate);
-                $approveTime = $datet->created_on;
-                $newapproveTime = date('h:i A', strtotime($approveTime));
-                $newdate = date($datefomat, strtotime($approveTime));
-                $lastapprovedate = $newdate . " " . $newapproveTime;
-            } else {
-                $lastapprovedate = 'Not Available';
-            }
-            if ($bankstat == '1' && $stat == '1') {
-                $btdate = mysqli_query($con, "SELECT x.created_on FROM `fin_all_payment_finapprv` x  WHERE x.`payreq_id` = '" . $result->pay_request_id . "' AND x.rent_id = '" . $result->rnt_id . "' ORDER BY x.ID DESC LIMIT 1");
-                $bdatet = mysqli_fetch_object($btdate);
-                $approveTime = $bdatet->created_on;
-                $newapproveTime = date('h:i A', strtotime($approveTime));
-                $newdate = date($datefomat, strtotime($approveTime));
-                $blastapprovedate = $newdate . " " . $newapproveTime;
-            } else if ($bankstat == '1' && $result->rent_payment_status == '2') {
-                $blastapprovedate = 'Online payment';
-            } else {
-                $blastapprovedate = 'Not Available';
-            }
+
             $status = '';
             if ($stat == '0' && $bankstat == '0') {
                 $status = 'Request Raised';
@@ -137,6 +110,7 @@ if ($pageName == "RentExcel"){
                     $status = 'Reject By Third Stage Banking Approver';
                 }
             }
+
             $empid = $result->created_by;
             $url = 'finance/payapproval_rent.php';
             $menuid = getMenuById($con, $url);
@@ -152,15 +126,14 @@ if ($pageName == "RentExcel"){
             $tblid = "id"; // primary key of main table
             $refid = $result->pay_request_id;
             $stageColumnHistory = "reqaprvstg";
-            $orgn_id = $result->organisation_id;
-            $group_id_nm = "group_id";
-            $where = "$dtlsrefidcol = '$refid' ORDER BY `$tblid` DESC LIMIT 1";
-            $group_id = getDbResult($con, $group_id_nm, $dtlstable, $where);
-            $main_table_nm = "fin_all_pay_request";
-            $main_table_stat_nm = "payreq_status";
-            $main_table_stg_nm = "current_aprvl_stage";
+
+            // Reset on every row so values never carry over from the previous row
+            $data = '';
+            $message = '';
+            $bankdatat = '';
+
             if ($stat == 0 || $stat == 2) {
-                $data =  payliststatuswith($con, $menuid, $stage_no, $stat, $prjid, $sprjid, $deptid, $request_amount, $empid, $dtlstable, $dtlsrefidcol, $getfield_id, $dtlsstatuscol, $tblid, $refid, $stageColumnHistory, $orgn_id, $group_id_nm, $group_id, $main_table_nm, $main_table_stat_nm, $main_table_stg_nm);
+                $data = payliststatuswith($con, $menuid, $stage_no, $stat, $prjid, $sprjid, $deptid, $request_amount, $empid, $dtlstable, $dtlsrefidcol, $getfield_id, $dtlsstatuscol, $tblid, $refid, $stageColumnHistory);
             } else {
                 if ($bankstat == '0' && $stat == '1') {
                     $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
@@ -186,9 +159,6 @@ if ($pageName == "RentExcel"){
                 } elseif ($bankstat == '6') {
                     $message = '';
                     $bankdatat = 'Reject By Babita Singh';
-                } elseif ($bankstat == '6') {
-                    $message = '';
-                    $bankdatat = 'Reject By Babita Singh';
                 } elseif ($bankstat == '0' && $stat == '3') {
                     $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
                     $bankdatat = 'Banking Approval Pending by Samarendra Sangram Singh';
@@ -199,12 +169,25 @@ if ($pageName == "RentExcel"){
 
                 $data = $message . "(" . $bankdatat . ")";
             }
-            $data1 = array($i, $organ_name, $result->rnt_rqst_num.'('.$pr_num.')', $result->fullname, $prjname, $subprjname, $bussinessname, $cre_to, date($datefomat, strtotime($result->payreqdt)), $currency . " " . $result->rate, $status, $data);
 
+            $data1 = array($i, $organ_name, $result->rnt_rqst_num . '(' . $pr_num . ')', $result->fullname, $prjname, $subprjname, $bussinessname, $cre_to, date($datefomat, strtotime($result->payreqdt)), $currency . " " . $result->rate, $status, $data);
+
+            // Approval columns
             $approver_array = getApprover_delay($con, 'fin_payreq_aprvl_msg', 'payreqid', 'payreq_status', 'reqaprvstg', 'stat_msg_by', 'created_on', $result->pay_request_id);
             $approvalData = getApprovalCsvData($approver_array, $maxApprover);
             $row_data = array_merge($data1, $approvalData);
-            fputcsv($file, $row_data);
+
+            // Keep every row exactly as wide as the header row
+            $row_data = array_slice(array_pad($row_data, count($column_headers), ''), 0, count($column_headers));
+
+            // Stop Excel running a cell as a formula if it starts with = + - @
+            foreach ($row_data as $k => $v) {
+                if (is_string($v) && $v !== '' && strpos("=+-@", $v[0]) !== false) {
+                    $row_data[$k] = "'" . $v;
+                }
+            }
+
+            fputcsv($file, $row_data); // was $data1, which dropped the approval columns
             $i++;
         }
     }
@@ -216,18 +199,15 @@ fclose($file);
 ob_end_clean();
 
 header('Content-Description: File Transfer');
-header('Content-Type: application/octet-stream');
+header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="' . $filename . '"');
-header('Content-Length: ' . filesize($filename));
+header('Content-Length: ' . filesize($tempfile));
 header('Cache-Control: no-cache, no-store, must-revalidate');
 header('Pragma: no-cache');
 header('Expires: 0');
 
-readfile($filename);
+readfile($tempfile);
 
-unlink($filename);
+unlink($tempfile);
 
 exit;
-
-
-

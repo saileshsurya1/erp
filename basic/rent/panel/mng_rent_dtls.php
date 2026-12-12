@@ -646,7 +646,7 @@ if ($pending_count[0] > 0) {
                                         } else if ($_GET['emp_type'] == 'renew') {
                                             $result = "SELECT x.*, y.`companynm`, z.`organisation`, a.`pname`, b.`spname`, c.`fullname` FROM `rent_entry_details` x LEFT JOIN `prj_creditor` y ON x.`owner_id` = y.`id` LEFT JOIN `prj_organisation` z ON x.`org_id` = z.`id` LEFT JOIN `prj_project` a ON x.`prj_id` = a.`id` LEFT JOIN `prj_subproject` b ON x.`sp_id` = b.`id` LEFT JOIN `mstr_emp` c ON x.`created_by` = c.`id` WHERE (x.`rent_end_dt` < CURDATE() OR x.`rent_end_dt` BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 60 DAY)) AND x.`is_renew` = '0' AND x.`ent_status` = '1'";
                                         } else {
-                                            $result = "SELECT x.*, y.`companynm`, z.`organisation`, a.`pname`, b.`spname`, c.`fullname` FROM `rent_entry_details` x LEFT JOIN `prj_creditor` y ON x.`owner_id` = y.`id` LEFT JOIN `prj_organisation` z ON x.`org_id` = z.`id` LEFT JOIN `prj_project` a ON x.`prj_id` = a.`id` LEFT JOIN `prj_subproject` b ON x.`sp_id` = b.`id` LEFT JOIN `mstr_emp` c ON x.`created_by` = c.`id` WHERE x.`is_renew` = '0'";
+                                            $result = "SELECT x.*, y.`companynm`, z.`organisation`, a.`pname`, b.`spname`, c.`fullname` FROM `rent_entry_details` x LEFT JOIN `prj_creditor` y ON x.`owner_id` = y.`id` LEFT JOIN `prj_organisation` z ON x.`org_id` = z.`id` LEFT JOIN `prj_project` a ON x.`prj_id` = a.`id` LEFT JOIN `prj_subproject` b ON x.`sp_id` = b.`id` LEFT JOIN `mstr_emp` c ON x.`created_by` = c.`id` WHERE x.`is_renew` = '0' ";
                                         }
                                         ?>
 

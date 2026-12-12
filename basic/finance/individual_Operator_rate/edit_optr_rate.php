@@ -3,7 +3,9 @@ require_once('../../auth.php');
 require_once('../../config.php');
     
 require_once('rate_helpers.php');
-    
+require_once '../../new_header.php';
+include_once('../../approvalmatrixfunction.php');
+include_once("../../erp_reports/all_activity/function.php");
 
 $sesuserid = $_SESSION['ERP_SESS_ID'];
 $ip_addrs  = $_SERVER['REMOTE_ADDR'];
@@ -80,7 +82,15 @@ if (isset($_POST['updatebtn'])) {
                     VALUES
                     ('$edit_id', '0', '0000-00-00 00:00:00', '$aprv_sts', '$stage_no', '1', '$sesuserid', 'Operator Rate Updated', '$history_msg', NOW(), '$ip_addrs')";
 
-                mysqli_query($con, $insert_history);
+                    if (mysqli_query($con, $insert_history)) {
+                        $module = "Finance";
+                        $sub_module = "Operator Payment";
+                        $sub_sub_module = "Individual Operator Rate";
+                        $sub_sub_sub_module = "My Request";
+                        $sts_dtls = "Updated"; // put action status details 
+                        $module_dtls = "individual_Operator_rate/view_individual_operator_rate.php?id=" . $edit_id;
+                        storeAllActivity($con, $module, $sub_module, $module_dtls, $sts_dtls, $ip_addrs, $sesuserid, $sub_sub_module, $sub_sub_sub_module);
+                    }
 
                 $succmsg = "Operator rate updated successfully from ₹$old_rate to ₹$new_rate!";
             } else {
@@ -92,8 +102,7 @@ if (isset($_POST['updatebtn'])) {
     }
 }
 
-require_once '../../new_header.php';
-include_once('../../approvalmatrixfunction.php');
+
 
     
 // Fetch record details AFTER header includes to avoid variable shadowing

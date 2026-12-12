@@ -714,18 +714,21 @@ $presentDt = date('Y-m-d');
       window.location.assign(
          getExportUrl("Individual_Operator_rate_Request_excel.php")
       );
+      allActivity("Download Excel");
    }
 
    function downloadexcelall() {
       window.location.assign(
          getExportUrl("Individual_Operator_rate_Request_excel_all.php")
       );
+      allActivity("Download Excel");
    }
 
    function downloadpdf() {
       window.location.assign(
          getExportUrl("Individual_Operator_rate_Request_pdf.php")
       );
+      allActivity("Download PDF");
    }
 
    function handleDateSelection() {
@@ -1059,4 +1062,34 @@ $presentDt = date('Y-m-d');
         });
     }
    // END: 19-09-2026
+
+  var module          = "Finance";
+  var sub_module      = "Operator Payment";
+  var sub_sub_module  = "Individual Operator Rate";
+  var sub_sub_module2 = "My Request";
+  var sessionid       = "<?php echo $_SESSION['ERP_SESS_ID']; ?>";
+  var ip_address      = "<?php echo $_SERVER['REMOTE_ADDR']; ?>";
+  var module_dtls     = "finance/individual_operator_rate/My_individual_Operator_rate.php";
+   function allActivity(action) {
+      $.ajax({
+         url: '<?php echo SITE_URL; ?>/basic/erp_reports/all_activity/all_activity_ajax.php',
+         method: 'POST',
+         data: {
+         module: module,
+         sub_module: sub_module,
+         sub_sub_module: sub_sub_module,
+         sub_sub_module2: sub_sub_module2,
+         sts_dtls: action,
+         module_dtls: module_dtls,
+         ip_address: ip_address,
+         sessionid: sessionid
+         },
+         success: function (response) {
+         console.log('All Activity logged:', response);
+         },
+         error: function (xhr, status, error) {
+         console.error('Error in All Activity AJAX request:', error);
+         }
+      });
+   }
 </script>

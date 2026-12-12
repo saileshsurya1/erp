@@ -5,8 +5,8 @@
     include_once('../../../approvalmatrixfunction.php');
     error_reporting(E_ERROR | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR | E_RECOVERABLE_ERROR | E_PARSE);
 
-ini_set('display_errors', '1');
-ini_set('display_startup_errors', '1');
+    ini_set('display_errors', '1');
+    ini_set('display_startup_errors', '1');
     include_once('lc_discunt_req_Aprroval_count.php');
     date_default_timezone_set("Asia/Calcutta");
 ?>

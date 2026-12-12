@@ -130,8 +130,8 @@ if (isset($_POST['stringDatas']) && !empty($_POST['stringDatas'])) {
                     if ($insertchild) {
                         $allpayreqid = mysqli_insert_id($con);
                         $msg_optr = "Operator No: $all_op_reqno Has Been Added Successfully.";
-                        $insertAprvlQry = "INSERT INTO `fin_payreq_aprvl_msg`(`payreqid`, `allpayreqid`, `reqaprvlmsg`, `reqaprvstg`, `stage_remark`,`payreq_status`, `stat_msg_by`, `created_on`,`ipaddress`)
-                    VALUES('$last_id', '$allpayreqid', '$msg_optr','0', 'Raised', '0', '$reqbyid', NOW(),'$ipaddress')";
+                        $insertAprvlQry = "INSERT INTO `fin_payreq_aprvl_msg`(`payreqid`, `allpayreqid`, `reqaprvlmsg`, `reqaprvstg`, `stage_remark`,`payreq_status`, `stat_msg_by`, `created_on`,`ipaddress`,`group_id`)
+                    VALUES('$last_id', '$allpayreqid', '$msg_optr','0', 'Raised', '0', '$reqbyid', NOW(),'$ipaddress', '1')";
                         $insertAprvl = mysqli_query($con, $insertAprvlQry);
                         if ($insertAprvl) {
                             $menuurl = "finance/Pending_apvl_payReq/Operator_payRequest.php";
@@ -214,8 +214,8 @@ if (isset($_POST['stringDatas']) && !empty($_POST['stringDatas'])) {
                     if ($insertchild) {
                         $allpayreqid = mysqli_insert_id($con);
                         $msg_optr = "Operator No: $all_op_reqno Has Been Update Successfully.";
-                        $insertAprvlQry = "INSERT INTO `fin_payreq_aprvl_msg`(`payreqid`, `allpayreqid`, `reqaprvlmsg`, `reqaprvstg`, `stage_remark`,`payreq_status`, `stat_msg_by`, `created_on`,`ipaddress`)
-                VALUES('$update_id', '$allpayreqid', '$msg_optr','0', 'Update', '0', '$reqbyid', NOW(),'$ipaddress')";
+                        $insertAprvlQry = "INSERT INTO `fin_payreq_aprvl_msg`(`payreqid`, `allpayreqid`, `reqaprvlmsg`, `reqaprvstg`, `stage_remark`,`payreq_status`, `stat_msg_by`, `created_on`,`ipaddress`,`group_id`)
+                VALUES('$update_id', '$allpayreqid', '$msg_optr','0', 'Update', '0', '$reqbyid', NOW(),'$ipaddress', '1')";
                         $insertAprvl = mysqli_query($con, $insertAprvlQry);
                         if ($insertAprvl) {
                             $menuurl = "finance/Pending_apvl_payReq/Operator_payRequest.php";

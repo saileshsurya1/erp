@@ -41,6 +41,13 @@ if ($action == 'Approve') {
     $recordetails = mysqli_query($con, "SELECT * FROM module_approval_matrix WHERE menu_id = '$menuid'");
     $getrecid = mysqli_fetch_object($recordetails);
     $ip_address = getUserIpAddr();
+
+
+
+
+
+
+    
     $approveparent_id = $getrecid->id;
     if ($cashstatus == '0') {
         $approval_dtls = mysqli_query($con, "SELECT `id`,`stage_no` FROM module_approval_matrix_details WHERE parent_id = '" . $approveparent_id . "' AND stage_no > '" . $stage_no . "' ORDER BY stage_no ASC LIMIT 1");

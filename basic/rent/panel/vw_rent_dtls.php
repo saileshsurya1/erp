@@ -5,6 +5,7 @@ require_once('../../new_header.php');
 include('../../approvalmatrixfunction.php');
 include_once('../../workflownotif.php');
 require_once('../../finance/reverseMaping/RentEmiFinanceService.php');
+require_once('includes/rent_view_helpers.php');
 $sessionid = $_SESSION['ERP_SESS_ID'];
 
 error_reporting(E_ALL);
@@ -17,9 +18,34 @@ ini_set('display_startup_errors', 1);
 if (isset($_GET['id'])) // Fetch query w.r.t `id` 
 {
 
-    $id = $_GET['id'];
+    $id = (int)$_GET['id'];
     $up_ftch = mysqli_query($con, "SELECT x.*, y.`companynm`, y.`workph`, y.`mobileno`, y.`cusmail`, y.`biladd`, y.`bilcity`, y.`bilzip`, z.`organisation`, a.`pname`, b.`spname`, c.`fullname` FROM `rent_entry_details` x LEFT JOIN `prj_creditor` y ON x.`owner_id` = y.`id` LEFT JOIN `prj_organisation` z ON x.`org_id` = z.`id` LEFT JOIN `prj_project` a ON x.`prj_id` = a.`id` LEFT JOIN `prj_subproject` b ON x.`sp_id` = b.`id` LEFT JOIN `mstr_emp` c ON x.`created_by` = c.`id` WHERE x.`id` = '$id'");
     $fetch = mysqli_fetch_object($up_ftch);
+    $currentRent = $fetch;
+    $datefomat = getdateformat($con);
+
+    $prevRentRows = [];
+    if ($currentRent && !empty($currentRent->rent_code)) {
+        $escRentCode = mysqli_real_escape_string($con, $currentRent->rent_code);
+        $prevQry = mysqli_query(
+            $con,
+            "SELECT x.*, y.`companynm`, z.`organisation`, a.`pname`, b.`spname`, c.`fullname`
+             FROM `rent_entry_details` x
+             LEFT JOIN `prj_creditor` y ON x.`owner_id` = y.`id`
+             LEFT JOIN `prj_organisation` z ON x.`org_id` = z.`id`
+             LEFT JOIN `prj_project` a ON x.`prj_id` = a.`id`
+             LEFT JOIN `prj_subproject` b ON x.`sp_id` = b.`id`
+             LEFT JOIN `mstr_emp` c ON x.`created_by` = c.`id`
+             WHERE x.`rent_code` = '$escRentCode'
+               AND x.`id` < '$id'
+             ORDER BY x.`id` DESC"
+        );
+        if ($prevQry) {
+            while ($prevRow = mysqli_fetch_object($prevQry)) {
+                $prevRentRows[] = $prevRow;
+            }
+        }
+    }
 }
 ?>
 
@@ -251,40 +277,9 @@ if (isset($_GET['id'])) // Fetch query w.r.t `id`
                             </div>
                         </div>
                         <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                            <div class="form-group" id="imgDiv">
+                            <div class="form-group rent-zoom-area">
                                 <label for="Product">Agreement Attach: </label>
-                                <div class="d-flex flex-wrap">
-                                    <?php
-                                    $agrmntarr = $fetch->agrmnt_attach;
-                                    $expldagrmntarr = explode(",", $agrmntarr);
-
-                                    foreach ($expldagrmntarr as $value) {
-                                        $file_extension = strtolower(pathinfo($value, PATHINFO_EXTENSION));
-                                        if ($file_extension == 'jpg' || $file_extension == 'jpeg' || $file_extension == 'png' || $file_extension == 'gif') {
-                                    ?>
-                                            <div class="p-2">
-                                                <img src="rent_attachment/<?php echo $value; ?>" class="img-thumbnail"
-                                                    width="150" height="100" alt="Agreement Image">
-                                            </div>
-                                        <?php
-                                        } elseif ($file_extension == 'pdf') {
-                                        ?>
-                                            <div class="p-2">
-                                                <a href="rent_attachment/<?php echo $value; ?>" target="_blank">
-                                                    <p><?php echo $value ?></p>
-                                                </a>
-                                            </div>
-                                        <?php
-                                        } else {
-                                        ?>
-                                            <div class="p-2">
-                                                <p>No Attachment Found</p>
-                                            </div>
-                                    <?php
-                                        }
-                                    }
-                                    ?>
-                                </div>
+                                <?php renderRentAttachmentsList($fetch->agrmnt_attach ?? '', 'Agreement Image'); ?>
                             </div>
                         </div>
 
@@ -295,42 +290,9 @@ if (isset($_GET['id'])) // Fetch query w.r.t `id`
                             </div>
                         </div>
                         <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                            <div class="form-group" id="imgDiv">
+                            <div class="form-group rent-zoom-area">
                                 <label for="Product">Pan Attach </label>
-
-                                <div class="d-flex flex-wrap">
-                                    <?php
-                                    $panrarr = $fetch->pan_attach;
-                                    $expldpanarr = explode(",", $panrarr);
-
-                                    foreach ($expldpanarr as $pan_value) {
-                                        $file_extension = strtolower(pathinfo($pan_value, PATHINFO_EXTENSION));
-                                        if ($file_extension == 'jpg' || $file_extension == 'jpeg' || $file_extension == 'png' || $file_extension == 'gif') {
-                                    ?>
-                                            <div class="p-2">
-                                                <img src="rent_attachment/<?php echo $pan_value; ?>" class="img-thumbnail"
-                                                    width="150" height="100" alt="Pan Image">
-                                            </div>
-                                        <?php
-                                        } elseif ($file_extension == 'pdf') {
-                                        ?>
-                                            <div class="p-2">
-                                                <a href="rent_attachment/<?php echo $pan_value; ?>" target="_blank">
-                                                    <p><?php echo $pan_value ?></p>
-                                                </a>
-                                            </div>
-                                        <?php
-                                        } else {
-                                        ?>
-                                            <div class="p-2">
-                                                <p>No Attachment Found</p>
-                                            </div>
-                                    <?php
-                                        }
-                                    }
-                                    ?>
-                                </div>
-
+                                <?php renderRentAttachmentsList($fetch->pan_attach ?? '', 'Pan Image'); ?>
                             </div>
                         </div>
                         <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
@@ -340,77 +302,15 @@ if (isset($_GET['id'])) // Fetch query w.r.t `id`
                             </div>
                         </div>
                         <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
-                            <div class="form-group" id="imgDiv">
+                            <div class="form-group rent-zoom-area">
                                 <label for="Product">Adhar Attach</label>
-                                <div class="d-flex flex-wrap">
-                                    <?php
-                                    $adhararr = $fetch->aadhar_attach;
-                                    $expldadhararr = explode(",", $adhararr);
-
-                                    foreach ($expldadhararr as $adhar_value) {
-                                        $file_extension = strtolower(pathinfo($adhar_value, PATHINFO_EXTENSION));
-                                        if ($file_extension == 'jpg' || $file_extension == 'jpeg' || $file_extension == 'png' || $file_extension == 'gif') {
-                                    ?>
-                                            <div class="p-2">
-                                                <img src="rent_attachment/<?php echo $adhar_value; ?>" class="img-thumbnail"
-                                                    width="150" height="100" alt="Adhar Image">
-                                            </div>
-                                        <?php
-                                        } elseif ($file_extension == 'pdf') {
-                                        ?>
-                                            <div class="p-2">
-                                                <a href="rent_attachment/<?php echo $adhar_value; ?>" target="_blank">
-                                                    <p><?php echo $adhar_value ?></p>
-                                                </a>
-                                            </div>
-                                        <?php
-                                        } else {
-                                        ?>
-                                            <div class="p-2">
-                                                <p>No Attachment Found</p>
-                                            </div>
-                                    <?php
-                                        }
-                                    }
-                                    ?>
-                                </div>
+                                <?php renderRentAttachmentsList($fetch->aadhar_attach ?? '', 'Adhar Image'); ?>
                             </div>
                         </div>
                         <div class="col-lg-12 col-md-12 col-sm-6 col-xs-12">
-                            <div class="form-group" id="imgDiv">
+                            <div class="form-group rent-zoom-area">
                                 <label for="Product">Other Attach</label>
-                                <div class="d-flex flex-wrap">
-                                    <?php
-                                    $otherarr = $fetch->other_attach;
-                                    $expldotherarr = explode(",", $otherarr);
-
-                                    foreach ($expldotherarr as $other_value) {
-                                        $file_extension = strtolower(pathinfo($other_value, PATHINFO_EXTENSION));
-                                        if ($file_extension == 'jpg' || $file_extension == 'jpeg' || $file_extension == 'png' || $file_extension == 'gif') {
-                                    ?>
-                                            <div class="p-2">
-                                                <img src="rent_attachment/<?php echo $other_value; ?>" class="img-thumbnail"
-                                                    width="150" height="100" alt="Agreement Image">
-                                            </div>
-                                        <?php
-                                        } elseif ($file_extension == 'pdf') {
-                                        ?>
-                                            <div class="p-2">
-                                                <a href="rent_attachment/<?php echo $other_value; ?>" target="_blank">
-                                                    <p><?php echo $other_value ?></p>
-                                                </a>
-                                            </div>
-                                        <?php
-                                        } else {
-                                        ?>
-                                            <div class="p-2">
-                                                <p>No Attachment Found</p>
-                                            </div>
-                                    <?php
-                                        }
-                                    }
-                                    ?>
-                                </div>
+                                <?php renderRentAttachmentsList($fetch->other_attach ?? '', 'Other Image'); ?>
                             </div>
                         </div>
                     </div>
@@ -442,122 +342,8 @@ if (isset($_GET['id'])) // Fetch query w.r.t `id`
                     </div>
                 </div>
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                    <div class="table-responsive">
-                        <h5><strong>EMI Payment Schedule</strong></h5>
-                        <span><strong>Rent Start Date
-                                :</strong><?php echo $rent_strt_dt; ?></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span><strong>Rent
-                                End Date
-                                :</strong><?php echo $rent_ends_dt; ?></span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span><strong>Payment
-                                Start From :</strong><?php echo $pymnt_dt; ?></span>
-                        <?php
-                        $query2 = "SELECT id, rent_code, rent_emi_code, payment_date, day, month, year, emi_Status, tot_EMI_Value, emi_blnce, paid_Amount
-                                   FROM rent_emi_details
-                                   WHERE unique_id = '" . mysqli_real_escape_string($con, $fetch->unique_id ?? '') . "'
-                                   ORDER BY payment_date ASC, id ASC";
-                        $result2 = mysqli_query($con, $query2);
-                        $sl = 1;
-                        $owner_id = $fetch->owner_id ?? '';
-                        $statusMap = [
-                            0 => 'Open',
-                            1 => 'Assigned',
-                            2 => 'Partially Requested',
-                            3 => 'Closed (Fully Requested)',
-                            4 => 'Partially Assigned'
-                        ];
-                        $sumAmount = 0.0;
-                        $sumInProcess = 0.0;
-                        $sumPaid = 0.0;
-                        $sumBalance = 0.0;
-                        ?>
-                        <table class="table table-striped table-bordered table-hover">
-                            <thead class="bg-dark text-white">
-                                <tr>
-                                    <th>Sl No.</th>
-                                    <th>EMI Code</th>
-                                    <th>Due Date</th>
-                                    <th>Amount</th>
-                                    <th>In Process</th>
-                                    <th>Paid</th>
-                                    <th>Balance</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                            <?php
-                            if ($result2 && mysqli_num_rows($result2) > 0) {
-                                while ($row = mysqli_fetch_assoc($result2)) {
-                                    $emiId = (int)$row['id'];
-                                    $paymentdate = $row['day'] . '-' . $row['month'] . '-' . $row['year'];
-                                    $rentEmiCode = trim($row['rent_emi_code'] ?? '');
-                                    $displayEmiCode = ($rentEmiCode === '')
-                                        ? $row['rent_code'] . '_' . $row['day'] . '/' . $row['month'] . '/' . $row['year']
-                                        : $rentEmiCode;
-
-                                    $summary = [
-                                        'totalEmiValue' => (float)($row['tot_EMI_Value'] ?? 0),
-                                        'TotRntCodeWiseImpsAmnt' => 0.0,
-                                        'AssignApvAmountRnetEMi' => (float)($row['paid_Amount'] ?? 0),
-                                        'balanceamntRentEmiWise' => (float)($row['emi_blnce'] ?? 0)
-                                    ];
-
-                                    if ($owner_id !== '' && $rentEmiCode !== '') {
-                                        try {
-                                            $summary = getInvoiceAndJoAmountsCashWise($con, $owner_id, $rentEmiCode, $emiId, '', '');
-                                        } catch (Exception $e) {
-                                            // Keep fallback values from rent_emi_details on legacy/unlinked records
-                                        }
-                                    }
-
-                                    $sumAmount += (float)$summary['totalEmiValue'];
-                                    $sumInProcess += (float)$summary['TotRntCodeWiseImpsAmnt'];
-                                    $sumPaid += (float)$summary['AssignApvAmountRnetEMi'];
-                                    $sumBalance += (float)$summary['balanceamntRentEmiWise'];
-                            ?>
-                                    <tr>
-                                        <td><?php echo $sl++; ?></td>
-                                        <td><?php echo htmlspecialchars($displayEmiCode); ?></td>
-                                        <td><?php echo htmlspecialchars($paymentdate); ?></td>
-                                        <td class="text-primary fw-bold"><?php echo number_format((float)$summary['totalEmiValue'], 2); ?></td>
-                                        <?php if ($owner_id !== '' && $rentEmiCode !== '') { ?>
-                                            <td class="text-warning fw-bold cursor-pointer view-breakdown-btn"
-                                                data-owner="<?php echo htmlspecialchars($owner_id); ?>"
-                                                data-emicode="<?php echo htmlspecialchars($rentEmiCode); ?>"
-                                                data-emiid="<?php echo $emiId; ?>"
-                                                data-editid=""
-                                                style="text-decoration: underline; text-underline-offset: 3px; cursor: pointer;"
-                                                title="Click to view breakdown">
-                                                <?php echo number_format((float)$summary['TotRntCodeWiseImpsAmnt'], 2); ?>
-                                            </td>
-                                        <?php } else { ?>
-                                            <td class="text-warning fw-bold"><?php echo number_format((float)$summary['TotRntCodeWiseImpsAmnt'], 2); ?></td>
-                                        <?php } ?>
-                                        <td class="text-success"><?php echo number_format((float)$summary['AssignApvAmountRnetEMi'], 2); ?></td>
-                                        <td class="text-danger fw-bold"><?php echo number_format((float)$summary['balanceamntRentEmiWise'], 2); ?></td>
-                                        <td><?php echo htmlspecialchars($statusMap[$row['emi_Status']] ?? 'Unknown'); ?></td>
-                                    </tr>
-                            <?php
-                                }
-                            } else {
-                                echo '<tr><td colspan="8" class="text-center text-muted">No EMI records found.</td></tr>';
-                            }
-                            ?>
-                            </tbody>
-                            <?php if ($result2 && mysqli_num_rows($result2) > 0) { ?>
-                            <tfoot>
-                                <tr class="bg-light fw-bold">
-                                    <th colspan="3" class="text-right">Total</th>
-                                    <th class="text-primary"><?php echo number_format($sumAmount, 2); ?></th>
-                                    <th class="text-warning"><?php echo number_format($sumInProcess, 2); ?></th>
-                                    <th class="text-success"><?php echo number_format($sumPaid, 2); ?></th>
-                                    <th class="text-danger"><?php echo number_format($sumBalance, 2); ?></th>
-                                    <th></th>
-                                </tr>
-                            </tfoot>
-                            <?php } ?>
-                        </table>
-
-
-                    </div>
+                    <h5><strong>EMI Payment Schedule</strong></h5>
+                    <?php renderRentEmiScheduleTable($con, $currentRent ?? $fetch, $datefomat ?? getdateformat($con)); ?>
                 </div>
                 <!-- approval section Design -->
                 <?php
@@ -739,54 +525,7 @@ if (isset($_GET['id'])) // Fetch query w.r.t `id`
                                         <div id="collapseOne" class="panel-collapse collapse in">
                                             <div class="panel-body">
                                                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-                                                    <div class="table-responsive">
-                                                        <table class="table table-striped table-bordered table-hover">
-                                                            <thead>
-                                                                <tr class="bg-success">
-                                                                    <th style="width: 73px;" class="text-center">Sl.NO
-                                                                    </th>
-                                                                    <th class="text-center">Status</th>
-                                                                    <th class="text-center">Message</th>
-                                                                    <th class="text-center">Approval Action By</th>
-                                                                    <th class="text-center">IP Address</th>
-                                                                    <th class="text-center">Trail Date and Time</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                <?php
-                                                                $i = 1;
-                                                                while ($row = mysqli_fetch_object($statehistry)) {
-                                                                    $employeeQuery = mysqli_query($con, "SELECT fullname FROM mstr_emp WHERE id = $row->created_by");
-                                                                    $employee = mysqli_fetch_object($employeeQuery); ?>
-                                                                    <tr>
-                                                                        <td class="text-center"><?php echo $i; ?></td>
-                                                                        <td class="text-center"><?php echo $row->remark; ?>
-                                                                        </td>
-                                                                        <td class="text-center"><?php echo $row->message; ?>
-                                                                        </td>
-                                                                        <td class="text-center">
-                                                                            <?php echo $employee->fullname; ?></td>
-                                                                        <td class="text-center">
-                                                                            <?php echo $row->ip_address; ?></td>
-                                                                        <td class="text-center">
-                                                                            <?php
-                                                                            $created_on = $row->created_at;
-                                                                            $con_datefomat = getdateformat($con); //D-M-Y
-                                                                            $con_dt = date($con_datefomat, strtotime($created_on));
-                                                                            $your_array = explode(" ", $created_on);
-                                                                            echo $con_dt . " " . $your_array[1];
-                                                                            ?>
-                                                                        </td>
-
-                                                                        </td>
-                                                                    </tr>
-                                                                <?php
-                                                                    $i++;
-                                                                }
-                                                                ?>
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
+                                                    <?php renderRentApprovalTrailTable($con, $id, $datefomat ?? getdateformat($con)); ?>
                                                 </div>
                                             </div>
                                         </div>
@@ -795,7 +534,122 @@ if (isset($_GET['id'])) // Fetch query w.r.t `id`
                             </div>
                         </div>
                     </div>
+                <?php } ?>
 
+                <?php if (!empty($prevRentRows)) { ?>
+                    <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
+                        <div class="panel panel-default">
+                            <div class="panel-heading bg-dark">
+                                <h5 class="fw-bolder m-0">Previous Rent Details (<?php echo count($prevRentRows); ?>):</h5>
+                            </div>
+                            <div class="panel-body">
+                                <div class="panel-group" id="prevRentAccordion">
+                                    <?php
+                                    $prevDateFmt = $datefomat ?? getdateformat($con);
+                                    foreach ($prevRentRows as $prevIdx => $prevRent) {
+                                        $prevId = (int)$prevRent->id;
+                                        $prevCollapseId = 'collapsePrevRent_' . $prevId;
+                                        $prevSubAccId = 'prevSubAccordion_' . $prevId;
+                                        $prevStart = !empty($prevRent->rent_start_dt) ? date($prevDateFmt, strtotime($prevRent->rent_start_dt)) : '';
+                                        $prevEnd = !empty($prevRent->rent_end_dt) ? date($prevDateFmt, strtotime($prevRent->rent_end_dt)) : '';
+                                        $prevRate = isset($prevRent->rent_rate) ? number_format((float)$prevRent->rent_rate, 2) : '0.00';
+                                    ?>
+                                        <div class="panel panel-default">
+                                            <div class="panel-heading">
+                                                <h4 class="panel-title">
+                                                    <a data-toggle="collapse" data-parent="#prevRentAccordion" href="#<?php echo $prevCollapseId; ?>"
+                                                        class="text-decoration-none collapsed">
+                                                        <i class="fa-duotone fa-rectangle-list"></i>
+                                                        Previous Rent Details
+                                                        | Period: <?php echo htmlspecialchars($prevStart . ' to ' . $prevEnd); ?>
+                                                        | Mode: <?php echo htmlspecialchars($prevRent->pay_mode ?? ''); ?>
+                                                        | Rate: <?php echo $prevRate; ?>
+                                                    </a>
+                                                </h4>
+                                            </div>
+                                            <div id="<?php echo $prevCollapseId; ?>" class="panel-collapse collapse">
+                                                <div class="panel-body">
+                                                    <div class="panel-group" id="<?php echo $prevSubAccId; ?>">
+                                                        <div class="panel panel-default">
+                                                            <div class="panel-heading">
+                                                                <h4 class="panel-title">
+                                                                    <a data-toggle="collapse" data-parent="#<?php echo $prevSubAccId; ?>" href="#prevAttach_<?php echo $prevId; ?>" class="text-decoration-none">
+                                                                        <i class="fa-duotone fa-paperclip"></i> Attachments
+                                                                    </a>
+                                                                </h4>
+                                                            </div>
+                                                            <div id="prevAttach_<?php echo $prevId; ?>" class="panel-collapse collapse in">
+                                                                <div class="panel-body">
+                                                                    <div class="row">
+                                                                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+                                                                            <div class="form-group rent-zoom-area">
+                                                                                <label>Agreement Attach:</label>
+                                                                                <?php renderRentAttachmentsList($prevRent->agrmnt_attach ?? '', 'Agreement Image'); ?>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+                                                                            <div class="form-group rent-zoom-area">
+                                                                                <label>Pan Attach:</label>
+                                                                                <?php renderRentAttachmentsList($prevRent->pan_attach ?? '', 'Pan Image'); ?>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+                                                                            <div class="form-group rent-zoom-area">
+                                                                                <label>Aadhar Attach:</label>
+                                                                                <?php renderRentAttachmentsList($prevRent->aadhar_attach ?? '', 'Aadhar Image'); ?>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12">
+                                                                            <div class="form-group rent-zoom-area">
+                                                                                <label>Other Attach:</label>
+                                                                                <?php renderRentAttachmentsList($prevRent->other_attach ?? '', 'Other Image'); ?>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="panel panel-default">
+                                                            <div class="panel-heading">
+                                                                <h4 class="panel-title">
+                                                                    <a data-toggle="collapse" data-parent="#<?php echo $prevSubAccId; ?>" href="#prevEmi_<?php echo $prevId; ?>" class="text-decoration-none">
+                                                                        <i class="fa-duotone fa-calendar-days"></i> EMI Details
+                                                                    </a>
+                                                                </h4>
+                                                            </div>
+                                                            <div id="prevEmi_<?php echo $prevId; ?>" class="panel-collapse collapse in">
+                                                                <div class="panel-body">
+                                                                    <div class="table-responsive">
+                                                                        <?php renderRentEmiScheduleTable($con, $prevRent, $prevDateFmt); ?>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+                                                        <div class="panel panel-default">
+                                                            <div class="panel-heading">
+                                                                <h4 class="panel-title">
+                                                                    <a data-toggle="collapse" data-parent="#<?php echo $prevSubAccId; ?>" href="#prevTrail_<?php echo $prevId; ?>" class="text-decoration-none">
+                                                                        <i class="fa-duotone fa-rectangle-list"></i> Approval Trail
+                                                                    </a>
+                                                                </h4>
+                                                            </div>
+                                                            <div id="prevTrail_<?php echo $prevId; ?>" class="panel-collapse collapse in">
+                                                                <div class="panel-body">
+                                                                    <?php renderRentApprovalTrailTable($con, $prevId, $prevDateFmt); ?>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    <?php } ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 <?php } ?>
     </section>
 </div>
@@ -845,7 +699,7 @@ if (isset($_GET['id'])) // Fetch query w.r.t `id`
 <script type="text/javascript">
     $(document).ready(function() {
 
-        ezoom.onInit($('#imgDiv img'), {
+        ezoom.onInit($('.rent-zoom-img, [id="imgDiv"] img'), {
             hideControlBtn: false,
             onClose: function(result) {
                 console.log(result);

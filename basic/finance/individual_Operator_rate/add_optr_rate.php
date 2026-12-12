@@ -2,6 +2,11 @@
 require_once('../../auth.php');
 require_once('../../config.php');
 require_once('rate_helpers.php');
+require_once '../../new_header.php';
+include('../../workflownotif.php');
+include('../../approvalmatrixfunction.php');
+include_once('operatorajax.php');
+include_once("../../erp_reports/all_activity/function.php");
 
 if ((isset($_GET['id']) && $_GET['id'] != '') || (isset($_GET['opid']) && $_GET['opid'] != '')) {
     $redir_id = !empty($_GET['id']) ? $_GET['id'] : $_GET['opid'];
@@ -82,8 +87,17 @@ if (isset($_POST['sbmtbtn'])) {
                     (`rate_req_id`, `hold_days`, `hold_end_date`, `approvalstatus`, `stage_no`, `group_id`, `approvedby`, `remark`, `aprvl_msg`, `created_on`, `ip_address`)
                     VALUES
                     ('$inserted_id', '0', '0000-00-00 00:00:00', '0', '0', '1', '$sesuserid', 'Request Raised', '$message', NOW(), '$ip_addrs')";
+                    if (mysqli_query($con, $insert_history)) {
+                        $module = "Finance";
+                        $sub_module = "Operator Payment";
+                        $sub_sub_module = "Individual Operator Rate";
+                        $sub_sub_sub_module = "My Request";
+                        $sts_dtls = "Raised"; // put action status details 
+                        $module_dtls = "individual_Operator_rate/view_individual_operator_rate.php?id=" . $inserted_id;
+                        storeAllActivity($con, $module, $sub_module, $module_dtls, $sts_dtls, $ip_addrs, $sesuserid, $sub_sub_module, $sub_sub_sub_module);
+                    }
+                
 
-                mysqli_query($con, $insert_history);
 
                 $succmsg = "Operator rate request #$inserted_id added successfully!";
             } else {
@@ -93,11 +107,7 @@ if (isset($_POST['sbmtbtn'])) {
     }
 }
 
-require_once '../../new_header.php';
-include('../../workflownotif.php');
-include('../../approvalmatrixfunction.php');
-include_once('operatorajax.php');
-include_once("../../erp_reports/all_activity/function.php");
+
 ?>
 <style type="text/css">
     .form-control {
