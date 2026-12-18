@@ -430,8 +430,8 @@ if (isset($_GET['id'])) {
 
                           $approver = '----';
                         }
-                      } else if($getstages['is_parallel'] == 2){
-                        if ($emp_type == 'JP') {
+                      } else if($getstages['is_parallel'] == 2 || $getstages['is_parallel'] == 4){
+                        if ($emp_type == 'JP' || $emp_type == 'CP') {
 
                           $approval_emp_qry = mysqli_query($con, "SELECT * FROM module_approval_matrix_jp_details WHERE parent_id = '" . $getstages['id'] . "'");
 
@@ -518,6 +518,8 @@ if (isset($_GET['id'])) {
                         $parallel = 'Joint Parallel';
                       } else if ($getstages['is_parallel'] == 3) {
                         $parallel = 'Sequence Parallel';
+                      } else if ($getstages['is_parallel'] == 4) {
+                        $parallel = 'Common Parallel';
                       } else {
                         $parallel = 'Non Parallel';
                       }
@@ -643,8 +645,8 @@ if (isset($_GET['id'])) {
 
                         $approver = '----';
                       }
-                    }else if($getapproval['is_parallel'] == 2) {
-                      if ($emp_type == 'JP') {
+                    }else if($getapproval['is_parallel'] == 2 || $getapproval['is_parallel'] == 4) {
+                      if ($emp_type == 'JP' || $emp_type == 'CP') {
                         
                         $approval_emp_qry = mysqli_query($con, "SELECT * FROM module_approval_matrix_jp_details WHERE parent_id = '" . $getapproval['id'] . "'");
 
@@ -732,6 +734,8 @@ if (isset($_GET['id'])) {
                       $parallel = 'Joint Parallel';
                     } elseif ($getapproval['is_parallel'] == 3) {
                       $parallel = 'Sequence Parallel';
+                    } elseif ($getapproval['is_parallel'] == 4) {
+                      $parallel = 'Common Parallel';
                     } else {
                       $parallel = 'Non Parallel';
                     }

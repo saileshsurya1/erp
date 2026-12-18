@@ -5,7 +5,6 @@ include_once('../../workflownotif.php');
 include_once('../../approvalmatrixfunction.php');
 date_default_timezone_set("Asia/Calcutta");
 include_once('sbmt_rent_apvl.php');
-include_once "../../erp_reports/all_activity/function.php";
 ?>
 
 <?php
@@ -89,15 +88,6 @@ include_once "../../erp_reports/all_activity/function.php";
             $notificationmsg = "Rent No: ". $rent_no ."  Approved By:  " . $created_nm . "Now Pending For Approval In Your Side, Kindly Check it."; //notification msg
 
             saveNotice($con, $last_id, "RENT", '0', $url, $amount, $notificationmsg, $emp_id_dtls, $sessionid, $datetime);
-            
-            $module          = "Rent";
-            $sub_module      = "Rent Approval";
-            $sub_sub_module  = "";
-            $sub_sub_module2 = " ";
-            $sts_dtls    = "Approved";
-            $module_dtls = 'rent/panel/vw_rent_aprvl.php?id' . $parent_id . '';
-            $ip_address      = $_SERVER['REMOTE_ADDR'];
-            storeAllActivity($con, $module, $sub_module, $module_dtls, $sts_dtls, $ip_address, $sessionid, $sub_sub_module, $sub_sub_module2);
             echo 1;            
         }else{
             echo 2;
@@ -186,13 +176,6 @@ include_once "../../erp_reports/all_activity/function.php";
                 $emp_id_dtls = getapprover($con, $menuid, $stage_num, $status,$project_id,$subproj_id,$deptid,$amount,$created_by);
                 $notificationmsg = "Rent No: ".$rent_no." ".$actionValue." By Approver: ".$created_nm." In ".$stage_name." Stage";
                 saveNotice($con, $parent_id, "RENT", '0', $url, $amount, $notificationmsg, $created_by, $sessionid, $datetime);
-                $module          = "Rent";
-                $sub_module      = "Rent Approval";
-                $sub_sub_module  = "";
-                $sub_sub_module2 = " ";
-                $module_dtls = 'rent/panel/vw_rent_aprvl.php?id' . $parent_id . '';
-                $ip_address      = $_SERVER['REMOTE_ADDR'];
-                storeAllActivity($con, $module, $sub_module, $module_dtls, $msg, $ip_address, $sessionid, $sub_sub_module, $sub_sub_module2);
                 echo 1;
             }else{
                 echo 2;

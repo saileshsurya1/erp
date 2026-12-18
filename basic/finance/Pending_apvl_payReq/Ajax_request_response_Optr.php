@@ -62,7 +62,8 @@ if ($pageName == "Optrpnd") {
                         $stat = $row->payreq_status;
                         $request_amount = $row->payreq_amt;
                         $gettable = 'fin_payreq_aprvl_msg';
-                        $colfield1 = 'allpayreqid';
+                        $colfield1 = 'payreqid';
+                        $refdata1 = $row->pay_request_id;
                         $colfield2 = 'stat_msg_by';
                         $colfield3 = 'payreq_status';
                         $stageColumnHistory = 'reqaprvstg';
@@ -70,25 +71,32 @@ if ($pageName == "Optrpnd") {
                         $dept_id = getdeptid($con, $created_by);
                         $project_id = $row->project_id;
                         $subproj_id = $row->sub_prj;
+                        $orgn_id = $row->organisation_id;
+                        $group_id_nm = 'group_id';
+                        $tblid = 'id';
+                        $where = "$colfield1 = '$refdata1' ORDER BY `$tblid` DESC LIMIT 1";
+                        $group_id = getDbResult($con, $group_id_nm, $gettable, $where);
+                        $group_id = !empty($group_id) ? $group_id : '1';
                         $cre_to = "Operator";
+                        $ordernumber = 'Not Available';
 
                         $proj_nm = mysqli_query($con, "SELECT pname FROM `prj_project` WHERE `id` = '$project_id' ");
                         $prj_res = mysqli_fetch_object($proj_nm);
-                        $prjname = $prj_res->pname;
+                        $prjname = $prj_res ? $prj_res->pname : 'Not Available';
 
                         $sproj_nm = mysqli_query($con, "SELECT spname FROM `prj_subproject` WHERE `id` = '$subproj_id'; ");
                         $sprj_res = mysqli_fetch_object($sproj_nm);
-                        $sprjname = $sprj_res->spname;
+                        $sprjname = $sprj_res ? $sprj_res->spname : 'Not Available';
 
-                        $action_button_show = checkbutton($con, $menuid, $stage_no, $stat, $project_id, $subproj_id, $dept_id, $request_amount, $gettable, $colfield1, $colfield2, $colfield3, $created_by, $stageColumnHistory);
-                        $empdtls = explode(',', $action_button_show);
+                        $action_button_show = checkbutton($con, $menuid, $stage_no, $stat, $project_id, $subproj_id, $dept_id, $request_amount, $gettable, $colfield1, $refdata1, $colfield2, $colfield3, $created_by, $stageColumnHistory, $orgn_id, $group_id_nm, $group_id);
+                        $empdtls = !empty($action_button_show) ? array_map('trim', explode(',', $action_button_show)) : [];
                         $sessionid = $_SESSION['ERP_SESS_ID'];
 
                         $fullname = $row->fullname;
 
 
                         if (in_array($sessionid, $empdtls)) {
-                              $status = ($stat == '0') ? 'Request Raised' : getstatus($con, 'fin_payreq_aprvl_msg', 'allpayreqid', $row->id, 'stage_remark', 'payreq_status');
+                              $status = ($stat == '0') ? 'Request Raised' : getstatus($con, 'fin_payreq_aprvl_msg', 'payreqid', $row->pay_request_id, 'stage_remark', 'payreq_status');
                               $SpStatusFun = getStsandStsdtlsStyle($stat);
                               $tblid = "id";
                               $stageColumnHistory = "reqaprvstg";
@@ -97,7 +105,10 @@ if ($pageName == "Optrpnd") {
                               $refid = $row->pay_request_id;
                               $dtlsstatuscol = "payreq_status";
                               $getfield_id = "stat_msg_by";
-                              $statusdetail = payliststatuswith($con, $menuid, $stage_no, $stat, $project_id, $subproj_id, $dept_id, $request_amount, $created_by, $dtlstable, $dtlsrefidcol, $getfield_id, $dtlsstatuscol, $tblid, $refid, $stageColumnHistory);
+                              $main_table_nm = "fin_all_pay_request";
+                              $main_table_stat_nm = "payreq_status";
+                              $main_table_stg_nm = "current_aprvl_stage";
+                              $statusdetail = payliststatuswith($con, $menuid, $stage_no, $stat, $project_id, $subproj_id, $dept_id, $request_amount, $created_by, $dtlstable, $dtlsrefidcol, $getfield_id, $dtlsstatuscol, $tblid, $refid, $stageColumnHistory, $orgn_id, $group_id_nm, $group_id, $main_table_nm, $main_table_stat_nm, $main_table_stg_nm);
 
                               $sPaRy = [
                                     'sl' => $i,
@@ -188,12 +199,12 @@ if ($pageName == "Optrpnd") {
                         $fullname = $row->fullname;
 
                         $table = "fin_payreq_aprvl_msg";
-                        $fieldname = "allpayreqid";
-                        $refid = $row->id;
+                        $fieldname = "payreqid";
+                        $refid = $row->pay_request_id;
 
                         $SpStatusFun = getStsandStsdtlsStyle($stat);
-                        $status = ($stat == '0') ? 'Request Raised' : getstatus($con, 'fin_payreq_aprvl_msg', 'allpayreqid', $row->id, 'stage_remark', 'payreq_status');
-                        $statusdetail = statuswithother($con, $table, $fieldname, $refid, $stat, 'stat_msg_by');
+                        $status = ($stat == '0') ? 'Request Raised' : getstatus($con, 'fin_payreq_aprvl_msg', 'payreqid', $row->pay_request_id, 'stage_remark', 'payreq_status');
+                        $statusdetail = statuswithother($con, $table, $fieldname, $refid, $stat, 'stat_msg_by', 'payreq_status');
 
                         $output .= '<tr>';
                         $output .= '<td class="text-center">' . $i . '</td>';

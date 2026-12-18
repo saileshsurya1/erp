@@ -1,5 +1,6 @@
 <?php
 require_once('../../../config.php');
+include_once "../../../erp_reports/all_activity/function.php";
 require_once('../../../workflownotif.php');
 // Enable error reporting
 // ini_set('display_errors', 1);
@@ -143,11 +144,19 @@ if (isset($_POST['stringDatas']) && !empty($_POST['stringDatas'])) {
                             $reqamount = $rqstamount;
                             $project_id = $projectid;
                             $subproj_id = $subprojectid;
-                            $employeeid = getapprover($con, $menuid, $stage_no, $status, $project_id, $subproj_id, $dept_id, $reqamount, $empid);
+                            $employeeid = getapprover($con, $menuid, $stage_no, $status, $project_id, $subproj_id, $dept_id, $reqamount, $empid, 'fin_payreq_aprvl_msg', 'payreqid', $last_id, 'payreq_status', 'reqaprvstg', 'stat_msg_by', $orgn_id, 'group_id', '1');
                             $status_type = "Added";
                             $last_id = $last_id;
                             $notmsg = "Payment Request for Operator having Request Amount : Rs " . $rqstamount . " Raised By " . $rqstby . " is pending for 1st stage approval";
                             saveNotice($con, $last_id, "Operator", '0', 'finance/payment/mngpayrequest.php', $reqamount, $notmsg, $employeeid, $empid, $datetime);
+                            $module = "Finance";
+                            $sub_module = "Payment";
+                            $sub_sub_module = "Payment Approvals";
+                            $sub_sub_sub_module = "Operator Payment Request";
+                            $sts_dtls = "Raised"; // put action status details 
+                            $module_dtls = "finance/payment/operator_payment/viewoptrpayrequest.php?id=" . $last_id . "&type=listing&opr_id=" . $op_id;
+
+                            storeAllActivity($con, $module, $sub_module, $module_dtls, $sts_dtls, $ipaddress, $reqbyid, $sub_sub_module, $sub_sub_sub_module);
                         }
                     }
                 }
@@ -212,10 +221,15 @@ if (isset($_POST['stringDatas']) && !empty($_POST['stringDatas'])) {
                     $childqry = "UPDATE `fin_all_pay_request` SET `payreq_by_id` = '$reqbyid',`organisation_id` = '$orgn_id', `is_multiple_prnum` = '$multiple_prnum', `pr_num` = '$all_op_reqno', `payreq_dt` = '$rqstdate', `request_for` = 'Operator', `rqst_for_form_id` = '0', `party_name` = 'NA', `order_num` = 'NA',`project_id` = '$projectid', `sub_prj` = '$subprojectid', `bms` = 'NA', `payreq_amt` = '$rqstamount', `amt_range_id` = '0', `amt_type` = 'Credit', `payreq_status` = '0', `payment_status` = '0', `current_aprvl_stage` = '0', `status` = '1' WHERE `pay_request_id` = '$update_id'";
                     $insertchild = mysqli_query($con, $childqry);
                     if ($insertchild) {
-                        $allpayreqid = mysqli_insert_id($con);
+                        $allpayreq_res = mysqli_query($con, "SELECT id FROM `fin_all_pay_request` WHERE `pay_request_id` = '$update_id' ORDER BY id DESC LIMIT 1");
+                        $allpayreq_row = $allpayreq_res ? mysqli_fetch_assoc($allpayreq_res) : null;
+                        $allpayreqid = !empty($allpayreq_row['id']) ? $allpayreq_row['id'] : 0;
+                        $prev_grp_res = mysqli_query($con, "SELECT group_id FROM `fin_payreq_aprvl_msg` WHERE `payreqid` = '$update_id' ORDER BY id DESC LIMIT 1");
+                        $prev_grp_row = $prev_grp_res ? mysqli_fetch_assoc($prev_grp_res) : null;
+                        $group_id_upd = (!empty($prev_grp_row['group_id'])) ? (intval($prev_grp_row['group_id']) + 1) : 1;
                         $msg_optr = "Operator No: $all_op_reqno Has Been Update Successfully.";
                         $insertAprvlQry = "INSERT INTO `fin_payreq_aprvl_msg`(`payreqid`, `allpayreqid`, `reqaprvlmsg`, `reqaprvstg`, `stage_remark`,`payreq_status`, `stat_msg_by`, `created_on`,`ipaddress`,`group_id`)
-                VALUES('$update_id', '$allpayreqid', '$msg_optr','0', 'Update', '0', '$reqbyid', NOW(),'$ipaddress', '1')";
+                VALUES('$update_id', '$allpayreqid', '$msg_optr','0', 'Update', '0', '$reqbyid', NOW(),'$ipaddress', '$group_id_upd')";
                         $insertAprvl = mysqli_query($con, $insertAprvlQry);
                         if ($insertAprvl) {
                             $menuurl = "finance/Pending_apvl_payReq/Operator_payRequest.php";
@@ -227,11 +241,19 @@ if (isset($_POST['stringDatas']) && !empty($_POST['stringDatas'])) {
                             $reqamount = $rqstamount;
                             $project_id = $projectid;
                             $subproj_id = $subprojectid;
-                            $employeeid = getapprover($con, $menuid, $stage_no, $status, $project_id, $subproj_id, $dept_id, $reqamount, $empid);
+                            $employeeid = getapprover($con, $menuid, $stage_no, $status, $project_id, $subproj_id, $dept_id, $reqamount, $empid, 'fin_payreq_aprvl_msg', 'payreqid', $update_id, 'payreq_status', 'reqaprvstg', 'stat_msg_by', $orgn_id, 'group_id', $group_id_upd);
                             $status_type = "Update";
                             $last_id = $update_id;
                             $notmsg = "Payment Request for Operator having Request Amount : Rs " . $rqstamount . " Update By " . $rqstby . " is pending for 1st stage approval";
                             saveNotice($con, $last_id, "Operator", '0', 'finance/payment/mngpayrequest.php', $reqamount, $notmsg, $employeeid, $empid, $datetime);
+                            $module = "Finance";
+                            $sub_module = "Payment";
+                            $sub_sub_module = "Payment Approvals";
+                            $sub_sub_sub_module = "Operator Payment Request";
+                            $sts_dtls = "Update"; // put action status details 
+                            $module_dtls = "finance/payment/operator_payment/viewoptrpayrequest.php?id=" . $last_id . "&type=listing&opr_id=" . $op_id;
+
+                            storeAllActivity($con, $module, $sub_module, $module_dtls, $sts_dtls, $ipaddress, $reqbyid, $sub_sub_module, $sub_sub_sub_module);
                         }
                     }
                 }

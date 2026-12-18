@@ -16,7 +16,7 @@ require_once('../../config.php');
 include('../../workflownotif.php');
 include('securityfunctions.php');
 include('../../approvalmatrixfunction.php');
-include_once "../../erp_reports/all_activity/function.php";
+
 $db = new securityfunctions($con);
 
 date_default_timezone_set('Asia/Kolkata');
@@ -44,17 +44,6 @@ if(isset($_POST['rentaprvl'])){
   $rate = mysqli_real_escape_string($con,$_POST['rate']);
   $mode = mysqli_real_escape_string($con,$_POST['mode']);
   $orgnist = mysqli_real_escape_string($con,$_POST['orgnist']);
-
-    //14-10-26 start
-    $plot_no = mysqli_real_escape_string($con, $_POST['plot_no']);
-    $pin = mysqli_real_escape_string($con, $_POST['pin']);
-    $location = mysqli_real_escape_string($con, $_POST['location']);
-    $city = mysqli_real_escape_string($con, $_POST['city']);
-    $state = mysqli_real_escape_string($con, $_POST['state']);
-    $land_mark = mysqli_real_escape_string($con, $_POST['land_mark']);
-    $owner_property_address = mysqli_real_escape_string($con, $_POST['owner_property_address']);
-    //14-10-26 end
-
   if($rent_type == 'Machine') {
     $machine_type= mysqli_real_escape_string($con,$_POST['machine_type']);
     $house_type ='0';
@@ -85,8 +74,7 @@ if(isset($_POST['rentaprvl'])){
   $stage_no = 0;
   $check_status = 0;
   $ip_address = getUserIpAddr();
-  $sql = mysqli_query($con,"INSERT INTO `rent_approval`(`req_no_rt`,`req_no_rt_by`,`prj_type`, `rent_type`, `purpose`, `prj_id`, `sub_prj_id`,`orgnist`, `rate`, `mode`, `machine_type`, `house_type`, `house_position`, `locality`, `owner_id`, `owner_cntct_no`, `owner_alt_no`, `owner_email`, `owner_addrs`,`no_of_stgs`,`current_stage`,`next_stage`,`created_on`, `unique_id`, `status`,`owner_name`,`cncl_by_id`,`rejc_flag`,`rejc_by_id`,`current_no_of_stages`,`apprval_flag`,`stage_no`,`check_status`,	`ip_address`, `plot_no`, `pin`, `location`, `city`, `state`, `land_mark`, `address`) VALUES ('$req_no_rt','$req_no_rt_by','$prj_type', '$rent_type', '$purpose', '$prj_id', '$sub_prj_id','$orgnist', '$rate', '$mode', '$machine_type', '$house_type', '$house_position', '$locality', '$owner_id', '$owner_cntct_no', '$owner_alt_no', '$owner_email', '$owner_addrs','$no_of_stgs','$current_stage','$next_stage','$created_on', '$unique_id', '1','$owner_name','$cncl_by_id','$rejc_flag','$rejc_by_id','$current_no_of_stages','$apprval_flag','$stage_no','$check_status','$ip_address','$plot_no','$pin','$location','$city','$state','$land_mark','$owner_property_address')");
-   //14-10-26 added , `plot_no`, `pin`, `location`, `city`, `state`, `land_mark`, `address`
+  $sql = mysqli_query($con,"INSERT INTO `rent_approval`(`req_no_rt`,`req_no_rt_by`,`prj_type`, `rent_type`, `purpose`, `prj_id`, `sub_prj_id`,`orgnist`, `rate`, `mode`, `machine_type`, `house_type`, `house_position`, `locality`, `owner_id`, `owner_cntct_no`, `owner_alt_no`, `owner_email`, `owner_addrs`,`no_of_stgs`,`current_stage`,`next_stage`,`created_on`, `unique_id`, `status`,`owner_name`,`cncl_by_id`,`rejc_flag`,`rejc_by_id`,`current_no_of_stages`,`apprval_flag`,`stage_no`,`check_status`,	`ip_address`) VALUES ('$req_no_rt','$req_no_rt_by','$prj_type', '$rent_type', '$purpose', '$prj_id', '$sub_prj_id','$orgnist', '$rate', '$mode', '$machine_type', '$house_type', '$house_position', '$locality', '$owner_id', '$owner_cntct_no', '$owner_alt_no', '$owner_email', '$owner_addrs','$no_of_stgs','$current_stage','$next_stage','$created_on', '$unique_id', '1','$owner_name','$cncl_by_id','$rejc_flag','$rejc_by_id','$current_no_of_stages','$apprval_flag','$stage_no','$check_status','$ip_address')");
     $last_insert_id = mysqli_insert_id($con);
   if($sql) {
     $cnt = count($_POST['terms_condtn']);
@@ -129,15 +117,6 @@ if(isset($_POST['rentaprvl'])){
           $notmsg = "Rent No:". $req_no_rt ." ". $status_type . " By ".$_SESSION['ERP_SESS_FULLNAME']." Pending for approval In First Stage";
         //   sendWfnotification($con,$notmsg,$last_id,"RENT",'0',$rate,$employeeid,$menuurl,$empid);
         saveNotice($con, $last_id, "RENT", '0', $menuurl, $rate, $notmsg, $employeeid, $_SESSION['ERP_SESS_ID'], $datetime);
-          $module = "Rent";
-          $sub_module = "Rent Approval";
-          $sub_sub_module = "";
-          $sub_sub_sub_module = "";
-          $sts_dtls = "Raised"; // put action status details 
-          $ipaddress = $_SERVER['REMOTE_ADDR'];
-          $reqbyid = $_SESSION['ERP_SESS_ID'];
-          $module_dtls = "rent/panel/vw_rent_aprvl.php?id=" . $last_insert_id;
-          storeAllActivity($con, $module, $sub_module, $module_dtls, $sts_dtls, $ipaddress, $reqbyid, $sub_sub_module, $sub_sub_sub_module);
           $msg = "Rent Approval Added Successfully";
           $_SESSION['msg'] = $msg;
           echo"<script>";
@@ -167,17 +146,6 @@ if(isset($_POST['uprentaprvl'])) {
   $mode = mysqli_real_escape_string($con,$_POST['mode']);
   $req_no_rt = mysqli_real_escape_string($con,$_POST['req_no_rt']);
   $orgnist = mysqli_real_escape_string($con,$_POST['orgnist']);
-
-  //14-10-26 start
-    $plot_no = mysqli_real_escape_string($con, $_POST['plot_no']);
-    $pin = mysqli_real_escape_string($con, $_POST['pin']);
-    $location = mysqli_real_escape_string($con, $_POST['location']);
-    $city = mysqli_real_escape_string($con, $_POST['city']);
-    $state = mysqli_real_escape_string($con, $_POST['state']);
-    $land_mark = mysqli_real_escape_string($con, $_POST['land_mark']);
-    $owner_property_address = mysqli_real_escape_string($con, $_POST['owner_property_address']);
-    //14-10-26 end
-
   if($rent_type == 'Machine'){
     $machine_type= mysqli_real_escape_string($con,$_POST['machine_type']);
     $house_type ='0';
@@ -210,10 +178,7 @@ if(isset($_POST['uprentaprvl'])) {
    $check_status = 0;
    $ip_address = getUserIpAddr();
 
-  $upsql = mysqli_query($con,"UPDATE `rent_approval` SET `rent_type`='$rent_type',`purpose`='$purpose',`prj_id`='$prj_id',`sub_prj_id`='$sub_prj_id',`rate`='$rate',`mode`='$mode',`machine_type`='$machine_type',`house_type`='$house_type',`house_position`='$house_position',`locality`='$locality',`owner_id`='$owner_id',`owner_cntct_no`='$owner_cntct_no',`owner_alt_no`='$owner_alt_no',`owner_email`='$owner_email',`owner_addrs`='$owner_addrs',`no_of_stgs`= '$no_of_stgs',`current_stage`='$current_stage',`next_stage`='$next_stage',`cncl_by_id`='$cncl_by_id',`rejc_flag`='$rejc_flag',`rejc_by_id`='$rejc_by_id',`current_no_of_stages`='$current_no_of_stages',`apprval_flag`='$apprval_flag',`stage_no`='$stage_no',`check_status`='$check_status',`orgnist` = '$orgnist' ,`plot_no`='$plot_no', `pin`='$pin', `location`='$location', `city`='$city',
-`state`='$state', `land_mark`='$land_mark', `address`='$owner_property_address' WHERE `id`=".$id);
-
-// 14-10-26 Added `plot_no`='$plot_no', `pin`='$pin', `location`='$location', `city`='$city',`state`='$state', `land_mark`='$land_mark', `address`='$owner_property_address'
+  $upsql = mysqli_query($con,"UPDATE `rent_approval` SET `rent_type`='$rent_type',`purpose`='$purpose',`prj_id`='$prj_id',`sub_prj_id`='$sub_prj_id',`rate`='$rate',`mode`='$mode',`machine_type`='$machine_type',`house_type`='$house_type',`house_position`='$house_position',`locality`='$locality',`owner_id`='$owner_id',`owner_cntct_no`='$owner_cntct_no',`owner_alt_no`='$owner_alt_no',`owner_email`='$owner_email',`owner_addrs`='$owner_addrs',`no_of_stgs`= '$no_of_stgs',`current_stage`='$current_stage',`next_stage`='$next_stage',`cncl_by_id`='$cncl_by_id',`rejc_flag`='$rejc_flag',`rejc_by_id`='$rejc_by_id',`current_no_of_stages`='$current_no_of_stages',`apprval_flag`='$apprval_flag',`stage_no`='$stage_no',`check_status`='$check_status',`orgnist` = '$orgnist' WHERE `id`=".$id);
 
   if($upsql) {
     $deleteqry1 =mysqli_query($con , "DELETE FROM `rent_approval_terms` WHERE `unique_id`='$_POST[unique_id]'");
@@ -255,21 +220,12 @@ if(isset($_POST['uprentaprvl'])) {
           $reqamount = $rate;
           $project_id=$prj_id;
           $subproj_id=$sub_prj_id;
-          $employeeid = getapprover($con,$menuid,$stage_no,$status,$project_id,$subproj_id,$dept_id,$reqamount,$empid, 'rent_apprvl_stgs', 'rent_req_id', $id, 'check_status', 'stage_no', 'approved_by', $orgnist, 'group_id', '1');
+          $employeeid = getapprover($con,$menuid,$stage_no,$status,$project_id,$subproj_id,$dept_id,$reqamount,$empid);
           $status_type = "Update";
           $last_id = $id;
           $notmsg = "Rent No:". $req_no_rt ." ". $status_type . " By ".$_SESSION['ERP_SESS_FULLNAME']." Pending for approval In First Stage";
         //   sendWfnotification($con,$notmsg,$last_id,"RENT",'0',$rate,$employeeid,$menuurl,$empid);
           saveNotice($con, $last_id, "RENT", '0', $menuurl, $rate, $notmsg, $employeeid, $_SESSION['ERP_SESS_ID'], $datetime);
-          $module = "Rent";
-          $sub_module = "Rent Approval";
-          $sub_sub_module = "";
-          $sub_sub_sub_module = "";
-          $sts_dtls = "Update"; // put action status details 
-          $ipaddress = $_SERVER['REMOTE_ADDR'];
-          $reqbyid = $_SESSION['ERP_SESS_ID'];
-          $module_dtls = "rent/panel/vw_rent_aprvl.php?id=" . $id;
-          storeAllActivity($con, $module, $sub_module, $module_dtls, $sts_dtls, $ipaddress, $reqbyid, $sub_sub_module, $sub_sub_sub_module);
           $msg = "Rent Approval Update Successfully";
           $_SESSION['msg'] = $msg;
           echo"<script>";
@@ -585,137 +541,6 @@ if(isset($_GET['id'])) {
                                 <input type="hidden" name="unique_id" id="unique_id"
                                     value="<?php echo $fetch->unique_id; ?>">
                                 <?php } ?>
-
-                                    <!-- 14-10-26 start -->
-
-                                <div class="col-md-12">
-                                    <div
-                                        style="border: 1px solid #ccc; padding: 20px; margin-bottom: 20px; border-radius: 5px;">
-                                        <div
-                                            style="width:auto; padding:0 10px; font-size:18px; font-weight:bold; margin-bottom:15px;">
-                                            Property Address
-                                        </div>
-                                        <div class="row">
-
-                                            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
-                                                <div class="form-group">
-                                                    <label for="plot_no">Plot No</label>
-                                                    <input type="text" id="plot_no" name="plot_no" class="form-control"
-                                                        placeholder="Plot No" value="<?php if (isset($_GET['id'])) {
-                                                            echo htmlspecialchars($fetch->plot_no);
-                                                        } ?>">
-                                                </div>
-                                                <div class="col-md-12" id="errorplot_no" style="display:none;"
-                                                    align="center">
-                                                    <strong style="color:red;font-size:14px;" id="plot_nomsg"></strong>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
-                                                <div class="form-group">
-                                                    <label for="pin">Pin</label>
-                                                    <input type="text" id="pin" name="pin" class="form-control"
-                                                        placeholder="Pin" maxlength="6" inputmode="numeric"
-                                                        autocomplete="off"
-                                                        onkeypress="return /[0-9]/.test(String.fromCharCode(event.which || event.keyCode))"
-                                                        oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)"
-                                                        value="<?php if (isset($_GET['id'])) {
-                                                            echo htmlspecialchars($fetch->pin);
-                                                        } ?>">
-                                                </div>
-                                                <div class="col-md-12" id="errorpin" style="display:none;"
-                                                    align="center">
-                                                    <strong style="color:red;font-size:14px;" id="pinmsg"></strong>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
-                                                <div class="form-group">
-                                                    <label for="location">Location</label>
-                                                    <input type="text" id="location" name="location"
-                                                        class="form-control" placeholder="Location" value="<?php if (isset($_GET['id'])) {
-                                                            echo htmlspecialchars($fetch->location);
-                                                        } ?>">
-                                                </div>
-                                                <div class="col-md-12" id="errorlocation" style="display:none;"
-                                                    align="center">
-                                                    <strong style="color:red;font-size:14px;" id="locationmsg"></strong>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
-                                                <div class="form-group">
-                                                    <label for="city">City</label>
-                                                    <input type="text" id="city" name="city" class="form-control"
-                                                        placeholder="City" value="<?php if (isset($_GET['id'])) {
-                                                            echo htmlspecialchars($fetch->city);
-                                                        } ?>">
-                                                </div>
-                                                <div class="col-md-12" id="errorcity" style="display:none;"
-                                                    align="center">
-                                                    <strong style="color:red;font-size:14px;" id="citymsg"></strong>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
-                                                <div class="form-group">
-                                                    <label for="state">State</label>
-                                                    <select name="state" id="state" class="form-control">
-                                                        <option value="">Select State</option>
-                                                        <?php
-                                                        $st_sql = "SELECT id, sname FROM main_state WHERE status = '1'";
-                                                        $st_res = mysqli_query($con, $st_sql);
-                                                        while ($row = mysqli_fetch_assoc($st_res)) {
-                                                            $sel = (isset($_GET['id']) && $fetch->state == $row['id']) ? 'selected' : '';
-                                                            echo '<option value="' . $row['id'] . '" ' . $sel . '>'
-                                                                . htmlspecialchars($row['sname']) . '</option>';
-                                                        }
-                                                        ?>
-                                                    </select>
-                                                </div>
-                                                <div class="col-md-12" id="errorstate" style="display:none;"
-                                                    align="center">
-                                                    <strong style="color:red;font-size:14px;" id="statemsg"></strong>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12">
-                                                <div class="form-group">
-                                                    <label for="land_mark">Land Mark</label>
-                                                    <input type="text" id="land_mark" name="land_mark"
-                                                        class="form-control" placeholder="Land Mark" value="<?php if (isset($_GET['id'])) {
-                                                            echo htmlspecialchars($fetch->land_mark);
-                                                        } ?>">
-                                                </div>
-                                                <div class="col-md-12" id="errorland_mark" style="display:none;"
-                                                    align="center">
-                                                    <strong style="color:red;font-size:14px;"
-                                                        id="land_markmsg"></strong>
-                                                </div>
-                                            </div>
-
-                                            <div class="col-lg-6 col-md-6 col-sm-12 col-xs-12">
-                                                <div class="form-group">
-                                                    <label for="owner_property_address">Owner Property Address</label>
-                                                    <textarea id="owner_property_address" name="owner_property_address"
-                                                        class="form-control" placeholder="Enter Owner Property Address"
-                                                        rows="3"><?php if (isset($_GET['id'])) {
-                                                            echo htmlspecialchars($fetch->address);
-                                                        } ?></textarea>
-                                                </div>
-                                                <div class="col-md-12" id="errorowner_property_address"
-                                                    style="display:none;" align="center">
-                                                    <strong style="color:red;font-size:14px;"
-                                                        id="owner_property_addressmsg"></strong>
-                                                </div>
-                                            </div>
-
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- 14-10-26 end -->
-
                                 <div class="col-lg-12">
                                     <table class="table table-bordered table-hover table-responsive"
                                         style="border: 2px solid grey;" id="nw_tbl">

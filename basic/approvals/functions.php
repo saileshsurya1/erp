@@ -775,14 +775,14 @@ function totalholdReq($con, $sessionid)
 }
 function optrPayReq($con, $sessionid)
 {
-    $url = "finance/payapproval_operator.php";
+    $url = "finance/Pending_apvl_payReq/Operator_payRequest.php";
     $menuid = getMenuById($con, $url);
     $maintable = 'fin_all_pay_request';  // main table
     $histrytable = "fin_payreq_aprvl_msg";
     $status = "payreq_status";
     $stage = "current_aprvl_stage";
     $created_by = "payreq_by_id";
-    $pending_count = gettotal_pendingcount($con, $maintable, $status, $stage, $menuid, '', $created_by, $histrytable, 'request_for', 'Operator');
+    $pending_count = gettotal_pendingcount($con, $maintable, $status, $stage, $menuid, 'sub_prj', $created_by, $histrytable, 'request_for', 'Operator', $histrytable, 'allpayreqid', 'stat_msg_by', 'payreq_status', 'id', 'payreq_amt', 'reqaprvstg', 'organisation_id', 'group_id');
     if ($pending_count[0] > 0) {
         $pcount = $pending_count[0];
     } else {
@@ -793,7 +793,7 @@ function optrPayReq($con, $sessionid)
 function optrholdReq($con, $sessionid)
 {
     $sid = $sessionid;
-    $qry1 = mysqli_query($con, "SELECT DISTINCT z.id FROM fin_all_pay_request z LEFT JOIN fin_payreq_aprvl_msg a ON (a.allpayreqid = z.id)  WHERE z.payreq_status = '4'  AND z.request_for = 'Operator' AND a.stat_msg_by = '$sid' ORDER BY z.id DESC");
+    $qry1 = mysqli_query($con, "SELECT DISTINCT z.id FROM fin_all_pay_request z INNER JOIN fin_payreq_aprvl_msg a ON (a.payreqid = z.pay_request_id AND a.payreq_status = '4') WHERE z.payreq_status = '4' AND z.request_for = 'Operator' AND a.stat_msg_by = '$sid' ORDER BY z.id DESC");
     $tot_opt_data = mysqli_num_rows($qry1);
     if ($tot_opt_data > 0) {
         $op_pcount = $tot_opt_data;
@@ -899,7 +899,7 @@ function int_fnd_transfer_pending($con, $sessionid)
             $dept_id = '';
             $creat_by = ($crt_empid != "" && isset($getapprovaldtls->$crt_empid)) ? $getapprovaldtls->$crt_empid : '';
 
-            if (in_array($dtls_emp_type, array('JP', 'SP')) && $creat_by != '') {
+            if (in_array($dtls_emp_type, array('JP', 'SP', 'CP')) && $creat_by != '') {
                 $dept_id = getdeptid($con, $creat_by);
             }
 
@@ -938,10 +938,10 @@ function int_fnd_transfer_pending($con, $sessionid)
                 $subprj_id_arr[] = $subprj_id;
                 $k++;
 
-                if (in_array($dtls_is_aprallel, array('1', '2', '3'))) {
+                if (in_array($dtls_is_aprallel, array('1', '2', '3', '4'))) {
                     $addCond = ($stageColNmHistory != "") ? " AND $stageColNmHistory = $stage_no" : '';
                     $grpCond = ($dtls_is_aprallel == '3' && $group_id_nm != "") ? " AND $group_id_nm = '$group_id'" : '';
-                    $statuses = array('1' => '99', '2' => '92', '3' => '91');
+                    $statuses = array('1' => '99', '2' => '92', '3' => '91', '4' => '97');
                     $sts = $statuses[$dtls_is_aprallel];
 
                     $approval_count = mysqli_query(

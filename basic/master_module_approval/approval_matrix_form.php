@@ -286,6 +286,13 @@ require_once('../auth.php');
             $("#seqnc" + incid).show();
             $("#parallelval" + incid).val('3');
             showSeqncDiv(incid);
+         } else if (value == "4") {
+            $("#abbr" + incid).val("").trigger('change');
+            $("#jp_apvl_postn" + incid).show();
+            $("#apprvemp" + incid).show();
+            $("#apvl_postn" + incid).hide();
+            $("#seqnc" + incid).hide();
+            $("#parallelval" + incid).val('4');
          } else {
             $("#abbrjp" + incid).val("").trigger('change');
             $("#jp_apvl_postn" + incid).hide();
@@ -440,15 +447,16 @@ require_once('../auth.php');
                   return false;
                }
 
-               // Joint parallel requires at least 2 positions & employees
-               if ($("#parallelval" + i).val() === '2') {
+               // Joint parallel / Common parallel requires at least 1 position & 1 employee
+               if ($("#parallelval" + i).val() === '2' || $("#parallelval" + i).val() === '4') {
+                  let typeLabel = ($("#parallelval" + i).val() === '4') ? "Common parallel" : "Joint parallel";
                   let jpabbrVal = $("#abbrjp" + i).val() || []; // array or null
                   if (!jpabbrVal || jpabbrVal.length < 1) {
                      $("#abbrjp" + i).css("border", "2px solid #ec1313");
                      $("#abbrjp" + i).focus();
-                     $('#eabbrjp' + i).html("Joint parallel requires at least 1 positions");
+                     $('#eabbrjp' + i).html(typeLabel + " requires at least 1 positions");
                      $('#errorabbrjp' + i).show().delay(20000).fadeOut();
-                     alert("Joint parallel requires at least 1 positions");
+                     alert(typeLabel + " requires at least 1 positions");
                      return false;
                   }
 
@@ -456,24 +464,25 @@ require_once('../auth.php');
                   if (!jpempVal || jpempVal.length < 1) {
                      $("#apprvempnm" + i).css("border", "2px solid #ec1313");
                      $("#apprvempnm" + i).focus();
-                     $('#eapprvemp' + i).html("Joint parallel requires at least 1 employees");
+                     $('#eapprvemp' + i).html(typeLabel + " requires at least 1 employees");
                      $('#errorapprvemp' + i).show().delay(20000).fadeOut();
                      $("#apprvempnmjp" + i).css("border", "2px solid #ec1313");
                      $("#apprvempnmjp" + i).focus();
-                     $('#eapprvempjp' + i).html("Joint parallel requires at least 1 employees");
+                     $('#eapprvempjp' + i).html(typeLabel + " requires at least 1 employees");
                      $('#errorapprvempjp' + i).show().delay(20000).fadeOut();
-                     alert("Joint parallel requires at least 1 employees");
+                     alert(typeLabel + " requires at least 1 employees");
                      return false;
                   }
                }
                if ($("#jp_apvl_postn" + i).is(":visible")) {
                   let jpabbr = $("#abbrjp" + i).val() || [];
                   if (jpabbr.length === 0) {
+                     let typeLabel = ($("#parallelval" + i).val() === '4') ? "Common parallel" : "Joint parallel";
                      $("#abbrjp" + i).css("border", "2px solid #ec1313");
                      $("#abbrjp" + i).focus();
-                     $('#eabbr' + i).html("Select Joint Position(s)");
+                     $('#eabbr' + i).html("Select Position(s)");
                      $('#errorabbr' + i).show().delay(20000).fadeOut();
-                     alert("Joint parallel requires at least 1 positions");
+                     alert(typeLabel + " requires at least 1 positions");
                      return false;
                   }
                }
@@ -647,22 +656,23 @@ require_once('../auth.php');
                      return false;
                   }
 
-                  // Joint Parallel validation
-                  if (parallelVal === '2') {
+                  // Joint Parallel / Common Parallel validation
+                  if (parallelVal === '2' || parallelVal === '4') {
+                     let typeLabel = (parallelVal === '4') ? "Common parallel" : "Joint parallel";
                      if (cashAbbrVal.length < 1) {
                         $("#cash_abbrjp" + stageIndex).css("border", "2px solid #ec1313");
-                        $('#casheabbrjp' + stageIndex).html("Joint parallel requires at least 1 positions");
+                        $('#casheabbrjp' + stageIndex).html(typeLabel + " requires at least 1 positions");
                         $("#cash_abbrjp" + stageIndex).focus();
-                        alert('Joint parallel requires at least 1 positions');
+                        alert(typeLabel + ' requires at least 1 positions');
                         $('#casherrorabbrjp' + stageIndex).show().delay(6000).fadeOut();
                         return false;
                      }
 
                      if (empVal.length < 1) {
                         $("#cashapprvempnm" + stageIndex).css("border", "2px solid #ec1313");
-                        $('#casheapprvempjp' + stageIndex).html("Joint parallel requires at least 1 employees");
+                        $('#casheapprvempjp' + stageIndex).html(typeLabel + " requires at least 1 employees");
                         $("#cashapprvempnm" + stageIndex).focus();
-                        alert('Joint parallel requires at least 1 employees');
+                        alert(typeLabel + ' requires at least 1 employees');
                         $('#casherrorapprvempjp' + stageIndex).show().delay(6000).fadeOut();
                         return false;
                      }
@@ -742,6 +752,12 @@ require_once('../auth.php');
             $("#cashapprvemp" + incid).show();
             $("#cash_apvl_postn" + incid).hide();
             $("#cashparallelval" + incid).val('2');
+         } else if (value == "4") {
+            $("#cashabbr" + incid).val("").trigger('change');
+            $("#cash_jp_apvl_postn" + incid).show();
+            $("#cashapprvemp" + incid).show();
+            $("#cash_apvl_postn" + incid).hide();
+            $("#cashparallelval" + incid).val('4');
          } else {
             $("#cash_abbrjp" + incid).val("").trigger('change');
             $("#cashabbr" + incid).val("").trigger('change');
@@ -940,13 +956,14 @@ require_once('../auth.php');
                                        </div>
                                        <!-- Parallel -->
 
-                                       <div class="col-lg-5 col-md-5 col-sm-6 col-xs-12" id="apvl_type` + x + `">
+                                       <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12" id="apvl_type` + x + `">
                                           <div class="form-group">
                                              <label for="apvl_type1" style="font-size: 13px;">Approval Type </label><br>
                                              <input type="radio" name="parallel[` + x + `]" id="Non_Parallel` + x + `" value="0" onclick="show_apvltype('is_parallel[` + x + `]',` + x + `,this.value);" checked><label for="Non_Parallel` + x + `">Non_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                                              <input type="radio" name="parallel[` + x + `]" id="Parallel` + x + `" value="1" onclick="show_apvltype('is_parallel[` + x + `]',` + x + `,this.value);" style="display:none;"><label for="Parallel` + x + `" id="lbParallel` + x + `" style="display:none;">Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                                              <input type="radio" name="parallel[` + x + `]" id="Joint_Parallel` + x + `" value="2" onclick="show_apvltype('is_parallel[` + x + `]',` + x + `,this.value);"><label for="Joint_Parallel` + x + `">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                                             <input type="radio" name="parallel[` + x + `]" id="Sequence_Parallel` + x + `" value="3" onclick="show_apvltype('is_parallel[` + x + `]',` + x + `,this.value);"><label for="Sequence_Parallel` + x + `">Sequence_Parallel</label>
+                                             <input type="radio" name="parallel[` + x + `]" id="Sequence_Parallel` + x + `" value="3" onclick="show_apvltype('is_parallel[` + x + `]',` + x + `,this.value);"><label for="Sequence_Parallel` + x + `">Sequence_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                                             <input type="radio" name="parallel[` + x + `]" id="Common_Parallel` + x + `" value="4" onclick="show_apvltype('is_parallel[` + x + `]',` + x + `,this.value);"><label for="Common_Parallel` + x + `">Common_Parallel</label>
                                              <input type="hidden" id="parallelval` + x + `" value="0" name="is_parallel[]">
                                           </div>
                                        </div>
@@ -1073,8 +1090,8 @@ require_once('../auth.php');
                         <!-- Joint Position -->
                         <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="cash_jp_apvl_postn${x}" style="display:none;">
                            <div class="form-group">
-                              <label for="">Joint Approval Position</label>
-                              <select class="form-control cashabbr select2" name="cash_abbrjp${x}[]" multiple="multiple" id="cash_abbrjp${x}">
+                              <label for="">Approval Position</label>
+                              <select class="form-control cashabbr select2" name="cash_abbrjp${x}1[]" multiple="multiple" id="cash_abbrjp${x}">
                                  <?php
                                  $eq = "SELECT * FROM `module_approval_position_details` order by `position_type` ASC";
                                  $efq = mysqli_query($con, $eq);
@@ -1083,8 +1100,8 @@ require_once('../auth.php');
                                     <option value="<?= $egq->position_type; ?>"><?= $egq->position_name; ?> </option>
                                  <?php } ?>
                               </select>
-                              <div class="col-md-12" id="cash_errorabbrjp${x}" style="display:none;" align="center">
-                                 <strong style="color:red;font-size: 12px;" id="cash_eabbrjp${x}"></strong>
+                              <div class="col-md-12" id="casherrorabbrjp${x}" style="display:none;" align="center">
+                                 <strong style="color:red;font-size: 12px;" id="casheabbrjp${x}"></strong>
                               </div>
                            </div>
                         </div>
@@ -1103,6 +1120,9 @@ require_once('../auth.php');
                               </select>
                               <div class="col-md-12" id="casherrorapprvemp${x}" style="display:none;" align="center">
                                  <strong style="color:red;font-size: 12px;" id="casheapprvemp${x}"></strong>
+                              </div>
+                              <div class="col-md-12" id="casherrorapprvempjp${x}" style="display:none;" align="center">
+                                 <strong style="color:red;font-size: 12px;" id="casheapprvempjp${x}"></strong>
                               </div>
                            </div>
                         </div>
@@ -1132,7 +1152,8 @@ require_once('../auth.php');
                               <label for="cash_apvl_type${x}" style="font-size: 13px;">Approval Type </label><br>
                               <input type="radio" name="cash_parallel[${x}]" id="cashNon_Parallel${x}" value="0" onclick="show_cash_apvltype('is_parallel[${x}]',${x},this.value);" checked><label for="cashNon_Parallel${x}">Non_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                               <input type="radio" name="cash_parallel[${x}]" id="cashParallel${x}" value="1" onclick="show_cash_apvltype('is_parallel[${x}]',${x},this.value);" style="display:none;" disabled><label for="cashParallel${x}" id="cashlbParallel${x}" style="display:none;">Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                              <input type="radio" name="cash_parallel[${x}]" id="cashJoint_Parallel${x}" value="2" onclick="show_cash_apvltype('is_parallel[${x}]',${x},this.value);" disabled><label for="cashJoint_Parallel${x}">Joint_Parallel</label>
+                              <input type="radio" name="cash_parallel[${x}]" id="cashJoint_Parallel${x}" value="2" onclick="show_cash_apvltype('is_parallel[${x}]',${x},this.value);" disabled><label for="cashJoint_Parallel${x}">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                              <input type="radio" name="cash_parallel[${x}]" id="cashCommon_Parallel${x}" value="4" onclick="show_cash_apvltype('is_parallel[${x}]',${x},this.value);" style="display:none;" disabled><label for="cashCommon_Parallel${x}" style="display:none;">Common_Parallel</label>
 
                               <input type="hidden" id="cashparallelval${x}" value="0" name="cashis_parallel${x}[]">
                            </div>
@@ -1218,7 +1239,7 @@ require_once('../auth.php');
                      <!-- Joint Position -->
                      <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="cash_jp_apvl_postn${x}${y}" style="display:none;">
                         <div class="form-group">
-                           <label for="">Joint Approval Position</label>
+                           <label for="">Approval Position</label>
                            <select class="form-control cashabbr select2" name="cash_abbrjp${x}${y}[]" multiple="multiple" id="cash_abbrjp${x}${y}">
                               <?php
                               $eq = "SELECT * FROM `module_approval_position_details` order by `position_type` ASC";
@@ -1228,8 +1249,8 @@ require_once('../auth.php');
                                  <option value="<?= $egq->position_type; ?>"><?= $egq->position_name; ?> </option>
                               <?php } ?>
                            </select>
-                           <div class="col-md-12" id="cash_errorabbrjp${x}${y}" style="display:none;" align="center">
-                              <strong style="color:red;font-size: 12px;" id="cash_eabbrjp${x}${y}"></strong>
+                           <div class="col-md-12" id="casherrorabbrjp${x}${y}" style="display:none;" align="center">
+                              <strong style="color:red;font-size: 12px;" id="casheabbrjp${x}${y}"></strong>
                            </div>
                         </div>
                      </div>
@@ -1248,6 +1269,9 @@ require_once('../auth.php');
                            </select>
                            <div class="col-md-12" id="casherrorapprvemp${x}${y}" style="display:none;" align="center">
                               <strong style="color:red;font-size: 12px;" id="casheapprvemp${x}${y}"></strong>
+                           </div>
+                           <div class="col-md-12" id="casherrorapprvempjp${x}${y}" style="display:none;" align="center">
+                              <strong style="color:red;font-size: 12px;" id="casheapprvempjp${x}${y}"></strong>
                            </div>
                         </div>
                      </div>
@@ -1277,7 +1301,8 @@ require_once('../auth.php');
                            <label for="cash_apvl_type${x}${y}" style="font-size: 13px;">Approval Type </label><br>
                            <input type="radio" name="cash_parallel[${x}${y}]" id="cashNon_Parallel${x}${y}" value="0" onclick="show_cash_apvltype('is_parallel[${x}${y}]',${x}${y},this.value);" checked><label for="cashNon_Parallel${x}${y}">Non_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                            <input type="radio" name="cash_parallel[${x}${y}]" id="cashParallel${x}${y}" value="1" onclick="show_cash_apvltype('is_parallel[${x}${y}]',${x}${y},this.value);" style="display:none;"><label for="cashParallel${x}${y}" id="cashlbParallel${x}${y}" style="display:none;">Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                           <input type="radio" name="cash_parallel[${x}${y}]" id="cashJoint_Parallel${x}${y}" value="2" onclick="show_cash_apvltype('is_parallel[${x}${y}]',${x}${y},this.value);"><label for="cashJoint_Parallel${x}${y}">Joint_Parallel</label>
+                           <input type="radio" name="cash_parallel[${x}${y}]" id="cashJoint_Parallel${x}${y}" value="2" onclick="show_cash_apvltype('is_parallel[${x}${y}]',${x}${y},this.value);"><label for="cashJoint_Parallel${x}${y}">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                           <input type="radio" name="cash_parallel[${x}${y}]" id="cashCommon_Parallel${x}${y}" value="4" onclick="show_cash_apvltype('is_parallel[${x}${y}]',${x}${y},this.value);"><label for="cashCommon_Parallel${x}${y}">Common_Parallel</label>
                            
                            <input type="hidden" id="cashparallelval${x}${y}" value="0" name="cashis_parallel${x}[]">
                         </div>
@@ -1334,13 +1359,14 @@ require_once('../auth.php');
             x++; //text box increment
 
             c++;
+            let idx = '1' + c;
 
             $(wrapper).append(`<div id="append_un">
                            <!-- Stage Number -->
                            <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12">
                               <div class="form-group">
                                  <label for="aproval_stage">Stage Number</label>
-                                 <select name="cashstage_no1[]" id="cashstage_no"  class="form-control cashstage_no1">
+                                 <select name="cashstage_no1[]" id="cashstage_no` + idx + `"  class="form-control cashstage_no1">
                                     <option value="1">1st stage</option>
                                     <option value="2">2nd stage</option>
                                     <option value="3">3rd stage</option>
@@ -1360,17 +1386,17 @@ require_once('../auth.php');
                     <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12">
                        <div class="form-group">
                           <label for="aproval_stage">Stage Name</label>
-                          <input type="text" name="cashaproval_stage1[]" id="cashstage_name` + x + `" class="form-control cashaproval_stage" placeholder="Stage Name" autocomplete="off">
+                          <input type="text" name="cashaproval_stage1[]" id="cashstage_name` + idx + `" class="form-control cashaproval_stage" placeholder="Stage Name" autocomplete="off">
                            <input type="hidden" name="cashis_fixed1[]" id="cashis_fixed1" value="0">
-                          <div class="col-md-12" id="casherrorstage` + x + `" style="display:none;" align="center">
-                             <strong style="color:red;font-size: 12px;" id="cashestage` + x + `"></strong>
+                          <div class="col-md-12" id="casherrorstage` + idx + `" style="display:none;" align="center">
+                             <strong style="color:red;font-size: 12px;" id="cashestage` + idx + `"></strong>
                           </div>
                        </div>
                     </div>
-                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="cash_apvl_postn` + x + `" style="display: block;">
+                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="cash_apvl_postn` + idx + `" style="display: block;">
                        <div class="form-group">
                           <label for="abbr">Postion</label>
-                          <select class="form-control cashabbr" name="cashabbr1[]" id="cashabbr` + x + `" onchange="CashGetPos(this.value,` + x + `)">
+                          <select class="form-control cashabbr" name="cashabbr1[]" id="cashabbr` + idx + `" onchange="CashGetPos(this.value,` + idx + `)">
                              <option value="">--- Select Postion ---</option>
                              <option value="BH">Business Unit Head</option>
                              <option value="ZH">Zonal Head</option>
@@ -1385,15 +1411,15 @@ require_once('../auth.php');
                                                    <option value="LM">Location Manager</option>
                                                    <option value="OM">Organisation Manager</option>
                           </select>
-                          <div class="col-md-12" id="casherrorabbr` + x + `" style="display:none;" align="center">
-                             <strong style="color:red;font-size: 12px;" id="casheabbr` + x + `"></strong>
+                          <div class="col-md-12" id="casherrorabbr` + idx + `" style="display:none;" align="center">
+                             <strong style="color:red;font-size: 12px;" id="casheabbr` + idx + `"></strong>
                           </div>
                        </div>
                     </div>
-                    <div class="col-lg-2 col-md-3 col-sm-6 col-xs-12" id="cash_jp_apvl_postn` + x + `" style="display:none;">
+                    <div class="col-lg-2 col-md-3 col-sm-6 col-xs-12" id="cash_jp_apvl_postn` + idx + `" style="display:none;">
                         <div class="form-group">
                            <label for="">Approval Postion</label>
-                           <select class="form-control abbr select2" name="cash_abbrjp` + x + `[]" multiple="multiple" id="cash_abbrjp` + x + `">
+                           <select class="form-control abbr select2" name="cash_abbrjp` + idx + `[]" multiple="multiple" id="cash_abbrjp` + idx + `">
                               <?php
                               $eq = "SELECT * FROM `module_approval_position_details` order by `position_type` ASC";
                               $efq = mysqli_query($con, $eq);
@@ -1402,16 +1428,16 @@ require_once('../auth.php');
                                  <option value="<?= $egq->position_type; ?>"><?= $egq->position_name; ?> </option>
                               <?php } ?>
                            </select>
-                              <div class="col-md-12" id="cash_errorabbrjp` + x + `" style="display:none;" align="center">
-                                <strong style="color:red;font-size: 12px;" id="cash_eabbrjp` + x + `"></strong>
+                              <div class="col-md-12" id="casherrorabbrjp` + idx + `" style="display:none;" align="center">
+                                <strong style="color:red;font-size: 12px;" id="casheabbrjp` + idx + `"></strong>
                               </div>
                         </div>
                      </div>
-                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="cashapprvemp` + x + `" style="display:none;">
+                    <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="cashapprvemp` + idx + `" style="display:none;">
                        <div class="form-group">
                           <label for="">Approval Employee</label>
                            <!-- 03.04.2023 -->
-                          <select class="form-control apprvemp" name="cashapprvemp1` + c + `[]" multiple="multiple" id="cashapprvempnm` + x + `" required>
+                          <select class="form-control apprvemp" name="cashapprvemp` + idx + `[]" multiple="multiple" id="cashapprvempnm` + idx + `" required>
                              <?php
                               $eq = "SELECT * FROM `mstr_emp` WHERE `status`='1' order by `fullname` ASC";
                               $efq = mysqli_query($con, $eq);
@@ -1420,46 +1446,50 @@ require_once('../auth.php');
                              <option value="<?= $egq->id; ?>"><?= $egq->fullname; ?> (<?= $egq->designation; ?>) </option>
                              <?php } ?>
                           </select>
-                          <div class="col-md-12" id="casherrorapprvemp` + x + `" style="display:none;" align="center">
-                             <strong style="color:red;font-size: 12px;" id="casheapprvemp` + x + `"></strong>
+                          <div class="col-md-12" id="casherrorapprvemp` + idx + `" style="display:none;" align="center">
+                             <strong style="color:red;font-size: 12px;" id="casheapprvemp` + idx + `"></strong>
+                          </div>
+                          <div class="col-md-12" id="casherrorapprvempjp` + idx + `" style="display:none;" align="center">
+                             <strong style="color:red;font-size: 12px;" id="casheapprvempjp` + idx + `"></strong>
                           </div>
                        </div>
                     </div>
                     <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12">
                        <div class="form-group">
                           <label for="">Status</label>
-                          <textarea name="cashmessage1[]" id="cashmessage` + x + `" class="form-control cashmessage" rows="1" placeholder="Enter Remark"></textarea>
-                          <div class="col-md-12" id="cash_errormessage` + x + `" style="display:none;" align="center">
-                             <strong style="color:red;font-size: 12px;" id="cash_emessage` + x + `"></strong>
+                          <textarea name="cashmessage1[]" id="cashmessage` + idx + `" class="form-control cashmessage" rows="1" placeholder="Enter Remark"></textarea>
+                          <div class="col-md-12" id="cash_errormessage` + idx + `" style="display:none;" align="center">
+                             <strong style="color:red;font-size: 12px;" id="cash_emessage` + idx + `"></strong>
                           </div>
                        </div>
                     </div>
                     <div class="col-lg-1 col-md-1 col-sm-6 col-xs-12">
                        <div class="form-group">
                           <label for="tat">TAT</label>
-                          <input type="number" min="1" name="cashtat1[]" id="cashtat` + x + `" class="form-control cashtat" placeholder="Days">
-                          <div class="col-md-12" id="cash_errortat` + x + `" style="display:none;" align="center">
-                             <strong style="color:red;font-size: 12px;" id="cash_etat` + x + `"></strong>
+                          <input type="number" min="1" name="cashtat1[]" id="cashtat` + idx + `" class="form-control cashtat" placeholder="Days">
+                          <div class="col-md-12" id="cash_errortat` + idx + `" style="display:none;" align="center">
+                             <strong style="color:red;font-size: 12px;" id="cash_etat` + idx + `"></strong>
                           </div>
                        </div>
                     </div>
                      <!-- Approval Type -->
-                     <div class="col-lg-4 col-md-3 col-sm-6 col-xs-12" id="cash_apvl_type${x}">
+                     <div class="col-lg-4 col-md-3 col-sm-6 col-xs-12" id="cash_apvl_type${idx}">
                         <div class="form-group">
-                           <label for="cash_apvl_type${x}" style="font-size: 13px;">Approval Type </label><br>
-                           <input type="radio" name="cash_parallel[${x}]" id="cashNon_Parallel${x}" value="0" onclick="show_cash_apvltype('is_parallel[${x}]',${x},this.value);" checked><label for="cashNon_Parallel${x}">Non_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                           <input type="radio" name="cash_parallel[${x}]" id="cashParallel${x}" value="1" onclick="show_cash_apvltype('is_parallel[${x}]',${x},this.value);" style="display:none;"><label for="cashParallel${x}" id="cashlbParallel${x}" style="display:none;">Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                           <input type="radio" name="cash_parallel[${x}]" id="cashJoint_Parallel${x}" value="2" onclick="show_cash_apvltype('is_parallel[${x}]',${x},this.value);"><label for="cashJoint_Parallel${x}">Joint_Parallel</label>
+                           <label for="cash_apvl_type${idx}" style="font-size: 13px;">Approval Type </label><br>
+                           <input type="radio" name="cash_parallel[${idx}]" id="cashNon_Parallel${idx}" value="0" onclick="show_cash_apvltype('is_parallel[${idx}]',${idx},this.value);" checked><label for="cashNon_Parallel${idx}">Non_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                           <input type="radio" name="cash_parallel[${idx}]" id="cashParallel${idx}" value="1" onclick="show_cash_apvltype('is_parallel[${idx}]',${idx},this.value);" style="display:none;"><label for="cashParallel${idx}" id="cashlbParallel${idx}" style="display:none;">Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                           <input type="radio" name="cash_parallel[${idx}]" id="cashJoint_Parallel${idx}" value="2" onclick="show_cash_apvltype('is_parallel[${idx}]',${idx},this.value);"><label for="cashJoint_Parallel${idx}">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                           <input type="radio" name="cash_parallel[${idx}]" id="cashCommon_Parallel${idx}" value="4" onclick="show_cash_apvltype('is_parallel[${idx}]',${idx},this.value);"><label for="cashCommon_Parallel${idx}">Common_Parallel</label>
 
-                           <input type="hidden" id="cashparallelval${x}" value="0" name="cashis_parallel${x}[]">
+                           <input type="hidden" id="cashparallelval${idx}" value="0" name="cashis_parallel1[]">
                         </div>
                      </div>
                     <button class="btn btn-danger btn-xs mt-3 mb-1" id="rmv_list">X</button>
                   `);
             //  }
-            $('#cashapprvempnm' + x).select2();
-            $('#cash_abbrjp' + x).select2();
-            $('#cashabbr' + x).select2();
+            $('#cashapprvempnm' + idx).select2();
+            $('#cash_abbrjp' + idx).select2();
+            $('#cashabbr' + idx).select2();
 
 
             setChecking();
@@ -1726,8 +1756,8 @@ require_once('../auth.php');
                                                    <option value="<?= $egq->position_type; ?>"><?= $egq->position_name; ?> </option>
                                                 <?php } ?>
                                              </select>
-                                             <div class="col-md-12" id="errorabbr1" style="display:none;" align="center">
-                                                <strong style="color:red;font-size: 12px;" id="eabbr1"></strong>
+                                             <div class="col-md-12" id="errorabbrjp1" style="display:none;" align="center">
+                                                <strong style="color:red;font-size: 12px;" id="eabbrjp1"></strong>
                                              </div>
                                           </div>
                                        </div>
@@ -1748,6 +1778,9 @@ require_once('../auth.php');
                                              </select>
                                              <div class="col-md-12" id="errorapprvemp1" style="display:none;" align="center">
                                                 <strong style="color:red;font-size: 12px;" id="eapprvemp1"></strong>
+                                             </div>
+                                             <div class="col-md-12" id="errorapprvempjp1" style="display:none;" align="center">
+                                                <strong style="color:red;font-size: 12px;" id="eapprvempjp1"></strong>
                                              </div>
                                           </div>
                                        </div>
@@ -1789,7 +1822,8 @@ require_once('../auth.php');
                                           <input type="radio" name="parallel[1]" id="Non_Parallel1" value="0" onclick="show_apvltype('is_parallel[1]',1,this.value);" checked><label for="Non_Parallel1">Non_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                                           <input type="radio" name="parallel[1]" id="Parallel1" value="1" onclick="show_apvltype('is_parallel[1]',1,this.value);" style="display:none;" disabled><label for="Parallel1" id="lbParallel1" style="display:none;">Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                                           <input type="radio" name="parallel[1]" id="Joint_Parallel1" value="2" onclick="show_apvltype('is_parallel[1]',1,this.value);" style="display:none;"><label for="Joint_Parallel1" style="display:none;">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                                          <input type="radio" name="parallel[1]" id="Sequence_Parallel1" value="3" onclick="show_apvltype('is_parallel[1]',1,this.value);" style="display:none;"><label for="Sequence_Parallel" style="display:none;">Sequence_Parallel</label>
+                                          <input type="radio" name="parallel[1]" id="Sequence_Parallel1" value="3" onclick="show_apvltype('is_parallel[1]',1,this.value);" style="display:none;"><label for="Sequence_Parallel1" style="display:none;">Sequence_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                                          <input type="radio" name="parallel[1]" id="Common_Parallel1" value="4" onclick="show_apvltype('is_parallel[1]',1,this.value);" style="display:none;" disabled><label for="Common_Parallel1" style="display:none;">Common_Parallel</label>
                                           <input type="hidden" id="parallelval1" value="0" name="is_parallel[]">
                                        </div>
                                     </div>
@@ -1895,8 +1929,8 @@ require_once('../auth.php');
                                     <!-- Joint Position -->
                                     <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="cash_jp_apvl_postn1" style="display:none;">
                                        <div class="form-group">
-                                          <label for="">Joint Approval Position</label>
-                                          <select class="form-control cashabbr select2" name="cash_abbrjp1[]" multiple="multiple" id="cash_abbrjp1">
+                                          <label for="">Approval Position</label>
+                                          <select class="form-control cashabbr select2" name="cash_abbrjp11[]" multiple="multiple" id="cash_abbrjp1">
                                              <?php
                                              $eq = "SELECT * FROM `module_approval_position_details` order by `position_type` ASC";
                                              $efq = mysqli_query($con, $eq);
@@ -1905,8 +1939,8 @@ require_once('../auth.php');
                                                 <option value="<?= $egq->position_type; ?>"><?= $egq->position_name; ?> </option>
                                              <?php } ?>
                                           </select>
-                                          <div class="col-md-12" id="cash_errorabbrjp1" style="display:none;" align="center">
-                                             <strong style="color:red;font-size: 12px;" id="cash_eabbrjp1"></strong>
+                                          <div class="col-md-12" id="casherrorabbrjp1" style="display:none;" align="center">
+                                             <strong style="color:red;font-size: 12px;" id="casheabbrjp1"></strong>
                                           </div>
                                        </div>
                                     </div>
@@ -1923,8 +1957,11 @@ require_once('../auth.php');
                                                 <option value="<?= $egq->id; ?>"><?= $egq->fullname; ?> (<?= $egq->designation; ?>) </option>
                                              <?php } ?>
                                           </select>
-                                          <div class="col-md-12" id="casherrorapprvemp" style="display:none;" align="center">
-                                             <strong style="color:red;font-size: 12px;" id="casheapprvemp"></strong>
+                                          <div class="col-md-12" id="casherrorapprvemp1" style="display:none;" align="center">
+                                             <strong style="color:red;font-size: 12px;" id="casheapprvemp1"></strong>
+                                          </div>
+                                          <div class="col-md-12" id="casherrorapprvempjp1" style="display:none;" align="center">
+                                             <strong style="color:red;font-size: 12px;" id="casheapprvempjp1"></strong>
                                           </div>
                                        </div>
                                     </div>
@@ -1954,7 +1991,8 @@ require_once('../auth.php');
                                           <label for="cash_apvl_type1" style="font-size: 13px;">Approval Type </label><br>
                                           <input type="radio" name="cash_parallel[1]" id="cashNon_Parallel1" value="0" onclick="show_cash_apvltype('is_parallel[1]',1,this.value);" checked><label for="cashNon_Parallel1">Non_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                                           <input type="radio" name="cash_parallel[1]" id="cashParallel1" value="1" onclick="show_cash_apvltype('is_parallel[1]',1,this.value);" style="display:none;" disabled><label for="cashParallel1" id="cashlbParallel1" style="display:none;">Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                                          <input type="radio" name="cash_parallel[1]" id="cashJoint_Parallel1" value="2" onclick="show_cash_apvltype('is_parallel[1]',1,this.value);" disabled><label for="cashJoint_Parallel1">Joint_Parallel</label>
+                                          <input type="radio" name="cash_parallel[1]" id="cashJoint_Parallel1" value="2" onclick="show_cash_apvltype('is_parallel[1]',1,this.value);" disabled><label for="cashJoint_Parallel1">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                                          <input type="radio" name="cash_parallel[1]" id="cashCommon_Parallel1" value="4" onclick="show_cash_apvltype('is_parallel[1]',1,this.value);" style="display:none;" disabled><label for="cashCommon_Parallel1" style="display:none;">Common_Parallel</label>
                                           <!-- <input type="radio" name="cash_parallel[1]" id="cashSequence_Parallel1" value="3" onclick="show_cash_apvltype('is_parallel[1]',1,this.value);" disabled><label for="cashSequence_Parallel1">Sequence_Parallel</label> -->
                                           <input type="hidden" id="cashparallelval1" value="0" name="cashis_parallel1[]">
                                        </div>

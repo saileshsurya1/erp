@@ -589,6 +589,86 @@ function getSpActivePendingDetails($con, $dtlsparentid, $refid = '', $dtlstable 
     return $result;
 }
 
+/**
+ * Resolve approvers and completion state for Common Parallel (CP / is_parallel = 4).
+ * Any single approver from either configured positions or employees completes the stage.
+ */
+function getCpActivePendingDetails($con, $dtlsparentid, $refid = '', $dtlstable = '', $dtlsrefidcol = '', $dtlsapprovercol = '', $dtlsstatuscol = '', $stage_no = '', $stageColumnHistory = '', $project_id = '', $subproj_id = '', $dept_id = '', $creat_by = '', $orgn_id = '', $menuid = '')
+{
+    $result = [
+        'pending_emp_ids' => [],
+        'pending_emp_names' => [],
+        'is_approved' => false,
+        'missing_reasons' => [],
+    ];
+
+    $approval_empdtls = mysqli_query($con, "SELECT * FROM module_approval_matrix_jp_details WHERE parent_id = '$dtlsparentid' AND status = '1'");
+    if (!$approval_empdtls || mysqli_num_rows($approval_empdtls) == 0) {
+        $result['missing_reasons'][] = "No approvers configured in Common Parallel matrix";
+        return $result;
+    }
+
+    $required_ids = [];
+    $missing_reasons = [];
+
+    while ($getempdtls = mysqli_fetch_object($approval_empdtls)) {
+        $abbrtype = strtoupper(trim((string)$getempdtls->abbr_type));
+        $empappid = trim((string)$getempdtls->emp_id);
+
+        if ($abbrtype === 'IN') {
+            if (empty($empappid) || $empappid === '0') {
+                $missing_reasons[] = "Individual employee ID not set in Common Parallel";
+                continue;
+            }
+            $required_ids[] = $empappid;
+        } else {
+            if ($orgn_id != '') {
+                $role_emp_ids = getEmpIdAprv($con, $abbrtype, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+            } else {
+                $role_emp_ids = getEmpIdAprv($con, $abbrtype, $project_id, $subproj_id, $dept_id, $creat_by);
+            }
+            $role_emp_ids = trim((string)$role_emp_ids);
+
+            if ($role_emp_ids === '') {
+                $missing_reasons[] = getRoleApproverMissingReason($con, $abbrtype, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid) . " (Common Parallel)";
+            } else {
+                $id_list = array_filter(array_map('trim', explode(',', $role_emp_ids)));
+                if ($abbrtype === 'RA' && in_array('1', $id_list, true)) {
+                    $id_list[] = '42';
+                    $id_list[] = '895';
+                }
+                $required_ids = array_merge($required_ids, $id_list);
+            }
+        }
+    }
+
+    $required_ids = array_values(array_unique(array_filter($required_ids)));
+
+    $is_approved = false;
+    if (!empty($dtlstable) && !empty($refid) && !empty($dtlsapprovercol) && !empty($required_ids)) {
+        $escaped_ids = array_map(function ($id) use ($con) {
+            return "'" . mysqli_real_escape_string($con, (string)$id) . "'";
+        }, $required_ids);
+        $ids_sql = implode(',', $escaped_ids);
+        $additinol_Condition = ($stageColumnHistory != '' && $stage_no !== '') ? " AND $stageColumnHistory = '" . mysqli_real_escape_string($con, (string)$stage_no) . "'" : '';
+        $approval_count = mysqli_query($con, "SELECT id FROM `$dtlstable` WHERE `$dtlsrefidcol` = '$refid' AND `$dtlsapprovercol` IN ($ids_sql) AND `$dtlsstatuscol` IN ('97','1','2') $additinol_Condition LIMIT 1");
+        if ($approval_count && mysqli_num_rows($approval_count) > 0) {
+            $is_approved = true;
+        }
+    }
+
+    if ($is_approved) {
+        $result['is_approved'] = true;
+        return $result;
+    }
+
+    $pending_names = !empty($required_ids) ? getEmpByName($con, $required_ids) : [];
+    $result['pending_emp_ids'] = $required_ids;
+    $result['pending_emp_names'] = array_values(array_unique(array_filter($pending_names)));
+    $result['missing_reasons'] = array_values(array_unique(array_filter($missing_reasons)));
+    return $result;
+}
+
 /*
 check button details
 1.menu id from menu url (url to which approval is set).
@@ -673,6 +753,12 @@ function checkbutton($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                     }
 
                     return $emparray = implode(",", $emparray);
+                } else if ($getapproval_final->emp_type == 'CP' || (isset($getapproval_final->is_parallel) && $getapproval_final->is_parallel == 4)) {
+                    $cp_info = getCpActivePendingDetails($con, $dtlsparentid, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+                    if (!$cp_info['is_approved'] && !empty($cp_info['pending_emp_ids'])) {
+                        return implode(",", $cp_info['pending_emp_ids']);
+                    }
+                    return 0;
                 } else if ($getapproval_final->emp_type == 'SP' || (isset($getapproval_final->is_parallel) && $getapproval_final->is_parallel == 3)) {
                     $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
                     if (!empty($sp_info['all_stage_pending_ids'])) {
@@ -728,6 +814,12 @@ function checkbutton($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                         }
 
                         return $emparray = implode(",", $emparray);
+                    } else if ($getapproval_final->emp_type == 'CP' || (isset($getapproval_final->is_parallel) && $getapproval_final->is_parallel == 4)) {
+                        $cp_info = getCpActivePendingDetails($con, $dtlsparentid, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+                        if (!$cp_info['is_approved'] && !empty($cp_info['pending_emp_ids'])) {
+                            return implode(",", $cp_info['pending_emp_ids']);
+                        }
+                        return 0;
                     } else if ($getapproval_final->emp_type == 'SP' || (isset($getapproval_final->is_parallel) && $getapproval_final->is_parallel == 3)) {
                         $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
                         if (!empty($sp_info['all_stage_pending_ids'])) {
@@ -823,6 +915,12 @@ function checkbutton($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                         $emplid = array_diff($requiredEmpIds, $approvedEmpIds);
 
                         return $emparray = implode(",", $emplid);
+                    } else if ($getapproval_emp->emp_type == 'CP' || (isset($getapproval_emp->is_parallel) && $getapproval_emp->is_parallel == 4)) {
+                        $cp_info = getCpActivePendingDetails($con, $dtlsparentid_emp, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+                        if (!$cp_info['is_approved'] && !empty($cp_info['pending_emp_ids'])) {
+                            return implode(",", $cp_info['pending_emp_ids']);
+                        }
+                        return 0;
                     } else if ($getapproval_emp->emp_type == 'SP' || (isset($getapproval_emp->is_parallel) && $getapproval_emp->is_parallel == 3)) {
                         $sp_info = getSpActivePendingDetails($con, $dtlsparentid_emp, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
                         if (!empty($sp_info['all_stage_pending_ids'])) {
@@ -892,6 +990,12 @@ function checkbutton($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                     }
 
                     return $emparray = implode(",", $emparray);
+                } else if ($getapproval_final->emp_type == 'CP' || (isset($getapproval_final->is_parallel) && $getapproval_final->is_parallel == 4)) {
+                    $cp_info = getCpActivePendingDetails($con, $dtlsparentid, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+                    if (!$cp_info['is_approved'] && !empty($cp_info['pending_emp_ids'])) {
+                        return implode(",", $cp_info['pending_emp_ids']);
+                    }
+                    return 0;
                 } else if ($getapproval_final->emp_type == 'SP' || (isset($getapproval_final->is_parallel) && $getapproval_final->is_parallel == 3)) {
                     $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
                     if (!empty($sp_info['all_stage_pending_ids'])) {
@@ -950,6 +1054,12 @@ function checkbutton($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                         }
 
                         return $emparray = implode(",", $emparray);
+                    } else if ($getapproval_final->emp_type == 'CP' || (isset($getapproval_final->is_parallel) && $getapproval_final->is_parallel == 4)) {
+                        $cp_info = getCpActivePendingDetails($con, $dtlsparentid, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+                        if (!$cp_info['is_approved'] && !empty($cp_info['pending_emp_ids'])) {
+                            return implode(",", $cp_info['pending_emp_ids']);
+                        }
+                        return 0;
                     } else if ($getapproval_final->emp_type == 'SP' || (isset($getapproval_final->is_parallel) && $getapproval_final->is_parallel == 3)) {
                         $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
                         if (!empty($sp_info['all_stage_pending_ids'])) {
@@ -1049,6 +1159,12 @@ function checkbutton($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                         $emplid = array_diff($requiredEmpIds, $approvedEmpIds);
 
                         return $emparray = implode(",", $emplid);
+                    } else if ($getapproval_emp->emp_type == 'CP' || (isset($getapproval_emp->is_parallel) && $getapproval_emp->is_parallel == 4)) {
+                        $cp_info = getCpActivePendingDetails($con, $dtlsparentid_emp, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+                        if (!$cp_info['is_approved'] && !empty($cp_info['pending_emp_ids'])) {
+                            return implode(",", $cp_info['pending_emp_ids']);
+                        }
+                        return 0;
                     } else if ($getapproval_emp->emp_type == 'SP' || (isset($getapproval_emp->is_parallel) && $getapproval_emp->is_parallel == 3)) {
                         $sp_info = getSpActivePendingDetails($con, $dtlsparentid_emp, $refdata1, $gettable, $colfield1, $colfield2, $colfield3, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
                         if (!empty($sp_info['all_stage_pending_ids'])) {
@@ -1316,6 +1432,25 @@ function payliststatuswith($con, $menuid, $stage_no, $status, $project_id = '', 
     }
 
     // -------------------------------------------------------------
+    // Type 2B: Common Parallel (CP or is_parallel = 4)
+    // -------------------------------------------------------------
+    else if ($emp_type === 'CP' || $is_parallel === 4) {
+        $cp_info = getCpActivePendingDetails($con, $dtlsparentid, $refid, $dtlstable, $dtlsrefidcol, $dtlsapprovercol, $dtlsstatuscol, $stage_no, $stageColumnHistory, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+
+        if ($cp_info['is_approved']) {
+            return "Approved by Common Parallel approver for Stage $stage_display_no";
+        }
+        if (!empty($cp_info['pending_emp_names'])) {
+            return "Pending With " . implode(", ", $cp_info['pending_emp_names']);
+        }
+        if (!empty($cp_info['missing_reasons'])) {
+            return "Pending With: " . implode("; ", $cp_info['missing_reasons']);
+        }
+
+        return "Pending With: No valid approver found in Common Parallel matrix for Stage $stage_display_no";
+    }
+
+    // -------------------------------------------------------------
     // Type 3: Individual Employee (IN)
     // -------------------------------------------------------------
     else if ($emp_type === 'IN') {
@@ -1498,6 +1633,12 @@ function getapprover($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                         }
 
                         return $employeeid = implode(",", $emplid);
+                    } else if ($getapprovaldtls->emp_type == 'CP' || $dtls_parallel == '4' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 4)) {
+                        $cp_info = getCpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+                        if (!$cp_info['is_approved'] && !empty($cp_info['pending_emp_ids'])) {
+                            return implode(",", $cp_info['pending_emp_ids']);
+                        }
+                        return "";
                     } else if ($getapprovaldtls->emp_type == 'SP' || $dtls_parallel == '3' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 3)) {
                         $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
                         if (!empty($sp_info['all_stage_pending_ids'])) {
@@ -1565,6 +1706,12 @@ function getapprover($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                             }
 
                             return $employeeid = implode(",", $emplid);
+                        } else if ($getapprovaldtls->emp_type == 'CP' || $dtls_parallel == '4' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 4)) {
+                            $cp_info = getCpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+                            if (!$cp_info['is_approved'] && !empty($cp_info['pending_emp_ids'])) {
+                                return implode(",", $cp_info['pending_emp_ids']);
+                            }
+                            return "";
                         } else if ($getapprovaldtls->emp_type == 'SP' || $dtls_parallel == '3' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 3)) {
                             $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
                             if (!empty($sp_info['all_stage_pending_ids'])) {
@@ -1688,6 +1835,12 @@ function getapprover($con, $menuid, $stage_no, $status, $project_id = '', $subpr
 
 
                             return $employeeid = implode(",", $emplid);
+                        } else if ($getapprovaldtls->emp_type == 'CP' || $dtls_parallel == '4' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 4)) {
+                            $cp_info = getCpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+                            if (!$cp_info['is_approved'] && !empty($cp_info['pending_emp_ids'])) {
+                                return implode(",", $cp_info['pending_emp_ids']);
+                            }
+                            return "";
                         } else if ($getapprovaldtls->emp_type == 'SP' || $dtls_parallel == '3' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 3)) {
                             $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
                             if (!empty($sp_info['all_stage_pending_ids'])) {
@@ -1752,6 +1905,12 @@ function getapprover($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                             }
                         }
                         return $employeeid = implode(",", $emplid);
+                    } else if ($getapprovaldtls->emp_type == 'CP' || $dtls_parallel == '4' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 4)) {
+                        $cp_info = getCpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+                        if (!$cp_info['is_approved'] && !empty($cp_info['pending_emp_ids'])) {
+                            return implode(",", $cp_info['pending_emp_ids']);
+                        }
+                        return "";
                     } else if ($getapprovaldtls->emp_type == 'SP' || $dtls_parallel == '3' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 3)) {
                         $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
                         if (!empty($sp_info['all_stage_pending_ids'])) {
@@ -1812,6 +1971,12 @@ function getapprover($con, $menuid, $stage_no, $status, $project_id = '', $subpr
                                 }
                             }
                             return $employeeid = implode(",", $emplid);
+                        } else if ($getapprovaldtls->emp_type == 'CP' || $dtls_parallel == '4' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 4)) {
+                            $cp_info = getCpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+                            if (!$cp_info['is_approved'] && !empty($cp_info['pending_emp_ids'])) {
+                                return implode(",", $cp_info['pending_emp_ids']);
+                            }
+                            return "";
                         } else if ($getapprovaldtls->emp_type == 'SP' || $dtls_parallel == '3' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 3)) {
                             $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
                             if (!empty($sp_info['all_stage_pending_ids'])) {
@@ -1930,6 +2095,12 @@ function getapprover($con, $menuid, $stage_no, $status, $project_id = '', $subpr
 
 
                             return $employeeid = implode(",", $emplid);
+                        } else if ($getapprovaldtls->emp_type == 'CP' || $dtls_parallel == '4' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 4)) {
+                            $cp_info = getCpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid);
+                            if (!$cp_info['is_approved'] && !empty($cp_info['pending_emp_ids'])) {
+                                return implode(",", $cp_info['pending_emp_ids']);
+                            }
+                            return "";
                         } else if ($getapprovaldtls->emp_type == 'SP' || $dtls_parallel == '3' || (isset($getapprovaldtls->is_parallel) && $getapprovaldtls->is_parallel == 3)) {
                             $sp_info = getSpActivePendingDetails($con, $dtlsparentid, $rec_id, $histry_dtls, $refcol_nm, $dtlsapprovercol, $stscolmn, $stage_no, $hstg_nm, $project_id, $subproj_id, $dept_id, $creat_by, $orgn_id, $menuid, $group_id_nm);
                             if (!empty($sp_info['all_stage_pending_ids'])) {
@@ -2282,7 +2453,7 @@ function gettotal_pendingcount($con, $table, $field, $field2, $menuid, $sub_prjv
 
                     $approverCache[$approverCacheKey] = $approvar;
                 }
-            } else if ($dtls_emp_type == "JP") {
+            } else if ($dtls_emp_type == "JP" || $dtls_emp_type == "CP" || $dtls_is_aprallel == '4') {
 
                 $creat_by = $getapprovaldtls->$crt_empid;
 
@@ -2564,6 +2735,31 @@ function gettotal_pendingcount($con, $table, $field, $field2, $menuid, $sub_prjv
                     }
                 } else if ($dtls_is_aprallel == '3' || $dtls_emp_type == 'SP') {
                     // getapprover() already excludes completed SP groups (including remaining members of the same group)
+                } else if ($dtls_is_aprallel == '4' || $dtls_emp_type == 'CP') {
+
+                    if ($stageColNmHistory != '') {
+                        $additinol_Condition = " AND " . $stageColNmHistory . " = " . $stage_no . " ";
+                    } else {
+                        $additinol_Condition = "";
+                    }
+
+                    $approval_count = mysqli_query(
+                        $con,
+                        "SELECT id
+                         FROM $dtlstable
+                         WHERE $dtlsrefidcol = '$refid'
+                         AND $dtlsstatuscol IN ('97','1','2')
+                         $additinol_Condition
+                         LIMIT 1"
+                    );
+
+                    if (!$approval_count) {
+                        return ("Error in gettotal_pendingcount function query 12 : " . mysqli_error($con));
+                    }
+
+                    if (mysqli_num_rows($approval_count) > 0) {
+                        $k--;
+                    }
                 }
             }
 
@@ -2991,6 +3187,9 @@ function getapprovalremark($con, $menuId, $table, $mainId, $stageNo, $refIdCol =
                     case 'SP':
                         $emply_type = "Sequence Parallel";
                         break;
+                    case 'CP':
+                        $emply_type = "Common Parallel";
+                        break;
                     default:
                         $emply_type = "Unknown Type";
                         break;
@@ -3014,6 +3213,13 @@ function getapprovalremark($con, $menuId, $table, $mainId, $stageNo, $refIdCol =
                 } else if ($employeeType == "SP") {
                     if ($isParallel == 3) {
                         return "It is under Sequence parallel approval and it is not approved by all approvers of this stage.";
+                    } else {
+
+                        return "It is an $emply_type Approval.";
+                    }
+                } else if ($employeeType == "CP") {
+                    if ($isParallel == 4) {
+                        return "It is under Common parallel approval and any one approver can approve this stage.";
                     } else {
 
                         return "It is an $emply_type Approval.";
@@ -3136,6 +3342,17 @@ function getapprovaldetails($con, $menuid, $stage_no, $request_amount, $mainid, 
             $apprvstageno = $resultstarray[1];
             $apstatus = $resultstarray[2];
             $grpcheck_id = $resultstarray[3]; // Get group ID if applicable
+        } else if ($checkisparallel == 4 || strtoupper(trim((string)$getapproval_dtls->emp_type)) === 'CP') {
+            $resultstarray = getstageno($con, $mainid, $dtlstableid, $stage_no, $table, $refidcol, $approvercol, $statuscol, $project_id, $subproj_id, $dept_id, $reqby_id, $orgn_id, $menuid, $stageNoCol);
+            if (($resultstarray[0]) == '') {
+                $nstatus = $status;
+            } else {
+                $nstatus = $resultstarray[0];
+            }
+            $custage = $resultstarray[1];
+            $apprvstageno = $resultstarray[1];
+            $apstatus = $resultstarray[2];
+            $grpcheck_id = 1;
         } else {
             if ($stage_count == 0) {
                 $custage =  $apprvstageno = 11;
@@ -3280,6 +3497,20 @@ function getstageno($con, $refid, $parentid, $stage_no, $table, $refidcol, $appr
             $apstatus = 91;
             $nstatus = 2;
             $grpchk_id = $curr_group;
+        }
+
+        return array($nstatus, $custage, $apstatus, $grpchk_id);
+    } else if ($aprvemp_type == 'CP' || (isset($getstgdtls->is_parallel) && $getstgdtls->is_parallel == 4)) {
+        if ($aprvstageno == 0) {
+            $custage = 11;
+            $apstatus = '1';
+            $nstatus = '1';
+            $grpchk_id = '0';
+        } else {
+            $custage = $stage_no + 1;
+            $apstatus = '97';
+            $nstatus = '2';
+            $grpchk_id = '1';
         }
 
         return array($nstatus, $custage, $apstatus, $grpchk_id);
@@ -3784,6 +4015,18 @@ function gettotal_otherpaymentcount($con, $table, $field, $field2, $menuid, $sub
                     if (mysqli_num_rows($approval_count) > 0) {
                         $k--;
                     }
+                } else if ($dtls_is_aprallel == '4') {
+
+                    if ($stageColNmHistory != '') {
+                        $additinol_Condition  = " AND " . $stageColNmHistory . "= " . $stage_no . " ";
+                    } else {
+                        $additinol_Condition = "";
+                    }
+
+                    $approval_count = mysqli_query($con, "SELECT id FROM $dtlstable WHERE $dtlsrefidcol = '$refid' AND $dtlsstatuscol IN ('97','1','2') $additinol_Condition LIMIT 1");
+                    if ($approval_count && mysqli_num_rows($approval_count) > 0) {
+                        $k--;
+                    }
                 }
             }
             $totpen_count = $k;
@@ -4080,7 +4323,7 @@ function getApprover_delay($con, $histrytable, $history_refclmn_name, $history_a
 
         if ($previousStatus === null) {
             $displayStage = 1;
-        } elseif ($previousStatus == 93) {
+        } elseif ($previousStatus == 93 || $previousStatus == 97) {
             $displayStage++;
         }
 

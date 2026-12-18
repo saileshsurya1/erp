@@ -134,6 +134,8 @@ if (isset($_POST['aprid'])) {
                           $emp_type = 'JP';
                       }else if($is_parallel == '3'){
                         $emp_type = 'SP';
+                      }else if($is_parallel == '4'){
+                        $emp_type = 'CP';
                       }
 
                       $created_on = date('Y-m-d H:i:s');
@@ -144,29 +146,30 @@ if (isset($_POST['aprid'])) {
                             //echo $stageid;echo "<br/>";
                             
                               $cashapprvemp = 'cashapprvemp' . $stageid . $ninc; 
-                              $cntempdtl = count($_POST[$cashapprvemp]);
+                              $cntempdtl = (isset($_POST[$cashapprvemp]) && is_array($_POST[$cashapprvemp])) ? count($_POST[$cashapprvemp]) : 0;
                               for ($k = 0; $k < $cntempdtl; $k++) {
                                   $empnm = mysqli_real_escape_string($con, $_POST[$cashapprvemp][$k]);
                                   $insemp = mysqli_query($con, "INSERT INTO `module_approval_employee_details` (`main_parent_id`,`parent_id`, `stage_id`, `stage_name`, `emp_id` , `status`) VALUES ('$parent_id','$dtls_instid', '$stage_no', '$cashaproval_stage', '$empnm', '1')");
                               }
-                          }else if($is_parallel == 2){
+                          }else if($is_parallel == 2 || $is_parallel == 4){
                               $abbrjp_key = 'cash_abbrjp' . $stageid . $ninc;
                               $apprvemp_key = 'cashapprvemp' . $stageid . $ninc;
 
-                              if (isset($_POST[$abbrjp_key]) && isset($_POST[$apprvemp_key])) {
+                              if (isset($_POST[$abbrjp_key]) && is_array($_POST[$abbrjp_key])) {
                                   $abbrjp = $_POST[$abbrjp_key];
-                                  $apprvemp = $_POST[$apprvemp_key];
-
                                   // Insert abbrjp values
                                   foreach ($abbrjp as $abbr_val) {
-                                      $emp_type = mysqli_real_escape_string($con, $abbr_val);
+                                      $abbr_val_safe = mysqli_real_escape_string($con, $abbr_val);
                                       mysqli_query($con, "INSERT INTO module_approval_matrix_jp_details (
                                           main_parent_id, parent_id, stage_id, stage_name, abbr_type, status
                                       ) VALUES (
-                                          '$parent_id', '$dtls_instid', '$stage_no', '$cashaproval_stage', '$emp_type', '1'
+                                          '$parent_id', '$dtls_instid', '$stage_no', '$cashaproval_stage', '$abbr_val_safe', '1'
                                       )");
                                   }
+                              }
 
+                              if (isset($_POST[$apprvemp_key]) && is_array($_POST[$apprvemp_key])) {
+                                  $apprvemp = $_POST[$apprvemp_key];
                                   // Insert apprvemp values
                                   foreach ($apprvemp as $emp_val) {
                                       $emp_code = mysqli_real_escape_string($con, $emp_val);
@@ -309,6 +312,8 @@ if (isset($_POST['aprid'])) {
                       $emp_type = 'JP';
                   }else if($is_parallel == '3'){
                     $emp_type = 'SP';
+                  }else if($is_parallel == '4'){
+                    $emp_type = 'CP';
                   }
                   $created_on = date('Y-m-d H:i:s');
                   if (!isset($stage_no)) {
@@ -326,27 +331,28 @@ if (isset($_POST['aprid'])) {
                           $insemp = mysqli_query($con, "INSERT INTO module_approval_employee_details (main_parent_id,parent_id, stage_id, stage_name, emp_id , status) VALUES ('$parent_id','$dtls_instid', '$stage_no', '$stage_name', '$empnm','1')");
                           }
                           $return = 1;
-                      }else if($is_parallel == 2){
+                      }else if($is_parallel == 2 || $is_parallel == 4){
                           $abbrjp_key = 'abbrjp' . $stageid;
                           $apprvemp_key = 'apprvemp' . $stageid;
                       
-                          if (isset($_POST[$abbrjp_key]) && isset($_POST[$apprvemp_key])) {
+                          if (isset($_POST[$abbrjp_key]) && is_array($_POST[$abbrjp_key])) {
                               $abbrjp = $_POST[$abbrjp_key];
-                              $apprvemp = $_POST[$apprvemp_key];
-                              
                               // First insert abbrjp values
                               foreach ($abbrjp as $abbr_val) {
-                                  $emp_type = mysqli_real_escape_string($con, $abbr_val);
+                                  $abbr_val_safe = mysqli_real_escape_string($con, $abbr_val);
                                   mysqli_query($con, "INSERT INTO module_approval_matrix_jp_details 
                                       (main_parent_id, parent_id, stage_id, stage_name, abbr_type, status) 
                                       VALUES 
-                                      ('$parent_id','$dtls_instid','$stage_no','$stage_name','$emp_type','1')"
+                                      ('$parent_id','$dtls_instid','$stage_no','$stage_name','$abbr_val_safe','1')"
                                   );
                               }
+                          }
                       
+                          if (isset($_POST[$apprvemp_key]) && is_array($_POST[$apprvemp_key])) {
+                              $apprvemp = $_POST[$apprvemp_key];
                               // Then insert apprvemp values
                               foreach ($apprvemp as $emp_val) {
-                                  $emp_code = mysqli_real_escape_string($con, $emp_val); // still inserted into abbr_type column
+                                  $emp_code = mysqli_real_escape_string($con, $emp_val);
                                   mysqli_query($con, "INSERT INTO module_approval_matrix_jp_details 
                                       (main_parent_id, parent_id, stage_id, stage_name, abbr_type,emp_id, status) 
                                       VALUES 

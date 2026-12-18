@@ -208,7 +208,9 @@ if (isset($_GET['id'])) {
                       <input type="radio" name="parallel[${a}]" id="Joint_Parallel${a}" value="2" onclick="show_apvltype('is_parallel[${a}]',${a},this.value);">
                       <label for="Joint_Parallel${a}">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                       <input type="radio" name="parallel[${a}]" id="Sequence_Parallel${a}" value="3" onclick="show_apvltype('is_parallel[${a}]',${a},this.value);">
-                      <label for="Sequence_Parallel${a}">Sequence_Parallel</label>
+                      <label for="Sequence_Parallel${a}">Sequence_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                      <input type="radio" name="parallel[${a}]" id="Common_Parallel${a}" value="4" onclick="show_apvltype('is_parallel[${a}]',${a},this.value);">
+                      <label for="Common_Parallel${a}">Common_Parallel</label>
                       <input type="hidden" id="parallelval${a}" value="0" name="is_parallel[]">
                     </div>
                     </div>
@@ -414,7 +416,8 @@ if (isset($_GET['id'])) {
                                       <input type="radio" name="cash_parallel${c}" id="cashNon_Parallel${x}" value="0" onclick="show_cash_apvltype('cashis_parallel${x}',${x},this.value);" checked><label for="cashNon_Parallel${x}">Non_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                                       <input type="radio" name="cash_parallel${c}" id="cashParallel${x}" value="1" onclick="show_cash_apvltype('cashis_parallel${x}',${x},this.value);" style="display:none;" disabled><label for="cashParallel${x}" id="cashlbParallel${x}" style="display:none;">Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                                       <input type="radio" name="cash_parallel${c}" id="cashJoint_Parallel${x}" value="2" onclick="show_cash_apvltype('cashis_parallel${x}',${x},this.value);" disabled style="display:none;"><label for="cashJoint_Parallel${x}" style="display:none;">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                                      <input type="radio" name="cash_parallel${c}" id="cashSequence_Parallel${x}" value="3" onclick="show_cash_apvltype('cashis_parallel${x}',${x},this.value);"style="display:none;"><label for="Sequence_Parallel${x}" style="display:none;">Sequence_Parallel</label>
+                                      <input type="radio" name="cash_parallel${c}" id="cashSequence_Parallel${x}" value="3" onclick="show_cash_apvltype('cashis_parallel${x}',${x},this.value);"style="display:none;"><label for="Sequence_Parallel${x}" style="display:none;">Sequence_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                                      <input type="radio" name="cash_parallel${c}" id="cashCommon_Parallel${x}" value="4" onclick="show_cash_apvltype('cashis_parallel${x}',${x},this.value);" style="display:none;" disabled><label for="cashCommon_Parallel${x}" style="display:none;">Common_Parallel</label>
                                       <input type="hidden" id="cashparallelval${x}" value="0" name="cashis_parallel${c}[]">
                                   </div>
                               </div>
@@ -570,7 +573,8 @@ if (isset($_GET['id'])) {
                               <input type="radio" name="cash_parallel${yx}" id="cashNon_Parallel${yx}" value="0" onclick="show_cash_apvltype('cashis_parallel${yx}', '${yx}', this.value);" checked><label for="cashNon_Parallel${yx}">Non_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                               <input type="radio" name="cash_parallel${yx}" id="cashParallel${yx}" value="1" onclick="show_cash_apvltype('cashis_parallel${yx}', '${yx}', this.value);" style="display:none;"><label for="cashParallel${yx}" id="cashlbParallel${yx}" style="display:none;" >Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                               <input type="radio" name="cash_parallel${yx}" id="cashJoint_Parallel${yx}" value="2" onclick="show_cash_apvltype('cashis_parallel${yx}', '${yx}', this.value);"><label for="cashJoint_Parallel${yx}">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                              <input type="radio" name="cash_parallel${yx}" id="cashSequence_Parallel${yx}" value="3" onclick="show_cash_apvltype('cashis_parallel${yx}',${yx},this.value);"><label for="Sequence_Parallel${yx}">Sequence_Parallel</label>
+                              <input type="radio" name="cash_parallel${yx}" id="cashSequence_Parallel${yx}" value="3" onclick="show_cash_apvltype('cashis_parallel${yx}',${yx},this.value);"><label for="Sequence_Parallel${yx}">Sequence_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                              <input type="radio" name="cash_parallel${yx}" id="cashCommon_Parallel${yx}" value="4" onclick="show_cash_apvltype('cashis_parallel${yx}', '${yx}', this.value);"><label for="cashCommon_Parallel${yx}">Common_Parallel</label>
                               <input type="hidden" id="cashparallelval${yx}" value="0" name="cashis_parallel${z}[]">
                           </div>
                       </div>
@@ -759,7 +763,8 @@ if (isset($_GET['id'])) {
                                       <input type="radio" name="cash_parallel${c}" id="cashNon_Parallel${x}" value="0" onclick="show_cash_apvltype('cashis_parallel${x}',${x},this.value);" checked><label for="cashNon_Parallel${x}">Non_Parallel</label>    
                                       <input type="radio" name="cash_parallel${c}" id="cashParallel${x}" value="1" onclick="show_cash_apvltype('cashis_parallel${x}',${x},this.value);" style="display:none;" disabled><label for="cashParallel${x}" id="cashlbParallel${x}" style="display:none;">Parallel</label>    
                                       <input type="radio" name="cash_parallel${c}" id="cashJoint_Parallel${x}" value="2" onclick="show_cash_apvltype('cashis_parallel${x}',${x},this.value);" style="display:none;" disabled><label for="cashJoint_Parallel${x}" style="display:none;">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                                      <input type="radio" name="cash_parallel${c}" id="cashSequence_Parallel${x}" value="3" onclick="show_cash_apvltype('cashis_parallel${x}',${x},this.value);"style="display:none;"><label for="Sequence_Parallel${x}" style="display:none;">Sequence_Parallel</label>
+                                      <input type="radio" name="cash_parallel${c}" id="cashSequence_Parallel${x}" value="3" onclick="show_cash_apvltype('cashis_parallel${x}',${x},this.value);"style="display:none;"><label for="Sequence_Parallel${x}" style="display:none;">Sequence_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                                      <input type="radio" name="cash_parallel${c}" id="cashCommon_Parallel${x}" value="4" onclick="show_cash_apvltype('cashis_parallel${x}',${x},this.value);" style="display:none;" disabled><label for="cashCommon_Parallel${x}" style="display:none;">Common_Parallel</label>
                                       <input type="hidden" id="cashparallelval${x}" value="0" name="cashis_parallel${c}[]">
                                   </div>
                               </div>
@@ -912,7 +917,8 @@ if (isset($_GET['id'])) {
                               <input type="radio" name="cash_parallel${yx}" id="cashNon_Parallel${yx}" value="0" onclick="show_cash_apvltype('cashis_parallel${yx}', '${yx}', this.value);" checked><label for="cashNon_Parallel${yx}">Non_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                               <input type="radio" name="cash_parallel${yx}" id="cashParallel${yx}" value="1" onclick="show_cash_apvltype('cashis_parallel${yx}', '${yx}', this.value);" style="display:none;"><label for="cashParallel${yx}" id="cashlbParallel${yx}" style="display:none;">Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                               <input type="radio" name="cash_parallel${yx}" id="cashJoint_Parallel${yx}" value="2" onclick="show_cash_apvltype('cashis_parallel${yx}', '${yx}', this.value);"><label for="cashJoint_Parallel${yx}">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                              <input type="radio" name="cash_parallel${yx}" id="cashSequence_Parallel${yx}" value="3" onclick="show_cash_apvltype('cashis_parallel${yx}',${yx},this.value);"><label for="Sequence_Parallel${yx}">Sequence_Parallel</label>
+                              <input type="radio" name="cash_parallel${yx}" id="cashSequence_Parallel${yx}" value="3" onclick="show_cash_apvltype('cashis_parallel${yx}',${yx},this.value);"><label for="Sequence_Parallel${yx}">Sequence_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                              <input type="radio" name="cash_parallel${yx}" id="cashCommon_Parallel${yx}" value="4" onclick="show_cash_apvltype('cashis_parallel${yx}', '${yx}', this.value);"><label for="cashCommon_Parallel${yx}">Common_Parallel</label>
                               <input type="hidden" id="cashparallelval${yx}" value="0" name="cashis_parallel${z}[]">
                           </div>
                       </div>
@@ -1078,7 +1084,8 @@ if (isset($_GET['id'])) {
                         <input type="radio" name="cash_parallel${sty}" id="cashNon_Parallel${sty}" value="0" onclick="show_cash_apvltype('cashis_parallel${sty}', '${sty}', this.value);" checked><label for="cashNon_Parallel${sty}">Non_Parallel</label>    
                         <input type="radio" name="cash_parallel${sty}" id="cashParallel${sty}" value="1" onclick="show_cash_apvltype('cashis_parallel${sty}', '${sty}', this.value);" style="display:none;"><label for="cashParallel${sty}" id="cashlbParallel${sty}" style="display:none;">Parallel</label>    
                         <input type="radio" name="cash_parallel${sty}" id="cashJoint_Parallel${sty}" value="2" onclick="show_cash_apvltype('cashis_parallel${sty}', '${sty}', this.value);"><label for="cashJoint_Parallel${sty}">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                        <input type="radio" name="cash_parallel${sty}" id="cashSequence_Parallel${sty}" value="3" onclick="show_cash_apvltype('cashis_parallel${sty}',${sty},this.value);"><label for="Sequence_Parallel${sty}">Sequence_Parallel</label>
+                        <input type="radio" name="cash_parallel${sty}" id="cashSequence_Parallel${sty}" value="3" onclick="show_cash_apvltype('cashis_parallel${sty}',${sty},this.value);"><label for="Sequence_Parallel${sty}">Sequence_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                        <input type="radio" name="cash_parallel${sty}" id="cashCommon_Parallel${sty}" value="4" onclick="show_cash_apvltype('cashis_parallel${sty}', '${sty}', this.value);"><label for="cashCommon_Parallel${sty}">Common_Parallel</label>
                         <input type="hidden" id="cashparallelval${sty}" value="0" name="cashis_parallel${stid}[]">
                     </div>
                 </div>
@@ -1524,6 +1531,13 @@ if (isset($_GET['id'])) {
         $("#seqnc" + incid).show();
         $("#parallelval" + incid).val('3');
         showSeqncDiv(incid);
+      } else if (value == "4") { // Common Parallel
+        $("#abbr" + incid).val("").trigger('change');
+        $("#jp_apvl_postn" + incid).show();
+        $("#apprvemp" + incid).show();
+        $("#apvl_postn" + incid).hide();
+        $("#seqnc" + incid).hide();
+        $("#parallelval" + incid).val('4');
       } else { // Non-Parallel
         $("#abbrjp" + incid).val("").trigger('change');
         $("#abbr" + incid).val("").trigger('change');
@@ -1561,6 +1575,13 @@ if (isset($_GET['id'])) {
         $("#cashseqnc" + incid).show();
         $("#cashparallelval" + incid).val('3');
         showcashSeqncDiv(incid);
+      } else if (value == "4") {
+        $("#cashabbr" + incid).val("").trigger('change');
+        $("#cash_jp_apvl_postn" + incid).show();
+        $("#cashapprvemp" + incid).show();
+        $("#cash_apvl_postn" + incid).hide();
+        $("#cashseqnc" + incid).hide();
+        $("#cashparallelval" + incid).val('4');
       } else {
         $("#cash_abbrjp" + incid).val("").trigger('change');
         $("#cashabbr" + incid).val("").trigger('change');
@@ -1597,6 +1618,13 @@ if (isset($_GET['id'])) {
         $("#cashseqnc" + incid).show();
         $("#cashparallelval" + incid).val('3');
         //showcashSeqncDiv(incid);
+      } else if (value == "4") {
+        $("#cashabbr" + incid).val("").trigger('change');
+        $("#cash_jp_apvl_postn" + incid).show();
+        $("#cashapprvemp" + incid).show();
+        $("#cash_apvl_postn" + incid).hide();
+        $("#cashseqnc" + incid).hide();
+        $("#cashparallelval" + incid).val('4');
       } else {
         $("#cash_abbrjp" + incid).val("").trigger('change');
         $("#cashabbr" + incid).val("").trigger('change');
@@ -1726,15 +1754,16 @@ if (isset($_GET['id'])) {
             return false;
           }
 
-          // Joint parallel requires at least 2 positions & employees
-          if ($("#parallelval" + i).val() === '2') {
+          // Joint parallel / Common parallel requires at least 1 position & 1 employee
+          if ($("#parallelval" + i).val() === '2' || $("#parallelval" + i).val() === '4') {
+              let typeLabel = ($("#parallelval" + i).val() === '4') ? "Common parallel" : "Joint parallel";
               let jpabbrVal = $("#abbrjp" + i).val() || [];   // array or null
               if (!jpabbrVal || jpabbrVal.length < 1) {
                   $("#abbrjp" + i).css("border", "2px solid #ec1313");
                   $("#abbrjp" + i).focus();
-                  $('#eabbrjp' + i).html("Joint parallel requires at least 1 positions");
+                  $('#eabbrjp' + i).html(typeLabel + " requires at least 1 positions");
                   $('#errorabbrjp' + i).show().delay(20000).fadeOut();
-                  alert("Joint parallel requires at least 1 positions");
+                  alert(typeLabel + " requires at least 1 positions");
                   return false;
               }
 
@@ -1742,24 +1771,25 @@ if (isset($_GET['id'])) {
               if (!jpempVal || jpempVal.length < 1) {
                   $("#apprvempnm" + i).css("border", "2px solid #ec1313");
                   $("#apprvempnm" + i).focus();
-                  $('#eapprvemp' + i).html("Joint parallel requires at least 1 employees");
+                  $('#eapprvemp' + i).html(typeLabel + " requires at least 1 employees");
                   $('#errorapprvemp' + i).show().delay(20000).fadeOut();
                   $("#apprvempnmjp" + i).css("border", "2px solid #ec1313");
                   $("#apprvempnmjp" + i).focus();
-                  $('#eapprvempjp' + i).html("Joint parallel requires at least 1 employees");
+                  $('#eapprvempjp' + i).html(typeLabel + " requires at least 1 employees");
                   $('#errorapprvempjp' + i).show().delay(20000).fadeOut();
-                  alert("Joint parallel requires at least 1 employees");
+                  alert(typeLabel + " requires at least 1 employees");
                   return false;
               }
           }
           if ($("#jp_apvl_postn" + i).is(":visible")) {
             let jpabbr = $("#abbrjp" + i).val() || [];
             if (jpabbr.length === 0) {
+              let typeLabel = ($("#parallelval" + i).val() === '4') ? "Common parallel" : "Joint parallel";
               $("#abbrjp" + i).css("border", "2px solid #ec1313");
               $("#abbrjp" + i).focus();
-              $('#eabbr' + i).html("Select Joint Position(s)");
+              $('#eabbr' + i).html("Select Position(s)");
               $('#errorabbr' + i).show().delay(20000).fadeOut();
-              alert("Joint parallel requires at least 1 positions");
+              alert(typeLabel + " requires at least 1 positions");
               return false;
             }
           }
@@ -1954,37 +1984,41 @@ if (isset($_GET['id'])) {
               return false;
             }
             // Joint Parallel: at least 2 positions
-            if ($("#cashparallelval" + id).val() === '2' && cashAbbrVal.length < 1) {
+            if (($("#cashparallelval" + id).val() === '2' || $("#cashparallelval" + id).val() === '4') && cashAbbrVal.length < 1) {
+              var lbl = ($("#cashparallelval" + id).val() === '4') ? "Common parallel" : "Joint parallel";
               $("#cash_abbrjp" + id).css("border", "2px solid #ec1313");
-              $('#casheabbrjp' + id).html("Joint parallel requires at least 1 positions");
+              $('#casheabbrjp' + id).html(lbl + " requires at least 1 positions");
               $("#cash_abbrjp" + id).focus();
-              alert('Joint parallel requires at least 1 positions');
+              alert(lbl + ' requires at least 1 positions');
               $('#casherrorabbrjp' + id).show().delay(20000).fadeOut();
               return false;
             }
-            if ($("#cashparallelval" + first_add_id).val() === '2' && first_id_cashAbbrVal.length < 1) {
+            if (($("#cashparallelval" + first_add_id).val() === '2' || $("#cashparallelval" + first_add_id).val() === '4') && first_id_cashAbbrVal.length < 1) {
+              var lbl = ($("#cashparallelval" + first_add_id).val() === '4') ? "Common parallel" : "Joint parallel";
               $("#cash_abbrjp" + first_add_id).css("border", "2px solid #ec1313");
-              $('#casheabbrjp' + first_add_id).html("Joint parallel requires at least 1 positions");
+              $('#casheabbrjp' + first_add_id).html(lbl + " requires at least 1 positions");
               $("#cash_abbrjp" + first_add_id).focus();
-              alert('Joint parallel requires at least 2 positions');
+              alert(lbl + ' requires at least 1 positions');
               $('#casherrorabbrjp' + first_add_id).show().delay(20000).fadeOut();
               return false;
             }
             // Joint Parallel: at least 2 employees
-            if ($("#cashparallelval" + id).val() === '2' && empVal.length < 1) {
+            if (($("#cashparallelval" + id).val() === '2' || $("#cashparallelval" + id).val() === '4') && empVal.length < 1) {
+              var lbl = ($("#cashparallelval" + id).val() === '4') ? "Common parallel" : "Joint parallel";
               $("#cashapprvempnm" + id).css("border", "2px solid #ec1313");
-              $('#casheapprvempjp' + id).html("Joint parallel requires at least 1 employees");
+              $('#casheapprvempjp' + id).html(lbl + " requires at least 1 employees");
               $("#cashapprvempnm" + id).focus();
-              alert('Joint parallel requires at least 1 employees');
+              alert(lbl + ' requires at least 1 employees');
               $('#casherrorapprvempjp' + id).show().delay(20000).fadeOut();
               return false;
             }
-            if ($("#cashparallelval" + first_add_id).val() === '2' && first_add_id_empVal.length < 1) {
+            if (($("#cashparallelval" + first_add_id).val() === '2' || $("#cashparallelval" + first_add_id).val() === '4') && first_add_id_empVal.length < 1) {
+              var lbl = ($("#cashparallelval" + first_add_id).val() === '4') ? "Common parallel" : "Joint parallel";
               $("#cashapprvempnm" + first_add_id).css("border", "2px solid #ec1313");
-              $('#casheapprvempjp' + first_add_id).html("Joint parallel requires at least 1 employees");
+              $('#casheapprvempjp' + first_add_id).html(lbl + " requires at least 1 employees");
               $("#cashapprvempnm" + first_add_id).focus();
-              alert('Joint parallel requires at least 1 employees');
-              $('#casherrorapprvempjp' + id).show().delay(20000).fadeOut();
+              alert(lbl + ' requires at least 1 employees');
+              $('#casherrorapprvempjp' + first_add_id).show().delay(20000).fadeOut();
               return false;
             }
 
@@ -2317,7 +2351,8 @@ if (isset($_GET['id'])) {
                       <input type="radio" name="cash_parallel${x}" id="cashNon_Parallel${x}" value="0" onclick="show_cash_apvltype('cashis_parallel${x}', '${x}', this.value);" checked><label for="cashNon_Parallel${x}">Non_Parallel</label>    
                       <input type="radio" name="cash_parallel${x}" id="cashParallel${x}" value="1" onclick="show_cash_apvltype('cashis_parallel${x}', '${x}', this.value);" style="display:none;"><label for="cashParallel${x}" id="cashlbParallel${x}" style="display:none;">Parallel</label>    
                       <input type="radio" name="cash_parallel${x}" id="cashJoint_Parallel${x}" value="2" onclick="show_cash_apvltype('cashis_parallel${x}', '${x}', this.value);"><label for="cashJoint_Parallel${x}">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                      <input type="radio" name="cash_parallel${x}" id="cashSequence_Parallel${x}" value="3" onclick="show_cash_apvltype('cashis_parallel${x}',${x},this.value);"><label for="Sequence_Parallel${x}">Sequence_Parallel</label>
+                      <input type="radio" name="cash_parallel${x}" id="cashSequence_Parallel${x}" value="3" onclick="show_cash_apvltype('cashis_parallel${x}',${x},this.value);"><label for="Sequence_Parallel${x}">Sequence_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                      <input type="radio" name="cash_parallel${x}" id="cashCommon_Parallel${x}" value="4" onclick="show_cash_apvltype('cashis_parallel${x}', '${x}', this.value);"><label for="cashCommon_Parallel${x}">Common_Parallel</label>
                       <input type="hidden" id="cashparallelval${x}" value="0" name="cashis_parallel1[]">
                   </div>
                 </div>
@@ -2578,13 +2613,13 @@ if (isset($_GET['id'])) {
                         <div class="form-group">
                           <label for="aproval_stage">Stage Number</label>
                           <?php if ($sl == 1) { ?>
-                            <input type="text" id="stage_no" class="form-control stage_no" value="<?php
+                            <input type="text" id="stage_no<?= $sl; ?>" class="form-control stage_no" value="<?php
                                                                                                   if ($getapproval->stage_no == 0) {
                                                                                                     echo 'Final Stage';
                                                                                                   } ?>" readonly>
                             <input type="hidden" name="stage_no[]" value="<?= $getapproval->stage_no; ?>">
                           <?php } else { ?>
-                            <select id="stage_no" class="form-control stage_no" disabled>
+                            <select id="stage_no<?= $sl; ?>" class="form-control stage_no" disabled>
                               <option value="1" <?php if ($getapproval->stage_no == 1) {
                                                   echo 'selected';
                                                 } ?>>1st stage</option>
@@ -2634,14 +2669,14 @@ if (isset($_GET['id'])) {
                                                                                           echo 0;
                                                                                         } ?>">
                           <input type="hidden" name="status" id="status" value="1">
-                          <input type="text" name="aproval_stage[]" id="stage_name1" class="form-control aproval_stage" placeholder="Stage Name" autocomplete="off" value="<?= $getapproval->stage; ?>">
-                          <div class="col-md-12" id="errorstage1" style="display:none;" align="center">
-                            <strong style="color:red;font-size: 12px;" id="estage1"></strong>
+                          <input type="text" name="aproval_stage[]" id="stage_name<?= $sl; ?>" class="form-control aproval_stage" placeholder="Stage Name" autocomplete="off" value="<?= $getapproval->stage; ?>">
+                          <div class="col-md-12" id="errorstage<?= $sl; ?>" style="display:none;" align="center">
+                            <strong style="color:red;font-size: 12px;" id="estage<?= $sl; ?>"></strong>
                           </div>
                         </div>
                       </div>
                       <!-- Postion -->
-                      <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="apvl_postn<?= $sl; ?>" style="display:<?= ($getapproval->is_parallel != '2' && $getapproval->is_parallel != '3') ? '' : 'none'; ?>;">
+                      <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="apvl_postn<?= $sl; ?>" style="display:<?= ($getapproval->is_parallel != '2' && $getapproval->is_parallel != '3' && $getapproval->is_parallel != '4') ? '' : 'none'; ?>;">
                         <div class="form-group">
                           <label for="abbr">Postion</label>
                           <select class="form-control abbr select2" name="abbr[]" id="abbr<?= $sl; ?>" onchange="GetPos(this.value,<?= $sl; ?>)">
@@ -2696,7 +2731,7 @@ if (isset($_GET['id'])) {
                           </div>
                         </div>
                       </div>
-                      <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" id="jp_apvl_postn<?= $sl; ?>" style="display:<?= $getapproval->is_parallel == '2' ? '' : 'none'; ?>;">
+                      <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" id="jp_apvl_postn<?= $sl; ?>" style="display:<?= ($getapproval->is_parallel == '2' || $getapproval->is_parallel == '4') ? '' : 'none'; ?>;">
                         <div class="form-group">
                           <label for="">Approval Position</label>
                           <select class="form-control abbr select2" name="abbrjp<?= $sl; ?>[]" multiple="multiple" id="abbrjp<?= $sl; ?>">
@@ -2706,7 +2741,7 @@ if (isset($_GET['id'])) {
                             $efq = mysqli_query($con, $eq);
                             // Fetch selected abbrjp for this stage if any
                             $selected_abbrjp = array();
-                            $jp_q = mysqli_query($con, "SELECT abbr_type FROM module_approval_matrix_jp_details WHERE main_parent_id = '" . $_GET['id'] . "' AND stage_id = '" . $getapproval->stage_no . "' AND stage_name = '" . $getapproval->stage . "' AND status = '1'");
+                            $jp_q = mysqli_query($con, "SELECT abbr_type FROM module_approval_matrix_jp_details WHERE main_parent_id = '" . $_GET['id'] . "' AND parent_id = '" . $getapproval->id . "' AND stage_id = '" . $getapproval->stage_no . "' AND stage_name = '" . $getapproval->stage . "' AND status = '1'");
                             while ($jp_row = mysqli_fetch_object($jp_q)) {
                               $selected_abbrjp[] = $jp_row->abbr_type;
                             }
@@ -2720,10 +2755,10 @@ if (isset($_GET['id'])) {
                           </div>
                         </div>
                       </div>
-                      <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" id="apprvemp<?= $sl; ?>" style="display:<?php if ($getapproval->emp_type != 'IN' && $getapproval->emp_type != 'JP') {
+                      <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" id="apprvemp<?= $sl; ?>" style="display:<?php if ($getapproval->emp_type != 'IN' && $getapproval->emp_type != 'JP' && $getapproval->emp_type != 'CP') {
                                                                                                                   echo 'none;';
                                                                                                                 } ?>">
-                        <?php if ($getapproval->emp_type != 'JP') { ?>
+                        <?php if ($getapproval->emp_type != 'JP' && $getapproval->emp_type != 'CP') { ?>
                           <div class="form-group">
                             <label for="">Approval Employee</label>
                             <select class="form-control apprvempnm" name="apprvemp<?= $sl; ?>[]" multiple="multiple" id="apprvempnm<?= $sl; ?>">
@@ -2779,9 +2814,9 @@ if (isset($_GET['id'])) {
                       <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12">
                         <div class="form-group">
                           <label for="">Status</label>
-                          <textarea name="message[]" id="message1" class="form-control " rows="1" placeholder="Enter Remark"><?= $getapproval->remarks; ?></textarea>
-                          <div class="col-md-12" id="errormessage1" style="display:none;" align="center">
-                            <strong style="color:red;font-size: 12px;" id="emessage1"></strong>
+                          <textarea name="message[]" id="message<?= $sl; ?>" class="form-control " rows="1" placeholder="Enter Remark"><?= $getapproval->remarks; ?></textarea>
+                          <div class="col-md-12" id="errormessage<?= $sl; ?>" style="display:none;" align="center">
+                            <strong style="color:red;font-size: 12px;" id="emessage<?= $sl; ?>"></strong>
                           </div>
                         </div>
                       </div>
@@ -2789,9 +2824,9 @@ if (isset($_GET['id'])) {
                       <div class="col-lg-1 col-md-1 col-sm-6 col-xs-12">
                         <div class="form-group">
                           <label for="tat">TAT</label>
-                          <input type="number" min="1" name="tat[]" id="tat1" class="form-control tat" placeholder="Days" value="<?= $getapproval->tat; ?>">
-                          <div class="col-md-12" id="errortat1" style="display:none;" align="center">
-                            <strong style="color:red;font-size: 12px;" id="etat1"></strong>
+                          <input type="number" min="1" name="tat[]" id="tat<?= $sl; ?>" class="form-control tat" placeholder="Days" value="<?= $getapproval->tat; ?>">
+                          <div class="col-md-12" id="errortat<?= $sl; ?>" style="display:none;" align="center">
+                            <strong style="color:red;font-size: 12px;" id="etat<?= $sl; ?>"></strong>
                           </div>
                         </div>
                       </div>
@@ -2935,7 +2970,13 @@ if (isset($_GET['id'])) {
                             <input type="radio" name="parallel[<?= $sl; ?>]" id="Sequence_Parallel<?= $sl; ?>" value="3"
                               onclick="show_apvltype('is_parallel[<?= $sl; ?>]', <?= $sl; ?>, this.value);"
                               <?= $getapproval->is_parallel == '3' ? 'checked' : ''; ?> <?= $sl == '1' ? 'disabled' : ''; ?>>
-                            <label for="Sequence_Parallel<?= $sl; ?>">Sequence_Parallel</label>
+                            <label for="Sequence_Parallel<?= $sl; ?>">Sequence_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+
+                            <input type="radio" name="parallel[<?= $sl; ?>]" id="Common_Parallel<?= $sl; ?>" value="4"
+                              onclick="show_apvltype('is_parallel[<?= $sl; ?>]', <?= $sl; ?>, this.value);"
+                              style="display: <?= $sl == '1' ? 'none' : ''; ?>;"
+                              <?= $getapproval->is_parallel == '4' ? 'checked' : ''; ?> <?= $sl == '1' ? 'disabled' : ''; ?>>
+                            <label for="Common_Parallel<?= $sl; ?>" style="display: <?= $sl == '1' ? 'none' : ''; ?>;">Common_Parallel</label>
 
                             <input type="hidden" id="parallelval<?= $sl; ?>" value="<?= $getapproval->is_parallel; ?>" name="is_parallel[]">
                           </div>
@@ -3085,7 +3126,9 @@ if (isset($_GET['id'])) {
                           <label for="apvl_type1" style="font-size: 13px;">Approval Type </label><br>
                           <input type="radio" name="parallel[1]" id="Non_Parallel1" value="0" onclick="show_apvltype('is_parallel[1]',1,this.value);" checked><label for="Non_Parallel1">Non_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                           <input type="radio" name="parallel[1]" id="Parallel1" value="1" onclick="show_apvltype('is_parallel[1]',1,this.value);" style="display:none;" disabled><label for="Parallel1" id="lbParallel1" style="display:none;">Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                          <input type="radio" name="parallel[1]" id="Joint_Parallel1" value="2" onclick="show_apvltype('is_parallel[1]',1,this.value);" style="display:none;" disabled><label for="Joint_Parallel1" style="display:none;">Joint_Parallel</label>
+                          <input type="radio" name="parallel[1]" id="Joint_Parallel1" value="2" onclick="show_apvltype('is_parallel[1]',1,this.value);" style="display:none;" disabled><label for="Joint_Parallel1" style="display:none;">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                          <input type="radio" name="parallel[1]" id="Sequence_Parallel1" value="3" onclick="show_apvltype('is_parallel[1]',1,this.value);" style="display:none;" disabled><label for="Sequence_Parallel1" style="display:none;">Sequence_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                          <input type="radio" name="parallel[1]" id="Common_Parallel1" value="4" onclick="show_apvltype('is_parallel[1]',1,this.value);" style="display:none;" disabled><label for="Common_Parallel1" style="display:none;">Common_Parallel</label>
                           <input type="hidden" id="parallelval1" value="0" name="is_parallel[]">
                         </div>
                       </div>
@@ -3245,7 +3288,7 @@ if (isset($_GET['id'])) {
                                   </div>
                                 </div>
                                 <!-- Postion -->
-                                <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="cash_apvl_postn<?= $sl . $i; ?>" style="display:<?= ($getstages->is_parallel != '2' && $getstages->is_parallel != '3') ? '' : 'none'; ?>;">
+                                <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="cash_apvl_postn<?= $sl . $i; ?>" style="display:<?= ($getstages->is_parallel != '2' && $getstages->is_parallel != '3' && $getstages->is_parallel != '4') ? '' : 'none'; ?>;">
                                   <div class="form-group">
                                     <label for="abbr">Postion</label>
                                     <select class="form-control cashabbr select2" name="cashabbr<?= $sl . $i; ?>[]" id="cashabbr<?= $sl . $i; ?>" onchange="CashGetPos(this.value,'<?= $sl . $i; ?>')"  >
@@ -3293,7 +3336,7 @@ if (isset($_GET['id'])) {
                                     </div>
                                   </div>
                                 </div>
-                                <div class="col-lg-2 col-md-3 col-sm-6 col-xs-12" id="cash_jp_apvl_postn<?= $sl . $i; ?>" style="display:<?= $getstages->is_parallel == '2' ? '' : 'none'; ?>;">
+                                <div class="col-lg-2 col-md-3 col-sm-6 col-xs-12" id="cash_jp_apvl_postn<?= $sl . $i; ?>" style="display:<?= ($getstages->is_parallel == '2' || $getstages->is_parallel == '4') ? '' : 'none'; ?>;">
                                   <div class="form-group">
                                     <label for="">Approval Position</label>
                                     <select class="form-control abbrjp select2" name="cash_abbrjp<?= $sl . $i; ?>[]" multiple="multiple" id="cash_abbrjp<?= $sl . $i; ?>">
@@ -3303,7 +3346,7 @@ if (isset($_GET['id'])) {
                                       $efq = mysqli_query($con, $eq);
                                       // Fetch selected abbrjp for this stage if any
                                       $selected_abbrjp = array();
-                                      $jp_q = mysqli_query($con, "SELECT abbr_type FROM module_approval_matrix_jp_details WHERE main_parent_id = '" . $_GET['id'] . "' AND stage_id = '" . $getstages->stage_no . "' AND stage_name = '" . $getstages->stage . "' AND status = '1'");
+                                      $jp_q = mysqli_query($con, "SELECT abbr_type FROM module_approval_matrix_jp_details WHERE main_parent_id = '" . $_GET['id'] . "' AND parent_id = '" . $getstages->id . "' AND stage_id = '" . $getstages->stage_no . "' AND stage_name = '" . $getstages->stage . "' AND status = '1'");
                                       while ($jp_row = mysqli_fetch_object($jp_q)) {
                                         $selected_abbrjp[] = $jp_row->abbr_type;
                                       }
@@ -3319,10 +3362,10 @@ if (isset($_GET['id'])) {
                                 </div>
                                 <!-- Approval employee -->
 
-                                <div class="col-lg-2 col-md-3 col-sm-6 col-xs-12" id="cashapprvemp<?= $sl . $i; ?>" style="display:<?php if ($getstages->emp_type != 'IN' && $getstages->emp_type != 'JP') {
+                                <div class="col-lg-2 col-md-3 col-sm-6 col-xs-12" id="cashapprvemp<?= $sl . $i; ?>" style="display:<?php if ($getstages->emp_type != 'IN' && $getstages->emp_type != 'JP' && $getstages->emp_type != 'CP') {
                                                                                                                                       echo 'none;';
                                                                                                                                     } ?>">
-                                  <?php if ($getstages->emp_type != 'JP') { ?>
+                                  <?php if ($getstages->emp_type != 'JP' && $getstages->emp_type != 'CP') { ?>
                                     <div class="form-group">
                                       <label for="">Approval Employee</label>
                                       <select class="form-control cashapprvempnm select2" name="cashapprvemp<?= $sl . $i; ?>[]" multiple="multiple" id="cashapprvempnm<?= $sl . $i; ?>">
@@ -3543,10 +3586,16 @@ if (isset($_GET['id'])) {
                                         
                                       </label>&nbsp;&nbsp;&nbsp;&nbsp;
 
-                                      <input type="radio" name="cash_parallel[<?= $sl . $i; ?>]" id="Sequence_Parallel<?= $sl; ?>" value="3"
+                                      <input type="radio" name="cash_parallel[<?= $sl . $i; ?>]" id="Sequence_Parallel<?= $sl . $i; ?>" value="3"
                                         onclick="show_cash_apvltype_type('is_parallel[<?= $sl . $i; ?>]', <?= $sl . $i; ?>, this.value);"
                                         <?= $getstages->is_parallel == '3' ? 'checked' : ''; ?> <?= $sl . $i == $sl . '1' ? 'disabled' : ''; ?>>
-                                      <label for="Sequence_Parallel<?= $sl . $i; ?>">Sequence_Parallel</label>
+                                      <label for="Sequence_Parallel<?= $sl . $i; ?>">Sequence_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+
+                                      <input type="radio" name="cash_parallel[<?= $sl . $i; ?>]" id="cashCommon_Parallel<?= $sl . $i; ?>" value="4"
+                                        onclick="show_cash_apvltype('cashis_parallel[<?= $sl . $i; ?>]', '<?= $sl . $i; ?>', this.value);"
+                                        style="display: <?= ($sl . $i == $sl . '1') ? 'none' : ''; ?>;"
+                                        <?= $getstages->is_parallel == '4' ? 'checked' : ''; ?> <?= $sl . $i == $sl . '1' ? 'disabled' : ''; ?>>
+                                      <label for="cashCommon_Parallel<?= $sl . $i; ?>" style="display: <?= ($sl . $i == $sl . '1') ? 'none' : ''; ?>;">Common_Parallel</label>
 
                                       <input type="hidden" id="cashparallelval<?= $sl . $i; ?>" value="<?= $getstages->is_parallel; ?>" name="cashis_parallel<?= $sl; ?>[]">
                                     </div>
@@ -3754,7 +3803,8 @@ if (isset($_GET['id'])) {
                               <input type="radio" name="cash_parallel[1]" id="cashNon_Parallel1" value="0" onclick="show_cash_apvltype('cashis_parallel[1]',1,this.value);" checked><label for="cashNon_Parallel1">Non_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                               <input type="radio" name="cash_parallel[1]" id="cashParallel1" value="1" onclick="show_cash_apvltype('cashis_parallel[1]',1,this.value);" style="display:none;" disabled><label for="cashParallel1" id="cashlbParallel1" style="display:none;">Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                               <input type="radio" name="cash_parallel[1]" id="cashJoint_Parallel1" value="2" onclick="show_cash_apvltype('cashis_parallel[1]',1,this.value);" style="display:none;" disabled><label for="cashJoint_Parallel1" style="display:none;">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                              <input type="radio" name="cash_parallel[1]" id="Sequence_Parallel1" value="3" onclick="show_cash_apvltype('cashis_parallel[1]',1, this.value);"style="display:none;" disabled><label for="Sequence_Parallel1" style="display:none;">Sequence_Parallel</label>
+                              <input type="radio" name="cash_parallel[1]" id="Sequence_Parallel1" value="3" onclick="show_cash_apvltype('cashis_parallel[1]',1, this.value);"style="display:none;" disabled><label for="Sequence_Parallel1" style="display:none;">Sequence_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                              <input type="radio" name="cash_parallel[1]" id="cashCommon_Parallel1" value="4" onclick="show_cash_apvltype('cashis_parallel[1]',1, this.value);" style="display:none;" disabled><label for="cashCommon_Parallel1" style="display:none;">Common_Parallel</label>
                               <input type="hidden" id="cashparallelval1" value="0" name="cashis_parallel1[]">
                             </div>
                           </div>

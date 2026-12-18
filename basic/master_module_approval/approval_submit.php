@@ -120,6 +120,8 @@ if (isset($_POST['module'])) {
                   $emp_type = 'JP';
               } elseif ($is_parallel == '3') {
                   $emp_type = 'SP';
+              } elseif ($is_parallel == '4') {
+                  $emp_type = 'CP';
               } else {
                   $emp_type = $abbr;
               }
@@ -147,7 +149,7 @@ if (isset($_POST['module'])) {
                   }
               }
 
-              elseif ($insemp_stage && $is_parallel == 2) {
+              elseif ($insemp_stage && ($is_parallel == 2 || $is_parallel == 4)) {
 
                   $abbr_key = "abbrjp" . $stageid;
                   $emp_key  = "apprvemp" . $stageid;
@@ -237,7 +239,9 @@ if (isset($_POST['module'])) {
           // echo $val;
         }
 
-       $posarray =  $_POST['cashabbr' . $ind];
+       $posarray = array_filter($_POST['cashabbr' . $ind], function ($val) {
+           return trim($val) !== '' && $val !== 'IN';
+       });
        foreach (array_count_values($posarray) as $keypos => $valpos) {
         if ($valpos > 1) $resultpos[] = $valpos;   //Push the key to the array since the value is more than 1
         // echo $val;
@@ -278,41 +282,50 @@ if (isset($_POST['module'])) {
             //   $is_parallel = 0;
             // }
             $is_parallel = isset($_POST['cashis_parallel' . $ind][$z]) ? $_POST['cashis_parallel' . $ind][$z] : 0;
-            $emp_type = ($is_parallel == '0' || $is_parallel == '1') ? $cashabbr : 'JP';
+            if ($is_parallel == '2') {
+                $emp_type = 'JP';
+            } elseif ($is_parallel == '3') {
+                $emp_type = 'SP';
+            } elseif ($is_parallel == '4') {
+                $emp_type = 'CP';
+            } else {
+                $emp_type = $cashabbr;
+            }
 
-            if($is_parallel != 2){
+            if($is_parallel == 0 || $is_parallel == 1){
                 $insemp = mysqli_query($con, "INSERT INTO module_approval_matrix_details (parent_id, stage_no,stage,emp_type,empid,remarks,tat,status,min_amt,max_amt,is_fixed,is_parallel,created_on,created_by) VALUES ('$parent_id','$stage_no','$cashaproval_stage','$emp_type','0','$cashmessage','$cashtat','1','$minamt','$maxamt','$cashis_fixed','$is_parallel','$created_on','$created_by')");
                 $dtls_instid = $con->insert_id;
                 if ($insemp) {
-                $cashapprvemp = 'cashapprvemp' . $ind . $ninc; //03.04.2023 -
-                $cntempdtl = count($_POST[$cashapprvemp]); // Total employee counts per stage
+                    $cashapprvemp = 'cashapprvemp' . $ind . $ninc; //03.04.2023 -
+                    $cntempdtl = (isset($_POST[$cashapprvemp]) && is_array($_POST[$cashapprvemp])) ? count($_POST[$cashapprvemp]) : 0; // Total employee counts per stage
                     for ($k = 0; $k < $cntempdtl; $k++) {
                         $empnm = mysqli_real_escape_string($con, $_POST[$cashapprvemp][$k]);
                         $insemp = mysqli_query($con, "INSERT INTO `module_approval_employee_details` (`main_parent_id`,`parent_id`, `stage_id`, `stage_name`, `emp_id` , `status`) VALUES ('$parent_id','$dtls_instid', '$stage_no', '$cashaproval_stage', '$empnm', '1')");
                     }
                 }
                 $return = 1;
-            }else if($is_parallel == 2){
+            }else if($is_parallel == 2 || $is_parallel == 4){
                 $insemp = mysqli_query($con, "INSERT INTO module_approval_matrix_details (parent_id, stage_no,stage,emp_type,empid,remarks,tat,status,min_amt,max_amt,is_fixed,is_parallel,created_on,created_by) VALUES ('$parent_id','$stage_no','$cashaproval_stage','$emp_type','0','$cashmessage','$cashtat','1','$minamt','$maxamt','$cashis_fixed','$is_parallel','$created_on','$created_by')");
                 $dtls_instid = $con->insert_id;
                 if ($insemp) {
                     $abbrjp_key = 'cash_abbrjp' . $ind . $ninc;
                     $apprvemp_key = 'cashapprvemp' . $ind . $ninc;
 
-                    if (isset($_POST[$abbrjp_key]) && isset($_POST[$apprvemp_key])) {
+                    if (isset($_POST[$abbrjp_key]) && is_array($_POST[$abbrjp_key])) {
                         $abbrjp = $_POST[$abbrjp_key];
-                        $apprvemp = $_POST[$apprvemp_key];
-
                         // Insert abbrjp values
                         foreach ($abbrjp as $abbr_val) {
-                            $emp_type = mysqli_real_escape_string($con, $abbr_val);
+                            $abbr_val_safe = mysqli_real_escape_string($con, $abbr_val);
                             mysqli_query($con, "INSERT INTO module_approval_matrix_jp_details (
                                 main_parent_id, parent_id, stage_id, stage_name, abbr_type, status
                             ) VALUES (
-                                '$parent_id', '$dtls_instid', '$stage_no', '$cashaproval_stage', '$emp_type', '1'
+                                '$parent_id', '$dtls_instid', '$stage_no', '$cashaproval_stage', '$abbr_val_safe', '1'
                             )");
                         }
+                    }
 
+                    if (isset($_POST[$apprvemp_key]) && is_array($_POST[$apprvemp_key])) {
+                        $apprvemp = $_POST[$apprvemp_key];
                         // Insert apprvemp values
                         foreach ($apprvemp as $emp_val) {
                             $emp_code = mysqli_real_escape_string($con, $emp_val);

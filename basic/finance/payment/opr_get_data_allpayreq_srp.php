@@ -202,26 +202,27 @@ if ($pageName == "all" || $pageName == "unassigned" || $pageName == "p_assigned"
                 $main_table_stg_nm = "current_aprvl_stage";
                 $approver_array = getApprover_delay($con, $dtlstable, $dtlsrefidcol, $dtlsstatuscol, $stageColumnHistory, $getfield_id, 'created_on', $refid); //   23/09/2026  sailesh
                   if ($stat == 0 || $stat == 2) {
-                        $data =  payliststatuswith($con, $menuid, $stage_no, $stat, $prjid, $sprjid, $deptid,$request_amount, $empid,$dtlstable, $dtlsrefidcol, $getfield_id, $dtlsstatuscol, $tblid, $refid, $stageColumnHistory, $orgn_id, $group_id_nm, $group_id, $main_table_nm, $main_table_stat_nm, $main_table_stg_nm, $orgn_id, $group_id_nm, $group_id, $main_table_nm, $main_table_stat_nm, $main_table_stg_nm);
+                        $group_id = !empty($group_id) ? $group_id : '1';
+                        $data =  payliststatuswith($con, $menuid, $stage_no, $stat, $prjid, $sprjid, $deptid,$request_amount, $empid,$dtlstable, $dtlsrefidcol, $getfield_id, $dtlsstatuscol, $tblid, $refid, $stageColumnHistory, $orgn_id, $group_id_nm, $group_id, $main_table_nm, $main_table_stat_nm, $main_table_stg_nm);
                         $color = 'color:Red';
                   } else {
                         if ($bankstat == '0' && $stat == '1') {
-                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                               $bankdatat = 'Banking Approval Pending by Rohit Mallik,Vishwajeet Kumar,Umesh Chandra Rout,Rahul Sharma';
                         }elseif ($bankstat == '2') {
-                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                               $bankdatat = 'Banking Approval Pending by Samarendra Sangram Singh';
                         }elseif ($bankstat == '3') {
-                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                               $bankdatat = 'Banking Approval Pending by Babita Singh';
                         }elseif ($bankstat == '1') {
-                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                               $bankdatat = 'Banking Approval Approved';
                         }elseif ($stat == '6' && $bankstat == '4') {
                               $message = '';
                               $bankdatat = 'Reject By First Stage Banking Approver';
                         }elseif ($stat == '6' && $bankstat == '0') {
-                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                               $bankdatat = '';
                         }elseif ($bankstat == '5') {
                               $message = '';
@@ -229,18 +230,21 @@ if ($pageName == "all" || $pageName == "unassigned" || $pageName == "p_assigned"
                         }elseif ($bankstat == '6') {
                               $message = '';
                               $bankdatat = 'Reject By Babita Singh';
-                        }elseif ($bankstat == '6') {
+                        }elseif ($stat == '6' && $bankstat == '6') {
                               $message = '';
                               $bankdatat = 'Reject By Babita Singh';
                         }elseif ($bankstat == '0' && $stat == '3') {
-                            $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
-                            $bankdatat = 'Banking Approval Pending by Samarendra Sangram Singh';
+                            $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
+                            $bankdatat = '';
                         }elseif ($bankstat == '0' && $stat == '4') {
-                            $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
-                            $bankdatat = 'Banking Approval Pending by Samarendra Sangram Singh';
+                            $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
+                            $bankdatat = '';
+                        } else {
+                            $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
+                            $bankdatat = '';
                         }
 
-                      $data = $message ."<br><br><b>". $bankdatat."</b>";
+                      $data = !empty($bankdatat) ? ($message ."<br><br><b>". $bankdatat."</b>") : $message;
                       $color = 'color:Green';
                 }
                 $output .= '<span style="' . $color . '"><b>' . $data .'</b></span>';
@@ -279,11 +283,11 @@ if ($pageName == "all" || $pageName == "unassigned" || $pageName == "p_assigned"
                   $output .= '<a href="' . SITE_URL . '/basic/finance/payment/operator_payment/viewoptrpayrequest.php?id=' . $result->reqid . '&type=listing'.'&opr_id=' .htmlspecialchars($result->opr_id) . '" style="text-decoration:none;" class="btn btn-primary btn-xs"> View </a>';
                   $output .= '</td>';
                   
-                  $output .= '<td> ' . $reflectLedger. ' </td>
+                  $output .= '<td> ' . $reflectLedger. ' </td>';
                   //   23/09/2026 start sailesh 
                   $output .= getApprover_delay_dynamic_td($approver_array, $maxStage);
                   //   23/09/2026 end sailesh
-                 </tr>';
+                  $output .= '</tr>';
                   $i++;
             }
       }else{
@@ -432,27 +436,27 @@ if ($pageName == "all" || $pageName == "unassigned" || $pageName == "p_assigned"
                 $main_table_stat_nm = "payreq_status";
                 $main_table_stg_nm = "current_aprvl_stage";
                 if ($stat == 0 || $stat == 2) {
-                  //$data =  payliststatuswith($con, $menuid, $stage_no, $stat, '', '', $deptid, '', $empid);
+                  $group_id = !empty($group_id) ? $group_id : '1';
                   $data =  payliststatuswith($con, $menuid, $stage_no, $stat, $prjid, $sprjid, $deptid,$request_amount, $empid,$dtlstable, $dtlsrefidcol, $getfield_id, $dtlsstatuscol, $tblid, $refid, $stageColumnHistory, $orgn_id, $group_id_nm, $group_id, $main_table_nm, $main_table_stat_nm, $main_table_stg_nm);
                   $color = 'color:#1647d2';
               } else {
                     if ($bankstat == '0' && $stat == '1') {
-                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                        $bankdatat = 'Banking Approval Pending by Rohit Mallik,Vishwajeet Kumar,Umesh Chandra Rout,Rahul Sharma';
                     }elseif ($bankstat == '2') {
-                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                           $bankdatat = 'Banking Approval Pending by Samarendra Sangram Singh';
                     }elseif ($bankstat == '3') {
-                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                           $bankdatat = 'Banking Approval Pending by Babita Singh';
                     }elseif ($bankstat == '1') {
-                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                           $bankdatat = 'Banking Approval Approved';
                     }elseif ($stat == '6' && $bankstat == '4') {
                           $message = '';
                           $bankdatat = 'Reject By First Stage Banking Approver';
                     }elseif ($stat == '6' && $bankstat == '0') {
-                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                           $bankdatat = '';
                     }elseif ($bankstat == '5') {
                           $message = '';
@@ -460,8 +464,11 @@ if ($pageName == "all" || $pageName == "unassigned" || $pageName == "p_assigned"
                     }elseif ($bankstat == '6') {
                           $message = '';
                           $bankdatat = 'Reject By Babita Singh';
+                    } else {
+                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
+                          $bankdatat = '';
                     }
-                  $data = $message ."<br><br><b>". $bankdatat."</b>";
+                  $data = !empty($bankdatat) ? ($message ."<br><br><b>". $bankdatat."</b>") : $message;
                   $color = 'color:Green';
             }
                 $output .= '<span style="' . $color . '"><b>' . $data . '</b></span>';
@@ -471,7 +478,7 @@ if ($pageName == "all" || $pageName == "unassigned" || $pageName == "p_assigned"
                       $status = 'Request Raised';
                       $color = 'color:Orange';
                 } else {
-                      $status = getstatus($con, 'fin_payreq_aprvl_msg', 'allpayreqid', $fetch->id, 'stage_remark', 'payreq_status');
+                      $status = getstatus($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, 'stage_remark', 'payreq_status');
                       $color = 'color:blue';
                 }
 
@@ -640,27 +647,27 @@ if ($pageName == "all" || $pageName == "unassigned" || $pageName == "p_assigned"
                 $main_table_stat_nm = "payreq_status";
                 $main_table_stg_nm = "current_aprvl_stage";
                 if ($stat == 0 || $stat == 2) {
-                  //$data =  payliststatuswith($con, $menuid, $stage_no, $stat, '', '', $deptid, '', $empid);
+                  $group_id = !empty($group_id) ? $group_id : '1';
                   $data =  payliststatuswith($con, $menuid, $stage_no, $stat, $prjid, $sprjid, $deptid,$request_amount, $empid,$dtlstable, $dtlsrefidcol, $getfield_id, $dtlsstatuscol, $tblid, $refid, $stageColumnHistory, $orgn_id, $group_id_nm, $group_id, $main_table_nm, $main_table_stat_nm, $main_table_stg_nm);
                   $color = 'color:#1647d2';
               } else {
                     if ($bankstat == '0' && $stat == '1') {
-                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                        $bankdatat = 'Banking Approval Pending by Rohit Mallik,Vishwajeet Kumar,Umesh Chandra Rout,Rahul Sharma';
                     }elseif ($bankstat == '2') {
-                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                           $bankdatat = 'Banking Approval Pending by Samarendra Sangram Singh';
                     }elseif ($bankstat == '3') {
-                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                           $bankdatat = 'Banking Approval Pending by Babita Singh';
                     }elseif ($bankstat == '1') {
-                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                           $bankdatat = 'Banking Approval Approved';
                     }elseif ($stat == '6' && $bankstat == '4') {
                           $message = '';
                           $bankdatat = 'Reject By First Stage Banking Approver';
                     }elseif ($stat == '6' && $bankstat == '0') {
-                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                           $bankdatat = '';
                     }elseif ($bankstat == '5') {
                           $message = '';
@@ -668,8 +675,11 @@ if ($pageName == "all" || $pageName == "unassigned" || $pageName == "p_assigned"
                     }elseif ($bankstat == '6') {
                           $message = '';
                           $bankdatat = 'Reject By Babita Singh';
+                    } else {
+                          $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
+                          $bankdatat = '';
                     }
-                  $data = $message ."<br><br><b>". $bankdatat."</b>";
+                  $data = !empty($bankdatat) ? ($message ."<br><br><b>". $bankdatat."</b>") : $message;
                   $color = 'color:Green';
             }
                 $output .= '<span style="' . $color . '"><b>' . $data . '</b></span>';
@@ -679,7 +689,7 @@ if ($pageName == "all" || $pageName == "unassigned" || $pageName == "p_assigned"
                       $status = 'Request Raised';
                       $color = 'color:Orange';
                 } else {
-                      $status = getstatus($con, 'fin_payreq_aprvl_msg', 'allpayreqid', $fetch->id, 'stage_remark', 'payreq_status');
+                      $status = getstatus($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, 'stage_remark', 'payreq_status');
                       $color = 'color:blue';
                 }
 

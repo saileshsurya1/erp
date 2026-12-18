@@ -335,23 +335,41 @@ $objOptrPayment = new clsOperatorPayment($con);
             $menuurl = 'finance/Pending_apvl_payReq/Operator_payRequest.php';
             $menuid = getMenuById($con, $menuurl);
             $total_aprv_stage = getTotalapprovalstage($con, $menuid);
-            $optr_docs = mysqli_query($con, "SELECT `current_aprvl_stage`,`payreq_status`,`payreq_by_id`,`payreq_amt` FROM fin_all_pay_request WHERE  pay_request_id = '$prid' ");
+            $optr_docs = mysqli_query($con, "SELECT `id`,`current_aprvl_stage`,`payreq_status`,`payreq_by_id`,`payreq_amt`,`project_id`,`sub_prj`,`organisation_id` FROM fin_all_pay_request WHERE  pay_request_id = '$prid' ");
             $optr_data = mysqli_fetch_object($optr_docs);
             $stage_no =  $optr_data->current_aprvl_stage;
             $created_by = $optr_data->payreq_by_id;
             $apval_status = $optr_data->payreq_status;
             $gettable = 'fin_payreq_aprvl_msg';
-            $colfield1 = 'allpayreqid';
+            $colfield1 = 'payreqid';
             $colfield2 = 'stat_msg_by';
             $colfield3 = 'payreq_status';
-            $refdata1 = '';
+            $orgn_id = $optr_data->organisation_id;
             $dept_id = getdeptid($con, $created_by);
-            $project_id = '';
-            $subproj_id = '';
+            $project_id = $optr_data->project_id;
+            $subproj_id = $optr_data->sub_prj;
             $request_amount = $optr_data->payreq_amt;
-            $appfirstid = checkbutton($con, $menuid, $stage_no, $apval_status, $project_id, $subproj_id, $dept_id, $request_amount, $gettable, $colfield1, $colfield2, $colfield3, $created_by);
-            $approver = explode(',', $appfirstid);
+
+            $stageColumnHistory = "reqaprvstg";
+            $refdata1 = $prid;
+            $group_id_nm = "group_id";
+            $tblid = 'id';
+            $where = "$colfield1 = '$refdata1' ORDER BY `$tblid` DESC LIMIT 1";
+            $group_id = getDbResult($con, $group_id_nm, $gettable, $where);
+            $group_id = !empty($group_id) ? $group_id : '1';
+            $action_button_show = checkbutton($con, $menuid, $stage_no, $apval_status, $project_id, $subproj_id, $dept_id, $request_amount, $gettable, $colfield1, $refdata1, $colfield2, $colfield3, $created_by, $stageColumnHistory, $orgn_id, $group_id_nm, $group_id);
+
+            $approver = !empty($action_button_show) ? array_map('trim', explode(',', $action_button_show)) : [];
             $cntapprvrs = count($approver);
+            $HoldByid = '';
+            if ($apval_status == 4) {
+                $hld_q = mysqli_query($con, "SELECT y.stat_msg_by AS HoldByid FROM fin_payreq_aprvl_msg y WHERE y.payreqid = '$prid' AND y.payreq_status = '4' ORDER BY y.id DESC LIMIT 1");
+                if ($hld_q && mysqli_num_rows($hld_q) > 0) {
+                    $hld_row = mysqli_fetch_assoc($hld_q);
+                    $HoldByid = $hld_row['HoldByid'];
+                }
+            }
+            $act_rels = "";
             $appr_code = "";
             if ($apval_status == 1) {
                 $appr_code = "post";
@@ -368,7 +386,7 @@ $objOptrPayment = new clsOperatorPayment($con);
             <?php if (!isset($_GET['opr_id'])) { ?>
                 <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12" id="loading">
                     <div class="panel panel-default">
-                        <?php if (in_array($sessionid, $approver) && ($apval_status == 0 || $apval_status == 2 || $apval_status == 4)) { ?>
+                        <?php if (in_array($sessionid, $approver) && ($apval_status == 0 || $apval_status == 2 || ($apval_status == 4 && $HoldByid == $sessionid))) { ?>
                             <div class="panel-heading clearfix p-1 bg-dark">
                                 <div class="pull-left">
 
@@ -381,7 +399,7 @@ $objOptrPayment = new clsOperatorPayment($con);
                                                 <a class="btn " href="#tab_<?php echo $fetch['name']; ?>" role="button"
                                                     data-toggle="tab" aria-expanded="false"
                                                     style="background-color: <?php echo $fetch['color']; ?>;color:white"><?php echo $fetch['name']; ?></a>
-                                            <?php } else if ($fetch['name'] == "Release" && $apval_status == 4) { ?>
+                                            <?php } else if ($fetch['name'] == "Release" && $apval_status == 4 && $HoldByid == $sessionid) { ?>
                                                 <a class="btn " href="#tab_<?php echo $fetch['name']; ?>" role="button"
                                                     data-toggle="tab" aria-expanded="false"
                                                     style="background-color: <?php echo $fetch['color']; ?>;color:white"><?php echo $fetch['name']; ?></a>
@@ -421,7 +439,7 @@ $objOptrPayment = new clsOperatorPayment($con);
                                                             </div>
                                                         </div>
                                                     <?php }
-                                                    if ($fetch['name'] != "Release") {
+                                                    if ($fetch1['name'] != "Release") {
 
                                                         $act_rels = "";
                                                     } ?>
@@ -455,6 +473,11 @@ $objOptrPayment = new clsOperatorPayment($con);
                                                             id="created_by">
                                                         <input type="hidden" name="stage_no" value="<?= $stage_no; ?>"
                                                             id="stage_no">
+                                                        <input type="hidden" name="project_id" value="<?= $project_id; ?>">
+                                                        <input type="hidden" name="subproj_id" value="<?= $subproj_id; ?>">
+                                                        <input type="hidden" name="orgn_id" value="<?= $orgn_id; ?>">
+                                                        <input type="hidden" name="request_amount" value="<?= $request_amount; ?>">
+                                                        <input type="hidden" name="group_id" value="<?= $group_id; ?>">
 
                                                         <?php while ($fetch_button = mysqli_fetch_array($tab_query)) {
                                                             $button_active = $fetch_button['name'];
@@ -921,7 +944,7 @@ $objOptrPayment = new clsOperatorPayment($con);
                 );
             },
             success: function(data) {
-                if (data == 1) {
+                if ($.trim(data) == '1') {
                     swal({
                         title: 'Operator ' + tab_name,
                         text: 'Successfully ' + tab_name + '!',
@@ -942,6 +965,13 @@ $objOptrPayment = new clsOperatorPayment($con);
                         echo "window.location.href = '" . addslashes($redirectUrl) . "';";
                         ?>
 
+                    });
+                } else {
+                    $('#preloader-background').remove();
+                    swal({
+                        title: 'Error',
+                        text: 'Failed to process ' + tab_name + ' action. Please try again.',
+                        type: 'error'
                     });
                 }
             }

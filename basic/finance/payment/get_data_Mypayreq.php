@@ -320,7 +320,9 @@ if ($pageName == "all") {
                         $cre_to = "Operator";
                         $prjqry = mysqli_query($con, "SELECT spname FROM `prj_subproject` WHERE id ='$result->sub_prj'");
                         $fthtrns = mysqli_fetch_object($prjqry);
-                        $prjname = $fthtrns->spname;
+                        $prjname = $fthtrns ? $fthtrns->spname : 'Not Available';
+                        $prjid = $result->project_id;
+                        $sprjid = $result->sub_prj;
                         $organisation_id = $result->organisation_id;
                         $url = 'finance/Pending_apvl_payReq/Operator_payRequest.php';
                   } elseif ($requestfor == "Others" || $requestfor == "Security") {
@@ -585,7 +587,7 @@ if ($pageName == "all") {
                               $request_amount = $result->payreq_amt;
                               $data =  payliststatuswith($con, $menuid, $stage_no, $stat, $prjid, $sprjid, $deptid, $request_amount, $empid, $dtlstable, $dtlsrefidcol, $getfield_id, $dtlsstatuscol, $tblid, $refid, $stageColumnHistory);
                               $color = 'color:Red';
-                        } else if ($result->payreqfor == 'Others' || $result->payreqfor == 'Security') {
+                        } else if ($result->payreqfor == 'Others' || $result->payreqfor == 'Security' || $result->payreqfor == 'Operator') {
                               $tblid = "id";
                               $stageColumnHistory  = "reqaprvstg";
                               $dtlstable = "fin_payreq_aprvl_msg";
@@ -600,6 +602,7 @@ if ($pageName == "all") {
                               $main_table_stg_nm = "current_aprvl_stage";
                               $where = "$dtlsrefidcol = '$refid' ORDER BY `$tblid` DESC LIMIT 1";
                               $group_id = getDbResult($con, $group_id_nm, $dtlstable, $where);
+                              $group_id = !empty($group_id) ? $group_id : '1';
                               $data =  payliststatuswith($con, $menuid, $stage_no, $stat, $prjid, $sprjid, $deptid, $request_amount, $empid, $dtlstable, $dtlsrefidcol, $getfield_id, $dtlsstatuscol, $tblid, $refid, $stageColumnHistory, $organisation_id, $group_id_nm, $group_id, $main_table_nm, $main_table_stat_nm, $main_table_stg_nm);
                               $color = 'color:Red';
                         } else {
@@ -608,7 +611,7 @@ if ($pageName == "all") {
                         }
                         $color = 'color:Red';
                   } else {
-                        $data = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                        $data = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                         $color = 'color:Green';
                   }
                   $output .= '<span style="' . $color . '"><b>' . $data . '</b></span>';
@@ -810,7 +813,9 @@ if ($pageName == "all") {
                         $cre_to = "Operator";
                         $prjqry = mysqli_query($con, "SELECT spname FROM `prj_subproject` WHERE id ='$result->sub_prj'");
                         $fthtrns = mysqli_fetch_object($prjqry);
-                        $prjname = $fthtrns->spname;
+                        $prjname = $fthtrns ? $fthtrns->spname : 'Not Available';
+                        $prjid = $result->project_id;
+                        $sprjid = $result->sub_prj;
                         $organisation_id = $result->organisation_id;
                         $url = 'finance/Pending_apvl_payReq/Operator_payRequest.php';
                   } elseif ($requestfor == "Others") {
@@ -979,10 +984,29 @@ if ($pageName == "all") {
                   $deptid = getdeptid($con, $empid);
                   $stage_no = $result->current_aprvl_stage;
                   if ($stat == 0 || $stat == 2) {
-                        $data =  payliststatuswith($con, $menuid, $stage_no, $stat, '', '', $deptid, '', $empid);
+                        if ($result->payreqfor == 'Operator') {
+                              $tblid = "id";
+                              $stageColumnHistory = "reqaprvstg";
+                              $dtlstable = "fin_payreq_aprvl_msg";
+                              $dtlsrefidcol = "payreqid";
+                              $refid = $result->pay_request_id;
+                              $dtlsstatuscol = "payreq_status";
+                              $getfield_id = "stat_msg_by";
+                              $request_amount = $result->payreq_amt;
+                              $group_id_nm = "group_id";
+                              $main_table_nm = "fin_all_pay_request";
+                              $main_table_stat_nm = "payreq_status";
+                              $main_table_stg_nm = "current_aprvl_stage";
+                              $where = "$dtlsrefidcol = '$refid' ORDER BY `$tblid` DESC LIMIT 1";
+                              $group_id = getDbResult($con, $group_id_nm, $dtlstable, $where);
+                              $group_id = !empty($group_id) ? $group_id : '1';
+                              $data = payliststatuswith($con, $menuid, $stage_no, $stat, $prjid, $sprjid, $deptid, $request_amount, $empid, $dtlstable, $dtlsrefidcol, $getfield_id, $dtlsstatuscol, $tblid, $refid, $stageColumnHistory, $organisation_id, $group_id_nm, $group_id, $main_table_nm, $main_table_stat_nm, $main_table_stg_nm);
+                        } else {
+                              $data =  payliststatuswith($con, $menuid, $stage_no, $stat, '', '', $deptid, '', $empid);
+                        }
                         $color = 'color:Red';
                   } else {
-                        $data = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                        $data = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                         $color = 'color:Green';
                   }
                   $output .= '<span style="' . $color . '"><b>' . $data . '</b></span>';
@@ -990,7 +1014,11 @@ if ($pageName == "all") {
                   $output .= getApprover_delay_dynamic_td($approver_delay_array, $maxStage);
                   $output .= '<td  style="vertical-align: middle;padding-left:5px;padding-right:0px">';
 
-                  if ($result->payreq_status == 0) {
+                  if ($result->payreqfor == 'Operator') {
+                        if ($result->payreq_status == 0 || $result->payreq_status == 3) {
+                              $output .= '<a href="operator_payment/optr_payreq_edit.php?id=' . $result->reqid . '&prid=' . 'Operator' . '" style="text-decoration:none;" class="btn btn-warning btn-xs"><b>Edit</b></a> ';
+                        }
+                  } else if ($result->payreq_status == 0) {
                         $output .= '<a href="addpayrequest.php?id=' . $result->reqid . '" style="text-decoration:none;" class="btn btn-warning btn-xs"><b>Edit</b></a> ';
                   }
                   if ($result->payreqfor == 'Operator') {
@@ -1155,7 +1183,9 @@ if ($pageName == "all") {
                         $cre_to = "Operator";
                         $prjqry = mysqli_query($con, "SELECT spname FROM `prj_subproject` WHERE id ='$fetch->sub_prj'");
                         $fthtrns = mysqli_fetch_object($prjqry);
-                        $prjname = $fthtrns->spname;
+                        $prjname = $fthtrns ? $fthtrns->spname : 'Not Available';
+                        $prjid = $fetch->project_id;
+                        $sprjid = $fetch->sub_prj;
                         $organisation_id = $fetch->organisation_id;
                         $url = 'finance/Pending_apvl_payReq/Operator_payRequest.php';
                   } elseif ($requestfor == "Others") {
@@ -1346,10 +1376,29 @@ if ($pageName == "all") {
                   $stage_no = $fetch->current_aprvl_stage;
 
                   if ($stat == 0 || $stat == 2) {
-                        $data = payliststatuswith($con, $menuid, $stage_no, $stat, '', '', $deptid, '', $empid);
+                        if ($fetch->payreqfor == 'Operator') {
+                              $tblid = "id";
+                              $stageColumnHistory = "reqaprvstg";
+                              $dtlstable = "fin_payreq_aprvl_msg";
+                              $dtlsrefidcol = "payreqid";
+                              $refid = $fetch->pay_request_id;
+                              $dtlsstatuscol = "payreq_status";
+                              $getfield_id = "stat_msg_by";
+                              $request_amount = $fetch->payreq_amt;
+                              $group_id_nm = "group_id";
+                              $main_table_nm = "fin_all_pay_request";
+                              $main_table_stat_nm = "payreq_status";
+                              $main_table_stg_nm = "current_aprvl_stage";
+                              $where = "$dtlsrefidcol = '$refid' ORDER BY `$tblid` DESC LIMIT 1";
+                              $group_id = getDbResult($con, $group_id_nm, $dtlstable, $where);
+                              $group_id = !empty($group_id) ? $group_id : '1';
+                              $data = payliststatuswith($con, $menuid, $stage_no, $stat, $prjid, $sprjid, $deptid, $request_amount, $empid, $dtlstable, $dtlsrefidcol, $getfield_id, $dtlsstatuscol, $tblid, $refid, $stageColumnHistory, $organisation_id, $group_id_nm, $group_id, $main_table_nm, $main_table_stat_nm, $main_table_stg_nm);
+                        } else {
+                              $data = payliststatuswith($con, $menuid, $stage_no, $stat, '', '', $deptid, '', $empid);
+                        }
                         $color = 'color:Red';
                   } else {
-                        $data = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $fetch->id, $stat, 'payreq_status');
+                        $data = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $fetch->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                         $color = 'color:Green';
                   }
 

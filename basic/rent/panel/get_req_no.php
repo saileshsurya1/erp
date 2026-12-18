@@ -1,25 +1,26 @@
 <?php include("../../config.php"); ?>
 <?php
-    if(isset($_POST['prj_id']) &&  $_POST['sp_id'] == '') {
-      $prj = $_POST['prj_id'];
-      $sql = "SELECT * FROM rent_approval as t2 WHERE NOT EXISTS (SELECT * FROM rent_entry_details as t1 WHERE t2.`req_no_rt` = t1.`req_no`) AND t2.`prj_id`='$prj' AND t2.`status` = '1'  ORDER BY `id` DESC";
-      $res = mysqli_query($con, $sql);
-      if(mysqli_num_rows($res) > 0) {
-        echo "<option value=''>---Select Req No---</option>";
-        while($row = mysqli_fetch_object($res)) {
-          echo "<option value='".$row->req_no_rt."'>".$row->req_no_rt."</option>";
-        }
-      }
-    else{
-     echo "<option value=''>No Records Found</option>";
-      }
-    } 
+// not in use  please remove on april 2026
+    // if(isset($_POST['prj_id']) &&  $_POST['sp_id'] == '') {
+    //   $prj = $_POST['prj_id'];
+    //   $sql = "SELECT * FROM rent_approval as t2 WHERE NOT EXISTS (SELECT * FROM rent_entry_details as t1 WHERE t2.`req_no_rt` = t1.`req_no`) AND t2.`prj_id`='$prj' AND t2.`status` = '1'  ORDER BY `id` DESC";
+    //   $res = mysqli_query($con, $sql);
+    //   if(mysqli_num_rows($res) > 0) {
+    //     echo "<option value=''>---Select Req No---</option>";
+    //     while($row = mysqli_fetch_object($res)) {
+    //       echo "<option value='".$row->req_no_rt."'>".$row->req_no_rt."</option>";
+    //     }
+    //   }
+    // else{
+    //  echo "<option value=''>No Records Found</option>";
+    //   }
+    // } 
     ?>
 <?php
     if(isset($_POST['sp_id']) && $_POST['prj_id'] !='' && $_POST['sp_id'] !='') {
       $sub_prj = $_POST['sp_id'];
       $prj = $_POST['prj_id'];
-      $sql = "SELECT * FROM rent_approval as t2 WHERE NOT EXISTS (SELECT * FROM rent_entry_details as t1 WHERE t2.`req_no_rt` = t1.`req_no`) AND t2.`prj_id`='$prj' AND t2.`sub_prj_id`='$sub_prj' AND t2.`status` = '1'  ORDER BY `id` DESC";
+      $sql = "SELECT * FROM rent_approval as t2 WHERE NOT EXISTS (SELECT * FROM rent_entry_details as t1 WHERE t2.`req_no_rt` = t1.`req_no`AND t1.ent_status != '6') AND t2.`prj_id`='$prj' AND t2.`sub_prj_id`='$sub_prj' AND t2.`status` = '1'  ORDER BY `id` DESC";
       $res = mysqli_query($con, $sql);
       if(mysqli_num_rows($res) > 0) {
         echo "<option value=''>---Select Req No---</option>";

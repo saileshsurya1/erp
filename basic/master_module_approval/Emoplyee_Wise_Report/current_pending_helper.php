@@ -546,7 +546,7 @@ function ecpr_scanMatrixMenuCounts($con, $menuCfg, $meta, &$caches)
 
         $empType = strtoupper(trim((string)$nextStage['emp_type']));
         $isParallel = trim((string)$nextStage['is_parallel']);
-        if ($isParallel === '1' || $isParallel === '2' || $isParallel === '3' || $empType === 'SP') {
+        if ($isParallel === '1' || $isParallel === '2' || $isParallel === '3' || $isParallel === '4' || $empType === 'SP' || $empType === 'CP') {
             $needHistory = true;
         }
 
@@ -620,7 +620,7 @@ function ecpr_scanMatrixMenuCounts($con, $menuCfg, $meta, &$caches)
             if ($groupCol != '') {
                 $cols .= ", `" . $groupCol . "` AS hgroup";
             }
-            $hSql = "SELECT $cols FROM `" . $dtlsTable . "` WHERE `" . $dtlsRefCol . "` IN ($refListSql) AND `" . $dtlsStatCol . "` IN ('99','92','91','1','2')";
+            $hSql = "SELECT $cols FROM `" . $dtlsTable . "` WHERE `" . $dtlsRefCol . "` IN ($refListSql) AND `" . $dtlsStatCol . "` IN ('99','97','92','91','1','2')";
             $hRes = ecpr_safeQuery($con, $hSql);
             if ($hRes) {
                 while ($hRow = mysqli_fetch_assoc($hRes)) {
@@ -722,6 +722,40 @@ function ecpr_scanMatrixMenuCounts($con, $menuCfg, $meta, &$caches)
                 foreach ($roleIds as $eId) {
                     $pendingEmpIds[$eId] = true;
                 }
+            }
+        } elseif ($empType === 'CP' || $isParallel === '4') {
+            $actedCp = array();
+            foreach ($matchedHist as $h) {
+                if ($h['status'] === '97' || $h['status'] === '1' || $h['status'] === '2') {
+                    $actedCp[$h['emp_id']] = true;
+                }
+            }
+            $cpMembers = array();
+            $cpEntries = isset($caches['stage_jp'][$stageId]) ? $caches['stage_jp'][$stageId] : array();
+            foreach ($cpEntries as $entry) {
+                if ($entry['abbr_type'] === 'IN') {
+                    $eId = (int)$entry['emp_id'];
+                    if ($eId > 0) {
+                        $cpMembers[$eId] = true;
+                    }
+                } else {
+                    $roleIds = ecpr_resolveRoleApprovers($caches, $entry['abbr_type'], $pRow['prj_id'], $pRow['subprj_id'], $deptId, $creatBy, ($pRow['orgn_id'] != '' ? $pRow['orgn_id'] : ''), $menuId);
+                    foreach ($roleIds as $eId) {
+                        if ($eId > 0) {
+                            $cpMembers[$eId] = true;
+                        }
+                    }
+                }
+            }
+            $cpApproved = false;
+            foreach ($cpMembers as $eId => $_) {
+                if (isset($actedCp[$eId])) {
+                    $cpApproved = true;
+                    break;
+                }
+            }
+            if (!$cpApproved) {
+                $pendingEmpIds = $cpMembers;
             }
         } elseif ($empType === 'SP' || $isParallel === '3') {
             $spGroups = isset($caches['stage_sp'][$stageId]) ? $caches['stage_sp'][$stageId] : array();

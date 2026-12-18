@@ -39,6 +39,7 @@ function ewar_getApprovalTypeCatalog()
         'POS_NP'   => 'Non-Parallel Position',
         'JP'       => 'Joint Parallel',
         'SP'       => 'Sequence Parallel',
+        'CP'       => 'Common Parallel',
     );
 }
 
@@ -460,7 +461,7 @@ function ewar_computeEmployeeApprovals($empId, $context)
                         );
                     }
                 }
-            } elseif ($isParallel === 0 && $empType != '' && $empType != 'JP' && $empType != 'SP') {
+            } elseif ($isParallel === 0 && $empType != '' && $empType != 'JP' && $empType != 'SP' && $empType != 'CP') {
                 $scopes = ewar_matchEmployeePositionForMenu($empId, $empType, $menuId, $context);
                 if (!empty($scopes)) {
                     $matchedEntries[] = array(
@@ -472,7 +473,10 @@ function ewar_computeEmployeeApprovals($empId, $context)
                         'scope_details'       => implode('; ', $scopes),
                     );
                 }
-            } elseif ($isParallel === 2 || $empType == 'JP') {
+            } elseif ($isParallel === 2 || $empType == 'JP' || $isParallel === 4 || $empType == 'CP') {
+                $isCp = ($isParallel === 4 || $empType == 'CP');
+                $typeCode = $isCp ? 'CP' : 'JP';
+                $typeText = $isCp ? 'Common Parallel' : 'Joint Parallel';
                 $jpRows = isset($context['stage_jp'][$stageId]) ? $context['stage_jp'][$stageId] : array();
                 $matchedRoles = array();
                 foreach ($jpRows as $jp) {
@@ -482,7 +486,7 @@ function ewar_computeEmployeeApprovals($empId, $context)
                             if (!isset($matchedRoles['IN'])) {
                                 $matchedRoles['IN'] = array();
                             }
-                            $matchedRoles['IN'][] = 'Direct Employee (Joint Parallel)';
+                            $matchedRoles['IN'][] = 'Direct Employee (' . $typeText . ')';
                         }
                     } elseif ($abbr != '') {
                         $scopes = ewar_matchEmployeePositionForMenu($empId, $abbr, $menuId, $context);
@@ -496,8 +500,8 @@ function ewar_computeEmployeeApprovals($empId, $context)
                 }
                 foreach ($matchedRoles as $abbr => $scopes) {
                     $matchedEntries[] = array(
-                        'approval_type_code'  => 'JP',
-                        'approval_type_label' => $approvalTypes['JP'],
+                        'approval_type_code'  => $typeCode,
+                        'approval_type_label' => $approvalTypes[$typeCode],
                         'role_abbr'           => $abbr,
                         'role_name'           => isset($positions[$abbr]) ? $positions[$abbr] : $abbr,
                         'group_id'            => '',

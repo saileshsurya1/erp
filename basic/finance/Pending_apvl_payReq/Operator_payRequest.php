@@ -65,19 +65,21 @@ $ttype = isset($_GET['tab_type']) ? $_GET['tab_type'] : 'default_value';
                                           $typefield = 'request_for';
                                           $typevalue = 'Operator';
                                           $sub_prjvar = 'sub_prj';
-                                          $dtlsrefidcol = "payreqid";
+                                          $dtlsrefidcol = "allpayreqid";
                                           $dtlsstatuscol = "payreq_status";
                                           $dtlsapprovercol = "stat_msg_by";
                                           $tblid = 'id';
                                           $amntfield = "payreq_amt";
                                           $stageColNmHistory = "reqaprvstg";
-                                          $ld = gettotal_pendingcount($con, $table, $field, $field2, $menuid, $sub_prjvar, $crt_empid, $historytable, $typefield, $typevalue, $historytable, $dtlsrefidcol, $dtlsapprovercol, $dtlsstatuscol, $tblid, $amntfield, $stageColNmHistory);
+                                          $orgnid_nm = 'organisation_id';
+                                          $group_id_nm = 'group_id';
+                                          $ld = gettotal_pendingcount($con, $table, $field, $field2, $menuid, $sub_prjvar, $crt_empid, $historytable, $typefield, $typevalue, $historytable, $dtlsrefidcol, $dtlsapprovercol, $dtlsstatuscol, $tblid, $amntfield, $stageColNmHistory, $orgnid_nm, $group_id_nm);
 
 
 
                                           $count = $ld[0];
 
-                                          $sql = "SELECT DISTINCT z.id FROM fin_all_pay_request z LEFT JOIN fin_payreq_aprvl_msg a ON (a.allpayreqid = z.id)  WHERE z.payreq_status = '4'  AND z.request_for = 'Operator' AND a.stat_msg_by = '$sessionid' ORDER BY z.id DESC";
+                                          $sql = "SELECT DISTINCT z.id FROM fin_all_pay_request z INNER JOIN fin_payreq_aprvl_msg a ON (a.payreqid = z.pay_request_id AND a.payreq_status = '4') WHERE z.payreq_status = '4' AND z.request_for = 'Operator' AND a.stat_msg_by = '$sessionid' ORDER BY z.id DESC";
                                           $res3 = mysqli_query($con, $sql);
                                           $Hldcount = mysqli_num_rows($res3);
 
@@ -152,7 +154,7 @@ $ttype = isset($_GET['tab_type']) ? $_GET['tab_type'] : 'default_value';
                                                                   if (!(isset($_GET['tab_type']))) {
                                                                         $result1 = "SELECT x.*,x.id as reqid, y.fullname, z.*,s.organisation, p.othrhead, p.prtclr FROM `fin_payment_request` x, `mstr_emp` y, `fin_all_pay_request` z LEFT JOIN prj_organisation s ON (s.id = z.organisation_id) LEFT JOIN fin_payment_request_others p ON (z.pay_request_id = p.payreq_id) WHERE x.`reqbyid`=y.`id` AND x.`id`=z.`pay_request_id` AND x.`status`='1'  AND (z.`payreq_status` = '0' OR z.`payreq_status` = '2') AND z.request_for = 'Operator'  ORDER BY x.`id` DESC";
                                                                   } else if ($ttype == 'hld') {
-                                                                        $result1 = "SELECT DISTINCT x.*,x.id as reqid, y.fullname, z.*,s.organisation, p.othrhead, p.prtclr FROM `fin_payment_request` x, `mstr_emp` y, `fin_all_pay_request` z LEFT JOIN prj_organisation s ON (s.id = z.organisation_id) LEFT JOIN fin_payment_request_others p ON (z.pay_request_id = p.payreq_id) LEFT JOIN `fin_payreq_aprvl_msg` a ON (a.allpayreqid = z.id) WHERE x.`reqbyid`=y.`id` AND x.`id`=z.`pay_request_id` AND x.`status`='1'  AND z.`payreq_status` = '4' AND z.request_for = 'Operator'  AND a.stat_msg_by = '$sessionid'  ORDER BY x.`id` DESC";
+                                                                        $result1 = "SELECT DISTINCT x.*,x.id as reqid, y.fullname, z.*,s.organisation, p.othrhead, p.prtclr FROM `fin_payment_request` x, `mstr_emp` y, `fin_all_pay_request` z LEFT JOIN prj_organisation s ON (s.id = z.organisation_id) LEFT JOIN fin_payment_request_others p ON (z.pay_request_id = p.payreq_id) INNER JOIN `fin_payreq_aprvl_msg` a ON (a.payreqid = z.pay_request_id AND a.payreq_status = '4') WHERE x.`reqbyid`=y.`id` AND x.`id`=z.`pay_request_id` AND x.`status`='1'  AND z.`payreq_status` = '4' AND z.request_for = 'Operator'  AND a.stat_msg_by = '$sessionid'  ORDER BY x.`id` DESC";
                                                                   }
                                                                   ?>
 

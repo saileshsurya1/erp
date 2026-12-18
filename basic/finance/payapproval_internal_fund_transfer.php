@@ -519,7 +519,7 @@ function gettotal_pendingcount_fund($con, $table, $field, $field2, $menuid, $sub
             $dept_id = '';
             $creat_by = ($crt_empid != "" && isset($getapprovaldtls->$crt_empid)) ? $getapprovaldtls->$crt_empid : '';
 
-            if (in_array($dtls_emp_type, array('JP', 'SP')) && $creat_by != '') {
+            if (in_array($dtls_emp_type, array('JP', 'SP', 'CP')) && $creat_by != '') {
                 $dept_id = getdeptid($con, $creat_by);
             }
 
@@ -543,10 +543,10 @@ function gettotal_pendingcount_fund($con, $table, $field, $field2, $menuid, $sub
                 $subprj_id_arr[] = $subprj_id;
                 $k++;
 
-                if (in_array($dtls_is_aprallel, array('1', '2', '3'))) {
+                if (in_array($dtls_is_aprallel, array('1', '2', '3', '4'))) {
                     $addCond = ($stageColNmHistory != "") ? " AND $stageColNmHistory = $stage_no" : '';
                     $grpCond = ($dtls_is_aprallel == '3' && $group_id_nm != "") ? " AND $group_id_nm = '$group_id'" : '';
-                    $statuses = array('1' => '99', '2' => '92', '3' => '91');
+                    $statuses = array('1' => '99', '2' => '92', '3' => '91', '4' => '97');
                     $sts = $statuses[$dtls_is_aprallel];
 
                     $approval_count = mysqli_query(

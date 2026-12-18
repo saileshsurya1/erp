@@ -79,14 +79,6 @@ include_once('sbmt_rent_dtls.php');
             $notificationmsg = "Rent No: ". $rent_no ."  approved by approver :  " . $created_nm . "Now Pending For Next Approval"; //notification msg
             //sendWfnotification($con, $notificationmsg, $last_id, "RENT", '0', $amount, $emp_id_dtls, "rent/panel/mng_rent_apprvl.php", $sessionid);
             saveNotice($con, $last_id, "RENT", '0', $url, $amount, $notificationmsg, $emp_id_dtls,$sessionid, $datetime);
-            $module          = "Rent";
-            $sub_module      = "Rent Details";
-            $sub_sub_module  = "";
-            $sub_sub_module2 = " ";
-            $sts_dtls    = "Approved";
-            $module_dtls = 'rent/panel/vw_rent_dtls.php?id' . $parent_id . '';
-            $ip_address      = $_SERVER['REMOTE_ADDR'];
-            storeAllActivity($con, $module, $sub_module, $module_dtls, $sts_dtls, $ip_address, $sessionid, $sub_sub_module, $sub_sub_module2);
             echo 1;            
         }else{
             echo 2;
@@ -157,13 +149,6 @@ include_once('sbmt_rent_dtls.php');
                 //notification msg
                 // sendWfnotification($con, $notificationmsg, $parent_id, "RENT", '0', $amount, $emp_id_dtls, "rent/panel/mng_rent_apprvl.php", $sessionid);
                 saveNotice($con, $parent_id, "RENT", '0', $url, $amount, $notificationmsg, $created_by,$sessionid, $datetime);
-                $module          = "Rent";
-                $sub_module      = "Rent Details";
-                $sub_sub_module  = "";
-                $sub_sub_module2 = " ";
-                $module_dtls = 'rent/panel/vw_rent_dtls.php?id' . $parent_id . '';
-                $ip_address      = $_SERVER['REMOTE_ADDR'];
-                storeAllActivity($con, $module, $sub_module, $module_dtls, $msg, $ip_address, $sessionid, $sub_sub_module, $sub_sub_module2);
                 echo 1;
             }else{
                 echo 2;

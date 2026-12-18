@@ -237,7 +237,7 @@ if (isset($_POST['parameter']) && ($_POST['parameter'] == 'stage_modal')) {
 							$emparray[] = $fetchempdtls->fullname;
 						}
 						$approver = implode(", ", $emparray);
-					} else if ($emp_type == 'JP') {
+					} else if ($emp_type == 'JP' || $emp_type == 'CP') {
 
 						$approval_emp_qry = mysqli_query($con, "SELECT * FROM module_approval_matrix_jp_details WHERE parent_id = '" . $getstages['id'] . "'");
 
@@ -280,7 +280,7 @@ if (isset($_POST['parameter']) && ($_POST['parameter'] == 'stage_modal')) {
 								case 'LM':
 									$emply_type = "Location Manager";
 									break;
-								case 'OM':
+							case 'OM':
 									$emply_type = "Organisation Manager";
 									break;
 								case 'JP':
@@ -288,6 +288,9 @@ if (isset($_POST['parameter']) && ($_POST['parameter'] == 'stage_modal')) {
 									break;
 								case 'SP':
 									$emply_type = "Sequence Parallel";
+									break;
+								case 'CP':
+									$emply_type = "Common Parallel";
 									break;
 								default:
 									$emply_type = "Unknown Type";
@@ -324,6 +327,8 @@ if (isset($_POST['parameter']) && ($_POST['parameter'] == 'stage_modal')) {
 						$parallel = 'Joint Parallel';
 					} else if($getstages['is_parallel'] == 3) {
 						$parallel = 'Sequence Parallel';
+					} else if($getstages['is_parallel'] == 4) {
+						$parallel = 'Common Parallel';
 					}else{
 						$parallel = 'Non Parallel';
 					}
@@ -391,7 +396,7 @@ if (isset($_POST['parameter']) && ($_POST['parameter'] == 'stage_modal')) {
 						$emparray[] = $fetchempdtls->fullname;
 					}
 					$approver = implode(", ", $emparray);
-				} else if ($emp_type == 'JP') {
+				} else if ($emp_type == 'JP' || $emp_type == 'CP') {
 
 					$approval_emp_qry = mysqli_query($con, "SELECT * FROM module_approval_matrix_jp_details WHERE parent_id = '" . $getapproval['id'] . "'");
 
@@ -443,6 +448,9 @@ if (isset($_POST['parameter']) && ($_POST['parameter'] == 'stage_modal')) {
 							case 'SP':
 								$emply_type = "Sequence Parallel";
 								break;
+							case 'CP':
+								$emply_type = "Common Parallel";
+								break;
 							default:
 								$emply_type = "Unknown Type";
 								break;
@@ -479,6 +487,8 @@ if (isset($_POST['parameter']) && ($_POST['parameter'] == 'stage_modal')) {
 					$parallel = 'Joint Parallel';
 				} else if($getapproval['is_parallel'] == 3) {
 					$parallel = 'Sequence Parallel';
+				} else if($getapproval['is_parallel'] == 4) {
+					$parallel = 'Common Parallel';
 				}else{
 					$parallel = 'Non Parallel';
 				}

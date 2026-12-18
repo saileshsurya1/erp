@@ -3,164 +3,206 @@ require_once('../../../auth.php');
 require_once('../../../config.php');
 include_once('../../../workflownotif.php');
 include_once('../../../approvalmatrixfunction.php');
-date_default_timezone_set("Asia/Calcutta");
+date_default_timezone_set("Asia/Kolkata");
 include_once('sbmt_optr_dtls.php');
-?>
 
-<?php
 $sessionid = $_SESSION['ERP_SESS_ID'];
-date_default_timezone_set('Asia/Kolkata');
 $datetime = date('Y-m-d H:i:s');
-if (!empty($_POST['action'])) {
-    $action = $_POST['action'];
-}
-$appr_code = "";
-if ($apval_status == 1) {
-    $appr_code = "post";
-} else {
-    $appr_code = "during";
+$action = !empty($_POST['action']) ? trim($_POST['action']) : '';
+
+if ($action === '') {
+    echo 2;
+    exit;
 }
 
-$qry2 = mysqli_query($con, "SELECT layout.name, layout.apprv_type, layout.apprv_code,layout.color FROM approval_layout layout WHERE layout.apprv_code='" . $appr_code . "' ORDER BY layout.name limit 1");
+$url = "finance/Pending_apvl_payReq/Operator_payRequest.php";
+$parent_id = isset($_POST['parent_id']) ? intval($_POST['parent_id']) : 0;
+$menuid = !empty($_POST['menu_id']) ? intval($_POST['menu_id']) : getMenuById($con, $url);
+$ip_address = getUserIpAddr();
 
-$fetch1 = mysqli_fetch_array($qry2);
+$main_table = "fin_all_pay_request";
+$details_table = "fin_payreq_aprvl_msg";
+$approve = "payreq_status";
+$refidcol = "payreqid";
+$approvercol = "stat_msg_by";
+$stage_no_name = "reqaprvstg";
+$group_id_name = "group_id";
 
-if ($action == 'Approve') {
+// Fetch authoritative request data from DB
+$rqt_dtls = mysqli_query($con, "SELECT `id`, `current_aprvl_stage`, `payreq_status`, `payreq_by_id`, `payreq_amt`, `project_id`, `sub_prj`, `organisation_id`, `pr_num` FROM `fin_all_pay_request` WHERE `pay_request_id` = '$parent_id' LIMIT 1");
+if (!$rqt_dtls || mysqli_num_rows($rqt_dtls) === 0) {
+    echo 2;
+    exit;
+}
+$rqt_red = mysqli_fetch_object($rqt_dtls);
 
-    $msg = $_POST[$fetch1['name']];
-    $menuid = $_POST['menu_id'];
-    $apval_status = $_POST['apval_status'];
-    $created_by = $_POST['created_by'];
-    $parent_id = $_POST['parent_id'];
-    $all_pay_req_id = $_POST['all_pay_id'];
-    $dept_id = getdeptid($con, $created_by);
-    $stage_no = $_POST['stage_no'];
-    $created_at = date('Y-m-d H:i:s');
-    $sessionid = $_SESSION['ERP_SESS_ID'];
-    $cashstatus = Checkcashstatus($con, $menuid);
-    $recordetails = mysqli_query($con, "SELECT * FROM module_approval_matrix WHERE menu_id = '$menuid'");
-    $getrecid = mysqli_fetch_object($recordetails);
-    $ip_address = getUserIpAddr();
+$all_pay_req_id = $rqt_red->id;
+$stage_no = isset($_POST['stage_no']) && $_POST['stage_no'] !== '' ? $_POST['stage_no'] : $rqt_red->current_aprvl_stage;
+$apval_status = isset($_POST['apval_status']) && $_POST['apval_status'] !== '' ? $_POST['apval_status'] : $rqt_red->payreq_status;
+$created_by = $rqt_red->payreq_by_id;
+$request_amount = $rqt_red->payreq_amt;
+$project_id = !empty($rqt_red->project_id) ? $rqt_red->project_id : ($_POST['project_id'] ?? '');
+$subproj_id = !empty($rqt_red->sub_prj) ? $rqt_red->sub_prj : ($_POST['subproj_id'] ?? '');
+$orgn_id = !empty($rqt_red->organisation_id) ? $rqt_red->organisation_id : ($_POST['orgn_id'] ?? '');
+$optr_no = $rqt_red->pr_num;
+$dept_id = getdeptid($con, $created_by);
 
+$where = "$refidcol = '$parent_id' ORDER BY `id` DESC LIMIT 1";
+$group_id = getDbResult($con, $group_id_name, $details_table, $where);
+if (empty($group_id) && !empty($_POST['group_id'])) {
+    $group_id = intval($_POST['group_id']);
+}
+$group_id = !empty($group_id) ? $group_id : 1;
 
+$emp_dtls = mysqli_query($con, "SELECT `fullname` FROM `mstr_emp` WHERE id = '" . intval($sessionid) . "'");
+$emp_created = $emp_dtls ? mysqli_fetch_object($emp_dtls) : null;
+$created_nm = $emp_created ? $emp_created->fullname : ($_SESSION['ERP_SESS_FULLNAME'] ?? '');
 
+$msg = isset($_POST[$action]) ? $_POST[$action] : (isset($_POST['msg']) ? $_POST['msg'] : '');
 
+if (strcasecmp($action, 'Approve') === 0) {
+    $resultdatas = getapprovaldetails(
+        $con,
+        $menuid,
+        $stage_no,
+        $request_amount,
+        $parent_id,
+        $apval_status,
+        $details_table,
+        $refidcol,
+        $approvercol,
+        $approve,
+        $project_id,
+        $subproj_id,
+        $dept_id,
+        $created_by,
+        $orgn_id,
+        $stage_no_name,
+        $group_id_name,
+        $group_id
+    );
 
-
-    
-    $approveparent_id = $getrecid->id;
-    if ($cashstatus == '0') {
-        $approval_dtls = mysqli_query($con, "SELECT `id`,`stage_no` FROM module_approval_matrix_details WHERE parent_id = '" . $approveparent_id . "' AND stage_no > '" . $stage_no . "' ORDER BY stage_no ASC LIMIT 1");
-        $getstage_details = mysqli_fetch_object($approval_dtls);
-        $approve_stage_no = $getstage_details->stage_no;
-        $remark = getdynamicRemarks($con, $approveparent_id, $approve_stage_no);
+    if (!is_array($resultdatas) || count($resultdatas) < 6) {
+        echo 2;
+        exit;
     }
 
-    if ($approve_stage_no == 0) {
-        $status = 1;
-        $updatestage_no = 11;
-    } else {
-        $status = 2;
-        $updatestage_no = $approve_stage_no;
-    }
-    $main_table = "fin_all_pay_request";
-    $details_table = "fin_payreq_aprvl_msg";
-    $approve = "payreq_status";
+    $nstatus      = $resultdatas[0]; // status for main table
+    $custage      = $resultdatas[1]; // stage no for main table
+    $apstatus     = $resultdatas[2]; // status for history table
+    $remark       = $resultdatas[3]; // remark for history table
+    $apprvstageno = $resultdatas[4]; // stage no for history table
+    $apprvgroupid = !empty($resultdatas[5]) ? $resultdatas[5] : $group_id; // group id for history table
 
-    $sql = approval_details($con, $parent_id, $approve, $main_table, $details_table, $status, $updatestage_no, $sessionid, $msg, $remark, $ip_address, $all_pay_req_id);
+    $sql = approval_details(
+        $con,
+        $parent_id,
+        $approve,
+        $main_table,
+        $details_table,
+        $nstatus,
+        $custage,
+        $sessionid,
+        $msg,
+        $remark,
+        $ip_address,
+        $all_pay_req_id,
+        $apprvgroupid,
+        $apstatus,
+        $apprvstageno
+    );
 
-    if ($sql) {
-        $url = "finance/Pending_apvl_payReq/Operator_payRequest.php";
-        $menuid = getMenuById($con, $url);
-        $rqt_dtls = mysqli_query($con, "SELECT `payreq_status`,`payreq_by_id`,`payreq_amt`,`pr_num` FROM `fin_all_pay_request` WHERE `pay_request_id` ='" . $parent_id . "'");
-        $rqt_red =  mysqli_fetch_object($rqt_dtls);
-        $status = $rqt_red->payreq_status;
-        $created_by = $rqt_red->payreq_by_id;
-        $amount = $rqt_red->payreq_amt;
-        $optr_no = $rqt_red->pr_num;
-        $deptid = getdeptid($con, $created_by);
-        $emp_dtls = mysqli_query($con, "SELECT `fullname` FROM `mstr_emp` WHERE id =" . $sessionid);
-        $emp_created = mysqli_fetch_object($emp_dtls);
-        $created_nm = $emp_created->fullname;
-        $last_id = $parent_id;
-        $project_id = '';
-        $subproj_id = '';
-        $emp_id_dtls = getapprover($con, $menuid, $updatestage_no, $status, $project_id, $subproj_id, $deptid, $amount, $created_by);
-        $notificationmsg = "Operator No: " . $optr_no . "  approved by approver :  " . $created_nm . "Now Waiting For Approval Your Side"; //notification msg
-        saveNotice($con, $last_id, "Operator", '0', 'finance/payment/mngpayrequest.php', $amount, $notificationmsg, $emp_id_dtls, $_SESSION['ERP_SESS_ID'], $datetime);
+    if ($sql == 1) {
+        if ($nstatus == '1') {
+            $notificationmsg = "Operator No: " . $optr_no . " Final Approved by approver : " . $created_nm;
+            $notify_emp = $created_by;
+        } else {
+            $notify_emp = getapprover(
+                $con,
+                $menuid,
+                $apprvstageno,
+                $nstatus,
+                $project_id,
+                $subproj_id,
+                $dept_id,
+                $request_amount,
+                $created_by,
+                $details_table,
+                $refidcol,
+                $parent_id,
+                $approve,
+                $stage_no_name,
+                $approvercol,
+                $orgn_id,
+                $group_id_name,
+                $apprvgroupid
+            );
+            $notificationmsg = "Operator No: " . $optr_no . " approved by approver : " . $created_nm . " Now Waiting For Approval Your Side";
+        }
+        saveNotice($con, $parent_id, "Operator", '0', 'finance/payment/mngpayrequest.php', $request_amount, $notificationmsg, $notify_emp, $sessionid, $datetime);
         echo 1;
     } else {
         echo 2;
     }
+    exit;
 }
 
-$qry3 = mysqli_query($con, "SELECT layout.name, layout.apprv_type, layout.apprv_code, layout.color FROM approval_layout layout WHERE layout.apprv_code='" . $appr_code . "' ORDER BY layout.name LIMIT 10 OFFSET 1");
-$i = 1;
+$actionStatus = getStatusForActionValue($con, $action);
+if ($actionStatus == 0) {
+    echo 2;
+    exit;
+}
 
-while ($fetch = mysqli_fetch_array($qry3)) {
-    $actionValue = $fetch['name'];
+$remark = $action;
+$hold_days = isset($_POST['hold_days']) ? intval($_POST['hold_days']) : 0;
+$hold_end_date = ($hold_days > 0) ? date('Y-m-d', strtotime("+" . $hold_days . " days")) : '0000-00-00';
+$sql = 2;
 
-    if ($action == $actionValue) {
+if ($actionStatus == 6) { // Reject
+    $updatestage_no = $stage_no;
+    $sql = approval_details($con, $parent_id, $approve, $main_table, $details_table, $actionStatus, $updatestage_no, $sessionid, $msg, $remark, $ip_address, $all_pay_req_id, $group_id);
+} elseif ($actionStatus == 2) { // Release
+    $updatestage_no = $stage_no;
+    $sql = release_details($con, $parent_id, $approve, $main_table, $details_table, $actionStatus, $updatestage_no, $sessionid, $msg, $remark, $ip_address, $all_pay_req_id, $group_id);
+} elseif ($actionStatus == 3) { // Recheck
+    $updatestage_no = $stage_no;
+    $sql = recheck_details($con, $parent_id, $approve, $main_table, $details_table, $actionStatus, $updatestage_no, $sessionid, $msg, $remark, $ip_address, $all_pay_req_id, $group_id);
+} elseif ($actionStatus == 4) { // Hold
+    $updatestage_no = $stage_no;
+    $sql = hold_details($con, $parent_id, $approve, $main_table, $details_table, $actionStatus, $updatestage_no, $sessionid, $msg, $remark, $hold_days, $hold_end_date, $ip_address, $all_pay_req_id, $group_id);
+}
 
-        $msg = $_POST[$actionValue];
-        $menuid = $_POST['menu_id'];
-        $apval_status = $_POST['apval_status'];
-        $created_by = $_POST['created_by'];
-        $parent_id = $_POST['parent_id'];
-        $all_pay_req_id = $_POST['all_pay_id'];
-        $dept_id = getdeptid($con, $created_by);
-        $stage_no = $_POST['stage_no'];
-        $created_at = date('Y-m-d H:i:s');
-        $sessionid = $_SESSION['ERP_SESS_ID'];
-        $cashstatus = Checkcashstatus($con, $menuid);
-        $recordetails = mysqli_query($con, "SELECT * FROM module_approval_matrix WHERE menu_id = '$menuid'");
-        $getrecid = mysqli_fetch_object($recordetails);
-        $approveparent_id = $getrecid->id;
-        $remark = $actionValue;
-        $hold_days = $_POST['hold_days'];
-        $ip_address = getUserIpAddr();
-        $status = getStatusForActionValue($con, $actionValue);
-        $main_table = "fin_all_pay_request";
-        $details_table = "fin_payreq_aprvl_msg";
-        $approve = "payreq_status";
-
-        if ($status == 6) { // Reject
-            $updatestage_no = $stage_no;
-            $sql = approval_details($con, $parent_id, $approve, $main_table, $details_table, $status, $updatestage_no, $sessionid, $msg, $remark, $ip_address, $all_pay_req_id);
-        } elseif ($status == 2) { // Release
-            $updatestage_no = $stage_no;
-            $sql = release_details($con, $parent_id, $approve, $main_table, $details_table, $status, $updatestage_no, $sessionid, $msg, $remark, $ip_address, $all_pay_req_id);
-        } elseif ($status == 3) { // Recheck
-            $updatestage_no = 0;
-            $sql = recheck_details($con, $parent_id, $approve, $main_table, $details_table, $status, $updatestage_no, $sessionid, $msg, $remark, $ip_address, $all_pay_req_id);
-        } elseif ($status == 4) { // Hold
-            $updatestage_no = 0;
-            $sql = hold_details($con, $parent_id, $approve, $main_table, $details_table, $status, $updatestage_no, $sessionid, $msg, $remark, $hold_days, $hold_end_date, $ip_address, $all_pay_req_id);
-        }
-
-        if ($sql == 1) {
-            $url = "finance/Pending_apvl_payReq/Operator_payRequest.php";
-            $menuid = getMenuById($con, $url);
-            $rqt_dtls = mysqli_query($con, "SELECT `payreq_status`,`payreq_by_id`,`payreq_amt`,`pr_num` FROM `fin_all_pay_request` WHERE `pay_request_id` ='" . $parent_id . "'");
-            $rqt_red =  mysqli_fetch_object($rqt_dtls);
-            $status = $rqt_red->payreq_status;
-            $created_by = $rqt_red->payreq_by_id;
-            $amount = $rqt_red->payreq_amt;
-            $optr_no = $rqt_red->pr_num;
-            $deptid = getdeptid($con, $created_by);
-            $emp_dtls = mysqli_query($con, "SELECT `fullname` FROM `mstr_emp` WHERE id =" . $sessionid);
-            $emp_created = mysqli_fetch_object($emp_dtls);
-            $created_nm = $emp_created->fullname;
-            $project_id = '';
-            $subproj_id = '';
-            $emp_id_dtls = getapprover($con, $menuid, $stage_no, $status, $project_id, $subproj_id, $deptid, $amount, $created_by);
-            $notificationmsg = "Operator No: " . $optr_no . " " . $actionValue . " by approver: " . $created_nm . ""; //notification msg
-
-            saveNotice($con, $parent_id, "Operator", '0', 'finance/payment/mngpayrequest.php', $amount, $notificationmsg, $created_by, $_SESSION['ERP_SESS_ID'], $datetime);
-            echo 1;
-        } else {
-            echo 2;
-        }
+if ($sql == 1) {
+    if ($actionStatus == 2) { // Release: notify active approvers + creator
+        $rel_status = ($stage_no == 0) ? 0 : 2;
+        $emp_id_dtls = getapprover(
+            $con,
+            $menuid,
+            $stage_no,
+            $rel_status,
+            $project_id,
+            $subproj_id,
+            $dept_id,
+            $request_amount,
+            $created_by,
+            $details_table,
+            $refidcol,
+            $parent_id,
+            $approve,
+            $stage_no_name,
+            $approvercol,
+            $orgn_id,
+            $group_id_name,
+            $group_id
+        );
+        $notificationmsg = "Operator No: " . $optr_no . " Released by approver: " . $created_nm;
+        saveNotice($con, $parent_id, "Operator", '0', 'finance/payment/mngpayrequest.php', $request_amount, $notificationmsg, !empty($emp_id_dtls) ? $emp_id_dtls : $created_by, $sessionid, $datetime);
+    } else {
+        $notificationmsg = "Operator No: " . $optr_no . " " . $action . " by approver: " . $created_nm;
+        saveNotice($con, $parent_id, "Operator", '0', 'finance/payment/mngpayrequest.php', $request_amount, $notificationmsg, $created_by, $sessionid, $datetime);
     }
+    echo 1;
+} else {
+    echo 2;
 }
 ?>

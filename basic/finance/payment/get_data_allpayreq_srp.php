@@ -317,6 +317,17 @@ if ($pageName == "allpayreq") {
                               $cre_by = 'Rent Vendor';
                               break;
 
+                        case "Operator":
+                              $cre_to = "Operator";
+                              $prjname = !empty($result->project_id) ? getDtls($con, 'pname', 'prj_project', 'id', $result->project_id) : 'Not Available';
+                              $sbprname = (!is_numeric($result->sub_prj) || empty($result->sub_prj) || $result->sub_prj === 'NA' || $result->sub_prj === '0') ? 'Not Available' : getDtls($con, 'spname', 'prj_subproject', 'id', $result->sub_prj);
+
+                              $organisation_id = $result->organisation_id;
+                              $url = 'finance/Pending_apvl_payReq/Operator_payRequest.php';
+                              $bussinessname = $ordernumber = 'Not Available';
+                              $cre_by = 'Operator';
+                              break;
+
                         case "Others":
                               $othrqr = mysqli_query($con, "SELECT x.*, z.pname, y.subtypenm FROM fin_payment_request_others x LEFT JOIN fin_grouping_subtype y ON x.othrhead = y.id LEFT JOIN prj_project z ON x.prjid = z.id WHERE x.payreq_id = '$result->pay_request_id'");
                               $fthothr = mysqli_fetch_object($othrqr);
@@ -475,7 +486,7 @@ if ($pageName == "allpayreq") {
                   $approver_array = getApprover_delay($con,$dtlstable,$dtlsrefidcol,$dtlsstatuscol,$stageColumnHistory,$getfield_id,'created_on',$refid); //   21/09/2026  sailesh
 
                   if ($stat == 0 || $stat == 2) {
-                        $request_types = ['Supplier', 'Vendor', 'Transporter', 'Withdraw', 'GST', 'Collection', 'Others', 'Advance Rent'];
+                        $request_types = ['Supplier', 'Vendor', 'Transporter', 'Withdraw', 'GST', 'Collection', 'Others', 'Advance Rent', 'Operator'];
                         if (in_array($result->payreqfor, $request_types)) {
                               $data = payliststatuswith($con, $menuid, $stage_no, $stat, $prjid, $sprjid, $deptid, $request_amount, $empid, $dtlstable, $dtlsrefidcol, $getfield_id, $dtlsstatuscol, $tblid, $refid, $stageColumnHistory, $orgn_id, $group_id_nm, $group_id, $main_table_nm, $main_table_stat_nm, $main_table_stg_nm);
                         } else {
@@ -484,22 +495,22 @@ if ($pageName == "allpayreq") {
                         }
                   } else {
                         if ($bankstat == '0' && $stat == '1') {
-                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                               $bankdatat = 'Banking Approval Pending by Rohit Mallik,Vishwajeet Kumar,Umesh Chandra Rout,Rahul Sharma';
                         } elseif ($bankstat == '2') {
-                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                               $bankdatat = 'Banking Approval Pending by Samarendra Sangram Singh';
                         } elseif ($bankstat == '3') {
-                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                               $bankdatat = 'Banking Approval Pending by Babita Singh';
                         } elseif ($bankstat == '1') {
-                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                               $bankdatat = 'Banking Approval Approved';
                         } elseif ($stat == '6' && $bankstat == '4') {
                               $message = '';
                               $bankdatat = 'Reject By First Stage Banking Approver';
                         } elseif ($stat == '6' && $bankstat == '0') {
-                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                               $bankdatat = '';
                         } elseif ($bankstat == '5') {
                               $message = '';
@@ -507,15 +518,18 @@ if ($pageName == "allpayreq") {
                         } elseif ($bankstat == '6') {
                               $message = '';
                               $bankdatat = 'Reject By Babita Singh';
-                        } elseif ($bankstat == '6') {
+                        } elseif ($stat == '6' && $bankstat == '6') {
                               $message = '';
                               $bankdatat = 'Reject By Babita Singh';
                         } elseif ($bankstat == '0' && $stat == '3') {
-                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                               //$bankdatat = 'Banking Approval Pending by Samarendra Sangram Singh2';
                         } elseif ($bankstat == '2' && $stat == '4') {
-                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by');
+                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
                               $bankdatat = 'Banking Approval Pending by Samarendra Sangram Singh';
+                        } else {
+                              $message = statuswithother($con, 'fin_payreq_aprvl_msg', 'payreqid', $result->pay_request_id, $stat, 'stat_msg_by', 'payreq_status');
+                              $bankdatat = '';
                         }
                          
 
@@ -605,6 +619,9 @@ if ($pageName == "allpayreq") {
                               break;
                         case 'Others':
                               $link = $baseUrl . 'otherPayment/otherpayreq_view.php?id=' . $reqid;
+                              break;
+                        case 'Operator':
+                              $link = $baseUrl . 'operator_payment/viewoptrpayrequest.php?id=' . $reqid . '&type=listing';
                               break;
                         default:
                               $link = $baseUrl . 'vwpayrequest.php?id=' . $reqid;
