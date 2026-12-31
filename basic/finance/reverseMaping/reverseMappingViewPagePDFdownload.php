@@ -49,6 +49,11 @@ if ($headtype == '2') {
     $columnNm = 'companynm';
     $toShow = 'Rent Vendor';
     $toShow2 = 'Rent EMI Code';
+} else if ($headtype == '160') {
+    $sub_table = 'prj_optr_master';
+    $columnNm = 'operatorname';
+    $toShow = 'Operator Name';
+    $toShow2 = 'Operator EMI Code';
 }
 
 
@@ -244,7 +249,7 @@ $SiteDateFrmt = getdateformat($con);
                             <th>Total Paid</th>
                             <th>Total Inprocess</th>
                             <th>Balance</th>
-                            <?php if ($headtype == '73') { ?>
+                            <?php if ($headtype == '73' || $headtype == '160') { ?>
                                 <th>Payment Type</th>
                             <?php } ?>
                             <th>Request Amount</th>
@@ -269,7 +274,7 @@ $SiteDateFrmt = getdateformat($con);
                                     <td style="text-align: center;"><?php echo $mapto_no_totpaid_value; ?></td>
                                     <td style="text-align: center;"><?php echo $mapto_no_tot_inproces; ?></td>
                                     <td style="text-align: center;"><?php echo $mapto_no_Cl_blnc; ?></td>
-                                    <?php if ($headtype == '73') { ?>
+                                    <?php if ($headtype == '73' || $headtype == '160') { ?>
                                         <td style="text-align: center;"><?php echo $PaymentType; ?></td>
                                     <?php } ?>
                                     <td style="text-align: center;"><?php echo $mapping_amount; ?></td>

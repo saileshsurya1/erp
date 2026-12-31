@@ -197,6 +197,11 @@ $row = $record;
                                     </div>
                                 </div>
                             </div>
+                            <script>
+                                setTimeout(function() {
+                                    window.location.href = "My_individual_Operator_rate.php";
+                                }, 1000); // Redirects after 3 seconds
+                            </script>
                         <?php } ?>
 
                         <?php if (!empty($errmsg)) { ?>

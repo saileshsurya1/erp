@@ -89,6 +89,11 @@ $sessionid = $_SESSION['ERP_SESS_ID'];
 		$columnNm = 'companynm';
 		$toShow = 'Rent Vendor';
 		$toShow2 = 'Rent EMI Code';
+	} else if ($headtype == '160') {
+		$sub_table = 'prj_optr_master';
+		$columnNm = 'operatorname';
+		$toShow = 'Operator Name';
+		$toShow2 = 'Operator EMI Code';
 	}
 
 
@@ -332,6 +337,7 @@ $sessionid = $_SESSION['ERP_SESS_ID'];
 									if ($othrhead == '2') echo 'Job Order Balance = JO Cash Value - (Total Paid + Total Inprocess)';
 									if ($othrhead == '1') echo 'PO Balance  = PO Cash - (Total Paid + Total Inprocess)	';
 									if ($othrhead == '73') echo 'Rent EMI Balance  = EMI Value - Processed Amount	';
+									if ($othrhead == '160') echo 'Operator EMI Balance  = EMI Value - (Paid + Inprocess)	';
 								}
 								?>
 							</div>
@@ -404,7 +410,7 @@ $sessionid = $_SESSION['ERP_SESS_ID'];
 											<th class="bg-dark">Total Paid</th>
 											<th class="bg-dark">Total Inprocess</th>
 											<th class="bg-dark">Balance</th>
-											<?php if ($headtype == '73') { ?>
+											<?php if ($headtype == '73' || $headtype == '160') { ?>
 												<th class="bg-dark">Payment Type</th>
 											<?php } ?>
 											<th class="bg-dark">Request Amount</th>
@@ -443,7 +449,7 @@ $sessionid = $_SESSION['ERP_SESS_ID'];
 													<td><?php echo $db->formatIndianCurrencySP($mapto_no_totpaid_value, '1'); ?></td>
 													<td><?php echo $db->formatIndianCurrencySP($mapto_no_tot_inproces, '1'); ?></td>
 													<td><?php echo $db->formatIndianCurrencySP($mapto_no_Cl_blnc, '1'); ?></td>
-													<?php if ($headtype == '73') { ?>
+													<?php if ($headtype == '73' || $headtype == '160') { ?>
 														<td><?php echo $PaymentType; ?></td>
 													<?php } ?>
 													<td><?php echo $db->formatIndianCurrencySP($mapping_amount, '1'); ?></td>

@@ -61,26 +61,7 @@ $created_nm = $emp_created ? $emp_created->fullname : ($_SESSION['ERP_SESS_FULLN
 $msg = isset($_POST[$action]) ? $_POST[$action] : (isset($_POST['msg']) ? $_POST['msg'] : '');
 
 if (strcasecmp($action, 'Approve') === 0) {
-    $resultdatas = getapprovaldetails(
-        $con,
-        $menuid,
-        $stage_no,
-        $request_amount,
-        $parent_id,
-        $apval_status,
-        $details_table,
-        $refidcol,
-        $approvercol,
-        $approve,
-        $project_id,
-        $subproj_id,
-        $dept_id,
-        $created_by,
-        $orgn_id,
-        $stage_no_name,
-        $group_id_name,
-        $group_id
-    );
+    $resultdatas = getapprovaldetails($con, $menuid, $stage_no, $request_amount, $parent_id, $apval_status, $details_table, $refidcol, $approvercol, $approve, $project_id, $subproj_id, $dept_id, $created_by, $orgn_id, $stage_no_name, $group_id_name, $group_id);
 
     if (!is_array($resultdatas) || count($resultdatas) < 6) {
         echo 2;
@@ -94,49 +75,14 @@ if (strcasecmp($action, 'Approve') === 0) {
     $apprvstageno = $resultdatas[4]; // stage no for history table
     $apprvgroupid = !empty($resultdatas[5]) ? $resultdatas[5] : $group_id; // group id for history table
 
-    $sql = approval_details(
-        $con,
-        $parent_id,
-        $approve,
-        $main_table,
-        $details_table,
-        $nstatus,
-        $custage,
-        $sessionid,
-        $msg,
-        $remark,
-        $ip_address,
-        $all_pay_req_id,
-        $apprvgroupid,
-        $apstatus,
-        $apprvstageno
-    );
+    $sql = approval_details($con, $parent_id, $approve, $main_table, $details_table, $nstatus, $custage, $sessionid, $msg, $remark, $ip_address, $all_pay_req_id, $apprvgroupid, $apstatus, $apprvstageno);
 
     if ($sql == 1) {
         if ($nstatus == '1') {
             $notificationmsg = "Operator No: " . $optr_no . " Final Approved by approver : " . $created_nm;
             $notify_emp = $created_by;
         } else {
-            $notify_emp = getapprover(
-                $con,
-                $menuid,
-                $apprvstageno,
-                $nstatus,
-                $project_id,
-                $subproj_id,
-                $dept_id,
-                $request_amount,
-                $created_by,
-                $details_table,
-                $refidcol,
-                $parent_id,
-                $approve,
-                $stage_no_name,
-                $approvercol,
-                $orgn_id,
-                $group_id_name,
-                $apprvgroupid
-            );
+            $notify_emp = getapprover($con, $menuid, $apprvstageno, $nstatus, $project_id, $subproj_id, $dept_id, $request_amount, $created_by, $details_table, $refidcol, $parent_id, $approve, $stage_no_name, $approvercol, $orgn_id, $group_id_name, $apprvgroupid);
             $notificationmsg = "Operator No: " . $optr_no . " approved by approver : " . $created_nm . " Now Waiting For Approval Your Side";
         }
         saveNotice($con, $parent_id, "Operator", '0', 'finance/payment/mngpayrequest.php', $request_amount, $notificationmsg, $notify_emp, $sessionid, $datetime);
@@ -175,26 +121,7 @@ if ($actionStatus == 6) { // Reject
 if ($sql == 1) {
     if ($actionStatus == 2) { // Release: notify active approvers + creator
         $rel_status = ($stage_no == 0) ? 0 : 2;
-        $emp_id_dtls = getapprover(
-            $con,
-            $menuid,
-            $stage_no,
-            $rel_status,
-            $project_id,
-            $subproj_id,
-            $dept_id,
-            $request_amount,
-            $created_by,
-            $details_table,
-            $refidcol,
-            $parent_id,
-            $approve,
-            $stage_no_name,
-            $approvercol,
-            $orgn_id,
-            $group_id_name,
-            $group_id
-        );
+        $emp_id_dtls = getapprover($con, $menuid, $stage_no, $rel_status, $project_id, $subproj_id, $dept_id, $request_amount, $created_by, $details_table, $refidcol, $parent_id, $approve, $stage_no_name, $approvercol, $orgn_id, $group_id_name, $group_id);
         $notificationmsg = "Operator No: " . $optr_no . " Released by approver: " . $created_nm;
         saveNotice($con, $parent_id, "Operator", '0', 'finance/payment/mngpayrequest.php', $request_amount, $notificationmsg, !empty($emp_id_dtls) ? $emp_id_dtls : $created_by, $sessionid, $datetime);
     } else {
@@ -205,4 +132,3 @@ if ($sql == 1) {
 } else {
     echo 2;
 }
-?>

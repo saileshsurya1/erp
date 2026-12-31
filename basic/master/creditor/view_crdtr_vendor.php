@@ -10,7 +10,9 @@ include('../../approvalmatrixfunction.php');
 include_once('../../workflownotif.php');
 $page = "mng_crdtr_vendor.php";
 include('mng_function.php');
-$id = $_GET['id'];
+// start sailesh
+$id = mysqli_real_escape_string($con, intval($_GET['id']));
+//  end sailesh 23-12-26
 $sql_fetch = mysqli_query($con, "SELECT x.`id` AS crdtrId, x.`contact_name`, x.`vendor_name`, x.`vendor_contact`, x.`created_by`, x.`group_subtype`, x.`status`, x.`gsttreat`, x.`created_on`, x.`stage_no`, x.`vendor_status`, x.`supplyplace`, x.`bilstate`, x.`shpstate`, x.`cstmrtype`, x.`vendor_mail`, x.`desgn`, x.`dprtmnt`, x.`website`, x.`taxprefer`, x.`tin_no`, x.`vendor_pan`, x.vendor_tan, x.`bilattn`, x.`bilcntry`, x.`vendor_address`, x.`bilcity`, x.`pin`, x.`bilphone`, x.`bilfax`, x.`shpattn`, x.`shpcntry`, x.`shpadd`, x.`shpcity`, x.`shpzip`, x.`shpphone`, x.`shpfax`, x.`gstin_attach`, x.`pan_attach`, x.unique_id, x.login_id, y.`typenm`, z.id AS sbtypeid, z.`subtypenm`, a.`sname`, x.vendor_type FROM `prj_vendor` x,`fin_grouping_type` y,`fin_grouping_subtype` z,`prj_state` a WHERE x.`group_type`=y.`id` AND x.`supplyplace`=a.`id` AND x.`group_subtype`= z.`id` AND x.`id`=" . $id);
 $fetch = mysqli_fetch_object($sql_fetch);
 ?>
@@ -652,30 +654,64 @@ $fetch = mysqli_fetch_object($sql_fetch);
 
           <!-- check buttons starts -->
           <?php
+          // start sailesh
           $created_by = $fetch->created_by;
           $url = "master/creditor/mngcreditor.php";
           $menuid = getMenuById($con, $url);
           $deptid = getdeptid($con, $created_by); // to get dept id
           $stage_no = $fetch->stage_no;
           $status = $fetch->vendor_status;
-          $gettable = 'prj_creditor_history_details'; //refference table
-          $colfield1 = 'parent_id'; //refference table  ref_id column name
+          $gettable = 'prj_creditor_history_details'; //reference table
+          $colfield1 = 'parent_id'; //reference table ref_id column name
           $refdata1 = $fetch->crdtrId; //main table id
-          $colfield2 = 'created_by'; //reffernece tbale column name
-          $colfield3 = 'act_status'; //reffernce table status column name
-          $stageColumnHistory = 'stage_no'; //reffernce table stage column name
+          $colfield2 = 'created_by'; //reference table approver column name
+          $colfield3 = 'act_status'; //reference table status column name
+          $stageColumnHistory = 'stage_no'; //reference table stage column name
           $project_id = '';
           $subproj_id = '';
           $org_id     = '';
           $request_amount = '';
-          $approver = checkbutton($con, $menuid, $stage_no, $status, $project_id, $subproj_id, $deptid, $request_amount, $gettable, $colfield1, $refdata1, $colfield2, $colfield3, $created_by, $stageColumnHistory, $org_id);
-          $approvers_array = explode(",", $approver);
+
+
+          $group_id_nm = 'group_id';
+          $group_id = '1';
+          $where = "$colfield1 = '$refdata1' ORDER BY `id` DESC LIMIT 1";
+          $db_group_id = getDbResult($con, $group_id_nm, $gettable, $where);
+          if (!empty($db_group_id)) {
+            $group_id = $db_group_id;
+          }
+
+          $approver = checkbutton($con, $menuid, $stage_no, $status, $project_id, $subproj_id, $deptid, $request_amount, $gettable, $colfield1, $refdata1, $colfield2, $colfield3, $created_by, $stageColumnHistory, $org_id, $group_id_nm, $group_id);
+          $approvers_array = array();
+          if (!empty($approver)) {
+            $tmp_approvers = explode(",", $approver);
+            foreach ($tmp_approvers as $tmp_id) {
+              $tmp_id = trim($tmp_id);
+              if ($tmp_id != '') {
+                $approvers_array[] = $tmp_id;
+              }
+            }
+          }
           $cntapprvrs = count($approvers_array);
           $sessionid = $_SESSION['ERP_SESS_ID'];
+
+          // Only the approver who placed the record on hold can release it
+          $HoldByid = '';
+          if ($status == 4) {
+            $hld_q = mysqli_query($con, "SELECT `created_by` AS HoldByid FROM `$gettable` WHERE `$colfield1` = '$refdata1' AND `$colfield3` = '4' ORDER BY `id` DESC LIMIT 1");
+            if ($hld_q && mysqli_num_rows($hld_q) > 0) {
+              $hld_row = mysqli_fetch_assoc($hld_q);
+              $HoldByid = $hld_row['HoldByid'];
+            }
+          }
+
+          $approval_type_remark = getapprovalremark($con, $menuid, $gettable, $refdata1, $stage_no, $colfield1, $stageColumnHistory, $colfield3, $request_amount);
+          //  end sailesh 23-12-26
           ?>
           <!-- check buttons -->
           <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12">
-            <?php if (in_array($sessionid, $approvers_array) && ($status == 0 || $status == 2 || $status == 4)) { ?>
+            <?php // start sailesh ?>
+            <?php if (in_array($sessionid, $approvers_array) && ($status == 0 || $status == 2 || ($status == 4 && $HoldByid == $sessionid))) { ?>
               <div class="panel-heading clearfix p-1 bg-dark">
                 <div class="nav nav-pills">
                   <?php
@@ -684,12 +720,16 @@ $fetch = mysqli_fetch_object($sql_fetch);
                     <a class="btn btn-success" href="#approvel-pills" role="button" data-toggle="tab" aria-expanded="false">Approval</a>
                     <a class="btn btn-primary" href="#hold-pills" role="button" data-toggle="tab" aria-expanded="false">Hold</a>
                     <a class="btn btn-warning" href="#recheck-pills" role="button" data-toggle="tab" aria-expanded="false">Recheck</a>
-                  <?php } else if (in_array($sessionid, $approvers_array) && $status == 4 && $status != 6 && $cntapprvrs != 0) { ?>
+                  <?php } else if (in_array($sessionid, $approvers_array) && $status == 4 && $HoldByid == $sessionid && $status != 6 && $cntapprvrs != 0) { ?>
                     <a class="btn btn-primary" href="#release-pills" role="button" data-toggle="tab" aria-expanded="false">Release</a>
                   <?php } ?>
                   <a class="btn btn-danger" href="#reject-pills" role="button" data-toggle="tab" aria-expanded="false">Reject</a>
+                  <?php if (!empty($approval_type_remark)) { ?>
+                    <span class="pull-right text-white" style="padding: 6px 10px; font-size: 12px;"><?php echo htmlspecialchars($approval_type_remark); ?></span>
+                  <?php } ?>
                 </div>
               </div>
+            <?php //  end sailesh 23-12-26 ?>
               <!-- /.panel-heading -->
               <div class="panel-body p-1">
                 <div class="tab-content p-0">
@@ -718,6 +758,13 @@ $fetch = mysqli_fetch_object($sql_fetch);
                             <input type="hidden" name="status" value="<?php echo $status; ?>" id="status">
                             <input type="hidden" name="stage_no" value="<?php echo $stage_no; ?>" id="stage_no">
                             <input type="hidden" name="creator" value="<?php echo $created_by; ?>" id="creator">
+                            <?php // start sailesh ?>
+                            <input type="hidden" name="project_id" value="<?php echo $project_id; ?>">
+                            <input type="hidden" name="subproj_id" value="<?php echo $subproj_id; ?>">
+                            <input type="hidden" name="orgn_id" value="<?php echo $org_id; ?>">
+                            <input type="hidden" name="request_amount" value="<?php echo $request_amount; ?>">
+                            <input type="hidden" name="group_id" value="<?php echo $group_id; ?>">
+                            <?php //  end sailesh 23-12-26 ?>
                             <button type="button" name="approve_Submit" id="approve_Submit" value="SUBMIT" class="btn btn-success mr-2 mt-4">SUBMIT</button>
                           </div>
                         </div>
@@ -731,8 +778,10 @@ $fetch = mysqli_fetch_object($sql_fetch);
                               <label>Hold Days</label>
                               <input type="number" class="form-control" name="hold_days" id="hold_days">
                             </div>
-                            <div class="col-md-3" id="errorhold_days" style="display:none;" align="center">
-                              <strong style="color:red;font-size: 10px;" id="hold_msgmsg"></strong>
+                            <div class="col-md-12" id="errorhold_days" style="display:none;" align="center">
+                              <?php // start sailesh ?>
+                              <strong style="color:red;font-size: 10px;" id="hold_daysmsg"></strong>
+                              <?php //  end sailesh 23-12-26 ?>
                             </div>
                           </div>
                           <div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
@@ -742,6 +791,11 @@ $fetch = mysqli_fetch_object($sql_fetch);
                               </label>
                               <textarea class="form-control" name="hold_msg" id="hold_msg" rows="3" style="resize: none;" required="" placeholder="Mention briefly why you want to Hold it"></textarea>
                             </div>
+                            <?php // start sailesh ?>
+                            <div class="col-md-12" id="errorhold_msg" style="display:none;" align="center">
+                              <strong style="color:red;font-size: 10px;" id="hold_msgmsg"></strong>
+                            </div>
+                            <?php //  end sailesh 23-12-26 ?>
                           </div>
                           <div class="col-lg-4 col-md-4 col-sm-4 col-xs-4">
                             <input type="hidden" name="prj_vend_id" value="<?php echo $id; ?>" id="prj_vend_id">
@@ -749,6 +803,13 @@ $fetch = mysqli_fetch_object($sql_fetch);
                             <input type="hidden" name="status" value="<?php echo $status; ?>" id="status">
                             <input type="hidden" name="stage_no" value="<?php echo $stage_no; ?>" id="stage_no">
                             <input type="hidden" name="creator" value="<?php echo $created_by; ?>" id="creator">
+                            <?php // start sailesh ?>
+                            <input type="hidden" name="project_id" value="<?php echo $project_id; ?>">
+                            <input type="hidden" name="subproj_id" value="<?php echo $subproj_id; ?>">
+                            <input type="hidden" name="orgn_id" value="<?php echo $org_id; ?>">
+                            <input type="hidden" name="request_amount" value="<?php echo $request_amount; ?>">
+                            <input type="hidden" name="group_id" value="<?php echo $group_id; ?>">
+                            <?php //  end sailesh 23-12-26 ?>
                             <button type="button" name="hold_Submit" id="hold_Submit" value="SUBMIT" class="btn btn-success mr-2 mt-4">SUBMIT</button>
                           </div>
                         </div>
@@ -774,6 +835,13 @@ $fetch = mysqli_fetch_object($sql_fetch);
                             <input type="hidden" name="status" value="<?php echo $status; ?>" id="status">
                             <input type="hidden" name="stage_no" value="<?php echo $stage_no; ?>" id="stage_no">
                             <input type="hidden" name="creator" value="<?php echo $created_by; ?>" id="creator">
+                            <?php // start sailesh ?>
+                            <input type="hidden" name="project_id" value="<?php echo $project_id; ?>">
+                            <input type="hidden" name="subproj_id" value="<?php echo $subproj_id; ?>">
+                            <input type="hidden" name="orgn_id" value="<?php echo $org_id; ?>">
+                            <input type="hidden" name="request_amount" value="<?php echo $request_amount; ?>">
+                            <input type="hidden" name="group_id" value="<?php echo $group_id; ?>">
+                            <?php //  end sailesh 23-12-26 ?>
                             <button type="button" name="recheck_Submit" id="recheck_Submit" value="SUBMIT" class="btn btn-success mr-2 mt-4">SUBMIT</button>
                           </div>
                         </div>
@@ -800,6 +868,13 @@ $fetch = mysqli_fetch_object($sql_fetch);
                             <input type="hidden" name="status" value="<?php echo $status; ?>" id="status">
                             <input type="hidden" name="stage_no" value="<?php echo $stage_no; ?>" id="stage_no">
                             <input type="hidden" name="creator" value="<?php echo $created_by; ?>" id="creator">
+                            <?php // start sailesh ?>
+                            <input type="hidden" name="project_id" value="<?php echo $project_id; ?>">
+                            <input type="hidden" name="subproj_id" value="<?php echo $subproj_id; ?>">
+                            <input type="hidden" name="orgn_id" value="<?php echo $org_id; ?>">
+                            <input type="hidden" name="request_amount" value="<?php echo $request_amount; ?>">
+                            <input type="hidden" name="group_id" value="<?php echo $group_id; ?>">
+                            <?php //  end sailesh 23-12-26 ?>
                             <button type="button" name="release_Submit" id="release_Submit" value="SUBMIT" class="btn btn-success mr-2 mt-4 approvalbtn">SUBMIT</button>
                           </div>
                         </div>
@@ -826,6 +901,13 @@ $fetch = mysqli_fetch_object($sql_fetch);
                           <input type="hidden" name="status" value="<?php echo $status; ?>" id="status">
                           <input type="hidden" name="stage_no" value="<?php echo $stage_no; ?>" id="stage_no">
                           <input type="hidden" name="creator" value="<?php echo $created_by; ?>" id="creator">
+                          <?php // start sailesh ?>
+                          <input type="hidden" name="project_id" value="<?php echo $project_id; ?>">
+                          <input type="hidden" name="subproj_id" value="<?php echo $subproj_id; ?>">
+                          <input type="hidden" name="orgn_id" value="<?php echo $org_id; ?>">
+                          <input type="hidden" name="request_amount" value="<?php echo $request_amount; ?>">
+                          <input type="hidden" name="group_id" value="<?php echo $group_id; ?>">
+                          <?php //  end sailesh 23-12-26 ?>
                           <button type="button" name="reject_Submit" id="reject_Submit" value="SUBMIT" class="btn btn-success mr-2 mt-4 approvalbtn">SUBMIT</button>
                         </div>
                       </div>
@@ -994,6 +1076,15 @@ function getStateName($con, $stid)
               }, function() {
                 window.location = "<?php echo $page; ?>";
               });
+            } else {
+              // start sailesh
+              swal({
+                title: 'Error',
+                text: data,
+                type: 'error',
+                confirmButtonColor: '#d33'
+              });
+              //  end sailesh 23-12-26
             }
           }
         });
@@ -1028,6 +1119,15 @@ function getStateName($con, $stid)
             }, function() {
               window.location = "<?php echo $page; ?>";
             });
+          } else {
+            // start sailesh
+            swal({
+              title: 'Error',
+              text: data,
+              type: 'error',
+              confirmButtonColor: '#d33'
+            });
+            //  end sailesh 23-12-26
           }
         }
       });
@@ -1064,6 +1164,16 @@ function getStateName($con, $stid)
               }, function() {
                 window.location = "<?php echo $page; ?>";
               });
+            } else {
+              // start sailesh
+              $(".approvalbtn").removeAttr('disabled');
+              swal({
+                title: 'Error',
+                text: data,
+                type: 'error',
+                confirmButtonColor: '#d33'
+              });
+              //  end sailesh 23-12-26
             }
           }
         });
@@ -1101,6 +1211,16 @@ function getStateName($con, $stid)
               }, function() {
                 window.location = "<?php echo $page; ?>";
               });
+            } else {
+              // start sailesh
+              $(".approvalbtn").removeAttr('disabled');
+              swal({
+                title: 'Error',
+                text: data,
+                type: 'error',
+                confirmButtonColor: '#d33'
+              });
+              //  end sailesh 23-12-26
             }
           }
         });

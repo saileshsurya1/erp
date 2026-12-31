@@ -45,6 +45,11 @@ if ($headtype == '2') {
 	$columnNm = 'companynm';
 	$toShow = 'Rent Vendor';
 	$toShow2 = 'Rent EMI Code';
+} elseif ($headtype == '160') {
+	$sub_table = 'prj_optr_master';
+	$columnNm = 'operatorname';
+	$toShow = 'Operator Name';
+	$toShow2 = 'Operator EMI Code';
 }
 
 $vnqr = mysqli_query($con, "SELECT x.*, y.*, a.organisation, b.pname, c.spname, d.fullname, e.subtypenm, f.$columnNm FROM `fin_all_pay_request` x INNER JOIN fin_payment_request_others y ON x.pay_request_id = y.payreq_id LEFT JOIN prj_organisation a ON x.organisation_id = a.id LEFT JOIN prj_project b ON y.prjid = b.id LEFT JOIN prj_subproject c ON y.subprj_id = c.id LEFT JOIN mstr_emp d ON x.payreq_by_id = d.id LEFT JOIN $sub_table f ON (y.prtclr = f.id) LEFT JOIN fin_grouping_subtype e ON y.othrhead = e.id WHERE x.payreq_status = '1' AND y.othrhead='$headtype' AND x.id ='$allpayid'  AND x.pay_request_id = '$payrqId'");
@@ -86,7 +91,7 @@ fputcsv($output, []);
 $isRequired = $rowRevmap->isRequired;
 if ($isRequired != '0') {
 	$headers = ["$toShow2", "$toShow2 Value", "Total Paid", "Total Inprocess", "Balance"];
-	if ($headtype == '73') {
+	if ($headtype == '73' || $headtype == '160') {
 		$headers[] = "Payment Type";
 	}
 	$headers[] = "Request Amount";
@@ -105,7 +110,7 @@ if ($isRequired != '0') {
 			$rowRevmapdtls->mapto_no_Cl_blnc
 		];
 
-		if ($headtype == '73') {
+		if ($headtype == '73' || $headtype == '160') {
 			$rowData[] = $PaymentType;
 		}
 

@@ -43,12 +43,92 @@ if (isset($_GET['id'])) {
   <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
   <link rel="shortcut icon" href="../images/favicon.png" />
   <script src="<?php echo SITE_URL; ?>/basic/js/clock.js" type="text/javascript"></script>
+  <style>
+    .select2-hidden-accessible {
+      border: 0 !important;
+      clip: rect(0 0 0 0) !important;
+      clip-path: inset(50%) !important;
+      height: 1px !important;
+      overflow: hidden !important;
+      padding: 0 !important;
+      position: absolute !important;
+      width: 1px !important;
+      white-space: nowrap !important;
+    }
+    .select2-container {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box;
+    }
+    .select2-container--default .select2-selection--single {
+      height: 34px !important;
+      border: 1px solid #ccc !important;
+      border-radius: 4px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+      line-height: 32px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+      height: 32px !important;
+    }
+    .select2-container--default .select2-selection--multiple {
+      min-height: 34px !important;
+      border: 1px solid #ccc !important;
+      border-radius: 4px !important;
+      padding: 2px 4px !important;
+      box-sizing: border-box;
+    }
+    .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+      display: block;
+      padding: 0;
+      margin: 0;
+    }
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-top: 3px !important;
+      margin-bottom: 2px !important;
+    }
+    .select2-container--default .select2-search--inline .select2-search__field {
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      height: 24px !important;
+      min-height: 24px !important;
+      margin-top: 3px !important;
+      padding: 0 4px !important;
+      width: auto !important;
+      min-width: 60px;
+      max-width: 100%;
+      background: transparent !important;
+      resize: none !important;
+    }
+    #approval_stages .form-row,
+    #cash_approval_stages .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+  </style>
 
   <script type="text/javascript">
+    function initSelect2Field(selector) {
+      $(selector).each(function() {
+        var $el = $(this);
+        if (!$el.length) return;
+        if ($el.hasClass('select2-hidden-accessible')) {
+          $el.next('.select2-container').css('width', '100%');
+        } else {
+          $el.select2({ width: '100%' });
+        }
+      });
+    }
 
     $(document).ready(function() {
-      $('.select2').select2();
-      $('.apprvempnm,#apprvempnm1,#cashapprvempnm1').select2();
+      initSelect2Field('.select2');
+      initSelect2Field('.apprvempnm,#apprvempnm1,#cashapprvempnm1');
 
       var wrappers = $('#approval_stages');
       var add_buttons = $("#addStg");
@@ -148,7 +228,7 @@ if (isset($_GET['id'])) {
                   <div class="col-lg-3 col-md-3 col-sm-6 col-xs-12" id="apprvemp${a}" style="display:none;">
                     <div class="form-group">
                       <label for="">Approval Employee</label>
-                      <select class="form-control apprvemp" name="apprvemp${a}[]" multiple="multiple" id="apprvempnm${a}">
+                      <select class="form-control apprvemp select2" name="apprvemp${a}[]" multiple="multiple" id="apprvempnm${a}">
                         <?php
                         $eq = "SELECT id,fullname,designation FROM `mstr_emp` WHERE `status`='1' order by `fullname` ASC";
                         $efq = mysqli_query($con, $eq);
@@ -197,8 +277,8 @@ if (isset($_GET['id'])) {
                   </div>
 
                   <!-- Approval Type -->
-                  <div class="col-lg-6 col-md-3 col-sm-6 col-xs-12" id="paralleldiv${a}">
-                  <div class="col-lg-12 col-md-3 col-sm-6 col-xs-12" id="apvl_type${a}">
+                  <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12" id="paralleldiv${a}">
+                  <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12" id="apvl_type${a}">
                     <div class="form-group">
                       <label for="apvl_type${a}" style="font-size: 13px;">Approval Type</label><br>
                       <input type="radio" name="parallel[${a}]" id="Non_Parallel${a}" value="0" onclick="show_apvltype('is_parallel[${a}]',${a},this.value);" checked>
@@ -224,9 +304,7 @@ if (isset($_GET['id'])) {
         `);
 
         // Apply Select2 only after DOM is updated
-        $('#abbr' + a).select2();
-        $('#abbrjp' + a).select2();
-        $('#apprvempnm' + a).select2();
+        initSelect2Field('#abbr' + a + ', #abbrjp' + a + ', #apprvempnm' + a);
 
         // Remove button handler
         $('#rmv_stg' + a).click(function(e) {
@@ -433,9 +511,7 @@ if (isset($_GET['id'])) {
                   <button class="btn btn-danger ml-1" id="rmv_stg${c}">X</button>
               </div>
           `);
-        $('#cashapprvempnm' + c).select2();
-        $('#cash_abbrjp' + c).select2();
-        $('#cashabbr' + c).select2();
+        initSelect2Field('#cashapprvempnm' + c + ', #cash_abbrjp' + c + ', #cashabbr' + c);
 
         /* Append of cash under */
         var wrap = $("#newEmp" + x);
@@ -582,9 +658,7 @@ if (isset($_GET['id'])) {
                       <button class="btn btn-danger btn-xs mt-3" id="rmv_under${yx}">X</button>
                   </div>
               `);
-          $("#cashapprvempnm" + yx).select2();
-          $("#cash_abbrjp" + yx).select2();
-          $("#cashabbr" + yx).select2();
+          initSelect2Field("#cashapprvempnm" + yx + ", #cash_abbrjp" + yx + ", #cashabbr" + yx);
         });
 
         $(wrap).on("click", "[id^=rmv_under]", function(e) {
@@ -777,9 +851,7 @@ if (isset($_GET['id'])) {
                   <button class="btn btn-danger ml-1" id="rmv_stg${c}">X</button>
               </div>
           `);
-        $('#cashapprvempnm' + c).select2();
-        $('#cash_abbrjp' + c).select2();
-        $('#cashabbr' + c).select2();
+        initSelect2Field('#cashapprvempnm' + c + ', #cash_abbrjp' + c + ', #cashabbr' + c);
 
         /* Append of cash under */
         var wrap = $("#newEmp" + x);
@@ -926,9 +998,7 @@ if (isset($_GET['id'])) {
                       <button class="btn btn-danger btn-xs mt-3" id="rmv_under${yx}">X</button>
                   </div>
               `);
-          $("#cashapprvempnm" + yx).select2();
-          $("#cash_abbrjp" + yx).select2();
-          $("#cashabbr" + yx).select2();
+          initSelect2Field("#cashapprvempnm" + yx + ", #cash_abbrjp" + yx + ", #cashabbr" + yx);
         });
 
         $(wrap).on("click", "[id^=rmv_under]", function(e) {
@@ -1096,9 +1166,7 @@ if (isset($_GET['id'])) {
               
             </div>
         `);
-      $("#cashapprvempnm" + sty).select2();
-      $("#cash_abbrjp" + sty).select2();
-      $("#cashabbr" + sty).select2();
+      initSelect2Field("#cashapprvempnm" + sty + ", #cash_abbrjp" + sty + ", #cashabbr" + sty);
 
       $(wrap).on("click", "[id^=rmv_under]", function(e) {
         e.preventDefault(); // Prevent any form submission or button default behavior
@@ -1186,8 +1254,7 @@ if (isset($_GET['id'])) {
         `;
 
       $(`#seqnc${stage}`).append(html);
-      $(`#abbrGrp${groupId}`).select2();
-      $(`#apprvGrpemp${groupId}`).select2();
+      initSelect2Field(`#abbrGrp${groupId}, #apprvGrpemp${groupId}`);
       groupTracker[stage]++;
     }
 
@@ -1282,8 +1349,7 @@ if (isset($_GET['id'])) {
         `;
 
       $(`#cashseqnc${stage}`).append(html);
-      $(`#cashabbrGrp${groupId}`).select2();
-      $(`#cashapprvGrpemp${groupId}`).select2();
+      initSelect2Field(`#cashabbrGrp${groupId}, #cashapprvGrpemp${groupId}`);
       groupTracker[chng_stage]++;
     }
 
@@ -1362,8 +1428,7 @@ if (isset($_GET['id'])) {
       `;
 
       $(`#seqnc${stage}`).append(html);
-      $(`#abbrGrp${groupId}`).select2();
-      $(`#apprvGrpemp${groupId}`).select2();
+      initSelect2Field(`#abbrGrp${groupId}, #apprvGrpemp${groupId}`);
       groupTracker[stage]++;
     }
 
@@ -1442,8 +1507,7 @@ if (isset($_GET['id'])) {
       `;
 
       $(`#cashseqnc${stage}`).append(html);
-      $(`#cashabbrGrp${groupId}`).select2();
-      $(`#cashapprvGrpemp${groupId}`).select2();
+      initSelect2Field(`#cashabbrGrp${groupId}, #cashapprvGrpemp${groupId}`);
       groupTracker[stage]++;
     }
 
@@ -1463,10 +1527,12 @@ if (isset($_GET['id'])) {
         $("#pos_grp" + pos).show();
         $("#empl_grp" + pos).hide();
         $("#grp" + pos).val('1');
+        initSelect2Field("#abbrGrp" + pos);
       } else if (value === '2') {
         $("#empl_grp" + pos).show();
         $("#pos_grp" + pos).hide();
         $("#grp" + pos).val('2');
+        initSelect2Field("#apprvGrpemp" + pos);
       } else {
         $("#pos_grp" + pos).hide();
         $("#empl_grp" + pos).hide();
@@ -1479,10 +1545,12 @@ if (isset($_GET['id'])) {
         $("#cashpos_grp" + pos).show();
         $("#cashempl_grp" + pos).hide();
         $("#cashgrp" + pos).val('1');
+        initSelect2Field("#cashabbrGrp" + pos);
       } else if (value === '2') {
         $("#cashempl_grp" + pos).show();
         $("#cashpos_grp" + pos).hide();
         $("#cashgrp" + pos).val('2');
+        initSelect2Field("#cashapprvGrpemp" + pos);
       } else {
         $("#cashpos_grp" + pos).hide();
         $("#cashempl_grp" + pos).hide();
@@ -1491,15 +1559,20 @@ if (isset($_GET['id'])) {
     }
 
     function GetPos(posval, incid) {
-      $('#parallelval' + incid).val(0); // Reset approval type
+      var curType = $('#parallelval' + incid).val();
 
       if (posval == 'IN') {
         $('#apprvemp' + incid).show();
         $('#paralleldiv' + incid).show();
         $('#Parallel' + incid).show();
         $('#lbParallel' + incid).show();
+        initSelect2Field('#apprvempnm' + incid);
       } else {
-        $('#apprvemp' + incid).hide();
+        if (curType == '0' || curType == '1') {
+          $('#parallelval' + incid).val(0);
+          $('#Non_Parallel' + incid).prop('checked', true);
+          $('#apprvemp' + incid).hide();
+        }
         $('#paralleldiv' + incid).show();
         $('#Parallel' + incid).hide();
         $('#lbParallel' + incid).hide();
@@ -1515,6 +1588,7 @@ if (isset($_GET['id'])) {
         $("#apvl_postn" + incid).show();
         $("#seqnc" + incid).hide();
         $("#parallelval" + incid).val('1');
+        initSelect2Field("#abbr" + incid + ", #apprvempnm" + incid);
       } else if (value == "2") { // Joint Parallel
         $("#abbr" + incid).val("").trigger('change');
         $("#jp_apvl_postn" + incid).show();
@@ -1522,6 +1596,7 @@ if (isset($_GET['id'])) {
         $("#apvl_postn" + incid).hide();
         $("#seqnc" + incid).hide();
         $("#parallelval" + incid).val('2');
+        initSelect2Field("#abbrjp" + incid + ", #apprvempnm" + incid);
       } else if (value == "3") {
         $("#abbr" + incid).val("").trigger('change');
         $("#abbrjp" + incid).val("").trigger('change');
@@ -1538,14 +1613,20 @@ if (isset($_GET['id'])) {
         $("#apvl_postn" + incid).hide();
         $("#seqnc" + incid).hide();
         $("#parallelval" + incid).val('4');
+        initSelect2Field("#abbrjp" + incid + ", #apprvempnm" + incid);
       } else { // Non-Parallel
         $("#abbrjp" + incid).val("").trigger('change');
-        $("#abbr" + incid).val("").trigger('change');
         $("#jp_apvl_postn" + incid).hide();
         $("#apvl_postn" + incid).show();
-        $("#apprvemp" + incid).hide();
         $("#seqnc" + incid).hide();
         $("#parallelval" + incid).val('0');
+        if ($("#abbr" + incid).val() === 'IN') {
+          $("#apprvemp" + incid).show();
+          initSelect2Field("#apprvempnm" + incid);
+        } else {
+          $("#apprvemp" + incid).hide();
+        }
+        initSelect2Field("#abbr" + incid);
       }
     }
 
@@ -1558,6 +1639,7 @@ if (isset($_GET['id'])) {
         $("#cash_apvl_postn" + incid).show();
         $("#cashseqnc" + incid).hide();
         $("#cashparallelval" + incid).val('1');
+        initSelect2Field("#cashabbr" + incid + ", #cashapprvempnm" + incid);
       } else if (value == "2") {
         $("#cashabbr" + incid).val("").trigger('change');
         $("#cash_jp_apvl_postn" + incid).show();
@@ -1565,6 +1647,7 @@ if (isset($_GET['id'])) {
         $("#cash_apvl_postn" + incid).hide();
         $("#cashseqnc" + incid).hide();
         $("#cashparallelval" + incid).val('2');
+        initSelect2Field("#cash_abbrjp" + incid + ", #cashapprvempnm" + incid);
       } else if (value == "3") {
         $("#cashabbr" + incid).val("").trigger('change');
         $("#cashabbrjp" + incid).val("").trigger('change');
@@ -1582,14 +1665,20 @@ if (isset($_GET['id'])) {
         $("#cash_apvl_postn" + incid).hide();
         $("#cashseqnc" + incid).hide();
         $("#cashparallelval" + incid).val('4');
+        initSelect2Field("#cash_abbrjp" + incid + ", #cashapprvempnm" + incid);
       } else {
         $("#cash_abbrjp" + incid).val("").trigger('change');
-        $("#cashabbr" + incid).val("").trigger('change');
         $("#cash_jp_apvl_postn" + incid).hide();
         $("#cash_apvl_postn" + incid).show();
-        $("#cashapprvemp" + incid).hide();
         $("#cashseqnc" + incid).hide();
         $("#cashparallelval" + incid).val('0');
+        if ($("#cashabbr" + incid).val() === 'IN') {
+          $("#cashapprvemp" + incid).show();
+          initSelect2Field("#cashapprvempnm" + incid);
+        } else {
+          $("#cashapprvemp" + incid).hide();
+        }
+        initSelect2Field("#cashabbr" + incid);
       }
     }
 
@@ -1601,6 +1690,7 @@ if (isset($_GET['id'])) {
         $("#cash_apvl_postn" + incid).show();
         $("#cashseqnc" + incid).hide();
         $("#cashparallelval" + incid).val('1');
+        initSelect2Field("#cashabbr" + incid + ", #cashapprvempnm" + incid);
       } else if (value == "2") {
         $("#cashabbr" + incid).val("").trigger('change');
         $("#cash_jp_apvl_postn" + incid).show();
@@ -1608,6 +1698,7 @@ if (isset($_GET['id'])) {
         $("#cash_apvl_postn" + incid).hide();
         $("#cashseqnc" + incid).hide();
         $("#cashparallelval" + incid).val('2');
+        initSelect2Field("#cash_abbrjp" + incid + ", #cashapprvempnm" + incid);
       } else if (value == "3") {
         $("#cashabbr" + incid).val("").trigger('change');
         $("#cashabbrjp" + incid).val("").trigger('change');
@@ -1625,32 +1716,40 @@ if (isset($_GET['id'])) {
         $("#cash_apvl_postn" + incid).hide();
         $("#cashseqnc" + incid).hide();
         $("#cashparallelval" + incid).val('4');
+        initSelect2Field("#cash_abbrjp" + incid + ", #cashapprvempnm" + incid);
       } else {
         $("#cash_abbrjp" + incid).val("").trigger('change');
-        $("#cashabbr" + incid).val("").trigger('change');
         $("#cash_jp_apvl_postn" + incid).hide();
         $("#cash_apvl_postn" + incid).show();
-        $("#cashapprvemp" + incid).hide();
         $("#cashseqnc" + incid).hide();
         $("#cashparallelval" + incid).val('0');
+        if ($("#cashabbr" + incid).val() === 'IN') {
+          $("#cashapprvemp" + incid).show();
+          initSelect2Field("#cashapprvempnm" + incid);
+        } else {
+          $("#cashapprvemp" + incid).hide();
+        }
+        initSelect2Field("#cashabbr" + incid);
       }
     }
 
     function CashGetPos(posval, incid) { //get designation details on change of abbrv. in finance
       var abbr = posval;
-
-      // Reset the checkbox and hidden input value
-
-      $('#cashparallelval1' + incid).val(0);
+      var curType = $('#cashparallelval' + incid).val();
 
       if (abbr == 'IN') {
         $('#cashapprvemp' + incid).show();
         $('#cashparalleldiv' + incid).show();
         $('#cashParallel' + incid).show();
         $('#cashlbParallel' + incid).show();
-        //  $('#cashapprvempnm'+incid).select2();
+        initSelect2Field('#cashapprvempnm' + incid);
       } else {
-        $('#cashapprvemp' + incid).hide();
+        if (curType == '0' || curType == '1') {
+          $('#cashparallelval1' + incid).val(0);
+          $('#cashparallelval' + incid).val(0);
+          $('#cashNon_Parallel' + incid).prop('checked', true);
+          $('#cashapprvemp' + incid).hide();
+        }
         $('#cashparalleldiv' + incid).show();
         $('#cashParallel' + incid).hide();
         $('#cashlbParallel' + incid).hide();
@@ -2360,9 +2459,7 @@ if (isset($_GET['id'])) {
             <button class="btn btn-danger btn-xs mt-3 mb-1" id="rmv_list">X</button>
         `);
         //  }
-        $('#cashapprvempnm' + x).select2();
-        $('#cash_abbrjp' + x).select2();
-        $('#cashabbr' + x).select2();
+        initSelect2Field('#cashapprvempnm' + x + ', #cash_abbrjp' + x + ', #cashabbr' + x);
 
         setChecking();
       });
@@ -2596,9 +2693,7 @@ if (isset($_GET['id'])) {
               ?>
                 <script type="text/javascript">
                   $(document).ready(function() {
-                    $('#apprvempnm<?= $sl; ?>').select2();
-                    $('#abbrjp<?= $sl; ?>').select2();
-                    $('#abbr<?= $sl; ?>').select2();
+                    initSelect2Field('#apprvempnm<?= $sl; ?>, #abbrjp<?= $sl; ?>, #abbr<?= $sl; ?>');
 
                   });
                 </script>
@@ -3213,9 +3308,7 @@ if (isset($_GET['id'])) {
 
                           <script type="text/javascript">
                             $(document).ready(function() {
-                              $('#cashapprvempnm<?= $sl . $i; ?>').select2();
-                              $('#cashabbr<?= $sl . $i; ?>').select2();
-                              $('#cash_abbrjp<?= $sl . $i; ?>').select2();
+                              initSelect2Field('#cashapprvempnm<?= $sl . $i; ?>, #cashabbr<?= $sl . $i; ?>, #cash_abbrjp<?= $sl . $i; ?>');
 
                             });
                           </script>
@@ -3841,10 +3934,7 @@ if (isset($_GET['id'])) {
   <script src="../js/startmin.js"></script>
   <script type="text/javascript">
     $(document).ready(function() {
-      $('#cashapprvempnm<?= $sl . $i; ?>').select2();
-      $('#cashabbr<?= $sl . $i; ?>').select2();
-      $('#abbrjp<?= $i; ?>').select2();
-      $('#abbr1').select2();
+      initSelect2Field('#cashapprvempnm<?= $sl . $i; ?>, #cashabbr<?= $sl . $i; ?>, #abbrjp<?= $i; ?>, #abbr1');
     });
   </script>
 </body>

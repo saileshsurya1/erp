@@ -11,9 +11,30 @@ date_default_timezone_set("Asia/Calcutta");
 
 <?php
 $sessionid = $_SESSION['ERP_SESS_ID'];
+
+$action = '';
 if (!empty($_POST['action'])) {
-    $action = $_POST['action'];
+    $action = trim($_POST['action']);
 }
+if ($action == '') {
+    echo 'Invalid action.';
+    exit;
+}
+
+$url            = "master/creditor/mngcreditor.php";
+$approve_culumn = "cred_status";
+$main_table     = "prj_creditor";
+$history_table  = "prj_creditor_history_details";
+$type           = "others";
+$refidcol       = "parent_id";
+$approvercol    = "created_by";
+$statuscol      = "act_status";
+$stage_no_name  = "stage_no";
+$ip_address     = $_SERVER['REMOTE_ADDR'];
+
+
+$group_id_nm = 'group_id';
+
 
 $module          = "Master Data";
 $sub_module      = "General";
@@ -27,47 +48,107 @@ if ($action == 'approve') {
     mysqli_begin_transaction($con);
 
     try {
-        $msg        = $_REQUEST['appr_msg'];
-        $menuid     = $_REQUEST['menu_id'];
-        $status     = $_REQUEST['status'];
-        $creator    = $_REQUEST['creator'];
-        $history_table_fk_id = $_REQUEST['prj_creditor_other_id'];
-        $dept_id    = getdeptid($con, $creator);
-        $stage_no   = $_REQUEST['stage_no'];
-        $tot_stage  = getTotalapprovalstage($con, $menuid);
-        $created_on = date('Y-m-d H:i:s');
-        $sessionid  = $_SESSION['ERP_SESS_ID'];
-        $cashstatus = Checkcashstatus($con, $menuid); // to get financial status
-
-        $recordetails = mysqli_query($con, "SELECT id FROM module_approval_matrix WHERE menu_id = '$menuid'");
-        $getrecid     = mysqli_fetch_object($recordetails);
-        if (!$getrecid) {
-            throw new Exception("Approval matrix record not found.");
+        $msg = '';
+        if (isset($_REQUEST['appr_msg'])) {
+            $msg = mysqli_real_escape_string($con, trim($_REQUEST['appr_msg']));
+        }
+        $history_table_fk_id = 0;
+        if (isset($_REQUEST['prj_creditor_other_id'])) {
+            $history_table_fk_id = intval($_REQUEST['prj_creditor_other_id']);
+        }
+        if (!empty($_REQUEST['menu_id'])) {
+            $menuid = intval($_REQUEST['menu_id']);
+        } else {
+            $menuid = getMenuById($con, $url);
+        }
+        $project_id = '';
+        if (isset($_REQUEST['project_id'])) {
+            $project_id = mysqli_real_escape_string($con, trim($_REQUEST['project_id']));
+        }
+        $subproj_id = '';
+        if (isset($_REQUEST['subproj_id'])) {
+            $subproj_id = mysqli_real_escape_string($con, trim($_REQUEST['subproj_id']));
+        }
+        $orgn_id = '';
+        if (isset($_REQUEST['orgn_id'])) {
+            $orgn_id = mysqli_real_escape_string($con, trim($_REQUEST['orgn_id']));
+        }
+        $request_amount = '';
+        if (isset($_REQUEST['request_amount'])) {
+            $request_amount = mysqli_real_escape_string($con, trim($_REQUEST['request_amount']));
         }
 
-        $parent_id = $getrecid->id;
-        $ip_address = $_SERVER['REMOTE_ADDR'];
+        $created_on = date('Y-m-d H:i:s');
+        $sessionid  = $_SESSION['ERP_SESS_ID'];
 
-        if ($cashstatus == '0') {
-            $approval_dtls = mysqli_query($con, "SELECT * FROM module_approval_matrix_details WHERE parent_id = '" . $parent_id . "' AND stage_no > '" . $stage_no . "' ORDER BY stage_no ASC LIMIT 1");
-            $getstage_details = mysqli_fetch_object($approval_dtls);
-            $approve_stage_no = $getstage_details->stage_no;
-            $remarks = getdynamicRemarks($con, $parent_id, $approve_stage_no);
+        // Fetch record from main table
+        $cred_dtls = mysqli_query($con, "SELECT `id`, `cred_status`, `stage_no`, `created_by`, `group_subtype` FROM `$main_table` WHERE `id` = '$history_table_fk_id' LIMIT 1");
+        $cred_rec  = mysqli_fetch_object($cred_dtls);
+        if (!$cred_rec) {
+            throw new Exception("Creditor record not found.");
+        }
+
+        if (isset($_REQUEST['status']) && $_REQUEST['status'] !== '') {
+            $status = mysqli_real_escape_string($con, trim($_REQUEST['status']));
+        } else {
+            $status = $cred_rec->cred_status;
+        }
+        if (isset($_REQUEST['stage_no']) && $_REQUEST['stage_no'] !== '') {
+            $stage_no = mysqli_real_escape_string($con, trim($_REQUEST['stage_no']));
+        } else {
+            $stage_no = $cred_rec->stage_no;
+        }
+        $creator = $cred_rec->created_by;
+        $dept_id = getdeptid($con, $creator);
+
+        $group_id = 1;
+        
+        $where = "$refidcol = '$history_table_fk_id' ORDER BY `id` DESC LIMIT 1";
+        $db_group_id = getDbResult($con, $group_id_nm, $history_table, $where);
+        if (!empty($db_group_id)) {
+            $group_id = intval($db_group_id);
+        } else if (!empty($_REQUEST['group_id'])) {
+            $group_id = intval($_REQUEST['group_id']);
+        }
+        
+
+        // Latest approval function (supports IN, IN-parallel, JP, SP, CP and role-based stages)
+        $resultdatas = getapprovaldetails($con, $menuid, $stage_no, $request_amount, $history_table_fk_id, $status, $history_table, $refidcol, $approvercol, $statuscol, $project_id, $subproj_id, $dept_id, $creator, $orgn_id, $stage_no_name, $group_id_nm, $group_id);
+
+        if (!is_array($resultdatas) || count($resultdatas) < 6) {
+            if (is_string($resultdatas)) {
+                throw new Exception($resultdatas);
+            } else {
+                throw new Exception("Approval matrix details not found.");
+            }
+        }
+
+        $cred_status    = $resultdatas[0]; // status for main table
+        $updatestage_no = $resultdatas[1]; // stage no for main table
+        $apstatus       = $resultdatas[2]; // status for history table (99, 92, 91, 97, 93, 1)
+        $remarks        = $resultdatas[3]; // remark for history table
+        $apprvstageno   = $resultdatas[4]; // stage no for history table
+        if (!empty($resultdatas[5])) {
+            $apprvgroupid = intval($resultdatas[5]);
+        } else {
+            $apprvgroupid = $group_id;
         }
 
         /*
          * FINAL APPROVAL
          */
-        if ($approve_stage_no == 0) {
-
-            $cred_status = 1;
-            $updatestage_no = 11;
+        if ($cred_status == '1') {
+            $sts_dtls = "Final Approved"; // put action status details
 
             /*
              * Beneficiary details 
              * Santosh Code
              */
-            $subtype_id   = $_POST['subtype_id'];
+            if (!empty($_POST['subtype_id'])) {
+                $subtype_id = intval($_POST['subtype_id']);
+            } else {
+                $subtype_id = intval($cred_rec->group_subtype);
+            }
             $created_at   = date('Y-m-d H:i:s');
             $created_time = date('H:i:s');
 
@@ -138,68 +219,76 @@ if ($action == 'approve') {
                 }
             }
         } else {
-            $cred_status = 2;
-            $updatestage_no = $approve_stage_no;
-
             // All Activity Details
             $sts_dtls = "Approved"; // put action status details
         }
         $module_dtls     = "master/creditor/view_crdtr_other.php?id=" . $history_table_fk_id;
         storeAllActivity($con, $module, $sub_module, $module_dtls, $sts_dtls, $ip_address, $sessionid, $sub_sub_module, $sub_sub_module2);
 
-        $approve_culumn = "cred_status";
-        $main_table     = "prj_creditor";
-        $history_table  = "prj_creditor_history_details";
-        $type           = "others";
+       
+        // Update main table with main status/stage and insert history table with apstatus/apprvstageno/group_id
+        $entry_date   = date('Y-m-d H:i:s');
+        $remarks_esc  = mysqli_real_escape_string($con, $remarks);
+        $nstatus_esc  = mysqli_real_escape_string($con, $cred_status);
+        $cstage_esc   = mysqli_real_escape_string($con, $updatestage_no);
+        $apstatus_esc = mysqli_real_escape_string($con, $apstatus);
+        $astage_esc   = mysqli_real_escape_string($con, $apprvstageno);
+        $ip_esc       = mysqli_real_escape_string($con, $ip_address);
+        $sess_val     = intval($sessionid);
 
+        $update_main = mysqli_query($con, "UPDATE `$main_table` SET `$approve_culumn` = '$nstatus_esc', `stage_no` = '$cstage_esc' WHERE `id` = $history_table_fk_id");
+        if (!$update_main) {
+            throw new Exception("Failed to update creditor status.");
+        }
 
-        $sql_query = Set_status_details($con, $history_table_fk_id, $approve_culumn, $main_table, $history_table, $cred_status, $updatestage_no, $sessionid, $msg, $remarks, $type, $ip_address);
-        if ($sql_query != '1') {
-            throw new Exception("Set_status_details failed.");
+        
+        $insert_hist = mysqli_query($con, "INSERT INTO `$history_table` (`parent_id`, `message`, `created_at`, `created_by`, `remarks`, `stage_no`, `act_status`, `type`, `table_name`, `ip_address`, `group_id`) VALUES ('$history_table_fk_id', '$msg', '$entry_date', '$sess_val', '$remarks_esc', '$astage_esc', '$apstatus_esc', '$type', '$main_table', '$ip_esc', '$apprvgroupid')");
+        
+        if (!$insert_hist) {
+            throw new Exception("Failed to insert approval history.");
         }
 
         $empid  = $_SESSION['ERP_SESS_ID'];
-        $url    = "master/creditor/mngcreditor.php";
         $menuid = getMenuById($con, $url);
 
-        $requestdetails = mysqli_query($con, "SELECT cred_status,created_by,stage_no FROM `prj_creditor` WHERE `id` = '" . $history_table_fk_id . "'");
+        $requestdetails = mysqli_query($con, "SELECT cred_status, created_by, stage_no FROM `$main_table` WHERE `id` = '$history_table_fk_id'");
         $requestrecord  = mysqli_fetch_object($requestdetails);
         if (!$requestrecord) {
-            throw new Exception("Unable to fetch updated vendor details.");
+            throw new Exception("Unable to fetch updated creditor details.");
         }
 
-        $cred_status = $requestrecord->cred_status;
-        $created_by  = $requestrecord->created_by;
-        $stage_no    = $requestrecord->stage_no;
-        $deptid      = getdeptid($con, $created_by);
+        $upd_cred_status = $requestrecord->cred_status;
+        $created_by      = $requestrecord->created_by;
+        $deptid          = getdeptid($con, $created_by);
 
-        $empdetails = mysqli_query($con, "SELECT fullname FROM `mstr_emp` WHERE id =" . $sessionid);
+        $empdetails = mysqli_query($con, "SELECT fullname FROM `mstr_emp` WHERE id = " . intval($sessionid));
         $egqcr      = mysqli_fetch_object($empdetails);
         if (!$egqcr) {
             throw new Exception("Approver employee details not found.");
         }
         $creatornm = $egqcr->fullname;
 
-        $project_id = '';
-        $subproj_id = '';
-        $reqamount  = '';
-        $req_no     = '';
-        $request_amount = '';
-
+        $req_no        = '';
         $approval_date = date("Y-m-d H:i:s");
 
-        $reciever = getapprover($con, $menuid, $stage_no, $cred_status, $project_id, $subproj_id, $deptid, $reqamount, $empid);
+        if ($upd_cred_status == '1') {
+            $reciever        = $created_by;
+            $notificationmsg = "Other creditor is Final Approved by approver : " . $creatornm;
+        } else {
+            $reciever = getapprover($con, $menuid, $apprvstageno, $upd_cred_status, $project_id, $subproj_id, $deptid, $request_amount, $created_by, $history_table, $refidcol, $history_table_fk_id, $statuscol, $stage_no_name, $approvercol, $orgn_id, $group_id_nm, $apprvgroupid);
+            $notificationmsg = "New Other creditor is approved by approver :  " . $creatornm . " and pending for approval in your side"; //notification msg
+        }
 
-        $notificationmsg = "New Other creditor is approved by approver :  " . $creatornm . " and pending for approval in your side"; //notification msg
-
-        saveNotice($con, $history_table_fk_id, "Other", $req_no, $url, $request_amount, $notificationmsg, $reciever, $empid, $approval_date);
+        if (!empty($reciever)) {
+            saveNotice($con, $history_table_fk_id, "Other", $req_no, $url, $request_amount, $notificationmsg, $reciever, $empid, $approval_date);
+        }
 
         mysqli_commit($con);
 
         echo 1;
 
         exit;
-    } catch (Throwable $e) {
+    } catch (Exception $e) {
 
         mysqli_rollback($con);
 
@@ -210,231 +299,324 @@ if ($action == 'approve') {
 
 // for reject
 if ($action == 'reject') {
-    $msg = $_REQUEST['rejct_msg'];
-    $menuid = $_REQUEST['menu_id'];
-    $status = $_REQUEST['status'];
-    $creator = $_REQUEST['creator'];
-    $history_table_fk_id = $_REQUEST['prj_creditor_other_id'];
-    $dept_id = getdeptid($con, $creator);
-    $stage_no = $_REQUEST['stage_no'];
-    $tot_stage = getTotalapprovalstage($con, $menuid);
-    $created_on = date('Y-m-d H:i:s');
-    $sessionid = $_SESSION['ERP_SESS_ID'];
-    $cashstatus = Checkcashstatus($con, $menuid); // to get financial status
-    $recordetails = mysqli_query($con, "SELECT * FROM module_approval_matrix WHERE menu_id = '$menuid'");
-    $getrecid = mysqli_fetch_object($recordetails);
-    $parent_id = $getrecid->id;
-    $remarks = 'reject';
-    $cred_status = 6;
-    $approve_culumn = "cred_status";
-    $main_table = "prj_creditor";
-    $history_table = "prj_creditor_history_details";
-    $type = "others";
-    $ip_address = $_SERVER['REMOTE_ADDR'];
-    $updatestage_no = $stage_no;
-    $sql_query = Set_status_details($con, $history_table_fk_id, $approve_culumn, $main_table, $history_table, $cred_status, $updatestage_no, $sessionid, $msg, $remarks, $type, $ip_address);
-    if ($sql_query) {
-        $empid = $_SESSION['ERP_SESS_ID'];
-        $url = "master/creditor/mngcreditor.php";
+    $msg = '';
+    if (isset($_REQUEST['rejct_msg'])) {
+        $msg = mysqli_real_escape_string($con, trim($_REQUEST['rejct_msg']));
+    }
+    $history_table_fk_id = 0;
+    if (isset($_REQUEST['prj_creditor_other_id'])) {
+        $history_table_fk_id = intval($_REQUEST['prj_creditor_other_id']);
+    }
+    if (!empty($_REQUEST['menu_id'])) {
+        $menuid = intval($_REQUEST['menu_id']);
+    } else {
         $menuid = getMenuById($con, $url);
-        $requestdetails = mysqli_query($con, "SELECT * FROM `prj_creditor` WHERE `id` = '" . $history_table_fk_id . "'");
-        $requestrecord = mysqli_fetch_object($requestdetails);
-        $cred_status = $requestrecord->cred_status;
-        $created_by = $requestrecord->created_by;
-        $stage_no = $requestrecord->stage_no;
-        $deptid = getdeptid($con, $created_by);
-        $empdetails = mysqli_query($con, "SELECT * FROM `mstr_emp` WHERE id =" . $sessionid);
-        $egqcr = mysqli_fetch_object($empdetails);
-        $creatornm = $egqcr->fullname;
-        $project_id = '';
-        $subproj_id = '';
-        $reqamount = '';
-        $req_no = '';
+    }
+    $cred_dtls = mysqli_query($con, "SELECT `id`, `cred_status`, `stage_no`, `created_by` FROM `$main_table` WHERE `id` = '$history_table_fk_id' LIMIT 1");
+    $cred_rec  = $cred_dtls ? mysqli_fetch_object($cred_dtls) : null;
+    if (!$cred_rec) {
+        echo "Creditor record not found.";
+        exit;
+    }
+    $creator = $cred_rec->created_by;
+    if (isset($_REQUEST['stage_no']) && $_REQUEST['stage_no'] !== '') {
+        $stage_no = mysqli_real_escape_string($con, trim($_REQUEST['stage_no']));
+    } else {
+        $stage_no = $cred_rec->stage_no;
+    }
+    $group_id = 1;
+        $where = "$refidcol = '$history_table_fk_id' ORDER BY `id` DESC LIMIT 1";
+        $db_group_id = getDbResult($con, $group_id_nm, $history_table, $where);
+        if (!empty($db_group_id)) {
+            $group_id = intval($db_group_id);
+        } else if (!empty($_REQUEST['group_id'])) {
+            $group_id = intval($_REQUEST['group_id']);
+        }
+    $sessionid      = $_SESSION['ERP_SESS_ID'];
+    $remarks        = 'reject';
+    $cred_status    = 6;
+    $updatestage_no = $stage_no;
+    $sql_query      = Set_status_details($con, $history_table_fk_id, $approve_culumn, $main_table, $history_table, $cred_status, $updatestage_no, $sessionid, $msg, $remarks, $type, $ip_address);
+    if ($sql_query == 1) {
+
+        $last_hist_id = mysqli_insert_id($con);
+        if ($last_hist_id > 0) {
+            mysqli_query($con, "UPDATE `$history_table` SET `group_id` = '$group_id' WHERE `id` = '$last_hist_id'");
+        }
+        
+        $empid          = $_SESSION['ERP_SESS_ID'];
+        $menuid         = getMenuById($con, $url);
+        $requestdetails = mysqli_query($con, "SELECT cred_status, created_by, stage_no FROM `$main_table` WHERE `id` = '$history_table_fk_id'");
+        $requestrecord  = $requestdetails ? mysqli_fetch_object($requestdetails) : null;
+        $created_by     = $requestrecord ? $requestrecord->created_by : $creator;
+        $empdetails     = mysqli_query($con, "SELECT fullname FROM `mstr_emp` WHERE id = " . intval($sessionid));
+        $egqcr          = $empdetails ? mysqli_fetch_object($empdetails) : null;
+        $creatornm      = $egqcr ? $egqcr->fullname : '';
+        $req_no         = '';
         $request_amount = '';
-        $approval_date = date("Y-m-d H:i:s");
-        $reciever = getapprover($con, $menuid, $stage_no, $cred_status, $project_id, $subproj_id, $deptid, $reqamount, $empid);
+        if (isset($_REQUEST['request_amount'])) {
+            $request_amount = mysqli_real_escape_string($con, trim($_REQUEST['request_amount']));
+        }
+        $approval_date   = date("Y-m-d H:i:s");
         $notificationmsg = "Other creditor is Rejected by approver :  " . $creatornm . ""; //notification msg
-        saveNotice($con, $history_table_fk_id, "Other", $req_no, $url, $request_amount, $notificationmsg, $reciever, $empid, $approval_date);
+        saveNotice($con, $history_table_fk_id, "Other", $req_no, $url, $request_amount, $notificationmsg, $created_by, $empid, $approval_date);
 
         // All Activity Details
-        $sts_dtls        = "Rejected";
-        $module_dtls     = "master/creditor/view_crdtr_other.php?id=" . $history_table_fk_id;
+        $sts_dtls    = "Rejected";
+        $module_dtls = "master/creditor/view_crdtr_other.php?id=" . $history_table_fk_id;
         storeAllActivity($con, $module, $sub_module, $module_dtls, $sts_dtls, $ip_address, $sessionid, $sub_sub_module, $sub_sub_module2);
 
         echo 1;
+    } else {
+        echo "Failed to reject creditor.";
     }
 }
 
 //for hold
 if ($action == 'hold') {
-    $msg = $_REQUEST['hold_msg'];
-    $hold_days = $_REQUEST['hold_days'];
+    $msg = '';
+    if (isset($_REQUEST['hold_msg'])) {
+        $msg = mysqli_real_escape_string($con, trim($_REQUEST['hold_msg']));
+    }
+    $hold_days = 0;
+    if (isset($_REQUEST['hold_days'])) {
+        $hold_days = intval($_REQUEST['hold_days']);
+    }
     $hold_end_date = date('Y-m-d', strtotime("+" . $hold_days . " days"));
-    $menuid = $_REQUEST['menu_id'];
-    $status = $_REQUEST['status'];
-    $creator = $_REQUEST['creator'];
-    $history_table_fk_id = $_REQUEST['prj_creditor_other_id'];
-    $dept_id = getdeptid($con, $creator);
-    $stage_no = $_REQUEST['stage_no'];
-    $tot_stage = getTotalapprovalstage($con, $menuid);
-    $created_on = date('Y-m-d H:i:s');
-    $sessionid = $_SESSION['ERP_SESS_ID'];
-    $cashstatus = Checkcashstatus($con, $menuid); // to get financial status
-    $recordetails = mysqli_query($con, "SELECT * FROM module_approval_matrix WHERE menu_id = '$menuid'");
-    $getrecid = mysqli_fetch_object($recordetails);
-    $parent_id = $getrecid->id;
-    $remarks = 'hold';
-    $cred_status = 4;
+    $history_table_fk_id = 0;
+    if (isset($_REQUEST['prj_creditor_other_id'])) {
+        $history_table_fk_id = intval($_REQUEST['prj_creditor_other_id']);
+    }
+    if (!empty($_REQUEST['menu_id'])) {
+        $menuid = intval($_REQUEST['menu_id']);
+    } else {
+        $menuid = getMenuById($con, $url);
+    }
+    $cred_dtls = mysqli_query($con, "SELECT `id`, `cred_status`, `stage_no`, `created_by` FROM `$main_table` WHERE `id` = '$history_table_fk_id' LIMIT 1");
+    $cred_rec  = $cred_dtls ? mysqli_fetch_object($cred_dtls) : null;
+    if (!$cred_rec) {
+        echo "Creditor record not found.";
+        exit;
+    }
+    $creator = $cred_rec->created_by;
+    if (isset($_REQUEST['stage_no']) && $_REQUEST['stage_no'] !== '') {
+        $stage_no = mysqli_real_escape_string($con, trim($_REQUEST['stage_no']));
+    } else {
+        $stage_no = $cred_rec->stage_no;
+    }
+    $group_id = 1;
+        $where = "$refidcol = '$history_table_fk_id' ORDER BY `id` DESC LIMIT 1";
+        $db_group_id = getDbResult($con, $group_id_nm, $history_table, $where);
+        if (!empty($db_group_id)) {
+            $group_id = intval($db_group_id);
+        } else if (!empty($_REQUEST['group_id'])) {
+            $group_id = intval($_REQUEST['group_id']);
+        }
+    $sessionid      = $_SESSION['ERP_SESS_ID'];
+    $remarks        = 'hold';
+    $cred_status    = 4;
     $updatestage_no = $stage_no;
-    $approve_culumn = "cred_status";
-    $main_table = "prj_creditor";
-    $history_table = "prj_creditor_history_details";
-    $type = "others";
-    $ip_address = $_SERVER['REMOTE_ADDR'];
 
     $sql_query = Set_status_hold_details($con, $history_table_fk_id, $approve_culumn, $main_table, $history_table, $cred_status, $updatestage_no, $sessionid, $hold_days, $hold_end_date, $msg, $remarks, $type, $ip_address);
-    if ($sql_query) {
-        $empid = $_SESSION['ERP_SESS_ID'];
-        $url = "master/creditor/mngcreditor.php";
-        $menuid = getMenuById($con, $url);
-        $requestdetails = mysqli_query($con, "SELECT * FROM `prj_creditor` WHERE `id` = '" . $history_table_fk_id . "'");
-        $requestrecord = mysqli_fetch_object($requestdetails);
-        $cred_status = $requestrecord->cred_status;
-        $created_by = $requestrecord->created_by;
-        $stage_no = $requestrecord->stage_no;
-        $deptid = getdeptid($con, $created_by);
-        $empdetails = mysqli_query($con, "SELECT * FROM `mstr_emp` WHERE id =" . $sessionid);
-        $egqcr = mysqli_fetch_object($empdetails);
-        $creatornm = $egqcr->fullname;
-        $project_id = '';
-        $subproj_id = '';
+    if ($sql_query == 1) {
+            $last_hist_id = mysqli_insert_id($con);
+            if ($last_hist_id > 0) {
+                mysqli_query($con, "UPDATE `$history_table` SET `group_id` = '$group_id' WHERE `id` = '$last_hist_id'");
+            }
+        $empid          = $_SESSION['ERP_SESS_ID'];
+        $menuid         = getMenuById($con, $url);
+        $requestdetails = mysqli_query($con, "SELECT cred_status, created_by, stage_no FROM `$main_table` WHERE `id` = '$history_table_fk_id'");
+        $requestrecord  = $requestdetails ? mysqli_fetch_object($requestdetails) : null;
+        $created_by     = $requestrecord ? $requestrecord->created_by : $creator;
+        $empdetails     = mysqli_query($con, "SELECT fullname FROM `mstr_emp` WHERE id = " . intval($sessionid));
+        $egqcr          = $empdetails ? mysqli_fetch_object($empdetails) : null;
+        $creatornm      = $egqcr ? $egqcr->fullname : '';
+        $req_no         = '';
         $request_amount = '';
-        $req_no = '';
-        $request_amount = '';
-        $approval_date = date("Y-m-d H:i:s");
-        $reciever = getapprover($con, $menuid, $stage_no, $cred_status, $project_id, $subproj_id, $deptid, $request_amount, $empid);
+        if (isset($_REQUEST['request_amount'])) {
+            $request_amount = mysqli_real_escape_string($con, trim($_REQUEST['request_amount']));
+        }
+        $approval_date   = date("Y-m-d H:i:s");
         $notificationmsg = "Other creditor is Holded by approver :  " . $creatornm . ""; //notification msg
         saveNotice($con, $history_table_fk_id, "Other", $req_no, $url, $request_amount, $notificationmsg, $created_by, $empid, $approval_date);
 
         // All Activity Details
-        $sts_dtls        = "Hold";
-        $module_dtls     = "master/creditor/view_crdtr_other.php?id=" . $history_table_fk_id;
+        $sts_dtls    = "Hold";
+        $module_dtls = "master/creditor/view_crdtr_other.php?id=" . $history_table_fk_id;
         storeAllActivity($con, $module, $sub_module, $module_dtls, $sts_dtls, $ip_address, $sessionid, $sub_sub_module, $sub_sub_module2);
 
         echo 1;
+    } else {
+        echo "Failed to hold creditor.";
     }
 }
 
 //for release
 if ($action == 'release') {
-    $msg = $_REQUEST['release_msg'];
-    $menuid = $_REQUEST['menu_id'];
-    $status = $_REQUEST['status'];
-    $creator = $_REQUEST['creator'];
-    $history_table_fk_id = $_REQUEST['prj_creditor_other_id'];
-    $stage_no = $_REQUEST['stage_no'];
-    $tot_stage = getTotalapprovalstage($con, $menuid);
-    $created_on = date('Y-m-d H:i:s');
-    $sessionid = $_SESSION['ERP_SESS_ID'];
-    $cashstatus = Checkcashstatus($con, $menuid); // to get financial status
-    $recordetails = mysqli_query($con, "SELECT * FROM module_approval_matrix WHERE menu_id = '$menuid'");
-    $getrecid = mysqli_fetch_object($recordetails);
-    $parent_id = $getrecid->id;
-    $remarks = 'release';
-    $cred_status = 95;
-    $updatestage_no = $stage_no;
-    $approve_culumn = "cred_status";
-    $main_table = "prj_creditor";
-    $history_table = "prj_creditor_history_details";
-    $type = "others";
-    $ip_address = $_SERVER['REMOTE_ADDR'];
-    $sql_query = Set_status_release_details($con, $history_table_fk_id, $approve_culumn, $main_table, $history_table, $cred_status, $updatestage_no, $sessionid, $msg, $remarks, $type, $ip_address);
-    if ($sql_query) {
-        $empid = $_SESSION['ERP_SESS_ID'];
-        $url = "master/creditor/mngcreditor.php";
+    $msg = '';
+    if (isset($_REQUEST['release_msg'])) {
+        $msg = mysqli_real_escape_string($con, trim($_REQUEST['release_msg']));
+    }
+    $history_table_fk_id = 0;
+    if (isset($_REQUEST['prj_creditor_other_id'])) {
+        $history_table_fk_id = intval($_REQUEST['prj_creditor_other_id']);
+    }
+    if (!empty($_REQUEST['menu_id'])) {
+        $menuid = intval($_REQUEST['menu_id']);
+    } else {
         $menuid = getMenuById($con, $url);
-        $requestdetails = mysqli_query($con, "SELECT * FROM `prj_creditor` WHERE `id` = '" . $history_table_fk_id . "'");
-        $requestrecord = mysqli_fetch_object($requestdetails);
-        $cred_status = $requestrecord->cred_status;
-        $created_by = $requestrecord->created_by;
-        $stage_no = $requestrecord->stage_no;
-        $deptid = getdeptid($con, $created_by);
-        $empdetails = mysqli_query($con, "SELECT * FROM `mstr_emp` WHERE id =" . $sessionid);
-        $egqcr = mysqli_fetch_object($empdetails);
-        $creatornm = $egqcr->fullname;
-        $project_id = '';
-        $subproj_id = '';
-        $reqamount = '';
-        $req_no = '';
-        $request_amount = '';
+    }
+    $project_id = '';
+    if (isset($_REQUEST['project_id'])) {
+        $project_id = mysqli_real_escape_string($con, trim($_REQUEST['project_id']));
+    }
+    $subproj_id = '';
+    if (isset($_REQUEST['subproj_id'])) {
+        $subproj_id = mysqli_real_escape_string($con, trim($_REQUEST['subproj_id']));
+    }
+    $orgn_id = '';
+    if (isset($_REQUEST['orgn_id'])) {
+        $orgn_id = mysqli_real_escape_string($con, trim($_REQUEST['orgn_id']));
+    }
+    $request_amount = '';
+    if (isset($_REQUEST['request_amount'])) {
+        $request_amount = mysqli_real_escape_string($con, trim($_REQUEST['request_amount']));
+    }
+    $cred_dtls = mysqli_query($con, "SELECT `id`, `cred_status`, `stage_no`, `created_by` FROM `$main_table` WHERE `id` = '$history_table_fk_id' LIMIT 1");
+    $cred_rec  = $cred_dtls ? mysqli_fetch_object($cred_dtls) : null;
+    if (!$cred_rec) {
+        echo "Creditor record not found.";
+        exit;
+    }
+    $creator = $cred_rec->created_by;
+    if (isset($_REQUEST['stage_no']) && $_REQUEST['stage_no'] !== '') {
+        $stage_no = mysqli_real_escape_string($con, trim($_REQUEST['stage_no']));
+    } else {
+        $stage_no = $cred_rec->stage_no;
+    }
+    $group_id = 1;
+        $where = "$refidcol = '$history_table_fk_id' ORDER BY `id` DESC LIMIT 1";
+        $db_group_id = getDbResult($con, $group_id_nm, $history_table, $where);
+        if (!empty($db_group_id)) {
+            $group_id = intval($db_group_id);
+        } else if (!empty($_REQUEST['group_id'])) {
+            $group_id = intval($_REQUEST['group_id']);
+        }
+    $sessionid      = $_SESSION['ERP_SESS_ID'];
+    $remarks        = 'release';
+    $cred_status    = 95;
+    $updatestage_no = $stage_no;
+    $sql_query      = Set_status_release_details($con, $history_table_fk_id, $approve_culumn, $main_table, $history_table, $cred_status, $updatestage_no, $sessionid, $msg, $remarks, $type, $ip_address);
+    if ($sql_query == 1) {
+            $last_rel_q = mysqli_query($con, "SELECT `id` FROM `$history_table` WHERE `parent_id` = '$history_table_fk_id' AND `act_status` = '95' ORDER BY `id` DESC LIMIT 1");
+            if ($last_rel_q && mysqli_num_rows($last_rel_q) > 0) {
+                $last_rel_row = mysqli_fetch_object($last_rel_q);
+                mysqli_query($con, "UPDATE `$history_table` SET `group_id` = '$group_id' WHERE `id` = '" . $last_rel_row->id . "'");
+            }
+        $empid          = $_SESSION['ERP_SESS_ID'];
+        $menuid         = getMenuById($con, $url);
+        $requestdetails = mysqli_query($con, "SELECT cred_status, created_by, stage_no FROM `$main_table` WHERE `id` = '$history_table_fk_id'");
+        $requestrecord  = $requestdetails ? mysqli_fetch_object($requestdetails) : null;
+        if ($requestrecord) {
+            $rel_status   = $requestrecord->cred_status;
+            $created_by   = $requestrecord->created_by;
+            $upd_stage_no = $requestrecord->stage_no;
+        } else {
+            if ($stage_no == 0) {
+                $rel_status = 0;
+            } else {
+                $rel_status = 2;
+            }
+            $created_by   = $creator;
+            $upd_stage_no = $stage_no;
+        }
+        $deptid        = getdeptid($con, $created_by);
+        $empdetails    = mysqli_query($con, "SELECT fullname FROM `mstr_emp` WHERE id = " . intval($sessionid));
+        $egqcr         = $empdetails ? mysqli_fetch_object($empdetails) : null;
+        $creatornm     = $egqcr ? $egqcr->fullname : '';
+        $req_no        = '';
         $approval_date = date("Y-m-d H:i:s");
-        $employeeid = getapprover($con, $menuid, $stage_no, $cred_status, $project_id, $subproj_id, $deptid, $reqamount, $empid);
+        $reciever      = getapprover($con, $menuid, $upd_stage_no, $rel_status, $project_id, $subproj_id, $deptid, $request_amount, $created_by, $history_table, $refidcol, $history_table_fk_id, $statuscol, $stage_no_name, $approvercol, $orgn_id, $group_id_nm, $group_id);
+        $notify_emp = !empty($reciever) ? $reciever : $created_by;
         $notificationmsg = "Other creditor is Released by approver :  " . $creatornm . ""; //notification msg
-        saveNotice($con, $history_table_fk_id, "Other", $req_no, $url, $request_amount, $notificationmsg, $reciever, $empid, $approval_date);
+        saveNotice($con, $history_table_fk_id, "Other", $req_no, $url, $request_amount, $notificationmsg, $notify_emp, $empid, $approval_date);
 
         // All Activity Details
-        $sts_dtls        = "Released";
-        $module_dtls     = "master/creditor/view_crdtr_other.php?id=" . $history_table_fk_id;
+        $sts_dtls    = "Released";
+        $module_dtls = "master/creditor/view_crdtr_other.php?id=" . $history_table_fk_id;
         storeAllActivity($con, $module, $sub_module, $module_dtls, $sts_dtls, $ip_address, $sessionid, $sub_sub_module, $sub_sub_module2);
 
         echo 1;
+    } else {
+        echo "Failed to release creditor.";
     }
 }
 
 //for recheck
 if ($action == 'recheck') {
-    $msg = $_REQUEST['rechk_msg'];
-    $menuid = $_REQUEST['menu_id'];
-    $status = $_REQUEST['status'];
-    $creator = $_REQUEST['creator'];
-    $history_table_fk_id = $_REQUEST['prj_creditor_other_id'];
-    $dept_id = getdeptid($con, $creator);
-    $stage_no = $_REQUEST['stage_no'];
-    $tot_stage = getTotalapprovalstage($con, $menuid);
-    $created_on = date('Y-m-d H:i:s');
-    $sessionid = $_SESSION['ERP_SESS_ID'];
-    $cashstatus = Checkcashstatus($con, $menuid); // to get financial status
-    $recordetails = mysqli_query($con, "SELECT * FROM module_approval_matrix WHERE menu_id = '$menuid'");
-    $getrecid = mysqli_fetch_object($recordetails);
-    $parent_id = $getrecid->id;
-    $remarks = 'recheck';
-    $cred_status = 3;
-    $updatestage_no = 0;
-    $approve_culumn = "cred_status";
-    $main_table = "prj_creditor";
-    $history_table = "prj_creditor_history_details";
-    $type = "others";
-    $ip_address = $_SERVER['REMOTE_ADDR'];
-    $sql_query = Set_status_recheck_details($con, $history_table_fk_id, $approve_culumn, $main_table, $history_table, $cred_status, $updatestage_no, $sessionid, $msg, $remarks, $type, $ip_address);
-    if ($sql_query) {
-        $empid = $_SESSION['ERP_SESS_ID'];
-        $url = "master/creditor/mngcreditor.php";
+    $msg = '';
+    if (isset($_REQUEST['rechk_msg'])) {
+        $msg = mysqli_real_escape_string($con, trim($_REQUEST['rechk_msg']));
+    }
+    $history_table_fk_id = 0;
+    if (isset($_REQUEST['prj_creditor_other_id'])) {
+        $history_table_fk_id = intval($_REQUEST['prj_creditor_other_id']);
+    }
+    if (!empty($_REQUEST['menu_id'])) {
+        $menuid = intval($_REQUEST['menu_id']);
+    } else {
         $menuid = getMenuById($con, $url);
-        $requestdetails = mysqli_query($con, "SELECT * FROM `prj_creditor` WHERE `id` = '" . $history_table_fk_id . "'");
-        $requestrecord = mysqli_fetch_object($requestdetails);
-        $cred_status = $requestrecord->cred_status;
-        $created_by = $requestrecord->created_by;
-        $stage_no = $requestrecord->stage_no;
-        $deptid = getdeptid($con, $created_by);
-        $empdetails = mysqli_query($con, "SELECT * FROM `mstr_emp` WHERE id =" . $sessionid);
-        $egqcr = mysqli_fetch_object($empdetails);
-        $creatornm = $egqcr->fullname;
-        $project_id = '';
-        $subproj_id = '';
-        $reqamount = '';
-        $req_no = '';
+    }
+    $cred_dtls = mysqli_query($con, "SELECT `id`, `cred_status`, `stage_no`, `created_by` FROM `$main_table` WHERE `id` = '$history_table_fk_id' LIMIT 1");
+    $cred_rec  = $cred_dtls ? mysqli_fetch_object($cred_dtls) : null;
+    if (!$cred_rec) {
+        echo "Creditor record not found.";
+        exit;
+    }
+    $creator = $cred_rec->created_by;
+    $group_id = 1;
+        $where = "$refidcol = '$history_table_fk_id' ORDER BY `id` DESC LIMIT 1";
+        $db_group_id = getDbResult($con, $group_id_nm, $history_table, $where);
+        if (!empty($db_group_id)) {
+            $group_id = intval($db_group_id);
+        } else if (!empty($_REQUEST['group_id'])) {
+            $group_id = intval($_REQUEST['group_id']);
+        }
+    $sessionid      = $_SESSION['ERP_SESS_ID'];
+    $remarks        = 'recheck';
+    $cred_status    = 3;
+    $updatestage_no = 0;
+    $sql_query      = Set_status_recheck_details($con, $history_table_fk_id, $approve_culumn, $main_table, $history_table, $cred_status, $updatestage_no, $sessionid, $msg, $remarks, $type, $ip_address);
+    if ($sql_query == 1) {
+            $last_hist_id = mysqli_insert_id($con);
+            if ($last_hist_id > 0) {
+                mysqli_query($con, "UPDATE `$history_table` SET `group_id` = '$group_id' WHERE `id` = '$last_hist_id'");
+            }
+        $empid          = $_SESSION['ERP_SESS_ID'];
+        $menuid         = getMenuById($con, $url);
+        $requestdetails = mysqli_query($con, "SELECT cred_status, created_by, stage_no FROM `$main_table` WHERE `id` = '$history_table_fk_id'");
+        $requestrecord  = $requestdetails ? mysqli_fetch_object($requestdetails) : null;
+        $created_by     = $requestrecord ? $requestrecord->created_by : $creator;
+        $empdetails     = mysqli_query($con, "SELECT fullname FROM `mstr_emp` WHERE id = " . intval($sessionid));
+        $egqcr          = $empdetails ? mysqli_fetch_object($empdetails) : null;
+        $creatornm      = $egqcr ? $egqcr->fullname : '';
+        $req_no         = '';
         $request_amount = '';
-        $approval_date = date("Y-m-d H:i:s");
-        $reciever = getapprover($con, $menuid, $stage_no, $cred_status, $project_id, $subproj_id, $deptid, $reqamount, $empid);
+        if (isset($_REQUEST['request_amount'])) {
+            $request_amount = mysqli_real_escape_string($con, trim($_REQUEST['request_amount']));
+        }
+        $approval_date   = date("Y-m-d H:i:s");
         $notificationmsg = "Other creditor is Rechecked by approver :  " . $creatornm . ""; //notification msg
-        saveNotice($con, $history_table_fk_id, "Other", $req_no, $url, $request_amount, $notificationmsg, $reciever, $empid, $approval_date);
+        saveNotice($con, $history_table_fk_id, "Other", $req_no, $url, $request_amount, $notificationmsg, $created_by, $empid, $approval_date);
 
         // All Activity Details
-        $sts_dtls        = "Rechecked";
-        $module_dtls     = "master/creditor/view_crdtr_other.php?id=" . $history_table_fk_id;
+        $sts_dtls    = "Rechecked";
+        $module_dtls = "master/creditor/view_crdtr_other.php?id=" . $history_table_fk_id;
         storeAllActivity($con, $module, $sub_module, $module_dtls, $sts_dtls, $ip_address, $sessionid, $sub_sub_module, $sub_sub_module2);
 
         echo 1;
+    } else {
+        echo "Failed to recheck creditor.";
     }
 }
 ?>

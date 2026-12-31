@@ -122,7 +122,7 @@ if ($pageName == 'rvmpF') {
             if ($extraDtls == 'blockButton') {
                 $output .= '<button class="btn btn-reddit btn-sm" disabled><i class="fa-solid fa-ban"></i> Not Authorized </button>';
             } else {
-                if ($othrhead == '73') {
+                if ($othrhead == '73' || $othrhead == '160') {
                     $output .= '<a href="reverse_mapFormRenV.php?payrq=' . $pay_request_id . '&allpay=' . $allpayid . '&prv=lst1" class="btn btn-danger btn-xs" onclick="storeCurrentPageURL()"><i class="fa-solid fa-receipt"></i> Generate </a>';
                 } else {
                     $output .= '<a href="reverse_mapFormV.php?payrq=' . $pay_request_id . '&allpay=' . $allpayid . '&prv=lst1" class="btn btn-danger btn-xs" onclick="storeCurrentPageURL()"><i class="fa-solid fa-receipt"></i> Generate </a>';
@@ -368,7 +368,7 @@ if ($pageName == 'rvmpF') {
             $output .= '<td class="text-center ' . $detststyle . '">' . $data . '</td>';
             $output .= '<td class="text-center vlnSp">';
             if (($status == '0' || $status == '3') && ($createdBy == $sessionid || $sessionid == '664')) { // 664 will be removed while live. it is for testing 
-                if ($othrhead == '73') {
+                if ($othrhead == '73' || $othrhead == '160') {
                     $output .= '<a href="reverse_mapFormEditRen.php?payrq=' . $payrqId . '&allpay=' . $allpayid . '&revmpId=' . $revmapId . '&prv=lst1" class="btn btn-warning btn-xs mr-1" onclick="storeCurrentPageURL()"><i class="fa-solid fa-pen-to-square"></i> Edit </a>';
                 } else {
                     $output .= '<a href="' . $editButtonPg . '?payrq=' . $payrqId . '&allpay=' . $allpayid . '&revmpId=' . $revmapId . '&prv=lst1" class="btn btn-warning btn-xs mr-1" onclick="storeCurrentPageURL()"><i class="fa-solid fa-pen-to-square"></i> Edit </a>';

@@ -28,11 +28,91 @@ require_once('../auth.php');
    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
    <link rel="shortcut icon" href="../images/favicon.png" />
    <script src="<?php echo SITE_URL; ?>/basic/js/clock.js" type="text/javascript"></script>
+   <style>
+      .select2-hidden-accessible {
+         border: 0 !important;
+         clip: rect(0 0 0 0) !important;
+         clip-path: inset(50%) !important;
+         height: 1px !important;
+         overflow: hidden !important;
+         padding: 0 !important;
+         position: absolute !important;
+         width: 1px !important;
+         white-space: nowrap !important;
+      }
+      .select2-container {
+         width: 100% !important;
+         max-width: 100% !important;
+         box-sizing: border-box;
+      }
+      .select2-container--default .select2-selection--single {
+         height: 34px !important;
+         border: 1px solid #ccc !important;
+         border-radius: 4px !important;
+      }
+      .select2-container--default .select2-selection--single .select2-selection__rendered {
+         line-height: 32px !important;
+      }
+      .select2-container--default .select2-selection--single .select2-selection__arrow {
+         height: 32px !important;
+      }
+      .select2-container--default .select2-selection--multiple {
+         min-height: 34px !important;
+         border: 1px solid #ccc !important;
+         border-radius: 4px !important;
+         padding: 2px 4px !important;
+         box-sizing: border-box;
+      }
+      .select2-container--default .select2-selection--multiple .select2-selection__rendered {
+         display: block;
+         padding: 0;
+         margin: 0;
+      }
+      .select2-container--default .select2-selection--multiple .select2-selection__choice {
+         max-width: 100%;
+         overflow: hidden;
+         text-overflow: ellipsis;
+         white-space: nowrap;
+         margin-top: 3px !important;
+         margin-bottom: 2px !important;
+      }
+      .select2-container--default .select2-search--inline .select2-search__field {
+         border: none !important;
+         box-shadow: none !important;
+         outline: none !important;
+         height: 24px !important;
+         min-height: 24px !important;
+         margin-top: 3px !important;
+         padding: 0 4px !important;
+         width: auto !important;
+         min-width: 60px;
+         max-width: 100%;
+         background: transparent !important;
+         resize: none !important;
+      }
+      #approval_stages .form-row,
+      #cash_approval_stages .form-row {
+         display: flex;
+         flex-wrap: wrap;
+         align-items: flex-start;
+      }
+   </style>
    <script type="text/javascript">
+      function initSelect2Field(selector) {
+         $(selector).each(function() {
+            var $el = $(this);
+            if (!$el.length) return;
+            if ($el.hasClass('select2-hidden-accessible')) {
+               $el.next('.select2-container').css('width', '100%');
+            } else {
+               $el.select2({ width: '100%' });
+            }
+         });
+      }
       $(document).ready(function() {
          startclock();
-         $('.select2').select2();
-         $('#cashapprvempnm1').select2();
+         initSelect2Field('.select2');
+         initSelect2Field('#cashapprvempnm1');
          // Using Module name get <<  sub-menu_name  >>
          $("#module").on('change', function() {
             var module = $(this).val();
@@ -233,7 +313,7 @@ require_once('../auth.php');
          `;
 
          $(`#seqnc${stage}`).append(html);
-         $('.select2').select2();
+         initSelect2Field(`#abbrGrp${groupId}, #apprvGrpemp${groupId}`);
          groupTracker[stage]++;
       }
 
@@ -248,10 +328,12 @@ require_once('../auth.php');
             $("#pos_grp" + pos).show();
             $("#empl_grp" + pos).hide();
             $("#grp" + pos).val('1');
+            initSelect2Field("#abbrGrp" + pos);
          } else if (value === '2') {
             $("#empl_grp" + pos).show();
             $("#pos_grp" + pos).hide();
             $("#grp" + pos).val('2');
+            initSelect2Field("#apprvGrpemp" + pos);
          } else {
             $("#pos_grp" + pos).hide();
             $("#empl_grp" + pos).hide();
@@ -270,6 +352,7 @@ require_once('../auth.php');
             $("#apvl_postn" + incid).show();
             $("#seqnc" + incid).hide();
             $("#parallelval" + incid).val('1');
+            initSelect2Field("#abbr" + incid + ", #apprvempnm" + incid);
          } else if (value == "2") {
             $("#abbr" + incid).val("").trigger('change');
             $("#jp_apvl_postn" + incid).show();
@@ -277,6 +360,7 @@ require_once('../auth.php');
             $("#apvl_postn" + incid).hide();
             $("#seqnc" + incid).hide();
             $("#parallelval" + incid).val('2');
+            initSelect2Field("#abbrjp" + incid + ", #apprvempnm" + incid);
          } else if (value == "3") {
             $("#abbr" + incid).val("").trigger('change');
             $("#abbrjp" + incid).val("").trigger('change');
@@ -293,13 +377,20 @@ require_once('../auth.php');
             $("#apvl_postn" + incid).hide();
             $("#seqnc" + incid).hide();
             $("#parallelval" + incid).val('4');
+            initSelect2Field("#abbrjp" + incid + ", #apprvempnm" + incid);
          } else {
             $("#abbrjp" + incid).val("").trigger('change');
             $("#jp_apvl_postn" + incid).hide();
             $("#apvl_postn" + incid).show();
-            $("#apprvemp" + incid).hide();
             $("#seqnc" + incid).hide();
             $("#parallelval" + incid).val('0');
+            if ($("#abbr" + incid).val() === 'IN') {
+               $("#apprvemp" + incid).show();
+               initSelect2Field("#apprvempnm" + incid);
+            } else {
+               $("#apprvemp" + incid).hide();
+            }
+            initSelect2Field("#abbr" + incid);
          }
       }
 
@@ -723,15 +814,19 @@ require_once('../auth.php');
       }
 
       function GetPos(posval, incid) {
-         $('#parallelval' + incid).val(0); // Reset approval type
-
+         var curType = $('#parallelval' + incid).val();
          if (posval == 'IN') {
             $('#apprvemp' + incid).show();
             $('#paralleldiv' + incid).show();
             $('#Parallel' + incid).show();
             $('#lbParallel' + incid).show();
+            initSelect2Field('#apprvempnm' + incid);
          } else {
-            $('#apprvemp' + incid).hide();
+            if (curType == '0' || curType == '1') {
+               $('#parallelval' + incid).val(0);
+               $('#Non_Parallel' + incid).prop('checked', true);
+               $('#apprvemp' + incid).hide();
+            }
             $('#paralleldiv' + incid).show();
             $('#Parallel' + incid).hide();
             $('#lbParallel' + incid).hide();
@@ -746,42 +841,52 @@ require_once('../auth.php');
             $("#cashapprvemp" + incid).show();
             $("#cash_apvl_postn" + incid).show();
             $("#cashparallelval" + incid).val('1');
+            initSelect2Field("#cashabbr" + incid + ", #cashapprvempnm" + incid);
          } else if (value == "2") {
             $("#cashabbr" + incid).val("").trigger('change');
             $("#cash_jp_apvl_postn" + incid).show();
             $("#cashapprvemp" + incid).show();
             $("#cash_apvl_postn" + incid).hide();
             $("#cashparallelval" + incid).val('2');
+            initSelect2Field("#cash_abbrjp" + incid + ", #cashapprvempnm" + incid);
          } else if (value == "4") {
             $("#cashabbr" + incid).val("").trigger('change');
             $("#cash_jp_apvl_postn" + incid).show();
             $("#cashapprvemp" + incid).show();
             $("#cash_apvl_postn" + incid).hide();
             $("#cashparallelval" + incid).val('4');
+            initSelect2Field("#cash_abbrjp" + incid + ", #cashapprvempnm" + incid);
          } else {
             $("#cash_abbrjp" + incid).val("").trigger('change');
-            $("#cashabbr" + incid).val("").trigger('change');
             $("#cash_jp_apvl_postn" + incid).hide();
             $("#cash_apvl_postn" + incid).show();
-            $("#cashapprvemp" + incid).hide();
             $("#cashparallelval" + incid).val('0');
+            if ($("#cashabbr" + incid).val() === 'IN') {
+               $("#cashapprvemp" + incid).show();
+               initSelect2Field("#cashapprvempnm" + incid);
+            } else {
+               $("#cashapprvemp" + incid).hide();
+            }
+            initSelect2Field("#cashabbr" + incid);
          }
       }
 
       function CashGetPos(posval, incid) {
          var abbr = posval;
-         var parmeter = 'getposition';
-
-         // Reset the checkbox and hidden input value
-         $('#cashparallelval' + incid).val(0);
+         var curType = $('#cashparallelval' + incid).val();
 
          if (abbr == 'IN') {
             $('#cashapprvemp' + incid).show();
             $('#cashparalleldiv' + incid).show();
             $('#cashParallel' + incid).show();
             $('#cashlbParallel' + incid).show();
+            initSelect2Field('#cashapprvempnm' + incid);
          } else {
-            $('#cashapprvemp' + incid).hide();
+            if (curType == '0' || curType == '1') {
+               $('#cashparallelval' + incid).val(0);
+               $('#cashNon_Parallel' + incid).prop('checked', true);
+               $('#cashapprvemp' + incid).hide();
+            }
             $('#cashparalleldiv' + incid).show();
             $('#cashParallel' + incid).hide();
             $('#cashlbParallel' + incid).hide();
@@ -844,7 +949,8 @@ require_once('../auth.php');
             } else if (x == '10') {
                $stage = '9th';
             }
-            $(wrapper).append(`<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 p-0 mb-2" id="append2">
+            var rowId = x;
+            $(wrapper).append(`<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 p-0 mb-2" id="append` + rowId + `">
                            <div class="col-lg-11 col-md-11 col-sm-11 col-xs-11" style="border: 3px double #1f5d4b; border-radius: 10px;">
                               <div class="col-lg-12 col-md-12 col-sm-12 p-0 pt-1" style="margin-top: 10px;">
                                     <div class="form-row">
@@ -852,7 +958,7 @@ require_once('../auth.php');
                                        <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12">
                                           <div class="form-group">
                                              <label for="aproval_stage">Stage Number</label>
-                                             <select name="stage_no[]" id="stage_no"  class="form-control stage_no">
+                                             <select name="stage_no[]" id="stage_no` + rowId + `"  class="form-control stage_no">
                                                 <option value="1">1st stage</option>
                                                 <option value="2">2nd stage</option>
                                                 <option value="3">3rd stage</option>
@@ -893,7 +999,7 @@ require_once('../auth.php');
                                                 <div class="col-md-12" id="errorabbr` + x + `" style="display:none;" align="center"><strong style="color:red;font-size: 12px;" id="eabbr` + x + `"></strong></div>
                                           </div>
                                        </div>
-                                       <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="jp_apvl_postn` + x + `" style="display:none;">
+                                       <div class="col-lg-2 col-md-3 col-sm-6 col-xs-12" id="jp_apvl_postn` + x + `" style="display:none;">
                                           <div class="form-group">
                                              <label for="">Approval Postion</label>
                                              <select class="form-control abbr select2" name="abbrjp` + x + `[]" multiple="multiple" id="abbrjp` + x + `">
@@ -909,7 +1015,7 @@ require_once('../auth.php');
                                           </div>
                                        </div>
                                        <!-- Approval employee -->
-                                       <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="apprvemp` + x + `" style="display:none;">
+                                       <div class="col-lg-2 col-md-3 col-sm-6 col-xs-12" id="apprvemp` + x + `" style="display:none;">
                                           <div class="form-group">
                                           <label for="">Approval Employee</label>
                                           <select class="form-control apprvemp select2" name="apprvemp` + x + `[]" multiple="multiple" id="apprvempnm` + x + `">
@@ -956,7 +1062,7 @@ require_once('../auth.php');
                                        </div>
                                        <!-- Parallel -->
 
-                                       <div class="col-lg-6 col-md-6 col-sm-6 col-xs-12" id="apvl_type` + x + `">
+                                       <div class="col-lg-12 col-md-12 col-sm-12 col-xs-12" id="apvl_type` + x + `">
                                           <div class="form-group">
                                              <label for="apvl_type1" style="font-size: 13px;">Approval Type </label><br>
                                              <input type="radio" name="parallel[` + x + `]" id="Non_Parallel` + x + `" value="0" onclick="show_apvltype('is_parallel[` + x + `]',` + x + `,this.value);" checked><label for="Non_Parallel` + x + `">Non_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
@@ -969,16 +1075,15 @@ require_once('../auth.php');
                                        </div>
                                     </div>
                               </div>
-                           </div><button class="btn btn-danger ml-1" id="rmv_stg"><strong>X</strong></button>
+                           </div><button type="button" class="btn btn-danger ml-1" id="rmv_stg` + rowId + `"><strong>X</strong></button>
                         </div>`);
 
-            $('.select2').select2();
+            initSelect2Field('#abbr' + rowId + ', #abbrjp' + rowId + ', #apprvempnm' + rowId);
 
-
-            $(wrapper).on("click", "#rmv_stg", function(e) { //user click on remove text +incid
-               $(this).parent('#append2').remove();
+            $('#rmv_stg' + rowId).on('click', function(e) {
+               e.preventDefault();
+               $('#append' + rowId).remove();
                x--;
-
             });
 
             setChecking();
@@ -1067,7 +1172,7 @@ require_once('../auth.php');
                         <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="cash_apvl_postn${x}" style="display: block;">
                            <div class="form-group">
                               <label for="abbr">Position</label>
-                              <select class="form-control cashabbr" name="cashabbr${x}[]" id="cashabbr${x}" onchange="CashGetPos(this.value,${x})">
+                              <select class="form-control cashabbr select2" name="cashabbr${x}[]" id="cashabbr${x}" onchange="CashGetPos(this.value,${x})">
                                  <option value="">--- Select Position ---</option>
                                  <option value="BH">Business Unit Head</option>
                                  <option value="ZH">Zonal Head</option>
@@ -1170,9 +1275,7 @@ require_once('../auth.php');
                <button class="btn btn-danger ml-1" id="rmv_stg1">X</button>
             </div>`);
 
-            $('#cashapprvempnm' + x).select2();
-            $('#cash_abbrjp' + x).select2();
-            $('#cashabbr' + x).select2();
+            initSelect2Field('#cashapprvempnm' + x + ', #cash_abbrjp' + x + ', #cashabbr' + x);
 
             var wrap = $("#newEmp" + x);
             var add_btn = $("#addEmp" + x);
@@ -1216,7 +1319,7 @@ require_once('../auth.php');
                      <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="cash_apvl_postn${x}${y}" style="display: block;">
                         <div class="form-group">
                            <label for="abbr">Position</label>
-                           <select class="form-control cashabbr" name="cashabbr${x}[]" id="cashabbr${x}${y}" onchange="CashGetPos(this.value,${x}${y})">
+                           <select class="form-control cashabbr select2" name="cashabbr${x}[]" id="cashabbr${x}${y}" onchange="CashGetPos(this.value,${x}${y})">
                               <option value="">--- Select Position ---</option>
                               <option value="BH">Business Unit Head</option>
                               <option value="ZH">Zonal Head</option>
@@ -1310,9 +1413,7 @@ require_once('../auth.php');
                      <button class="btn btn-danger btn-xs mt-3" id="rmv_under">X</button>
                   </div>
                `);
-               $('#cashapprvempnm' + x + y).select2();
-               $('#cash_abbrjp' + x + y).select2();
-               $('#cashabbr' + x + y).select2();
+               initSelect2Field('#cashapprvempnm' + x + y + ', #cash_abbrjp' + x + y + ', #cashabbr' + x + y);
             });
 
             $(wrap).on("click", "#rmv_under", function(e) {
@@ -1396,7 +1497,7 @@ require_once('../auth.php');
                     <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="cash_apvl_postn` + idx + `" style="display: block;">
                        <div class="form-group">
                           <label for="abbr">Postion</label>
-                          <select class="form-control cashabbr" name="cashabbr1[]" id="cashabbr` + idx + `" onchange="CashGetPos(this.value,` + idx + `)">
+                          <select class="form-control cashabbr select2" name="cashabbr1[]" id="cashabbr` + idx + `" onchange="CashGetPos(this.value,` + idx + `)">
                              <option value="">--- Select Postion ---</option>
                              <option value="BH">Business Unit Head</option>
                              <option value="ZH">Zonal Head</option>
@@ -1437,7 +1538,7 @@ require_once('../auth.php');
                        <div class="form-group">
                           <label for="">Approval Employee</label>
                            <!-- 03.04.2023 -->
-                          <select class="form-control apprvemp" name="cashapprvemp` + idx + `[]" multiple="multiple" id="cashapprvempnm` + idx + `" required>
+                          <select class="form-control apprvemp select2" name="cashapprvemp` + idx + `[]" multiple="multiple" id="cashapprvempnm` + idx + `" required>
                              <?php
                               $eq = "SELECT * FROM `mstr_emp` WHERE `status`='1' order by `fullname` ASC";
                               $efq = mysqli_query($con, $eq);
@@ -1487,9 +1588,7 @@ require_once('../auth.php');
                     <button class="btn btn-danger btn-xs mt-3 mb-1" id="rmv_list">X</button>
                   `);
             //  }
-            $('#cashapprvempnm' + idx).select2();
-            $('#cash_abbrjp' + idx).select2();
-            $('#cashabbr' + idx).select2();
+            initSelect2Field('#cashapprvempnm' + idx + ', #cash_abbrjp' + idx + ', #cashabbr' + idx);
 
 
             setChecking();
@@ -1948,7 +2047,7 @@ require_once('../auth.php');
                                     <div class="col-lg-2 col-md-2 col-sm-6 col-xs-12" id="cashapprvemp1" style="display:none;">
                                        <div class="form-group">
                                           <label for="">Approval Employee</label>
-                                          <select class="form-control apprvemp" name="cashapprvemp11[]" multiple="multiple" id="cashapprvempnm1">
+                                          <select class="form-control apprvemp select2" name="cashapprvemp11[]" multiple="multiple" id="cashapprvempnm1">
                                              <?php
                                              $eq = "SELECT * FROM `mstr_emp` WHERE `status`='1' order by `fullname` ASC";
                                              $efq = mysqli_query($con, $eq);
@@ -1991,7 +2090,7 @@ require_once('../auth.php');
                                           <label for="cash_apvl_type1" style="font-size: 13px;">Approval Type </label><br>
                                           <input type="radio" name="cash_parallel[1]" id="cashNon_Parallel1" value="0" onclick="show_cash_apvltype('is_parallel[1]',1,this.value);" checked><label for="cashNon_Parallel1">Non_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                                           <input type="radio" name="cash_parallel[1]" id="cashParallel1" value="1" onclick="show_cash_apvltype('is_parallel[1]',1,this.value);" style="display:none;" disabled><label for="cashParallel1" id="cashlbParallel1" style="display:none;">Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
-                                          <input type="radio" name="cash_parallel[1]" id="cashJoint_Parallel1" value="2" onclick="show_cash_apvltype('is_parallel[1]',1,this.value);" disabled><label for="cashJoint_Parallel1">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
+                                          <input type="radio" name="cash_parallel[1]" id="cashJoint_Parallel1" value="2" onclick="show_cash_apvltype('is_parallel[1]',1,this.value);" style="display:none;" disabled><label for="cashJoint_Parallel1" style="display:none;">Joint_Parallel</label>&nbsp;&nbsp;&nbsp;&nbsp;
                                           <input type="radio" name="cash_parallel[1]" id="cashCommon_Parallel1" value="4" onclick="show_cash_apvltype('is_parallel[1]',1,this.value);" style="display:none;" disabled><label for="cashCommon_Parallel1" style="display:none;">Common_Parallel</label>
                                           <!-- <input type="radio" name="cash_parallel[1]" id="cashSequence_Parallel1" value="3" onclick="show_cash_apvltype('is_parallel[1]',1,this.value);" disabled><label for="cashSequence_Parallel1">Sequence_Parallel</label> -->
                                           <input type="hidden" id="cashparallelval1" value="0" name="cashis_parallel1[]">
@@ -2039,6 +2138,3 @@ require_once('../auth.php');
 </body>
 
 </html>
-
-
-//////2222//////

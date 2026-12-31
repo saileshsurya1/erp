@@ -4,6 +4,7 @@ require_once('../../config.php');
 require_once('../../workflownotif.php');
 include('../../approvalmatrixfunction.php');
 include('RentEmiFinanceService.php');
+include('OperatorEmiSimple.php');
 
 // ini_set('display_errors', 1);
 // ini_set('display_startup_errors', 1);
@@ -100,6 +101,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['formType']) && $_POST
             $mappingTo_no  = mysqli_real_escape_string($con, $mappingTo_no);
             $mapto_tbl = 'rent_entry_details';
             $mapto_colmn = 'rent_code';
+        } else if ($othrhead == '160') {
+            $optrCode = getOperatorCodeById($con, $prtclrId);
+            if ($optrCode == '') {
+                echo json_encode(['status' => 'error', 'msg' => '1', 'message' => 'Operator ID not found.']);
+                exit;
+            }
+            $mappingTo_no = mysqli_real_escape_string($con, $optrCode);
+            $mapto_tbl = 'fin_optr_emi_details';
+            $mapto_colmn = 'optr_id';
         }
     }
     mysqli_begin_transaction($con);
@@ -135,6 +145,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['formType']) && $_POST
                 $revMpa_pr_num = 'RMPO' . $mainTablD . '-' . $pr_num;
             } else if ($othrhead == '73') {
                 $revMpa_pr_num = 'RMRNT' . $mainTablD . '-' . $pr_num;
+            } else if ($othrhead == '160') {
+                $revMpa_pr_num = 'RMOP' . $mainTablD . '-' . $pr_num;
             }
             $statusNm = 'Request Raised';
         } else {
@@ -210,6 +222,79 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['formType']) && $_POST
                     }
                 } else {
                     throw new Exception('Payment details not provided or invalid.');
+                }
+            } else if ($othrhead == '160') {
+
+                if (isset($_POST['payments']) && is_array($_POST['payments'])) {
+                    $optrCode = getOperatorCodeById($con, $prtclrId);
+                    $optrCodeEsc = mysqli_real_escape_string($con, $optrCode);
+                    $selectedTotal = 0;
+                    $selectedCount = 0;
+
+                    foreach ($_POST['payments'] as $id => $data) {
+
+                        if (empty($data['checked'])) {
+                            continue;
+                        }
+
+                        $emiRowId  = (int)$id;
+                        $option    = isset($data['option']) ? $data['option'] : '';
+                        $amountReq = isset($data['amount']) ? (float)$data['amount'] : 0;
+
+                        if ($option === 'partial') {
+                            $optionValue = 0;
+                        } elseif ($option === 'full') {
+                            $optionValue = 1;
+                        } else {
+                            throw new Exception('Payment option is missing for selected Operator EMI.');
+                        }
+
+                        if ($amountReq <= 0) {
+                            throw new Exception('Invalid amount for selected Operator EMI.');
+                        }
+
+                        $emiQ = mysqli_query($con, "SELECT * FROM fin_optr_emi_details WHERE id = '$emiRowId' AND optr_id = '$optrCodeEsc' AND status = '1' LIMIT 1");
+                        if (!$emiQ || mysqli_num_rows($emiQ) == 0) {
+                            throw new Exception('Operator EMI record not found.');
+                        }
+                        $emiRow = mysqli_fetch_assoc($emiQ);
+                        $optrEmiCode = 'OPR_' . $emiRow['optr_id'] . '_' . $emiRow['payment_date'];
+
+                        $summary = getOperatorEmiAmounts($con, $prtclrId, $optrCode, $optrEmiCode, $emiRow['month'], $emiRow['year'], $emiRow['total_emi'], '');
+
+                        $tot_EMI_Value  = (float)$summary['total_emi'];
+                        $paidAmt        = (float)$summary['paid_amt'];
+                        $inprocessAmt   = (float)$summary['inprocess_amt'];
+                        $emiBalance     = (float)$summary['balance_amt'];
+
+                        if (($paidAmt + $inprocessAmt) > $tot_EMI_Value) {
+                            throw new Exception('No EMI balance is available for ' . $optrEmiCode . '.');
+                        }
+
+                        if ($amountReq > ($emiBalance + 0.01)) {
+                            throw new Exception('Insufficient EMI balance for ' . $optrEmiCode . '. Available balance is Rs. ' . number_format($emiBalance, 2) . ', but you are requesting Rs. ' . number_format($amountReq, 2) . '.');
+                        }
+
+                        $optrEmiCodeEsc = mysqli_real_escape_string($con, $optrEmiCode);
+                        $dtls_tblquery = mysqli_query($con, "INSERT INTO `fin_reversMapping_dtlsp`(`revmapId`, `mapto_tbl`, `mapto_colmn`, `mapto_no`, `rentEmiType`, `mapto_no_value`, `mapto_no_totpaid_value`, `mapto_no_tot_inproces`, `mapto_no_Cl_blnc`, `mapping_amount`) VALUES ($mainTablD, 'fin_optr_emi_details', 'optr_emi_code', '$optrEmiCodeEsc', '$optionValue', $tot_EMI_Value, $paidAmt, $inprocessAmt, $emiBalance, '$amountReq')");
+
+                        if (!$dtls_tblquery) {
+                            throw new Exception('Error inserting into fin_reversMapping_dtlsp: ' . mysqli_error($con));
+                        }
+
+                        $selectedTotal += $amountReq;
+                        $selectedCount++;
+                    }
+
+                    if ($selectedCount == 0) {
+                        throw new Exception('Please select at least one Operator EMI.');
+                    }
+
+                    if (abs($selectedTotal - (float)$payreq_amt) > 0.01) {
+                        throw new Exception('Total selected Operator EMI amount must equal the Reverse Mapping amount.');
+                    }
+                } else {
+                    throw new Exception('Operator payment details not provided or invalid.');
                 }
             } else {
                 $dtls_tblquery = mysqli_query($con, "INSERT INTO `fin_reversMapping_dtlsp`(`revmapId`, `mapto_tbl`, `mapto_colmn`, `mapto_no`, `mapto_no_value`, `mapto_no_totpaid_value`, `mapto_no_tot_inproces`, `mapto_no_Cl_blnc`, `mapping_amount`) VALUES ($mainTablD,'$mapto_tbl','$mapto_colmn','$mappingTo_no',$mapto_no_value,$mapto_no_totpaid_value,$mapto_no_tot_inproces,$mapto_no_Cl_blnc,'$payreq_amt')");
@@ -418,6 +503,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['formType']) && $_POST
 
             $mapto_tbl = 'rent_entry_details';
             $mapto_colmn = 'rent_code';
+        } else if ($othrhead == '160') {
+            $optrCode = getOperatorCodeById($con, $prtclrId);
+            if ($optrCode == '') {
+                echo json_encode(['status' => 'error', 'msg' => '1', 'message' => 'Operator ID not found.']);
+                exit;
+            }
+            $mappingTo_no = mysqli_real_escape_string($con, $optrCode);
+            $mapto_tbl = 'fin_optr_emi_details';
+            $mapto_colmn = 'optr_id';
         }
     }
 
@@ -501,6 +595,84 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['formType']) && $_POST
                     }
                 } else {
                     throw new Exception('Payment details not provided or invalid.');
+                }
+            } else if ($othrhead == '160') {
+
+                $updateDtlTable = mysqli_query($con, "DELETE FROM fin_reversMapping_dtlsp WHERE revmapId = '$revmapId'");
+                if (!$updateDtlTable) {
+                    throw new Exception('Error deleting from fin_reversMapping_dtlsp: ' . mysqli_error($con));
+                }
+
+                if (isset($_POST['payments']) && is_array($_POST['payments'])) {
+                    $optrCode = getOperatorCodeById($con, $prtclrId);
+                    $optrCodeEsc = mysqli_real_escape_string($con, $optrCode);
+                    $selectedTotal = 0;
+                    $selectedCount = 0;
+
+                    foreach ($_POST['payments'] as $id => $data) {
+
+                        if (empty($data['checked'])) {
+                            continue;
+                        }
+
+                        $emiRowId  = (int)$id;
+                        $option    = isset($data['option']) ? $data['option'] : '';
+                        $amountReq = isset($data['amount']) ? (float)$data['amount'] : 0;
+
+                        if ($option === 'partial') {
+                            $optionValue = 0;
+                        } elseif ($option === 'full') {
+                            $optionValue = 1;
+                        } else {
+                            throw new Exception('Payment option is missing for selected Operator EMI.');
+                        }
+
+                        if ($amountReq <= 0) {
+                            throw new Exception('Invalid amount for selected Operator EMI.');
+                        }
+
+                        $emiQ = mysqli_query($con, "SELECT * FROM fin_optr_emi_details WHERE id = '$emiRowId' AND optr_id = '$optrCodeEsc' AND status = '1' LIMIT 1");
+                        if (!$emiQ || mysqli_num_rows($emiQ) == 0) {
+                            throw new Exception('Operator EMI record not found.');
+                        }
+                        $emiRow = mysqli_fetch_assoc($emiQ);
+                        $optrEmiCode = 'OPR_' . $emiRow['optr_id'] . '_' . $emiRow['payment_date'];
+
+                        $summary = getOperatorEmiAmounts($con, $prtclrId, $optrCode, $optrEmiCode, $emiRow['month'], $emiRow['year'], $emiRow['total_emi'], $revmapId);
+
+                        $tot_EMI_Value  = (float)$summary['total_emi'];
+                        $paidAmt        = (float)$summary['paid_amt'];
+                        $inprocessAmt   = (float)$summary['inprocess_amt'];
+                        $emiBalance     = (float)$summary['balance_amt'];
+
+                        if (($paidAmt + $inprocessAmt) > $tot_EMI_Value) {
+                            throw new Exception('No EMI balance is available for ' . $optrEmiCode . '.');
+                        }
+
+                        if ($amountReq > ($emiBalance + 0.01)) {
+                            throw new Exception('Insufficient EMI balance for ' . $optrEmiCode . '. Available balance is Rs. ' . number_format($emiBalance, 2) . ', but you are requesting Rs. ' . number_format($amountReq, 2) . '.');
+                        }
+
+                        $optrEmiCodeEsc = mysqli_real_escape_string($con, $optrEmiCode);
+                        $dtls_tblquery = mysqli_query($con, "INSERT INTO `fin_reversMapping_dtlsp`(`revmapId`, `mapto_tbl`, `mapto_colmn`, `mapto_no`, `rentEmiType`, `mapto_no_value`, `mapto_no_totpaid_value`, `mapto_no_tot_inproces`, `mapto_no_Cl_blnc`, `mapping_amount`) VALUES ($revmapId, 'fin_optr_emi_details', 'optr_emi_code', '$optrEmiCodeEsc', '$optionValue', $tot_EMI_Value, $paidAmt, $inprocessAmt, $emiBalance, '$amountReq')");
+
+                        if (!$dtls_tblquery) {
+                            throw new Exception('Error inserting into fin_reversMapping_dtlsp: ' . mysqli_error($con));
+                        }
+
+                        $selectedTotal += $amountReq;
+                        $selectedCount++;
+                    }
+
+                    if ($selectedCount == 0) {
+                        throw new Exception('Please select at least one Operator EMI.');
+                    }
+
+                    if (abs($selectedTotal - (float)$payreq_amt) > 0.01) {
+                        throw new Exception('Total selected Operator EMI amount must equal the Reverse Mapping amount.');
+                    }
+                } else {
+                    throw new Exception('Operator payment details not provided or invalid.');
                 }
             } else {
                 $updateDtlTable = mysqli_query($con, "DELETE FROM `fin_reversMapping_dtlsp` WHERE `revmapId` = '$revmapId' ");
@@ -1217,5 +1389,68 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     exit;
 }
 
+// Operator EMI details table for head_id = 160
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'getOperatorEmiDetails' && isset($_POST['optr_code'])) {
+
+    $optrCode = mysqli_real_escape_string($con, trim($_POST['optr_code']));
+    $prtclrId = isset($_POST['prtclrId']) ? (int)$_POST['prtclrId'] : 0;
+    $EditId   = isset($_POST['EditId']) ? trim($_POST['EditId']) : '';
+
+    $editDetails = array();
+    if ($EditId != '') {
+        $EditIdInt = (int)$EditId;
+        $detailsEnt = mysqli_query($con, "SELECT mapto_no, rentEmiType, mapping_amount FROM fin_reversMapping_dtlsp WHERE revmapId = '$EditIdInt'");
+        if ($detailsEnt) {
+            while ($resEdit = mysqli_fetch_assoc($detailsEnt)) {
+                $editDetails[$resEdit['mapto_no']] = array(
+                    'type' => $resEdit['rentEmiType'],
+                    'amount' => $resEdit['mapping_amount']
+                );
+            }
+        }
+    }
+
+    $query = "SELECT * FROM fin_optr_emi_details WHERE optr_id = '$optrCode' AND status = '1' AND paid_status IN ('0','2') ORDER BY payment_date ASC, id ASC";
+    $result = mysqli_query($con, $query);
+
+    if ($result && mysqli_num_rows($result) > 0) {
+        while ($row = mysqli_fetch_assoc($result)) {
+            $optrEmiCode = 'OPR_' . $row['optr_id'] . '_' . $row['payment_date'];
+            $summary = getOperatorEmiAmounts($con, $prtclrId, $optrCode, $optrEmiCode, $row['month'], $row['year'], $row['total_emi'], $EditId);
+
+            $monthName = date('F', mktime(0, 0, 0, (int)$row['month'], 1, (int)$row['year']));
+            $monthYearLabel = $monthName . ' - ' . $row['year'];
+
+            $hasEdit = isset($editDetails[$optrEmiCode]);
+            $checked = $hasEdit ? 'checked' : '';
+            $fullChecked = ($hasEdit && $editDetails[$optrEmiCode]['type'] == '1') ? 'checked' : '';
+            $partialChecked = ($hasEdit && $editDetails[$optrEmiCode]['type'] == '0') ? 'checked' : '';
+            $amountVal = ($hasEdit && isset($editDetails[$optrEmiCode]['amount'])) ? $editDetails[$optrEmiCode]['amount'] : '';
+            $readonly = ($partialChecked != '') ? '' : 'readonly';
+
+            echo '
+            <tr data-id="' . $row['id'] . '" data-rent-id="' . htmlspecialchars($optrCode) . '">
+                <td><input type="checkbox" class="row-check" data-id="' . $row['id'] . '" data-code="' . htmlspecialchars($optrEmiCode) . '" name="payments[' . $row['id'] . '][checked]" ' . $checked . '></td>
+                <td>' . htmlspecialchars($optrEmiCode) . '<input type="hidden" name="payments[' . $row['id'] . '][optr_emi_code]" value="' . htmlspecialchars($optrEmiCode) . '"></td>
+                <td>' . $row['day'] . '-' . $row['month'] . '-' . $row['year'] . '</td>
+                <td>' . htmlspecialchars($row['payment_type']) . '</td>
+                <td>' . htmlspecialchars($monthYearLabel) . '</td>
+                <td class="rent-amount" data-full="' . $summary['total_emi'] . '">' . number_format($summary['total_emi'], 2) . '</td>
+                <td>' . number_format($summary['paid_amt'], 2) . '</td>
+                <td>' . number_format($summary['inprocess_amt'], 2) . '</td>
+                <td class="rent-amount-balane" data-full="' . $summary['balance_amt'] . '">' . number_format($summary['balance_amt'], 2) . '</td>
+                <td>
+                    <label><input type="radio" class="payment-option" name="payments[' . $row['id'] . '][option]" value="full" data-id="' . $row['id'] . '" ' . ($checked ? '' : 'disabled') . ' ' . $fullChecked . '> Full</label>
+                    <label><input type="radio" class="payment-option" name="payments[' . $row['id'] . '][option]" value="partial" data-id="' . $row['id'] . '" ' . ($checked ? '' : 'disabled') . ' ' . $partialChecked . '> Partial</label>
+                </td>
+                <td><input type="text" class="form-control payment-amount" name="payments[' . $row['id'] . '][amount]" data-id="' . $row['id'] . '" value="' . htmlspecialchars($amountVal) . '" ' . $readonly . '></td>
+            </tr>';
+        }
+    } else {
+        echo '<tr data-rent-id="' . htmlspecialchars($optrCode) . '"><td colspan="11" class="text-danger text-center fw-bolder">No pending EMI records found for this Operator.</td></tr>';
+    }
+
+    exit;
+}
 
 ?>

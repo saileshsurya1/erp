@@ -6,6 +6,7 @@ include('../../approvalmatrixfunction.php');
 include('../../new_header.php');
 require_once('../dbFunctions.php');
 require_once("VendorAjaxScript.php");
+require_once("OperatorEmiSimple.php");
 $db = new dbFunctions($con);
 
 $sessionid = $_SESSION['ERP_SESS_ID'];
@@ -34,6 +35,10 @@ if ($headtype == '2') {
 	$sub_table = 'prj_creditor';
 	$columnNm = 'companynm';
 	$toShow = 'Rent Vendor';
+} else if ($headtype == '160') {
+	$sub_table = 'prj_optr_master';
+	$columnNm = 'operatorname';
+	$toShow = 'Operator Name';
 }
 
 
@@ -368,6 +373,7 @@ $pfr_comp_time = date('d-m-Y', strtotime($pfr_comp_time));
 							if ($othrhead == '2') echo 'Job Order Balance = JO Value - (Total Paid + Total Inprocess)';
 							if ($othrhead == '1') echo 'PO Balance  = PO Cash - (Total Paid + Total Inprocess)	';
 							if ($othrhead == '73') echo 'EMI Balance  = EMI Value - Processed Amount';
+							if ($othrhead == '160') echo 'Operator EMI Balance  = EMI Value - (Paid + Inprocess)';
 							?>
 
 						</div>
@@ -380,7 +386,7 @@ $pfr_comp_time = date('d-m-Y', strtotime($pfr_comp_time));
 
 						<div class="col-lg-12 col-md-12 col-sm-12 col-xs-12 p-0">
 							<div class="col-lg-3 col-md-6 col-sm-6 col-xs-12 mb-2 p-0">
-								<strong><?php echo $toShow;  ?> (Owner) : </strong>
+								<strong><?php echo $toShow;  ?> <?php if ($headtype == '73') { echo '(Owner)'; } ?> : </strong>
 								<input type="text" id="HeadName" class="form form-control" value="<?php echo $particularName; ?>" disabled>
 								<input type="hidden" name="prtclrId" id="prtclrid" class="form form-control" value="<?php echo $prtclr; ?>" readonly>
 							</div>
@@ -422,18 +428,47 @@ $pfr_comp_time = date('d-m-Y', strtotime($pfr_comp_time));
 							<input type="hidden" id="isRequired" name="isRequired" value="<?php echo $isRequired; ?>" readonly>
 
 
-							<strong>Rent Code :</strong> <small class="required-label text-danger"> (Select one or multiple Rent Codes for EMI Details) </small>
+							<?php if ($headtype == '160') {
+								$optrCode = getOperatorCodeById($con, $prtclr);
+								$legacyTotals = getOperatorLegacyTotals($con, $prtclr, $optrCode);
+							?>
+								<strong>Operator ID :</strong> <small class="required-label text-danger"> (Select Operator ID for EMI Details) </small>
 
-							<div class="d-flex flex-wrap gap-2 mt-2">
-								<?php while ($row = mysqli_fetch_assoc($result)): ?>
-									<label class="rent-button">
-										<input type="checkbox" name="mappingTo_no[]" value="<?php echo $row['id']; ?>" class="rent-code-checkbox d-none" <?php echo in_array($row['rent_code'], $rentCodeIdArray) ? 'checked="checked"' : '' ?>>
-										<span class="rent-button-content">
-											<span class="custom-checkbox-indicator"></span> <?php echo htmlspecialchars($row['rent_code']); ?>
-										</span>
-									</label>
-								<?php endwhile; ?>
-							</div>
+								<div class="d-flex flex-wrap gap-2 mt-2">
+									<?php if ($optrCode != '') { ?>
+										<label class="rent-button">
+											<input type="checkbox" name="mappingTo_no[]" value="<?php echo htmlspecialchars($optrCode); ?>" class="rent-code-checkbox d-none" <?php echo in_array($optrCode, $rentCodeIdArray) ? 'checked="checked"' : ''; ?>>
+											<span class="rent-button-content">
+												<span class="custom-checkbox-indicator"></span> <?php echo htmlspecialchars($optrCode); ?>
+											</span>
+										</label>
+									<?php } else { ?>
+										<span class="text-danger">Operator ID not found.</span>
+									<?php } ?>
+								</div>
+
+								<?php if ($legacyTotals['legacy_paid'] > 0 || $legacyTotals['legacy_inprocess'] > 0) { ?>
+									<div class="alert alert-warning mt-2 mb-0" style="padding:6px 10px;">
+										<strong>Note (Old Payments without Month/Year):</strong>
+										Paid: ₹<?php echo number_format($legacyTotals['legacy_paid'], 2); ?> |
+										In-Process: ₹<?php echo number_format($legacyTotals['legacy_inprocess'], 2); ?>
+										(These old requests have no month/year saved, so they are not deducted from individual months below.)
+									</div>
+								<?php } ?>
+							<?php } else { ?>
+								<strong>Rent Code :</strong> <small class="required-label text-danger"> (Select one or multiple Rent Codes for EMI Details) </small>
+
+								<div class="d-flex flex-wrap gap-2 mt-2">
+									<?php while ($row = mysqli_fetch_assoc($result)): ?>
+										<label class="rent-button">
+											<input type="checkbox" name="mappingTo_no[]" value="<?php echo $row['id']; ?>" class="rent-code-checkbox d-none" <?php echo in_array($row['rent_code'], $rentCodeIdArray) ? 'checked="checked"' : '' ?>>
+											<span class="rent-button-content">
+												<span class="custom-checkbox-indicator"></span> <?php echo htmlspecialchars($row['rent_code']); ?>
+											</span>
+										</label>
+									<?php endwhile; ?>
+								</div>
+							<?php } ?>
 						</div>
 
 
@@ -442,12 +477,12 @@ $pfr_comp_time = date('d-m-Y', strtotime($pfr_comp_time));
 								<thead>
 									<tr>
 										<th class="bg-dark">✔</th>
-										<th class="bg-dark">Rent Code</th>
+										<th class="bg-dark"><?php echo ($headtype == '160') ? 'Operator EMI Code' : 'Rent Code'; ?></th>
 										<th class="bg-dark">EMI Date</th>
-										<th class="bg-dark">Rent Type</th>
-										<th class="bg-dark">Purpose</th>
+										<th class="bg-dark"><?php echo ($headtype == '160') ? 'Payment Type' : 'Rent Type'; ?></th>
+										<th class="bg-dark"><?php echo ($headtype == '160') ? 'Month-Year' : 'Purpose'; ?></th>
 										<th class="bg-dark">EMI Amount</th>
-										<th class="bg-dark">Piad Amount</th>
+										<th class="bg-dark">Paid Amount</th>
 										<th class="bg-dark">In-process Amount</th>
 										<th class="bg-dark">Balance</th>
 										<th class="bg-dark">Payment Option</th>
@@ -456,7 +491,13 @@ $pfr_comp_time = date('d-m-Y', strtotime($pfr_comp_time));
 								</thead>
 								<tbody id="table-tbody">
 									<tr id="empty-row">
-										<td colspan="11" class="text-danger fw-bolder text-center"> Please select at least one Rent EMI Code for EMI option </td>
+										<td colspan="11" class="text-danger fw-bolder text-center">
+											<?php if ($headtype == '160') { ?>
+												Please select Operator ID for EMI option
+											<?php } else { ?>
+												Please select at least one Rent EMI Code for EMI option
+											<?php } ?>
+										</td>
 									</tr>
 								</tbody>
 
@@ -620,13 +661,17 @@ $pfr_comp_time = date('d-m-Y', strtotime($pfr_comp_time));
 		var rentCodeIdEdit = selectedRentCodes.join(',');
 		var payreq_amt = '<?php echo $payreq_amt; ?>';
 		var RevMapingid = '<?php echo $RevMapingid; ?>';
+		var othrheadVal = $("#othrhead").val();
+		var ajaxAction = (othrheadVal == '160') ? 'getOperatorEmiDetails' : 'getRentEmiDetails';
 		if (rentCodeIdEdit != '') {
 			$.ajax({
 				url: 'revSmapingSubmission_hendlingSp.php',
 				type: 'POST',
 				data: {
-					action: 'getRentEmiDetails',
+					action: ajaxAction,
 					rent_code_id: rentCodeIdEdit,
+					optr_code: rentCodeIdEdit,
+					prtclrId: $("#prtclrid").val(),
 					revMapAmount: payreq_amt,
 					EditId: RevMapingid,
 				},
@@ -671,8 +716,10 @@ $pfr_comp_time = date('d-m-Y', strtotime($pfr_comp_time));
 				url: 'revSmapingSubmission_hendlingSp.php',
 				type: 'POST',
 				data: {
-					action: 'getRentEmiDetails',
+					action: ajaxAction,
 					rent_code_id: rentEntryId,
+					optr_code: rentEntryId,
+					prtclrId: $("#prtclrid").val(),
 					EditId: RevMapingid,
 					revMapAmount: $("#payreq_amt").val()
 				},
@@ -815,7 +862,8 @@ $pfr_comp_time = date('d-m-Y', strtotime($pfr_comp_time));
 		});
 
 		if (!anyChecked) {
-			showError("Please select at least one Rent EMI.");
+			var emiLabel = ($("#othrhead").val() == '160') ? 'Operator EMI' : 'Rent EMI';
+			showError("Please select at least one " + emiLabel + ".");
 			isSubmitting = false;
 			return;
 		}

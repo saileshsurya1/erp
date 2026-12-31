@@ -339,6 +339,9 @@ if ($caltype == '99') {
                     } else if ($headtype == '73') {
                         $sub_table = 'prj_creditor';
                         $columnNm = 'companynm';
+                    } else if ($headtype == '160') {
+                        $sub_table = 'prj_optr_master';
+                        $columnNm = 'operatorname';
                     }
                     $prtclrNm = shownamefromidAlt($con, $columnNm, "$sub_table", "id=$prtclrId");
 
@@ -421,6 +424,9 @@ if ($caltype == '99') {
                 } else if ($headtype == '73') {
                     $sub_table = 'prj_creditor';
                     $columnNm = 'companynm';
+                } else if ($headtype == '160') {
+                    $sub_table = 'prj_optr_master';
+                    $columnNm = 'operatorname';
                 }
                 $prtclrNm = shownamefromidAlt($con, $columnNm, "$sub_table", "id=$prtclrId");
 

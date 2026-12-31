@@ -148,7 +148,7 @@ $sessionid = $_SESSION['ERP_SESS_ID'];
                                                             if (isset($ttype) && $ttype == "rvmpF") {
                                                                 $supquery = mysqli_query($con, "SELECT x.pr_num FROM `fin_all_pay_request` x INNER JOIN fin_payment_request_others y ON x.pay_request_id = y.payreq_id WHERE x.payreq_status = '1' AND x.rev_map_status ='0' AND y.othrhead='2' ORDER BY x.pr_num");
                                                             } else {
-                                                                $supquery = mysqli_query($con, "SELECT x.pr_num FROM `fin_all_pay_request` x INNER JOIN fin_payment_request_others y ON x.pay_request_id = y.payreq_id WHERE x.payreq_status = '1'  AND y.othrhead IN ('1','2','73') ORDER BY x.pr_num");
+                                                                $supquery = mysqli_query($con, "SELECT x.pr_num FROM `fin_all_pay_request` x INNER JOIN fin_payment_request_others y ON x.pay_request_id = y.payreq_id WHERE x.payreq_status = '1'  AND y.othrhead IN ('1','2','73','160') ORDER BY x.pr_num");
                                                             }
                                                             while ($res = mysqli_fetch_object($supquery)) {
                                                                 $pr_num = $res->pr_num;

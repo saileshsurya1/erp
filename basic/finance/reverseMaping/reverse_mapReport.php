@@ -120,7 +120,7 @@ $sessionid = $_SESSION['ERP_SESS_ID'];
                                 $ntqatv = '';
                             }
 
-                            $sljj = mysqli_query($con, "SELECT count(x.id) countop FROM `fin_all_pay_request` x INNER JOIN fin_payment_request_others y ON x.pay_request_id = y.payreq_id WHERE x.payreq_status = '1' AND x.rev_map_status ='0' AND y.othrhead IN ('1','2') "); // 73  = Rent is removed as testing not done
+                            $sljj = mysqli_query($con, "SELECT count(x.id) countop FROM `fin_all_pay_request` x INNER JOIN fin_payment_request_others y ON x.pay_request_id = y.payreq_id WHERE x.payreq_status = '1' AND x.rev_map_status ='0' AND y.othrhead IN ('1','2','73','160') ");
                             $result = mysqli_fetch_object($sljj);
                             $count = $result->countop;
 
@@ -183,9 +183,9 @@ $sessionid = $_SESSION['ERP_SESS_ID'];
                                                             <option value="">Request Number</option>
                                                             <?php
                                                             if (isset($ttype) && $ttype == "rvmpF") {
-                                                                $supquery = mysqli_query($con, "SELECT x.pr_num FROM `fin_all_pay_request` x INNER JOIN fin_payment_request_others y ON x.pay_request_id = y.payreq_id WHERE x.payreq_status = '1' AND x.rev_map_status ='0' AND y.othrhead IN ('1','2') ORDER BY x.pr_num"); // 73  = Rent is removed as testing not done
+                                                                $supquery = mysqli_query($con, "SELECT x.pr_num FROM `fin_all_pay_request` x INNER JOIN fin_payment_request_others y ON x.pay_request_id = y.payreq_id WHERE x.payreq_status = '1' AND x.rev_map_status ='0' AND y.othrhead IN ('1','2','73','160') ORDER BY x.pr_num");
                                                             } else {
-                                                                $supquery = mysqli_query($con, "SELECT x.pr_num FROM `fin_all_pay_request` x INNER JOIN fin_payment_request_others y ON x.pay_request_id = y.payreq_id WHERE x.payreq_status = '1'  AND y.othrhead IN ('1','2') ORDER BY x.pr_num"); // 73  = Rent is removed as testing not done
+                                                                $supquery = mysqli_query($con, "SELECT x.pr_num FROM `fin_all_pay_request` x INNER JOIN fin_payment_request_others y ON x.pay_request_id = y.payreq_id WHERE x.payreq_status = '1'  AND y.othrhead IN ('1','2','73','160') ORDER BY x.pr_num");
                                                             }
                                                             while ($res = mysqli_fetch_object($supquery)) {
                                                                 $pr_num = $res->pr_num;
@@ -201,7 +201,7 @@ $sessionid = $_SESSION['ERP_SESS_ID'];
                                                             <option value="">Request Amount</option>
                                                             <?php
                                                             if (isset($ttype) && $ttype == "rvmpF") {
-                                                                $supquery = mysqli_query($con, "SELECT DISTINCT(x.payreq_amt) AS payreq_amt FROM `fin_all_pay_request` x INNER JOIN fin_payment_request_others y ON x.pay_request_id = y.payreq_id WHERE x.payreq_status = '1' AND x.rev_map_status ='0' AND y.othrhead IN ('1','2') ORDER BY x.payreq_amt"); // 73  = Rent is removed as testing not done
+                                                                $supquery = mysqli_query($con, "SELECT DISTINCT(x.payreq_amt) AS payreq_amt FROM `fin_all_pay_request` x INNER JOIN fin_payment_request_others y ON x.pay_request_id = y.payreq_id WHERE x.payreq_status = '1' AND x.rev_map_status ='0' AND y.othrhead IN ('1','2','73','160') ORDER BY x.payreq_amt");
                                                             } else {
                                                                 $supquery = mysqli_query($con, "SELECT DISTINCT a.payreq_amt AS payreq_amt FROM `fin_reversMappingsp` a  WHERE a.id IS NOT NULL ORDER BY a.payreq_amt ASC");
                                                             }
@@ -421,7 +421,7 @@ $sessionid = $_SESSION['ERP_SESS_ID'];
                                         <tbody>
                                             <?php
                                             if (isset($ttype) && $ttype == "rvmpF") {
-                                                $query = "SELECT x.id AS allpayid, x.pay_request_id, x.organisation_id, x.payreq_by_id, x.pr_num, x.payreq_dt, x.payreq_amt, x.current_aprvl_stage, x.payreq_status, y.id AS otherPayid, y.othrhead, y.prjid, y.subprj_id, y.prtclr, y.res_person, y.pfr_comp_time, y.attachments, y.reqmsg, a.organisation, b.pname, c.spname, d.fullname , e.subtypenm,e.lnkwith,e.col_nm, q.fullname as RespersonName FROM `fin_all_pay_request` x INNER JOIN fin_payment_request_others y ON x.pay_request_id = y.payreq_id LEFT JOIN prj_organisation a ON x.organisation_id = a.id LEFT JOIN prj_project b ON y.prjid = b.id LEFT JOIN prj_subproject c ON y.subprj_id = c.id LEFT JOIN mstr_emp d ON x.payreq_by_id = d.id LEFT JOIN fin_grouping_subtype e ON y.othrhead = e.id LEFT JOIN mstr_emp q ON (y.res_person = q.id) WHERE x.payreq_status = '1'AND x.rev_map_status ='0' AND y.othrhead IN ('1','2','73') "; // 73  = Rent is removed as testing not done
+                                                $query = "SELECT x.id AS allpayid, x.pay_request_id, x.organisation_id, x.payreq_by_id, x.pr_num, x.payreq_dt, x.payreq_amt, x.current_aprvl_stage, x.payreq_status, y.id AS otherPayid, y.othrhead, y.prjid, y.subprj_id, y.prtclr, y.res_person, y.pfr_comp_time, y.attachments, y.reqmsg, a.organisation, b.pname, c.spname, d.fullname , e.subtypenm,e.lnkwith,e.col_nm, q.fullname as RespersonName FROM `fin_all_pay_request` x INNER JOIN fin_payment_request_others y ON x.pay_request_id = y.payreq_id LEFT JOIN prj_organisation a ON x.organisation_id = a.id LEFT JOIN prj_project b ON y.prjid = b.id LEFT JOIN prj_subproject c ON y.subprj_id = c.id LEFT JOIN mstr_emp d ON x.payreq_by_id = d.id LEFT JOIN fin_grouping_subtype e ON y.othrhead = e.id LEFT JOIN mstr_emp q ON (y.res_person = q.id) WHERE x.payreq_status = '1'AND x.rev_map_status ='0' AND y.othrhead IN ('1','2','73','160') ";
                                             } else {
                                                 $query = "SELECT x.pr_num, x.id AS revmapId,x.payrqId,x.allpayid,x.otherPayid,x.isRequired,x.revmap_pr_num,x.payreq_amt,x.organisation_id,x.prjid,x.subprj_id,x.status,x.stageNo,x.createdBy,x.createdDt,x.prtclrId,x.mapto_no,x.othrhead, a.organisation, b.pname, c.spname, d.fullname ,o.res_person, e.subtypenm,e.lnkwith,e.col_nm, q.fullname as RespersonName FROM `fin_reversMappingsp` x LEFT JOIN fin_payment_request_others o ON (x.otherPayid = o.id) LEFT JOIN prj_organisation a ON x.organisation_id = a.id LEFT JOIN prj_project b ON x.prjid = b.id LEFT JOIN prj_subproject c ON x.subprj_id = c.id LEFT JOIN mstr_emp d ON x.createdBy = d.id LEFT JOIN fin_grouping_subtype e ON x.othrhead = e.id LEFT JOIN mstr_emp q ON (o.res_person = q.id)  WHERE x.id !='' ";
                                             }
